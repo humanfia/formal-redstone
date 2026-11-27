@@ -348,6 +348,9 @@ final class Recorder {
 
       this.scenario = s;
       this.requireCleanWorld("before scenario " + s.name);
+      if (s.inputProbe != null) {
+         DoorMotion.start();
+      }
 
       // Pin everything a tick could otherwise read from the past of the server.
       server.getWorldData().overworldData().setGameTime(0L);
@@ -401,7 +404,12 @@ final class Recorder {
       }
       for (Scenario.BlockSpec spec : s.blocks) {
          BlockPos pos = new BlockPos(spec.pos()[0], spec.pos()[1], spec.pos()[2]);
-         this.placeSilently(pos, this.parseState(spec.state()));
+         BlockState state = this.parseState(spec.state());
+         if ("normal".equals(s.placement)) {
+            this.level.setBlock(pos, state, Block.UPDATE_ALL);
+         } else {
+            this.placeSilently(pos, state);
+         }
          if (spec.nbt() != null) {
             BlockEntity blockEntity = this.level.getBlockEntity(pos);
             if (blockEntity == null) {
@@ -414,7 +422,7 @@ final class Recorder {
       server.drainTasks();
       this.settle(server);
       int pendingTicks = this.level.getBlockTicks().count() + this.level.getFluidTicks().count();
-      if (pendingTicks != 0 || !this.blockEvents.isEmpty()) {
+      if (!"normal".equals(s.placement) && (pendingTicks != 0 || !this.blockEvents.isEmpty())) {
          throw new IllegalStateException(
             "the silent placement scheduled something: " + pendingTicks + " ticks, " + this.blockEvents.size() + " block events"
          );
@@ -460,6 +468,7 @@ final class Recorder {
 
    /** Empties the world again. Returns the number of non-air blocks found outside the box of the scenario. */
    private int cleanup(final HarnessServer server) {
+      DoorMotion.stop();
       SeedHook.unpin();
       this.player = null;
       for (Entity entity : this.allEntities()) {
@@ -565,7 +574,7 @@ final class Recorder {
    private BlockState parseState(final String text) throws Exception {
       BlockState state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
       String canonical = this.stateName(state);
-      if (!canonical.equals(text)) {
+      if (this.scenario.placement == null && !canonical.equals(text)) {
          throw new IllegalArgumentException("block state \"" + text + "\" must be written \"" + canonical + "\"");
       }
       return state;
@@ -757,7 +766,7 @@ final class Recorder {
 
    private static final Comparator<BlockPos> XYZ = Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
 
-   private static void pos(final StringBuilder sb, final BlockPos pos) {
+   static void pos(final StringBuilder sb, final BlockPos pos) {
       sb.append('[').append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ()).append(']');
    }
 
@@ -773,6 +782,12 @@ final class Recorder {
       }
       sb.append("{\"tick\":").append(frameTick);
       sb.append(",\"gameTime\":").append(this.level.getGameTime());
+      if (s.inputProbe != null) {
+         BlockPos p = new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
+         BlockState input = this.level.getBlockState(p);
+         sb.append(",\"inputSupported\":").append(!input.isAir() && input.canSurvive(this.level, p));
+         DoorMotion.writeFrame(sb);
+      }
 
       // blocks
       sb.append(",\"blocks\":{");
@@ -936,6 +951,13 @@ final class Recorder {
          sb.append(",\"pos\":[\"").append(Json.hex(entity.getX())).append("\",\"").append(Json.hex(entity.getY())).append("\",\"").append(Json.hex(entity.getZ())).append("\"]");
          sb.append(",\"motion\":[\"").append(Json.hex(motion.x)).append("\",\"").append(Json.hex(motion.y)).append("\",\"").append(Json.hex(motion.z)).append("\"]");
          sb.append(",\"onGround\":").append(entity.onGround());
+         if (s.inputProbe != null) {
+            var b = entity.getBoundingBox();
+            sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
+            sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
+            sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)
+               .append(',').append(b.maxX).append(',').append(b.maxY).append(',').append(b.maxZ).append(']');
+         }
          sb.append(",\"nbt\":").append(NbtJson.of(tag)).append('}');
       }
       sb.append("]}");

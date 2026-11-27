@@ -83,6 +83,20 @@ only. When the model disagrees with a trace, the model is wrong.
 The block inventory is generated from the server as well:
 `tools/harness/run.sh dump`, then `tools/gen/gen_blocks.py` and `tools/gen/gen_dispatch.py`.
 
+### Verify a 3×3 piston door
+
+With Python 3.11+ and JDK 25 on the path, run a Redstone Bench block list in a fresh
+Java 26.3 overworld. The judge checks quartz panel and hallway geometry, piston transport,
+repeated single-input cycles and a solid surround. The report gives the tested contained
+volume and the result of driving the same port with dust and a repeater.
+
+```sh
+python tools/door/verify.py tools/door/examples/quartz-3x3.json
+```
+
+The [rules, submission format and evidence replay guide](tools/door/README.md) explains the
+smallest semi seamless category and how to reproduce the positive and negative controls.
+
 ## Status
 
 The engine is in place and verified against the server on the first components. Most components

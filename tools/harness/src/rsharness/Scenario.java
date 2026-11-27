@@ -33,6 +33,8 @@ final class Scenario {
    String weather = "clear";
    int randomTickSpeed = 0;
    boolean blockDrops = false;
+   String placement;
+   int[] inputProbe;
    final List<Fill> fills = new ArrayList<>();
    final List<BlockSpec> blocks = new ArrayList<>();
    final List<EntitySpec> entities = new ArrayList<>();
@@ -40,7 +42,7 @@ final class Scenario {
 
    static Scenario load(final Path path) throws Exception {
       JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions"));
+      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions", "placement", "inputProbe"));
       Scenario s = new Scenario();
       s.name = root.get("name").getAsString();
       s.ticks = root.get("ticks").getAsInt();
@@ -52,6 +54,16 @@ final class Scenario {
       checkKeys(box, "box", Set.of("min", "max"));
       s.boxMin = ints3(box.get("min"));
       s.boxMax = ints3(box.get("max"));
+      if (root.has("placement")) {
+         s.placement = root.get("placement").getAsString();
+         if (!Set.of("raw", "normal").contains(s.placement)) {
+            throw new IllegalArgumentException("placement must be raw or normal");
+         }
+      }
+      if (root.has("inputProbe")) {
+         s.inputProbe = ints3(root.get("inputProbe"));
+         s.requireInBox(s.inputProbe, "inputProbe");
+      }
       for (int i = 0; i < 3; i++) {
          if (s.boxMin[i] > s.boxMax[i]) {
             throw new IllegalArgumentException("box.min must be <= box.max");
