@@ -49,8 +49,9 @@ All of it is evaluation by the kernel through `checkpoints`. Measured with each 
 own: about 350 s of processor time for the ten files together (120 s of it for the 280
 game ticks of `JKFlipFlop`, 40 to 50 s each for `RSNorLatch` and `DFlipFlop`, 60 s for the sixteen
 resets of `AnalogMemory`, 7 s for `PistonMemoryBit`), and a peak of 3.4 GB for `RSNorLatch`,
-whose dust line switches off several times; every other file stays under 2.7 GB. No file is heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put
-at the end of the chain of heavy files all the same. The model was not changed.
+whose dust line switches off several times; every other file stays under 2.7 GB. No file is
+heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put at the end of the chain
+of heavy files all the same. The model was not changed.
 
 ## Designs that differ from the ones usually named
 
