@@ -43,8 +43,9 @@ What the theorems say, in game ticks (one redstone tick is two game ticks):
 
 Both levels are loaded raw and are at rest (`circuitA_quiescent`, `circuitB_quiescent`).
 
-Not stated here: the same contest decided by redstone dust, where the order is that of the
-hash set in which the dust collects the positions to update (`Dust.updatePowerStrength`).
+The same contest decided by redstone dust, where the order is that of the hash set in which
+the dust collects the positions to update (`Dust.updatePowerStrength`) and so depends on the
+coordinates, is in `DustEventOrder.lean`.
 -/
 
 set_option Elab.async false

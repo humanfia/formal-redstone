@@ -49,6 +49,10 @@ redstone tick later), and everything above happens in game tick 2.
 
 Both levels are loaded raw and are at rest (`east_quiescent`, `south_quiescent`).
 
+The five circuits of this file and of `BlockEventOrder.lean` and `FlyingMachine.lean` that
+were recorded on the real server are `tests/scenarios/piston/zero-east.json`, `zero-south.json`,
+`order-a.json`, `order-b.json` and `fly-east.json`.
+
 Not proved here: a block that is moved *and returned* within one game tick (a piston that is
 0-ticked twice in the same game tick), and a 0-tick generator that repeats. The model computes
 them like any other circuit; they are not stated.
