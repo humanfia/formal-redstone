@@ -20,12 +20,6 @@ Java classes: `WeatheringCopperFullBlock`, `IceBlock`, `BuddingAmethystBlock`.
 
 Left out:
 
-* The light that ice takes away (`getLightDampening`) is not among the attributes of a block
-  yet; it is 1 for ice, which is written here as a constant. Block light is not modelled
-  either (`Level.blockLight` is 15 everywhere), so ice melts on its first random tick. In the
-  game it only melts next to a light source: the scenario with ice in the dark waits in
-  `tests/pending/scenarios/random-tick` (`ice-dark`) until light is modelled
-  (`Redstone.World.Light`).
 * `IceBlock.playerDestroy`: players do not break blocks.
 -/
 
@@ -41,19 +35,16 @@ def nextInt (bound : ℕ) : M ℕ :=
 
 /-! ### Ice -/
 
-/-- `getLightDampening()` of ice: it is not a full opaque cube and does not let sky light
-straight through, so it takes one level. -/
-def iceLightDampening : ℕ := 1
-
 /-- `IceBlock.melt`, in a dimension where water does not evaporate: the ice becomes water. -/
 def melt (state : Block) (p : Pos) : M Unit := do
   discard <| Level.setBlock p (Block.default .water) 3
   Level.neighborChanged p .water
   Level.gameEvent "minecraft:block_destroy" p { affectedState := some state }
 
-/-- `IceBlock.randomTick`. -/
+/-- `IceBlock.randomTick`: ice melts where the block light is more than 11 less the light the
+ice takes away (`getLightDampening`, 1 for ice). -/
 def iceRandomTick (state : Block) (p : Pos) : M Unit := do
-  if (← get).blockLight p > 11 - iceLightDampening then melt state p
+  if (← get).blockLight p > 11 - Light.lightDampening state then melt state p
 
 /-! ### Budding amethyst -/
 
