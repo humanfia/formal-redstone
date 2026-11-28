@@ -114,6 +114,7 @@ def sectionEntry (e : Entity) : ℕ × ℕ :=
   match e.data with
   | .item d => d.phys.sectionEntry
   | .fallingBlock d => d.phys.sectionEntry
+  | .experienceOrb d => d.phys.sectionEntry
   | .minecart _ d => d.sectionEntry
   | _ => (0, 0)
 

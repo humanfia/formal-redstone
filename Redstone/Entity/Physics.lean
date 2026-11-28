@@ -11,7 +11,8 @@ public import Redstone.Entity.Push
 How an entity moves through the blocks of the world: `Entity.move` with `Entity.collide`,
 `Shapes.collide` and `VoxelShape.collide`, the supporting block, fall distance, the bounce of
 `restituteMovementAfterCollisions`, gravity, and the effects of the blocks an entity touches
-(through `Redstone.Entity.Touch`).
+(through `Redstone.Entity.Touch`), and what fluids do to it: `Entity.updateFluidInteraction`
+(through `Redstone.Entity.Fluid`) and the fire that lava sets.
 
 The arithmetic is that of the game: every operation on `double` and `float` values is done in
 the same order, so results agree bit for bit. Constants that are not exactly representable are
@@ -19,14 +20,17 @@ given by their bits.
 
 ## What is left out
 
-* Fluids. An entity that touches a block holding a fluid sets `Level.overflow`.
+* The ray that `Entity.move` casts for an entity that falls fast, which ends the fall when it
+  meets water: such an entity with a fluid on its way sets `Level.overflow`.
+* What sets an entity on fire other than lava (fire, campfires, lightning), and rain.
 * The world border. The entities that stand in the way of others (boats, shulkers) are obstacles
   as far as `Redstone.Entity.Push` knows their boxes; see there for what sets `Level.overflow`.
 * Stepping up (`Entity.maxUpStep`), which is zero for the entities modelled here.
 * Collision shapes that depend on the entity or on a block entity (scaffolding, powder snow,
-  moving pistons, shulker boxes). Meeting one of these sets `Level.overflow`. The shapes that
-  are shifted by the position of the block (bamboo, pointed dripstone, sulfur spikes) are
-  modelled (`Block.shapeOffset?`).
+  shulker boxes). Meeting one of these sets `Level.overflow`. The shapes that are shifted by the
+  position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
+  (`Block.shapeOffset?`). The shape of a block that a piston is moving is modelled
+  (`Level.movingPistonShape`), unless the moved block is one whose shape is not.
 * The box of an entity is always taken as a shape with its own coordinates. The game snaps a
   box that lies in the unit cube on multiples of one eighth to that grid, with a tolerance.
 * Blocks whose `fallOn` does more than pass the fall on to the entity (farmland, turtle eggs,
@@ -315,12 +319,84 @@ def fallDistanceReductionBits (b : Block) : UInt32 :=
 
 end Block
 
+/-- A rational number as a `double`. Exact for the progress of a piston, which is 0, 1/2 or 1. -/
+def Phys.ofRat (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+
+/-- `Direction.getStepX()`, `getStepY()` and `getStepZ()`, as `double` values. -/
+def Direction.stepVec : Direction → Vec3
+  | .down => ⟨0.0, -1.0, 0.0⟩
+  | .up => ⟨0.0, 1.0, 0.0⟩
+  | .north => ⟨0.0, 0.0, -1.0⟩
+  | .south => ⟨0.0, 0.0, 1.0⟩
+  | .west => ⟨-1.0, 0.0, 0.0⟩
+  | .east => ⟨1.0, 0.0, 0.0⟩
+
 namespace Level
+
+/-- `PistonMovingBlockEntity.getExtendedProgress(progress)`: how far the moving block at its
+current progress is from the position of its block entity, along the facing of the piston. -/
+def pistonExtendedProgress (e : BlockEntities.Piston) : Float :=
+  Phys.ofRat (if e.extending then e.progress - 1 else 1 - e.progress)
+
+/-- `MovingPistonBlock.getCollisionShape`, which is `PistonMovingBlockEntity.getCollisionShape`
+of the block entity at `p`: the shape of the moved block, displaced by what is left of its way;
+for the base of a retracting piston, the extended base and the head that moves back into it. A
+`moving_piston` without its block entity has no shape.
+
+`noClip` is the thread-local `NOCLIP` of the game: while a piston moves an entity in a
+direction, the blocks that move in that direction and are still on their way are not in the
+way of the entity.
+
+The game joins the two parts with `Shapes.or`, which rebuilds the grid of the shape from its
+boxes; here the grid is made by the faces of the boxes, which cuts space in the same places.
+Where the two parts make up the full cube (the base of a piston whose head has come back in),
+the game has `Shapes.block()`, and so has the model. The flag tells that the moved block has a
+collision shape that is not modelled. -/
+def movingPistonShape (l : Level) (p : Pos) (noClip : Option Direction := none) : Shape × Bool :=
+  match l.blockEntities p with
+  | some (.piston e) =>
+    let pistonHeadShape : List AABB :=
+      match e.movedState with
+      | .pistonBase id s =>
+        if !e.extending && e.isSourcePiston then
+          (Block.pistonBase id { s with extended := true }).collisionShape.boxes
+        else []
+      | _ => []
+    if e.progress < 1 && noClip == some e.movementDirection then
+      (Shape.ofBoxes pistonHeadShape, false)
+    else
+      let blockState : Block :=
+        if e.isSourcePiston then
+          .pistonHead ⟨e.direction, e.extending != decide (1 - e.progress < 1 / 4), .normal⟩
+        else e.movedState
+      let extendedProgress := pistonExtendedProgress e
+      let step := e.direction.stepVec
+      let d : Vec3 := ⟨step.x * extendedProgress, step.y * extendedProgress,
+        step.z * extendedProgress⟩
+      if !pistonHeadShape.isEmpty && e.progress = 1 && e.collisionFaceShape.isFullBlock then
+        (Shape.ofBoxes [⟨0.0, 0.0, 0.0, 1.0, 1.0, 1.0⟩], false)
+      else
+        (Shape.ofBoxes (pistonHeadShape ++ blockState.collisionShape.boxes.map (·.move d)),
+          blockState.collisionUnmodelled)
+  | _ => (Shape.ofBoxes [], false)
+
+/-- `BlockState.isCollisionShapeFullBlock(level, pos)` for the block at `p`. A `moving_piston`
+is asked for the shape of its block entity (it has no cached shape). -/
+def isCollisionShapeFullBlock (l : Level) (p : Pos) : Bool :=
+  let state := l.blockAt p
+  if state.is .moving_piston then
+    match l.blockEntities p with
+    | some (.piston e) => e.collisionFaceShape.isFullBlock
+    | _ => false
+  else state.isCollisionShapeFullBlock
 
 /-- `BlockCollisions`: the blocks whose collision shape overlaps `box`, in the order in which
 the game finds them, each with its shape. The flag tells that a block whose collision shape is
-not modelled was among the candidates. -/
-def blockCollisions (l : Level) (box : AABB) : List PlacedShape × Bool := Id.run do
+not modelled was among the candidates. A `moving_piston` counts as having a large shape (it has
+no cached one), and is also looked at on the edges of the region; `noClip` is as in
+`movingPistonShape`. -/
+def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none) :
+    List PlacedShape × Bool := Id.run do
   let x0 := Phys.floor (box.minX - Phys.eps7) - 1
   let x1 := Phys.floor (box.maxX + Phys.eps7) + 1
   let y0 := Phys.floor (box.minY - Phys.eps7) - 1
@@ -345,7 +421,15 @@ def blockCollisions (l : Level) (box : AABB) : List PlacedShape × Bool := Id.ru
       -- a block with an offset has no cached shape, so it counts as large
       -- (`hasLargeCollisionShape` is `cache == null || cache.largeCollisionShape`)
       let shifted := state.maxHorizontalOffset?.isSome
-      if state.collisionUnmodelled && !shifted then unmodelled := true
+      if state.is .moving_piston then
+        let (shape, bad) := l.movingPistonShape p noClip
+        if bad then unmodelled := true
+        else if !shape.isEmpty then
+          let placed : PlacedShape := ⟨shape, p⟩
+          if shape.isBlock then
+            if box.intersects (AABB.ofBlock p) then out := placed :: out
+          else if placed.intersectsBox box then out := placed :: out
+      else if state.collisionUnmodelled && !shifted then unmodelled := true
       else if state.attrs.collision != 0 then
         let shape := state.collisionShapeAt p
         if type == 0 || (type == 1 && (shifted || shape.isLarge)) then
@@ -367,7 +451,8 @@ def noCollision (l : Level) (source : ℕ) (box : AABB) : Bool × Bool :=
   let (entities, unknown) := Entity.Push.entityColliders l source false box
   (blocks.isEmpty && entities.isEmpty, unmodelled || unknown)
 
-/-- A block that holds a fluid touches `box`. -/
+/-- A block that holds a fluid touches `box`. Entities whose contact with fluids the model does
+not follow (projectiles) ask this and set `Level.overflow`. -/
 def touchesFluid (l : Level) (box : AABB) : Bool :=
   (PlacedShape.range (Phys.floor box.minX) (Phys.floor box.maxX + 1)).any fun x =>
     (PlacedShape.range (Phys.floor box.minY) (Phys.floor box.maxY + 1)).any fun y =>
@@ -376,7 +461,8 @@ def touchesFluid (l : Level) (box : AABB) : Bool :=
 
 /-- `CollisionGetter.findSupportingBlock(entity, box)`: among the blocks that collide with
 `box`, the one whose centre is closest to the position `at` of the entity. -/
-def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB) : Option Pos :=
+def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
+    (noClip : Option Direction := none) : Option Pos :=
   let step (best : Option (Pos × Float)) (s : PlacedShape) : Option (Pos × Float) :=
     let p := s.pos
     let dx := Phys.ofInt p.x + 0.5 - pos.x
@@ -390,7 +476,7 @@ def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB) : Option Pos :=
       let before := q.y < p.y || (q.y == p.y && (q.z < p.z || (q.z == p.z && q.x < p.x)))
       if distance < bestDistance || (distance == bestDistance && before) then some (p, distance)
       else best
-  ((l.blockCollisions box).1.foldl step none).map (·.1)
+  ((l.blockCollisions box noClip).1.foldl step none).map (·.1)
 
 end Level
 
@@ -425,12 +511,13 @@ def entityShape (box : AABB) : PlacedShape := ⟨Shape.ofBoxes [box], ⟨0, 0, 0
 cannot step up and is no vehicle: the entities in its way come first
 (`Level.getEntityCollisions`, see `Entity.Push.entityColliders`), then the blocks. The flag tells
 that a block or an entity whose collision shape is not modelled was near. -/
-def collide (l : Level) (source : ℕ) (box : AABB) (movement : Vec3) : Vec3 × Bool :=
+def collide (l : Level) (source : ℕ) (box : AABB) (movement : Vec3)
+    (noClip : Option Direction := none) : Vec3 × Bool :=
   if movement.lengthSqr == 0 then (movement, false)
   else
     let area := box.expandTowards movement
     let (entities, unknown) := Entity.Push.entityColliders l source false area
-    let (shapes, unmodelled) := l.blockCollisions area
+    let (shapes, unmodelled) := l.blockCollisions area noClip
     (collideWithShapes movement box (entities.map entityShape ++ shapes), unknown || unmodelled)
 
 end Phys
@@ -462,6 +549,7 @@ def phys (e : Entity) : Entities.Physics :=
   match e.data with
   | .item dt => dt.phys
   | .fallingBlock dt => dt.phys
+  | .experienceOrb dt => dt.phys
   | _ => {}
 
 /-- Replaces the state `Entity.move` works with. -/
@@ -469,6 +557,7 @@ def withPhys (e : Entity) (p : Entities.Physics) : Entity :=
   match e.data with
   | .item dt => { e with data := .item { dt with phys := p } }
   | .fallingBlock dt => { e with data := .fallingBlock { dt with phys := p } }
+  | .experienceOrb dt => { e with data := .experienceOrb { dt with phys := p } }
   | _ => e
 
 /-- Changes the state `Entity.move` works with. -/
@@ -487,6 +576,18 @@ structure Kind where
   movementOffset : Float := Phys.f 0x3f000011
   /-- `causeFallDamage(fallDistance, ...)` for the entity with the given index. -/
   causeFallDamage : ℕ → Float → M Unit := fun _ _ => pure ()
+  /-- `fireImmune()`. -/
+  fireImmune : Entity → Bool := fun _ => false
+  /-- `lavaHurt()` for the entity with the given index, which is not immune to fire. -/
+  lavaHurt : ℕ → M Unit := fun _ => pure ()
+  /-- `Entity.random` of the entity with the given id, as its constructor left it. -/
+  initialRandom : ℕ → JavaRandom := randomAfterUuid
+
+/-- `Entity.random`: the entity's own generator. -/
+def random (k : Kind) (e : Entity) : JavaRandom := e.phys.random.getD (k.initialRandom e.id)
+
+/-- `Entity.isOnFire()` on the server. -/
+def isOnFire (k : Kind) (e : Entity) : Bool := !k.fireImmune e && e.phys.remainingFireTicks > 0
 
 /-- `Entity.getOnPos(offset)` for an entity at `pos` whose supporting block
 (`mainSupportingBlockPos`) is `support`: the block below the entity that is `offset` under its
@@ -511,18 +612,19 @@ def getOnPosLegacy (l : Level) (e : Entity) : Pos := getOnPos l e (Phys.f 0x3e4c
 
 /-- `Entity.checkSupportingBlock(onGround, movement)`. -/
 def checkSupportingBlock (l : Level) (dims : Dimensions) (e : Entity) (onGround : Bool)
-    (movement : Option Vec3) : Entity :=
+    (movement : Option Vec3) (noClip : Option Direction := none) : Entity :=
   if onGround then
     let box := dims.box e.base.pos
     let testArea := AABB.of box.minX (box.minY - Phys.eps6) box.minZ box.maxX box.minY box.maxZ
-    let found := l.findSupportingBlock e.base.pos testArea
+    let found := l.findSupportingBlock e.base.pos testArea noClip
     if found.isSome || e.phys.onGroundNoBlocks then
       e.modifyPhys fun p =>
         { p with mainSupportingBlockPos := found, onGroundNoBlocks := found.isNone }
     else
       match movement with
       | some m =>
-        let found := l.findSupportingBlock e.base.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩)
+        let found :=
+          l.findSupportingBlock e.base.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip
         e.modifyPhys fun p =>
           { p with mainSupportingBlockPos := found, onGroundNoBlocks := found.isNone }
       | none => e.modifyPhys fun p => { p with onGroundNoBlocks := true }
@@ -604,6 +706,30 @@ def restitute (k : Kind) (effectState : Block) (e : Entity) (xCollision zCollisi
     (after.set .y ((gravityCompensation - current.y) * effectiveDrag * restitution), bounced)
   else (after, bounced)
 
+/-- `Entity.limitPistonMovement(vec)` at game time `gameTime`: pistons move an entity by at most
+0.51 along each axis in one game tick (`pistonDeltas`), and one push moves it along one axis.
+Returns the movement that is left, and the state with the movement counted. -/
+def limitPistonMovement (gameTime : ℕ) (p : Entities.Physics) (vec : Vec3) :
+    Vec3 × Entities.Physics :=
+  if vec.lengthSqr ≤ Phys.eps7 then (vec, p)
+  else
+    let p :=
+      if gameTime != p.pistonDeltasGameTime then
+        { p with pistonDeltas := .zero, pistonDeltasGameTime := gameTime }
+      else p
+    -- `applyPistonMovementRestriction(axis, amount)`
+    let restricted (ax : Axis) : Vec3 × Entities.Physics :=
+      let before := p.pistonDeltas.get ax
+      let sum := vec.get ax + before
+      let clamped := if sum < -0.51 then -0.51 else Phys.min sum 0.51
+      let amount := clamped - before
+      let p := { p with pistonDeltas := p.pistonDeltas.set ax clamped }
+      if amount.abs ≤ Phys.eps5f then (.zero, p) else (Vec3.zero.set ax amount, p)
+    if vec.x != 0 then restricted .x
+    else if vec.y != 0 then restricted .y
+    else if vec.z != 0 then restricted .z
+    else (.zero, p)
+
 end Entity
 
 namespace Level
@@ -637,7 +763,8 @@ def finishMove (k : Entity.Kind) (i : ℕ) (delta movement : Vec3) (xCollision z
   let effectState := l.blockAt effectPos
   -- `checkFallDamage`
   let fall := e.phys.fallDistance
-  let fall := if movement.y < 0 then fall - Phys.toFloat32 movement.y else fall
+  let fall :=
+    if !e.phys.wasTouchingWater && movement.y < 0 then fall - Phys.toFloat32 movement.y else fall
   setEntity (e.modifyPhys fun p => { p with fallDistance := fall })
   if e.base.onGround then
     if fall > 0 then
@@ -655,23 +782,41 @@ def finishMove (k : Entity.Kind) (i : ℕ) (delta movement : Vec3) (xCollision z
   let factor := Entity.getBlockSpeedFactor (← get) k e
   setEntity { e with base := { e.base with motion := e.base.motion.mul factor 1.0 factor } }
 
-/-- `Entity.move(MoverType.SELF, delta)` for the entity with index `i`. -/
-def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) : M Unit := do
+/-- `Entity.move(moverType, delta)` for the entity with index `i`: `MoverType.SELF` without
+`piston`, and `MoverType.PISTON` with it. `piston` is then the direction in which the piston
+moves (the `NOCLIP` of `PistonMovingBlockEntity.moveEntityByPiston`, see
+`movingPistonShape`), and the movement is limited by `Entity.limitPistonMovement`.
+
+When the movement takes the entity to another entity section, it enters that section after
+every entity that entered it during the ticks of the entities (pistons move entities while the
+block entities are ticked); two entities that pistons take to the same section in one game
+tick are kept in the order of their creation. -/
+def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) (piston : Option Direction := none) :
+    M Unit := do
   let some e ← getEntity i | return
   let l ← get
+  let actor := if piston.isSome then l.nextEntityIndex + 1 else i + 1
   if e.phys.noPhysics then
-    let e := setPos e (e.base.pos.add delta) l.gameTime (i + 1)
+    let e := setPos e (e.base.pos.add delta) l.gameTime actor
     setEntity (e.modifyPhys fun p => { p with
       horizontalCollision := false, verticalCollision := false, verticalCollisionBelow := false })
   else
+    let (delta, e) :=
+      if piston.isSome then
+        let (delta, p) := Entity.limitPistonMovement l.gameTime e.phys delta
+        (delta, e.withPhys p)
+      else (delta, e)
+    if piston.isSome && delta == Vec3.zero then
+      setEntity e
+      return
     let stuck := e.phys.stuckSpeedMultiplier
     let (delta, e) :=
       if stuck.lengthSqr > Phys.eps7 then
-        (delta.mul stuck.x stuck.y stuck.z,
+        (if piston.isSome then delta else delta.mul stuck.x stuck.y stuck.z,
           { e.modifyPhys fun p => { p with stuckSpeedMultiplier := .zero } with
             base := { e.base with motion := .zero } })
       else (delta, e)
-    let (movement, unmodelled) := Phys.collide l i (k.dims.box e.base.pos) delta
+    let (movement, unmodelled) := Phys.collide l i (k.dims.box e.base.pos) delta piston
     if unmodelled then setOverflow
     let movementLength := movement.lengthSqr
     let moves := movementLength > Phys.eps7 || delta.lengthSqr - movementLength < Phys.eps7
@@ -682,7 +827,7 @@ def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) : M Unit := do
     let e :=
       if moves then
         let target := e.base.pos.add movement
-        (setPos e target l.gameTime (i + 1)).modifyPhys fun p =>
+        (setPos e target l.gameTime actor).modifyPhys fun p =>
           { p with movementThisTick := p.movementThisTick ++ [⟨e.base.pos, target, some delta⟩] }
       else e
     let xCollision := !Phys.equal delta.x movement.x
@@ -696,7 +841,8 @@ def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) : M Unit := do
       verticalCollisionBelow := verticalCollisionBelow }
     -- `setOnGroundWithMovement(verticalCollisionBelow, horizontalCollision, movement)`
     let e := { e with base := { e.base with onGround := verticalCollisionBelow } }
-    setEntity (Entity.checkSupportingBlock l k.dims e verticalCollisionBelow (some movement))
+    setEntity
+      (Entity.checkSupportingBlock l k.dims e verticalCollisionBelow (some movement) piston)
     finishMove k i delta movement xCollision zCollision
 
 /-- `Entity.applyGravity` for the entity with index `i`. -/
@@ -705,15 +851,49 @@ def applyGravity (k : Entity.Kind) (i : ℕ) : M Unit :=
     if e.phys.noGravity || k.gravity == 0 then e
     else { e with base := { e.base with motion := e.base.motion.add ⟨0.0, -k.gravity, 0.0⟩ } }
 
+/-- `insideEffectCollector.applyAndClear(entity)` for the entity with index `i`: the effects
+that the fluids on its way asked for are applied, as long as the entity is there. Lava sets an
+entity that is not immune to fire on fire for 15 seconds (`lavaIgnite`) and hurts it
+(`lavaHurt`); water puts it out (`clearFire`). -/
+def applyFluidEffects (k : Entity.Kind) (i : ℕ) (effects : List Entity.Touch.FluidEffect) :
+    M Unit := do
+  for effect in effects do
+    let some e ← getEntity i | return
+    match effect with
+    | .lavaIgnite =>
+      if !k.fireImmune e && e.phys.remainingFireTicks < 300 then
+        setEntity (e.modifyPhys fun p => { p with remainingFireTicks := 300 })
+    | .lavaHurt => if !k.fireImmune e then k.lavaHurt i
+    | .extinguish =>
+      setEntity (e.modifyPhys fun p => { p with remainingFireTicks := min 0 p.remainingFireTicks })
+
 /-- `Entity.applyEffectsFromBlocksForLastMovements` for the entity with index `i`: the block the
 entity stands on is told (`stepOn`), and so are the blocks it met (`entityInside`) during the
-movements for which the effects of blocks were last applied (`Entity.Touch`). -/
+movements for which the effects of blocks were last applied (`Entity.Touch`). Then the fluids
+it met act on it. An entity that was burning and was put out makes a sound, whose pitch takes
+two numbers from the entity's generator; an entity that does not burn and was not set on fire
+gets `remainingFireTicks` of `-1` (`getFireImmuneTicks`). -/
 def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit := do
   let some e ← getEntity i | return
   if e.phys.noPhysics then return
   let l ← get
   let effectPos := if e.base.onGround then some (Entity.getOnPosLegacy l e) else none
+  let wasOnFire := e.isOnFire k
+  let previous := e.phys.remainingFireTicks
   Entity.Touch.applyEffectsFromBlocks k.dims i effectPos e.phys.finalMovementsThisTick
+    (applyFluidEffects k i)
+  let some e ← getEntity i | return
+  let e :=
+    if wasOnFire && !e.isOnFire k then
+      -- `playEntityOnFireExtinguishedSound`
+      let r := ((e.random k).next 24).2
+      e.modifyPhys fun p => { p with random := some (r.next 24).2 }
+    else e
+  let wasIgnitedThisTick := e.phys.remainingFireTicks > previous
+  setEntity <|
+    if !e.isOnFire k && !wasIgnitedThisTick then
+      e.modifyPhys fun p => { p with remainingFireTicks := -1 }
+    else e
 
 /-- `Entity.applyEffectsFromBlocks()` for the entity with index `i`: the effects of blocks are
 applied for the movements the entity made since the last time. `old` is where the entity was
@@ -725,10 +905,27 @@ def applyEffectsFromBlocks (k : Entity.Kind) (i : ℕ) (old : Vec3) : M Unit := 
     { p with movementThisTick := [], finalMovementsThisTick := final })
   applyEffectsFromBlocksForLastMovements k i
 
-/-- The entity with index `i` touches a fluid, which the model does not handle: records it. -/
-def checkNoFluid (k : Entity.Kind) (i : ℕ) : M Unit := do
-  let some e ← getEntity i | return
-  if (← get).touchesFluid (k.dims.box e.base.pos) then setOverflow
+/-- `Entity.updateFluidInteraction()` for the entity with index `i`, which fluids push
+(`isPushedByFluid`) and whose width is the `float` with the bits `width`. The entity finds the
+fluids its box reaches (`Entity.Fluid.update`). In water its fall ends, and if it was not in
+water before it makes a splash, unless this is its first tick (`firstTick`): the splash draws
+from the entity's generator and is a game event. Then water and lava push it. Returns what the
+entity found, which the game keeps until the next update (`getFluidHeight`, `isInLava`). -/
+def updateFluidInteraction (k : Entity.Kind) (width : UInt32) (i : ℕ) (firstTick : Bool) :
+    M Entity.Fluid.Interaction := do
+  let some e ← getEntity i | return {}
+  let found := Entity.Fluid.update (← get) (k.dims.box e.base.pos)
+  let inWater := found.inWater
+  let splashes := inWater && !e.phys.wasTouchingWater && !firstTick
+  let e := if inWater then e.modifyPhys fun p => { p with fallDistance := 0 } else e
+  let e :=
+    if splashes then
+      e.modifyPhys fun p => { p with random := some (Entity.Fluid.splashRandom (e.random k) width) }
+    else e
+  let e := e.modifyPhys fun p => { p with wasTouchingWater := inWater }
+  setEntity { e with base := { e.base with motion := found.push e.base.motion } }
+  if splashes then gameEvent "minecraft:splash" e.base.pos.blockPos
+  return found
 
 end Level
 
