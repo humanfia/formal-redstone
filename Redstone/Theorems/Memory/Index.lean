@@ -6,6 +6,8 @@ import Redstone.Theorems.Memory.CopperBulbTFF
 import Redstone.Theorems.Memory.PistonTFF
 import Redstone.Theorems.Memory.TorchRepeaterTFF
 import Redstone.Theorems.Memory.RippleCounter
+import Redstone.Theorems.Memory.AnalogMemory
+import Redstone.Theorems.Memory.PistonMemoryBit
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -31,6 +33,12 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   toggles; holding the input does not.
 * `RippleCounter`: two copper-bulb flip-flops with a torch as the carry. 0, 1, 2, 3, 0 over
   four presses.
+* `AnalogMemory`: two comparators in a loop through two blocks and two pieces of dust, with a
+  reset line at the side of the subtracting one. It holds every strength 0 to 15 for ever;
+  the write lever stores 15; the reset empties it from every strength.
+* `PistonMemoryBit`: two pistons facing each other with one block between them. A pulse on
+  one piston moves the block to the other cell, where it stays for ever; the table of the two
+  states against the two pulses.
 
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
@@ -38,22 +46,34 @@ not tick and does not look at its input; when a repeater is locked) and
 `Redstone/Lemmas/CopperBulb.lean` (the bulb's state machine and its one reaction).
 
 All of it is evaluation by the kernel through `checkpoints`. Measured with each file on its
-own: about 280 s of processor time for the eight files together (120 s of it for the 280 game
-ticks of `JKFlipFlop`, 40 to 50 s each for `RSNorLatch` and `DFlipFlop`), and a peak of
-3.4 GB for `RSNorLatch`, whose dust line switches off several times; every other file stays
-under 2.7 GB. No file is heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put
+own: about 350 s of processor time for the ten files together (120 s of it for the 280
+game ticks of `JKFlipFlop`, 40 to 50 s each for `RSNorLatch` and `DFlipFlop`, 60 s for the sixteen
+resets of `AnalogMemory`, 7 s for `PistonMemoryBit`), and a peak of 3.4 GB for `RSNorLatch`,
+whose dust line switches off several times; every other file stays under 2.7 GB. No file is heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put
 at the end of the chain of heavy files all the same. The model was not changed.
+
+## Designs that differ from the ones usually named
+
+Three of the circuits above have the state table of the classic circuit and another build.
+The T flip-flop (`TorchRepeaterTFF`) and the JK flip-flop (`JKFlipFlop`) are the repeater D
+flip-flop with one torch or two comparators in front of it, not the designs made of torches
+only; the RS-NOR latch (`RSNorLatch`) is the one with a line of dust between the torches, not
+the compact one; and the analog memory cell (`AnalogMemory`) is the loop of two comparators,
+not a single comparator. What is missing is listed next.
 
 ## Not yet proved
 
 * **The compact RS-NOR latch without a line of dust.** No layout with two torches and at most
-  two pieces of dust was found that the model (and the game) accepts as a latch. The obstacle
-  is in the rules, not in the proof method: a torch powers the block above it strongly but
-  the block below it not at all, a wall torch powers no block at its side, and dust on a
-  block is powered by any strongly powered block next to it, so that the lever on one block
-  reaches the dust of the other. The candidate that was evaluated (torch under block `A`,
-  dust on block `B` next to `A`) fails for the last reason: the set lever lights the dust on
-  `B` directly. The latch that is proved is the one with the dust line.
+  two pieces of dust was found here; that is all that is known. One candidate was evaluated
+  (torch under block `A`, dust on block `B` next to `A`) and is not a latch: dust on a block
+  is powered by any strongly powered block next to it, so the set lever lights the dust on
+  `B` directly. No other layout was evaluated. The latch that is proved is the one with the
+  dust line.
+* **Writing a strength other than 15 into the analog memory cell.** `AnalogMemory` proves
+  hold and reset for every strength from the level loaded with that strength, and reaches
+  only 15 from the empty cell. An input line that brings a strength `s` to the cell (a lever
+  and `15 - s` pieces of dust) was not built: the line switches off after every write, at
+  the cost of a dust line in "What it costs".
 * **The two-piston T flip-flop.** Two sticky pistons facing each other with a block between
   them, driven by one pulse, do not toggle in the model unless the pulse is as short as the
   observer's, and then one piston suffices (`PistonTFF`). A canonical two-piston layout with
