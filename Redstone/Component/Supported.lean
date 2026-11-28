@@ -258,9 +258,8 @@ def behaviour (self : Block) : Behaviour :=
   | .strawBed s => bedBehaviour self s.facing s.part fun o => .strawBed { s with occupied := o }
   | .snowLayer _ =>
     -- `SnowLayerBlock.randomTick`: under block light above 11 the snow melts away. Block light
-    -- is `Level.blockLight`, which is 15 everywhere until light is modelled; snow in the dark,
-    -- and a full layer, which lets no light in, stay in the game
-    -- (`tests/pending/scenarios/random-tick/snow-dark.json`, `snow-full-lit.json`).
+    -- is `Level.blockLight` (`Redstone.World.Light`); snow in the dark, and a full layer, which
+    -- lets no light in, stay.
     { supported self with
       randomTick := fun p => do
         if (← get).blockLight p > 11 then

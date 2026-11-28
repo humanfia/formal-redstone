@@ -129,8 +129,8 @@ component's module docstring says what it does not model.
 | `Redstone.Component.Ground` | farmland, paths, leaves, grass, nylium, mushroom blocks, mud | stub |
 | `Redstone.Component.Fire` | fire and soul fire | stub |
 | `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners; what they release is in `Level.spawnAfterBreak` (`Redstone.Mechanics.Update`), next to the loot of every block | defined, tested |
-| `Redstone.World.Light` | the light of a cell: block light and raw brightness, for the blocks that need or shun light | stub: every cell has light 15 |
-| `Redstone.Component.RandomTicked` | ice melting, budding amethyst growing buds (the copper blocks weather through `Weathering`) | defined, tested where light does not matter |
+| `Redstone.World.Light` | the light of a cell: block light, sky light and raw brightness, with the dampening and the face occlusion of every block state, computed where it is asked for | defined, tested (daylight detector, frosted ice, melting ice and snow) |
+| `Redstone.Component.RandomTicked` | ice melting, budding amethyst growing buds (the copper blocks weather through `Weathering`) | defined, tested |
 | `Redstone.Entity.Lightning`, `Redstone.Entity.Hanging` | lightning bolts, item frames | stub |
 | `Redstone.Entity.ExperienceOrb` | experience orbs: falling, sliding, merging, expiring; what a broken ore or a removed furnace releases | defined, tested |
 | `Redstone.Proof.Smoke` | four small circuits proved by kernel evaluation: lever and lamp, a lever losing its support, a sticky piston, two hoppers | proved |
@@ -149,9 +149,8 @@ circuits of `Redstone/Theorems/Basics` (lever and lamp, torch inverter, repeater
 decay, RS latch, sticky piston, hopper pair, repeater clock) are the worked examples.
 
 What the model leaves out: random ticks reach copper, redstone ore, ice, snow layers and
-budding amethyst but not the plants, and ice and snow melt whatever the light is (block light
-is still 15 everywhere), light is modelled only as far as the daylight detector needs
-it, every chunk is
+budding amethyst but not the plants, light is computed where it is asked for and not
+stored (`Redstone.World.Light`), every chunk is
 loaded, players and mobs only exist as inputs, and the experimental redstone wire is off. Where the model meets something it does not cover it sets `Level.overflow` instead
 of going on with a wrong state.
 
