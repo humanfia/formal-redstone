@@ -1,6 +1,6 @@
 module
 
-public import Redstone.Lemmas.Repeater
+public import Redstone.Lemmas.RepeaterLock
 
 /-!
 # Lemmas about the pulses of a repeater
@@ -11,9 +11,10 @@ other half, the scheduling of that tick (`Diode.checkTickOnNeighbor_schedules`);
 concrete circuits are in `Redstone/Theorems/Pulse`.
 
 The hypotheses say what `isLocked` and `shouldTurnOn` answer in the level, and that they only
-read it, as in `Redstone/Lemmas/Repeater.lean`.
+read it, as in `Redstone/Lemmas/Repeater.lean`. The case of a locked diode, whose tick does
+nothing, is `Diode.tick_of_locked` and `Repeater.tick_of_locked` in
+`Redstone/Lemmas/RepeaterLock.lean`.
 
-* `Diode.tick_of_locked`: a locked diode does nothing in its tick.
 * `Diode.tick_of_on_of_input`: a diode that is on and still has its input does nothing.
 * `Diode.tick_of_on_of_input_gone`: a diode that is on and has lost its input switches off.
 * `Diode.tick_of_off_of_input`: a diode that is off and has its input switches on.
@@ -47,11 +48,6 @@ theorem bind_apply {α β : Type} (m : M α) (k : α → M β) (env : Env) (l : 
 /-- How `pure` runs: it leaves the level as it is. -/
 theorem pure_apply {α : Type} (a : α) (env : Env) (l : Level) : (pure a : M α) env l = (a, l) :=
   rfl
-
-/-- **A locked diode does nothing in its tick.** -/
-theorem tick_of_locked (d : Diode) (p : Pos) (env : Env) (l : Level)
-    (hlock : d.isLocked p env l = (true, l)) : d.tick p env l = ((), l) := by
-  simp [tick, bind_apply, pure_apply, hlock]
 
 /-- **A diode that is on and still has its input does nothing in its tick.** -/
 theorem tick_of_on_of_input (d : Diode) (p : Pos) (env : Env) (l : Level)
@@ -120,11 +116,6 @@ theorem tick_of_on_of_input_gone (s : Blocks.Repeater) (p : Pos) (env : Env) (l 
     (diode s).tick p env l =
       (discard <| Level.setBlock p (.repeater { s with powered := false }) 2 : M Unit) env l :=
   Diode.tick_of_on_of_input_gone (diode s) p env l hlock hon hp
-
-/-- **A locked repeater keeps its state**: its tick does nothing, whatever its input. -/
-theorem tick_of_locked (s : Blocks.Repeater) (p : Pos) (env : Env) (l : Level)
-    (hlock : isLocked s p env l = (true, l)) : (diode s).tick p env l = ((), l) :=
-  Diode.tick_of_locked (diode s) p env l hlock
 
 /-- Using a repeater four times brings it back to the delay it had: `cycleDelay` has period
 four. -/

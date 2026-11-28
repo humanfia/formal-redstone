@@ -23,6 +23,10 @@ consecutive entries that are on.
   for 1 and 2, none on the falling edge.
 * `FallingEdgeLock.lean`: a repeater locked by a second one and fed through a third. No pulse
   on the rising edge, one of 2 game ticks, 4 game ticks after the falling edge.
+* `LockLimiter.lean`: the same behind an inverting torch, which is the pulse limiter built on a
+  locked repeater. One pulse of 2 game ticks, 6 game ticks after the rising edge, however long
+  the input stays on, and none on the falling edge; an input of 2 game ticks gives no pulse,
+  and one of 4 game ticks leaves the output locked on.
 * `DualEdge.lean`: an observer watching dust. One pulse of 2 game ticks on each edge.
 * `RepeaterExtender.lean`: the input OR the input delayed by two repeaters. The output is
   longer than the input by the delay of the chain; there is a gap when the input is shorter
@@ -39,9 +43,9 @@ length of the input.
 
 ## Not yet proved
 
-* **A pulse limiter built on a locked repeater.** A lock freezes a repeater in the state it
-  has, so locking can keep a pulse out (the falling-edge detector) but cannot end one; no such
-  layout was found, and the two limiters proved are the comparator and the torch design.
+* **Other pulse limiters built on a locked repeater.** `LockLimiter.lean` is the one proved,
+  for the delay 1 of all three repeaters; it jams on an input of 4 game ticks. Variants with
+  other delays, and a variant that does not jam, were not written.
 * **Pulse limiters that cut the line with a piston** (dust-cut, moved block). The model can
   evaluate pistons; these layouts were not written.
 * **A dual-edge detector without an observer** (rising-edge and falling-edge detector joined),

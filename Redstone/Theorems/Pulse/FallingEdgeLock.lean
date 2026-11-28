@@ -35,9 +35,9 @@ With the delay 1 this works although `D` and `K` go off in the same game tick: `
 (a repeater that points into the side of another diode ticks with the highest priority), so
 `O` is released while the dust behind `D` still has power.
 
-A design that *shortens* a pulse with a locked repeater (a pulse limiter) is not proved here:
-a lock freezes the state of a repeater, so a repeater that is on when it is locked stays on.
-The pulse limiters of this directory are `ComparatorLimiter.lean` and `Monostable.lean`.
+With an inverter in front, this detector is a pulse limiter: that circuit is
+`LockLimiter.lean`. The other pulse limiters of this directory are `ComparatorLimiter.lean`
+and `Monostable.lean`.
 
 The levels are loaded raw and are at rest (`circuit_quiescent`).
 -/
