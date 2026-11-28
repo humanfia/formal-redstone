@@ -110,8 +110,6 @@ In `tests/pending/scenarios`:
   (see Decay above); the draws the game makes for the decay also move the fires that
   `createFire` lights afterwards. What a fire does once it is placed is
   `Redstone.Component.Fire`.
-* `minecart/tnt-chain-rails`: the explosion of one TNT minecart pushes the next into a third,
-  and minecarts that meet are not modelled (`Redstone.Entity.Minecart`).
 * `minecart/tnt-fall-sculk` and `minecart/tnt-fuse-sculk`: a sculk sensor hears the explosion
   and the damage of the entities. The game announces these events at the exact position of the
   explosion or of the entity and with the entity that exploded, while the model's game events
