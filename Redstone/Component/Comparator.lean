@@ -198,10 +198,11 @@ def alternateSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
 in the direction `d`: the amount by which the stored output of a powered comparator that points
 its output at the diode is below zero, and 0 for anything else. -/
 def controlInputBelow (p : Pos) (d : Direction) : M ℕ := do
-  match ← Level.getBlock p with
-  | .comparator side =>
-    if facing side = d && side.powered then return outputBelow (← get) p else return 0
-  | _ => return 0
+  let block ← Level.getBlock p
+  let l ← get
+  return match block with
+    | .comparator side => if facing side = d && side.powered then outputBelow l p else 0
+    | _ => 0
 
 /-- How far `DiodeBlock.getAlternateSignal` is below zero: the larger of two side inputs is
 negative only if both are. Then `alternateSignal` is 0. -/
