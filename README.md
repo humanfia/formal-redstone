@@ -132,7 +132,7 @@ component's module docstring says what it does not model.
 | `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners; what they release is in `Level.spawnAfterBreak` (`Redstone.Mechanics.Update`), next to the loot of every block | defined, tested |
 | `Redstone.World.Light` | the light of a cell: block light, sky light and raw brightness, with the dampening and the face occlusion of every block state, computed where it is asked for | defined, tested (daylight detector, frosted ice, melting ice and snow) |
 | `Redstone.Component.RandomTicked` | ice melting, budding amethyst growing buds (the copper blocks weather through `Weathering`) | defined, tested |
-| `Redstone.Entity.Lightning` | lightning bolts | stub |
+| `Redstone.Entity.Lightning` | lightning bolts: striking lightning rods, cleaning copper, lighting fires | defined, tested |
 | `Redstone.Entity.Hanging` | item frames: what a comparator reads from them, and when they fall off | defined, tested |
 | `Redstone.Entity.ExperienceOrb` | experience orbs: falling, sliding, merging, expiring; what a broken ore or a removed furnace releases | defined, tested |
 | `Redstone.Proof.Smoke` | four small circuits proved by kernel evaluation: lever and lamp, a lever losing its support, a sticky piston, two hoppers | proved |

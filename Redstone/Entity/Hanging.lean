@@ -24,13 +24,16 @@ the same block faces the same way.
 * Players: putting an item into a frame, turning it and taking it out (`ItemFrame.interact`,
   `hurtServer`) are what a player does, and the player is not an entity of the model. The item
   and its rotation therefore only change when the frame falls off.
-* What moves or damages a frame. A frame that is moved (`BlockAttachedEntity.move`: a piston
-  pushes a block into it) or pushed, or hurt by an explosion, falls off at once. Pistons move no
-  entities in the model (`Component.Piston`), so there the frame stays until its next check;
-  an explosion near a frame sets `Level.overflow` (`Entity.Tnt.hurtEntities`).
-* Maps. A frame that shows a map has a larger bounding box, which only matters to what looks
-  for entities; the box that decides whether the frame can stay is the same
-  (`ItemFrame.getPopBox`). The map's record of its frames (`removeFramedMap`) is not kept.
+* What damages a frame. A frame that is hurt or pushed by an explosion falls off at once; an
+  explosion near a frame sets `Level.overflow` (`Entity.Tnt.hurtEntities`). A frame that a
+  piston moves falls off as in the game (`moved`, called from `Entity.PistonPush`), except
+  that a slime block which touches a frame without moving it, or moves a fixed one, gives the
+  frame a velocity that the model does not keep: that sets `Level.overflow`.
+* Maps. A frame that shows a map has a larger bounding box (`boundingBox`), which only matters
+  to what looks for entities; the box that decides whether the frame can stay is the same
+  (`ItemFrame.getPopBox`). The model takes a `minecraft:filled_map` with data components to be
+  such a map, without looking for the component `map_id`. The map's record of its frames
+  (`removeFramedMap`) is not kept.
 * The drop of the item when `ItemDropChance` is strictly between 0 and 1: it depends on the
   frame's own random numbers, which the model does not follow. The frame then sets
   `Level.overflow`.
@@ -45,9 +48,8 @@ the same block faces the same way.
 * The world border, and the void (`Entity.checkBelowWorld`).
 * Sounds.
 
-Two of these gaps are silent, in that the model goes on without setting `Level.overflow`: a
-piston that pushes a block into a frame, after which a comparator may keep reading a frame that
-the game has dropped, and a frame in the block of a pressure plate. The pending scenarios
+One of these gaps is silent, in that the model goes on without setting `Level.overflow`: a
+frame in the block of a pressure plate. The pending scenarios
 `comparator/frame-negative-rotation-*` and `comparator/frame-summon-raw-*` hold frames the
 model cannot read (`Entities.ItemFrame.ofNbt?`).
 -/
@@ -61,14 +63,26 @@ namespace Redstone.Entity.Hanging
 thirty-second of a block into the block the frame is in. -/
 def position (d : Entities.ItemFrame) : Vec3 := ItemDrop.centerRelative d.pos d.facing (-0.46875)
 
-/-- `ItemFrame.getPopBox()`, which is `createBoundingBox(pos, direction, false)`: a slab three
-quarters of a block wide and high and a sixteenth thick, against the face the frame hangs
-on. -/
-def popBox (d : Entities.ItemFrame) : AABB :=
+/-- `ItemFrame.createBoundingBox(pos, direction, hasFramedMap)`: a slab a sixteenth of a block
+thick against the face the frame hangs on, three quarters of a block wide and high, or a whole
+block if the frame shows a map. -/
+def createBoundingBox (d : Entities.ItemFrame) (hasFramedMap : Bool) : AABB :=
   let c := position d
-  let size (ax : Axis) : Float := if d.facing.axis = ax then 0.0625 else 0.75
+  let width : Float := if hasFramedMap then 1.0 else 0.75
+  let size (ax : Axis) : Float := if d.facing.axis = ax then 0.0625 else width
   AABB.of (c.x - size .x / 2.0) (c.y - size .y / 2.0) (c.z - size .z / 2.0)
     (c.x + size .x / 2.0) (c.y + size .y / 2.0) (c.z + size .z / 2.0)
+
+/-- `ItemFrame.getPopBox()`, which is `createBoundingBox(pos, direction, false)`. -/
+def popBox (d : Entities.ItemFrame) : AABB := createBoundingBox d false
+
+/-- `ItemFrame.hasFramedMap()`, as far as the model can tell: the item is a filled map with
+data components (see the module docstring). -/
+def hasFramedMap (d : Entities.ItemFrame) : Bool :=
+  d.item == "minecraft:filled_map" && d.hasComponents
+
+/-- `Entity.getBoundingBox()` of a frame (`ItemFrame.calculateBoundingBox`). -/
+def boundingBox (d : Entities.ItemFrame) : AABB := createBoundingBox d (hasFramedMap d)
 
 /-- `HangingEntity.canCoexist(true)` for the frame with the given index: no other hanging
 entity that faces the same way has a box that meets the frame's. The box of a frame lies inside
@@ -102,13 +116,17 @@ def survives (index : ℕ) (d : Entities.ItemFrame) : M Bool := do
     canCoexist index d
   else return false
 
-/-- `BlockAttachedEntity.discard()` followed by `ItemFrame.dropItem(level, null)`, for a frame
-that is not fixed: the frame leaves the world and gives up its item, which the comparators
-that could read it are told (`setItem(ItemStack.EMPTY)`); then the frame and the item it held
+/-- `BlockAttachedEntity.discard()`, or `kill(level)` if `killed`, followed by
+`ItemFrame.dropItem(level, null)`, for a frame that is not fixed: the frame leaves the world,
+which is announced if it was killed (`GameEvent.ENTITY_DIE`), and gives up its item, which the
+comparators that could read it are told (`setItem(ItemStack.EMPTY)`); then the frame and the
+item it held
 appear as item entities in front of where it hung (`HangingEntity.spawnAtLocation`), and the
 change is announced (`GameEvent.BLOCK_CHANGE`). The game rule `entity_drops` is on. -/
-def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) : M Unit := do
+def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool := false) :
+    M Unit := do
   Level.removeEntity e.index
+  if killed then Level.gameEvent "minecraft:entity_die" d.pos
   Level.updateNeighbourForOutputSignal d.pos .air
   let n := ItemDrop.stepVec d.facing
   let reach := Phys.f 0x3e19999a
@@ -121,6 +139,12 @@ def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) : M Unit := do
       discard <| Entity.Item.spawnAtLocation pos d.item (e.index + 1) 1 d.hasComponents
     else if !(chance ≤ 0.0) then Level.setOverflow
   Level.gameEvent "minecraft:block_change" d.pos
+
+/-- `ItemFrame.move(moverType, delta)` for a movement that is not zero, which is what a piston
+does to a frame in the way of a block it moves (`BlockAttachedEntity.move`): a frame that is not
+fixed is killed and drops itself and its item. -/
+def moved (e : Entity) (glow : Bool) (d : Entities.ItemFrame) : M Unit := do
+  if !d.fixed then dropItem e glow d (killed := true)
 
 /-- `BlockAttachedEntity.tick()`: every 101st tick the frame checks that it can stay, and falls
 off if it cannot. A frame that is not where its block and its direction put it, which the game

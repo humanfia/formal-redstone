@@ -16,8 +16,9 @@ The entities that take part in redstone: dropped items, falling blocks, primed T
 and projectiles. Every other entity (players, mobs, ...) is kept as `other`: it has a position
 and can be detected, but the model does not move it.
 
-Lightning bolts, item frames and experience orbs have constructors of their own, but they are
-not modelled yet and nothing is decoded into them: such an entity is still an `other`.
+Lightning bolts, item frames and experience orbs have constructors of their own
+(`Redstone.Entity.Lightning`, `Redstone.Entity.Hanging`, `Redstone.Entity.ExperienceOrb`). One
+whose data the model cannot read is still an `other`.
 -/
 
 @[expose] public section
@@ -102,8 +103,8 @@ def projectileTypes : List String :=
     "minecraft:lingering_potion", "minecraft:experience_bottle"]
 
 /-- Reads the kind-specific data of an entity of the type named `type` from its saved NBT. A
-lightning bolt, an item frame or an experience orb whose data the model cannot read (which is
-all of them, for now) is kept as `other`. -/
+lightning bolt, an item frame or an experience orb whose data the model cannot read is kept as
+`other`. -/
 def EntityData.ofNbt? (type : String) (nbt : Nbt) : Option EntityData :=
   let other : EntityData := .other type (.ofNbt nbt)
   match type with
