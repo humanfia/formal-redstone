@@ -387,6 +387,7 @@ def dropItemStack (p : Pos) (stack : ItemStack) (actor : ℕ) : M Unit := do
       let vy ← ItemDrop.triangle 0.2 0.11485000171139836
       let vz ← ItemDrop.triangle 0.0 0.11485000171139836
       discard <| Item.spawnStack ⟨x, y, z⟩ ⟨vx, vy, vz⟩ stack.id n stack.hasComponents actor
+        (components := stack.components)
       loop fuel (stack.withCount (stack.count - n))
   loop stack.count stack
 
