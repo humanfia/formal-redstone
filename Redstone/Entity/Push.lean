@@ -50,8 +50,6 @@ and collisions happen in the order of the server.
   eighths (`Shapes.create` snaps such a box to the grid, with a tolerance): `Level.overflow`,
   unless it is the cube itself.
 * Scoreboard teams (`EntitySelector.pushableBy`) and spectators: there are none.
-* Primed TNT does not look for entities in its way yet (`Redstone.Entity.PrimedTnt` has its own
-  copy of `Entity.collide`).
 
 Scenarios that wait in `tests/pending/scenarios/entity-collisions` for one of these:
 `cart-picks-up-mob` (a passenger), `chest-cart-stops-at-mob` (a mob as an obstacle: whether a

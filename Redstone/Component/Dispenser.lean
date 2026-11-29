@@ -41,8 +41,6 @@ In `tests/pending/scenarios/dispenser`, with what they wait for:
   `shoot-experience_bottle-*`: the flight of these projectiles, which
   `Redstone.Entity.Projectile` does not have. The projectile is created by the model.
 * `shoot-egg-down`: the egg hatches, and the chicken is a mob.
-* `camp-*`: the block entity of a campfire, which the game ticks. The model lights the
-  campfire.
 * `dispenser-special-bone_meal`: bone meal. `dispenser-special-pig_spawn_egg`: mobs.
 * `crafter-*`: recipes of the crafter (`Redstone.Component.Crafter`), not of this module.
 -/
