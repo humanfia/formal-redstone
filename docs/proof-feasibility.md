@@ -155,7 +155,7 @@ Measured and left as they are:
   (Done since, without the enumeration: see "The item table" below.)
 * The other comparisons of `Attrs.fluid` with a string (`Component/Supported.lean:62`, `:67`,
   `:101`, `Component/Extra.lean:227`, `:231`, `Component/AnalogSource.lean:204`,
-  `Component/Sensor/Light.lean:66`, and the entity files) are not on the path of the probes.
+  and the entity files) are not on the path of the probes.
   They reduce; `Block.fluidState` is there to replace them.
 * `Container.redstoneSignal` used `Float32` (`Component/Container.lean`), which the kernel
   cannot evaluate, so a comparator that reads a container was not probed. Since then the
