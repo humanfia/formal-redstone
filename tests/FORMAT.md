@@ -30,7 +30,7 @@ Files: `tests/scenarios/<unit>/<name>.json` and `tests/traces/<unit>/<name>.trac
 * Random ticks are disabled (`random_tick_speed` 0), mob spawning is off (`spawn_mobs` and the
   other spawn rules false), weather is clear and does not change (`advance_weather` false), the
   day time is 6000 and does not advance (`advance_time` false), and destroyed blocks drop nothing
-  (`block_drops` false; loot tables are not modelled), unless the scenario's `settings` say
+  (`block_drops` false), unless the scenario's `settings` say
   otherwise. All other game rules have their default values; the difficulty is easy.
 * No player is in the world, and with the default of the game rule
   `fire_spread_radius_around_player` (128) fire spreads, burns blocks and goes out only near a
@@ -233,7 +233,12 @@ inventory is generated:
   up, north, south, west, east); `fluid` (the block state string of
   `state.getFluidState().createLegacyBlock()` in the canonical format, e.g.
   `minecraft:water[level=0]`; absent when the fluid state is empty);
-  `collision`, `outline`, `supportShape` (indices into `shapes`). `destroySpeed` is a hex float.
+  `collision`, `outline`, `supportShape` (indices into `shapes`); `lightDampening`
+  (`getLightDampening`); `lightOcclusion` (index into `shapes` of the shape with which the state
+  occludes light at its faces: `getOcclusionShape()` when the state has `canOcclude` and
+  `useShapeForLightOcclusion`, the empty shape otherwise, as `LightEngine.getOcclusionShape`
+  takes it). `destroySpeed` is a hex float. The collision, outline and support shapes of all
+  states are numbered before any occlusion shape.
   Queries that take a position are made at `BlockPos.ZERO` of an empty world
   (`EmptyBlockGetter`); an attribute whose query throws would be left out (none does in 26.3).
 * A shape is a list of boxes `[minX, minY, minZ, maxX, maxY, maxZ]` in hex doubles, in the order
@@ -257,9 +262,10 @@ compares it with their traces after every tick; without arguments it runs everyt
 
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill`,
   `blocks` or `entities`. From the scenario it uses `ticks`, `box`, `actions` and the
-  `settings`. The settings `randomTickSpeed` and `blockDrops` are loaded into the level, but
-  the model has neither random ticks nor drops yet, so a scenario that sets them will not
-  agree with its trace.
+  `settings`. The settings `randomTickSpeed` and `blockDrops` are loaded into the level. With
+  `blockDrops` a destroyed block leaves its loot and its experience (`Level.dropResources`).
+  With a positive `randomTickSpeed` the model gives random ticks to the blocks inside `box`,
+  with the chunks of the harness world in the server's order (`Redstone.Mechanics.RandomTick`).
 * It supports all the actions; they are the inputs of the model
   (`Redstone.Mechanics.Input`). The entity of a `summon` is read from its `type`, its `pos` and
   its `nbt`, as the model reads an entity of a trace; what the game adds to a summoned entity
