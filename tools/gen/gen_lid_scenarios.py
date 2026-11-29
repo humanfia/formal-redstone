@@ -430,15 +430,37 @@ def ender_scenarios():
     s.use(9, (0, 0, 0), "north")
     s.use(20, (2, 0, 0))
 
-    # The menu of a block of another component closes the menu of the ender chest, which the
-    # model does not see (`Redstone/Component/Container.lean`, what is left out).
-    s = pending(S("ender-dispenser-between", 30))
+    # The menu of a block of another component closes the menu the player had open.
+    s = S("ender-dispenser-between", 30)
     s.b((0, 0, 0), ender())
     s.b((2, 0, 0), ender())
     s.b((4, 0, 0), "minecraft:dispenser[facing=north,triggered=false]")
     s.use(3, (0, 0, 0), "north")
     s.use(5, (4, 0, 0), "north")
     s.use(7, (2, 0, 0), "north")
+
+    others = {
+        "dispenser": "minecraft:dispenser[facing=north,triggered=false]",
+        "dropper": "minecraft:dropper[facing=north,triggered=false]",
+        "crafter": "minecraft:crafter[crafting=false,orientation=north_up,triggered=false]",
+    }
+    for name, other in others.items():
+        for when, t in (("mid", 5), ("open", 20)):
+            # A shulker box, a trapped chest and an ender chest, each opened and then closed
+            # by the menu of the other block.
+            s = S(f"menu-{name}-{when}", 3 * 40 + 30)
+            s.fill((0, 0, 0), (8, 0, 2), STONE)
+            s.b((1, 1, 1), shulker("up"))
+            s.b((1, 1, 2), observer("north"))
+            s.b((3, 1, 1), chest("trapped_chest"))
+            s.b((3, 1, 2), LAMP)
+            s.b((5, 1, 1), ender())
+            s.b((7, 1, 1), other)
+            for i, x in enumerate((1, 3, 5)):
+                s.use(3 + 40 * i, (x, 1, 1), "north")
+                s.use(3 + 40 * i + t, (7, 1, 1), "north")
+            # The menu of the ender chest was closed: this one opens it again.
+            s.use(3 + 80 + t + 5, (5, 1, 1), "north")
 
     # An ender chest that holds the player's menu is removed.
     s = pending(S("ender-removed", 30))

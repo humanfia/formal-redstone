@@ -213,9 +213,10 @@ structure Level where
   /-- The game rule `random_tick_speed`: how many blocks of every chunk section get a random
   tick in a game tick. With zero there are no random ticks. -/
   randomTickSpeed : ℕ := 0
-  /-- The game rule `block_drops`: a block that is broken drops its loot. Drops are not
-  modelled: with the rule on, `Level.dropResources` and `Level.popResource` (the drops of a
-  broken block and of an exploded one) set `overflow`. -/
+  /-- The game rule `block_drops`: a block that is broken drops its loot and its experience
+  (`Level.dropResources` and `Level.popResource`, the drops of a broken block and of an exploded
+  one). With the rule off nothing drops, and only the random numbers the game draws on the way
+  are modelled. -/
   blockDrops : Bool := false
   /-- The corners of a box that contains every block that can get a random tick. The game goes
   through the sections of the loaded chunks; the model has no chunks, so a level in which
@@ -225,6 +226,11 @@ structure Level where
   game gives every such generator a seed that depends on how many were made before; entities
   with a generator of their own are seeded this way (`Level.createRandomSource`). -/
   randomSourceCount : ℕ := 0
+  /-- The game rule `fire_spread_radius_around_player`: fire spreads, burns blocks and goes out
+  only within this distance of a player, and everywhere if the value is -1
+  (`ServerLevel.canSpreadFireAround`). There is no player in the model, so fire is active only
+  with -1; with the default of the game it burns for ever and does nothing else. -/
+  fireSpreadRadiusAroundPlayer : ℤ := 128
   /-- The block state for which the game bound the ticker of a block entity, where that is not
   the state at its position any more (`LevelChunk.updateBlockEntityTicker` binds the ticker
   when the block entity is added, and a ticker keeps running after the block changed to
@@ -264,13 +270,10 @@ def blockAt (l : Level) (p : Pos) : Block := l.world.blockAt p
 /-- The attributes that decide what the block at `p` can support (`BlockState.isFaceSturdy`,
 which reads `getBlockSupportShape(level, pos)`). They are the attributes of the block state,
 except for a `moving_piston`, whose shape comes from its block entity
-(`PistonMovingBlockEntity.getCollisionShape`):
-
-* for the base of a piston that is retracting (`isSourcePiston`, not `extending`) the shape
-  contains that of the extended base, so whatever the extended base supports is supported, the
-  face at its back in particular; the head that is still moving in is not taken into account;
-* a moved block that has arrived (`progress` is 1) has its own shape;
-* any other `moving_piston` is treated as supporting nothing.
+(`PistonMovingBlockEntity.getCollisionShape`): the faces it supports are those of the moved
+block where it is on its way, together with the extended base for a piston that is retracting
+(`BlockEntities.Piston.supportMasks`). A `moving_piston` without its block entity has no shape
+and supports nothing, as its block state says.
 
 A shulker box has the collision shape of its block entity. While that is larger than a block
 (`ShulkerBox.isFullBlock` is false: the lid is up) the box is no conductor
@@ -290,13 +293,9 @@ def supportAttrs (l : Level) (p : Pos) : Attrs :=
         let face := 2 ^ s.facing.opposite.bit
         { a with sturdyFull := face, sturdyCenter := face, sturdyRigid := face }
   | .movingPiston _, some (.piston e) =>
-    if e.isSourcePiston then
-      match e.movedState with
-      | .pistonBase id s =>
-        if e.extending then b.attrs else (Block.pistonBase id { s with extended := true }).attrs
-      | _ => b.attrs
-    else if e.progress ≥ 1 then e.movedState.attrs
-    else b.attrs
+    match e.supportMasks with
+    | (full, center, rigid) =>
+      { b.attrs with sturdyFull := full, sturdyCenter := center, sturdyRigid := rigid }
   | _, _ => b.attrs
 
 /-- Replaces the block at `p` and nothing else: no reactions, no updates. -/

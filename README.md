@@ -99,7 +99,7 @@ component's module docstring says what it does not model.
 | `Redstone.Block.Generated.*` | all 1286 blocks of 26.3 with their properties, attributes, shapes, items and tags, generated from the server | defined |
 | `Redstone.Block.FaceShape` | the faces of block shapes, in exact arithmetic (`getFaceShape`, `isFaceFull`) | defined |
 | `Redstone.Block.Fluid`, `Redstone.Block.Generated.Fluid` | fluid states, and the fluid state of every block state, without strings | defined |
-| `Redstone.Block.Weathering` | the stages of copper | defined, not used yet |
+| `Redstone.Block.Weathering` | the stages of copper | defined |
 | `Redstone.Block.Entity.*` | the data of each block entity type | defined for the components below |
 | `Redstone.World.Level` | blocks, block entities, scheduled block and fluid ticks, block events, entities, clock, weather, the game rules for random ticks and drops | defined |
 | `Redstone.Mechanics.Behaviour` | the reactions of a block (`BlockBehaviour`) and the monad they run in | defined |
@@ -107,30 +107,34 @@ component's module docstring says what it does not model.
 | `Redstone.Mechanics.Power` | strong and weak power, conductors | defined |
 | `Redstone.Mechanics.Tick` | the phases of a game tick | defined |
 | `Redstone.Mechanics.Input` | the actions of a scenario (use, set, destroy, summon, kill) and schedules of them | defined |
-| `Redstone.Mechanics.Fluid` | what a fluid tick does: the flow of water and lava | stub |
-| `Redstone.Mechanics.RandomTick` | the random ticks of the chunks | stub |
+| `Redstone.Mechanics.Fluid` | what a fluid tick does: the flow of water and lava | defined, tested |
+| `Redstone.Mechanics.RandomTick` | the random ticks of the chunks, in the game's order over the chunks of the test world | defined, tested; the random tick of lava sets `overflow` |
+| `Redstone.Component.Weathering` | copper of every kind weathering on random ticks | defined, tested |
 | `Redstone.Mechanics.Dispatch` | which component gives each block its behaviour (generated) | defined |
 | `Redstone.Mechanics.PistonMotion` | which blocks a piston moves, and in which order | defined, tested |
 | `Redstone.Component.Dust`, `Torch`, `Repeater`, `Diode`, `Comparator`, `Observer` | wire, torches and the block of redstone, repeater, comparator, observer | defined, tested |
 | `Redstone.Component.Lever`, `Button`, `PressurePlate`, `Tripwire`, `Sensor`, `Sculk` | inputs: lever, buttons, plates, tripwire, target, lightning rod, daylight detector, sculk sensors and shriekers | defined, tested |
 | `Redstone.Component.Piston`, `Door`, `Lamp`, `NoteBlock`, `Bell`, `Dripleaf`, `Rail`, `Tnt`, `CommandBlock` | outputs: pistons, doors, trapdoors and gates, lamp and copper bulb, note block, bell, dripleaf, rails, TNT, command, test and structure blocks | defined, tested |
-| `Redstone.Component.Hopper`, `Container`, `CookingTable`, `Dispenser`, `Crafter`, `AnalogSource` | hoppers and containers, furnaces and the brewing stand, dispenser, dropper, crafter, and the other blocks a comparator reads | defined, tested |
+| `Redstone.Component.Hopper`, `Container`, `ShulkerBox`, `CookingTable`, `Dispenser`, `Crafter`, `AnalogSource` | hoppers and containers, the lid of a shulker box, ender chests and their viewers, furnaces and the brewing stand, dispenser, dropper, crafter, and the other blocks a comparator reads | defined, tested; a lid that meets an entity is not |
 | `Redstone.Component.FallingBlock`, `Extra` | falling blocks; skulls, sponge, frosted ice, potent sulfur, slime | defined, tested |
 | `Redstone.Component.Supported`, `Connecting` | blocks that react to shape updates: carpets, snow layers, torches, plants and beds, which break without support; fences, bars and panes, walls and stairs, which join their neighbours | defined, tested |
 | `Redstone.Entity.*` | items, falling blocks, primed TNT and explosions, minecarts, entities at rest | defined, tested |
 | `Redstone.Entity.Geometry`, `Redstone.Entity.Touch` | the boxes of entities, and how an entity tells the blocks it steps on and passes through (`Entity.applyEffectsFromBlocks`), shared by all entity units | defined, tested |
-| `Redstone.Entity.Projectile` | arrows and other projectiles | an arrow stuck in a block is defined and tested; flight is not |
-| `Redstone.Component.Fluid` | water, lava, bubble columns, coral, and the blocks that only hold water | stub |
+| `Redstone.Entity.Projectile`, `Redstone.Entity.Clip` | arrows, snowballs and eggs: flight, the hit of a block, an arrow in the ground; the ray that finds the block | defined, tested; hits on entities and the other projectiles are not |
+| `Redstone.Entity.Push` | entities that meet entities: minecarts stop at each other and push each other, the boxes of boats and closed shulkers are obstacles, the order in which the game finds the entities of a region | defined, tested; passengers, mobs and boats that push or are pushed are not |
+| `Redstone.Component.Fluid` | water, lava, bubble columns, coral, and the blocks that only hold water | defined, tested; lava sets nothing on fire yet |
 | `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | stub |
-| `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel | stub |
+| `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support | defined, tested; growth and dripping (random ticks) are not |
 | `Redstone.Component.SpecialBlock` | campfire, powder snow, cobweb, nether portal, carved pumpkin, dried ghast, eggs | stub |
 | `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen and sculk veins | stub |
 | `Redstone.Component.Ground` | farmland, paths, leaves, grass, nylium, mushroom blocks, mud | stub |
 | `Redstone.Component.Fire` | fire and soul fire | stub |
-| `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners | stub |
-| `Redstone.World.Light` | the light of a cell: block light and raw brightness, for the blocks that need or shun light | stub: every cell has light 15 |
-| `Redstone.Component.RandomTicked` | copper blocks, ice, budding amethyst | stub |
-| `Redstone.Entity.Lightning`, `Redstone.Entity.Hanging`, `Redstone.Entity.ExperienceOrb` | lightning bolts, item frames, experience orbs | stub |
+| `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners; what they release is in `Level.spawnAfterBreak` (`Redstone.Mechanics.Update`), next to the loot of every block | defined, tested |
+| `Redstone.World.Light` | the light of a cell: block light, sky light and raw brightness, with the dampening and the face occlusion of every block state, computed where it is asked for | defined, tested (daylight detector, frosted ice, melting ice and snow) |
+| `Redstone.Component.RandomTicked` | ice melting, budding amethyst growing buds (the copper blocks weather through `Weathering`) | defined, tested |
+| `Redstone.Entity.Lightning` | lightning bolts: striking lightning rods, cleaning copper, lighting fires | defined, tested |
+| `Redstone.Entity.Hanging` | item frames: what a comparator reads from them, and when they fall off | defined, tested |
+| `Redstone.Entity.ExperienceOrb` | experience orbs: falling, sliding, merging, expiring; what a broken ore or a removed furnace releases | defined, tested |
 | `Redstone.Proof.Smoke` | four small circuits proved by kernel evaluation: lever and lamp, a lever losing its support, a sticky piston, two hoppers | proved |
 | `Redstone.Contraption.PistonDoor`, `Redstone.Theorems.PistonDoor3x3` | piston doors | placeholder |
 
@@ -146,9 +150,9 @@ To prove a circuit, follow [Redstone/Proof/README.md](Redstone/Proof/README.md);
 circuits of `Redstone/Theorems/Basics` (lever and lamp, torch inverter, repeater delay, dust
 decay, RS latch, sticky piston, hopper pair, repeater clock) are the worked examples.
 
-What the model leaves out: fluids do not flow and blocks get no random ticks (the phases of the
-game tick are there, and empty), light is modelled only as far as the daylight detector needs
-it, destroyed blocks drop nothing (the random numbers of the drops are drawn), every chunk is
+What the model leaves out: random ticks reach copper, redstone ore, ice, snow layers and
+budding amethyst but not the plants, light is computed where it is asked for and not
+stored (`Redstone.World.Light`), every chunk is
 loaded, players and mobs only exist as inputs, and the experimental redstone wire is off. Where the model meets something it does not cover it sets `Level.overflow` instead
 of going on with a wrong state.
 
