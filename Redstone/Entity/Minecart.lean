@@ -726,13 +726,60 @@ def lavaHurt (index actor : ℕ) : M Unit := do
       { e with data := .minecart kind { d with random := some r.nextFloat24.2 } }
     | _ => e
 
-/-- `insideEffectCollector.applyAndClear(entity)` for the minecart with the given index: what
-the fluids it met do to it. Lava hurts it once for every block of lava it met (`lavaHurt`, with
-its `actor`). Lava also sets it on fire and water puts it out; the fire of a minecart does
-nothing, because its tick does not run `Entity.baseTick`, and is not kept. -/
+/-- `Entity.getRemainingFireTicks()` of the minecart with the given index, or 0 when it is no
+longer there. -/
+def remainingFireTicks (index : ℕ) : M ℤ := do
+  match (← get).entity? index with
+  | some ⟨_, _, .minecart _ d⟩ => return d.remainingFireTicks
+  | _ => return 0
+
+/-- `Entity.lavaIgnite()` for the minecart with the given index, which is not immune to fire:
+it burns for 15 seconds (`igniteForTicks(300)`), unless it already burns for longer. -/
+def lavaIgnite (index : ℕ) : M Unit :=
+  Level.modifyEntity index fun e =>
+    match e.data with
+    | .minecart kind d =>
+      if d.remainingFireTicks < 300 then
+        { e with data := .minecart kind { d with remainingFireTicks := 300 } }
+      else e
+    | _ => e
+
+/-- `insideEffectCollector.applyAndClear(entity)` for the minecart with the given index, with
+what `Entity.applyEffectsFromBlocks` does around it: what the fluids the minecart met do to it.
+Lava sets it on fire (`lavaIgnite`) and hurts it once for every block of lava it met
+(`lavaHurt`, with its `actor`); water puts it out (`clearFire`). The fire of a minecart does it
+no harm and does not go out by itself, because its tick does not run `Entity.baseTick`; but a
+minecart that burned and was put out makes a sound (`playEntityOnFireExtinguishedSound`),
+whose pitch takes two numbers from the minecart's own generator, the one a TNT minecart later
+draws the power of its explosion from. A minecart that does not burn and was not set on fire
+here gets `remainingFireTicks` of 0 (`getFireImmuneTicks`). -/
 def fluidEffects (index actor : ℕ) (effects : List Touch.FluidEffect) : M Unit := do
+  let previous ← remainingFireTicks index
   for effect in effects do
-    if effect == .lavaHurt then lavaHurt index actor
+    match effect with
+    | .lavaIgnite => lavaIgnite index
+    | .lavaHurt => lavaHurt index actor
+    | .extinguish =>
+      Level.modifyEntity index fun e =>
+        match e.data with
+        | .minecart kind d =>
+          let d := { d with remainingFireTicks := min 0 d.remainingFireTicks }
+          { e with data := .minecart kind d }
+        | _ => e
+  Level.modifyEntity index fun e =>
+    match e.data with
+    | .minecart kind d =>
+      let onFire := d.remainingFireTicks > 0
+      let d :=
+        if previous > 0 && !onFire then
+          let r := d.random.getD (Entity.randomAfterUuid e.id)
+          { d with random := some r.nextFloat24.2.nextFloat24.2 }
+        else d
+      let d :=
+        if !onFire && !(d.remainingFireTicks > previous) then { d with remainingFireTicks := 0 }
+        else d
+      { e with data := .minecart kind d }
+    | _ => e
 
 /-- `AbstractMinecart.applyEffectsFromBlocks()` with the old behaviour, which is
 `Entity.applyEffectsFromBlocks(position, position)`: the block under a minecart on the ground
@@ -1244,7 +1291,7 @@ def updateFluidInteraction : CartM Unit := do
       { d with random := some (Entity.Fluid.splashRandom r 0x3f7ae148) }
     withLevel (Level.gameEvent "minecraft:splash" (blockPosOf c.pos))
   if found.inLava && !c.d.firstTick then
-    withLevel (lavaHurt c.index c.actor)
+    withLevel (do lavaIgnite c.index; lavaHurt c.index c.actor)
     modifyData fun d => { d with fallDistance := d.fallDistance * 0.5 }
 
 /-- The container guard of `checkSurroundings`: the minecart is on a detector rail behind which
