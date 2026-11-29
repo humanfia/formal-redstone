@@ -49,11 +49,11 @@ whether it hatches.
   (`clipIncludingBorder`), portals, and `noPhysics` (a trident coming back).
 * A block of amethyst, a cluster or a bud chimes when it is hit, at a pitch drawn from the
   generator of the level (`AmethystBlock.onProjectileHit`), and a burning projectile lights a
-  candle (`AbstractCandleBlock.onProjectileHit`): both are done here (`onHitBlock`), since
-  these blocks have no behaviour of their own for it.
-* A burning projectile that hits an unlit campfire lights it, and a projectile that may break
-  blocks destroys a chorus flower (`CampfireBlock.onProjectileHit`,
-  `ChorusFlowerBlock.onProjectileHit`): the model sets `Level.overflow`.
+  candle or a campfire (`AbstractCandleBlock.onProjectileHit`,
+  `CampfireBlock.onProjectileHit`): these are done here (`onHitBlock`), since only the
+  projectile knows whether it burns.
+* A projectile that may break blocks destroys a chorus flower
+  (`ChorusFlowerBlock.onProjectileHit`): the model sets `Level.overflow`.
 * Blocks that light or put out an entity that passes through them do not do so to a projectile:
   when its way meets fire, soul fire or a cauldron of lava, or, while it burns, powder snow or a
   cauldron of water or powder snow, the model sets `Level.overflow` (`meetsFire`).
@@ -236,9 +236,10 @@ def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
     -- `AbstractCandleBlock.onProjectileHit`, `CandleBlock.canBeLit`, `setLit`
     if burning && !s.lit && !s.waterlogged then
       discard <| Level.setBlock hit.blockPos (.candle id { s with lit := true }) 11
-  | .campfire _ s =>
+  | .campfire id s =>
     -- `CampfireBlock.onProjectileHit`: a burning projectile lights the fire
-    if burning && !s.lit && !s.waterlogged then Level.setOverflow
+    if burning && !s.lit && !s.waterlogged then
+      discard <| Level.setBlock hit.blockPos (.campfire id { s with lit := true }) 11
   | .chorusFlower _ =>
     -- `ChorusFlowerBlock.onProjectileHit`: the flower breaks, if the projectile may break blocks
     Level.setOverflow
