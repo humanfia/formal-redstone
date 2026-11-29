@@ -7,7 +7,9 @@ public import Redstone.Mechanics.Tick
 
 Java classes: `BellBlock`, `BellBlockEntity`.
 
-A bell rings when the signal it receives appears and when a player uses one of its sides.
+A bell rings when the signal it receives appears, when a player uses one of its sides, when a
+projectile hits one of them and when the burst of a wind charge reaches it (`onExplosionHit`,
+which the model of explosions calls only for an explosion that triggers blocks).
 Ringing queues a block event and announces `block_change`. A bell hangs from the ceiling, stands
 on the floor or is attached to one or two walls, and breaks when it loses its support.
 
@@ -16,8 +18,6 @@ Not modelled:
 * What ringing does besides the block event: the swing of the bell, the memory `HEARD_BELL_TIME`
   of the mobs around and the glow of raiders (`BellBlockEntity`). None of it is saved, and none
   of it reaches blocks; see `Redstone.BlockEntities.Bell`.
-* `onExplosionHit`: only explosions that trigger blocks (wind charges) ring a bell, and the
-  model's hook does not say which explosion it is.
 * The height of a player's click: the game refuses a click above 0.8124 of the block's height.
   A click is taken to be at the centre of the face, as the test harness makes it.
 -/
@@ -128,6 +128,7 @@ def behaviour (self : Block) : Behaviour :=
           if signal then discard <| attemptToRing p none
           discard <| Level.setBlock p (.bell { s with powered := signal })
       useWithoutItem := fun p face => use s p face
+      onExplosionHit := fun p => discard <| attemptToRing p none
       -- `onHit(level, state, hitResult, owner, true)`: a projectile rings the bell where a
       -- player's click would, on a proper side and not above `0.8124F` of the block's height.
       onProjectileHit := fun p face hit _ => do

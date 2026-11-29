@@ -83,8 +83,8 @@ the sign is among the ticking block entities.
   projectile knows whether it burns, so `Redstone.Entity.Projectile.onHitBlock` lights the
   candle and draws the pitch of the chime itself, before it calls the hook of the block.
 * `AbstractCandleBlock.onExplosionHit`: only an explosion that triggers blocks (a wind charge)
-  puts a candle out, and the hook of `Behaviour` does not carry the explosion; `explosionHit`
-  is the candle's part of the method, to be called by the model of explosions.
+  puts a candle out, and the hook of `Behaviour` is called for no other
+  (`Redstone.Entity.Tnt.onExplosionHit`); `explosionHit` is the candle's part of the method.
 * Bone meal (`BonemealableBlock` of cocoa, shelf mushroom, hanging moss and moss carpet), the
   sound of `ShelfMushroomBlock.bounceOn`, placement (`getStateForPlacement`, `setPlacedBy`,
   `MossyCarpetBlock.placeAt`, a candle added to a candle), and `animateTick`.
@@ -315,6 +315,7 @@ def candle (id : Blocks.Candle.Id) (s : Blocks.Candle) : Behaviour :=
     updateShape := fun p _ _ _ => do
       scheduleWater s.waterlogged p
       return self
+    onExplosionHit := fun p => explosionHit id s p true
     useItemOn := fun p _ item => candleUseItemOn id s p item }
 
 /-! ### Flower pots -/
