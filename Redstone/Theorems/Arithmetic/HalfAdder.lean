@@ -133,14 +133,21 @@ assert_standard_axioms adds
 def lamps : List Pos := [sumLamp, carryLamp]
 
 /-- **The delay is four game ticks.** After game tick 3 both lamps are still dark, whatever
-the levers; after game tick 4 they show the sum. -/
+the levers; after game tick 4 they show the sum.
+The model reaches no bound in any of the game ticks named. -/
 theorem delay :
     reading (rules.runSchedule (schedule10.take 3) circuit) lamps = 0 ∧
+      (rules.runSchedule (schedule10.take 3) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule10.take 4) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule10.take 4) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule01.take 3) circuit) lamps = 0 ∧
+      (rules.runSchedule (schedule01.take 3) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule01.take 4) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule01.take 4) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule11.take 3) circuit) lamps = 0 ∧
-      reading (rules.runSchedule (schedule11.take 4) circuit) lamps = 2 := by
+      (rules.runSchedule (schedule11.take 3) circuit).overflow = false ∧
+      reading (rules.runSchedule (schedule11.take 4) circuit) lamps = 2 ∧
+      (rules.runSchedule (schedule11.take 4) circuit).overflow = false := by
   rw [run10_run_3, run10_run_4, run01_run_3, run01_run_4, run11_run_3, run11_run_4]
   circuit_decide
 
@@ -156,13 +163,17 @@ checkpoints step := walkSchedule from circuit
 
 /-- **One lever at a time.** The inputs go from 0 + 0 to 1 + 0, to 1 + 1, to 0 + 1 and back.
 Ten game ticks after each change the circuit is at rest and the lamps show the sum: 1, 2, 1
-and 0. At the end the blocks are those the circuit started with, and it stays so for ever. -/
+and 0. At the end the blocks are those the circuit started with, and it stays so for ever.
+The model reaches no bound in any of the game ticks named. -/
 theorem walk (n : ℕ) :
     reading (rules.runSchedule (walkSchedule.take 10) circuit) lamps = 1 ∧
+      (rules.runSchedule (walkSchedule.take 10) circuit).overflow = false ∧
       (rules.runSchedule (walkSchedule.take 10) circuit).Quiescent ∧
       reading (rules.runSchedule (walkSchedule.take 20) circuit) lamps = 2 ∧
+      (rules.runSchedule (walkSchedule.take 20) circuit).overflow = false ∧
       (rules.runSchedule (walkSchedule.take 20) circuit).Quiescent ∧
       reading (rules.runSchedule (walkSchedule.take 30) circuit) lamps = 1 ∧
+      (rules.runSchedule (walkSchedule.take 30) circuit).overflow = false ∧
       (rules.runSchedule (walkSchedule.take 30) circuit).Quiescent ∧
       (rules.runSchedule walkSchedule circuit).world = circuit.world ∧
       reading (rules.steps n (rules.runSchedule walkSchedule circuit)) lamps = 0 ∧

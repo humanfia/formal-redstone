@@ -148,17 +148,24 @@ assert_standard_axioms decodes
 /-- **The new lamp lights at once, the old one goes dark four game ticks late.** The lever `a`
 is used before game tick 1. The torch of lamp 0 is lit after game tick 1 and out after game
 tick 2. Lamp 1 is dark after game tick 3 and lit after game tick 4. Lamp 0 is still lit after
-game tick 5 and dark after game tick 6, four game ticks after its torch went out. -/
+game tick 5 and dark after game tick 6, four game ticks after its torch went out. The model
+reaches no bound in any of these game ticks. -/
 theorem lamp_lags :
     (rules.runSchedule (schedule10.take 1) circuit).blockAt torch0 =
         .redstoneWallTorch ⟨.south, true⟩ ∧
+      (rules.runSchedule (schedule10.take 1) circuit).overflow = false ∧
       (rules.runSchedule (schedule10.take 2) circuit).blockAt torch0 =
         .redstoneWallTorch ⟨.south, false⟩ ∧
       lit (rules.runSchedule (schedule10.take 2) circuit) = [true, false, false, false] ∧
+      (rules.runSchedule (schedule10.take 2) circuit).overflow = false ∧
       lit (rules.runSchedule (schedule10.take 3) circuit) = [true, false, false, false] ∧
+      (rules.runSchedule (schedule10.take 3) circuit).overflow = false ∧
       lit (rules.runSchedule (schedule10.take 4) circuit) = [true, true, false, false] ∧
+      (rules.runSchedule (schedule10.take 4) circuit).overflow = false ∧
       lit (rules.runSchedule (schedule10.take 5) circuit) = [true, true, false, false] ∧
-      lit (rules.runSchedule (schedule10.take 6) circuit) = [false, true, false, false] := by
+      (rules.runSchedule (schedule10.take 5) circuit).overflow = false ∧
+      lit (rules.runSchedule (schedule10.take 6) circuit) = [false, true, false, false] ∧
+      (rules.runSchedule (schedule10.take 6) circuit).overflow = false := by
   rw [run10_run_1, run10_run_2, run10_run_3, run10_run_4, run10_run_5, run10_run_6]
   circuit_decide
 

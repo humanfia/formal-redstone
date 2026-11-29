@@ -36,18 +36,29 @@ assert_standard_axioms at_once_3_0_1
 lamps show 0 after game tick 3; 1 from game tick 4 (sum lamp 0, lit by the carry in); 3 from
 game tick 10 (sum lamp 1, lit by `a1`); 2 from game tick 12 (sum lamp 0 has gone dark: bit 0
 is `1 + 1`); 6 from game tick 16 (the carry of bit 0 has gone through bit 1 and lights the
-carry lamp); and 4, the sum, from game tick 18, when sum lamp 1 has gone dark. -/
+carry lamp); and 4, the sum, from game tick 18, when sum lamp 1 has gone dark.
+The model reaches no bound in any of the game ticks named. -/
 theorem carry_ripples :
     reading (rules.runSchedule (schedule_once_3_0_1.take 3) circuit) lamps = 0 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 3) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 4) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 4) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 9) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 9) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 10) circuit) lamps = 3 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 10) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 11) circuit) lamps = 3 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 11) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 12) circuit) lamps = 2 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 12) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 15) circuit) lamps = 2 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 15) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 16) circuit) lamps = 6 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 16) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_once_3_0_1.take 17) circuit) lamps = 6 ∧
-      reading (rules.runSchedule (schedule_once_3_0_1.take 18) circuit) lamps = 4 := by
+      (rules.runSchedule (schedule_once_3_0_1.take 17) circuit).overflow = false ∧
+      reading (rules.runSchedule (schedule_once_3_0_1.take 18) circuit) lamps = 4 ∧
+      (rules.runSchedule (schedule_once_3_0_1.take 18) circuit).overflow = false := by
   rw [once_3_0_1_run_3, once_3_0_1_run_4, once_3_0_1_run_9, once_3_0_1_run_10,
     once_3_0_1_run_11, once_3_0_1_run_12, once_3_0_1_run_15, once_3_0_1_run_16,
     once_3_0_1_run_17, once_3_0_1_run_18]

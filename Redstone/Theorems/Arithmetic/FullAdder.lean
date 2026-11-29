@@ -206,14 +206,21 @@ assert_standard_axioms adds
 
 /-- **The slowest input: `1 + 0` with carry in.** The lamps show 0 after game tick 3, 1 from
 game tick 4 (the sum lamp, lit by the carry in alone), 3 from game tick 10 (the carry lamp
-lights), and 2, the sum, from game tick 12, when the sum lamp has gone dark. -/
+lights), and 2, the sum, from game tick 12, when the sum lamp has gone dark.
+The model reaches no bound in any of the game ticks named. -/
 theorem carry_ripples :
     reading (rules.runSchedule (schedule_101.take 3) circuit) lamps = 0 ∧
+      (rules.runSchedule (schedule_101.take 3) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_101.take 4) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule_101.take 4) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_101.take 9) circuit) lamps = 1 ∧
+      (rules.runSchedule (schedule_101.take 9) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_101.take 10) circuit) lamps = 3 ∧
+      (rules.runSchedule (schedule_101.take 10) circuit).overflow = false ∧
       reading (rules.runSchedule (schedule_101.take 11) circuit) lamps = 3 ∧
-      reading (rules.runSchedule (schedule_101.take 12) circuit) lamps = 2 := by
+      (rules.runSchedule (schedule_101.take 11) circuit).overflow = false ∧
+      reading (rules.runSchedule (schedule_101.take 12) circuit) lamps = 2 ∧
+      (rules.runSchedule (schedule_101.take 12) circuit).overflow = false := by
   rw [run_101_run_3, run_101_run_4, run_101_run_9, run_101_run_10, run_101_run_11,
     run_101_run_12]
   circuit_decide
