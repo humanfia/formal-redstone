@@ -77,9 +77,6 @@ the sign is among the ticking block entities.
     copper lantern that can still weather (`WeatheringLanternBlock`).
 * A sign whose text runs commands when it is clicked (`executeClickCommandsIfPresent`), and a
   waxed sign, which only makes a sound: every sign is taken to be plain.
-* The drops of a banner: `Level.getDrops` cannot evaluate a loot table that reads the block
-  entity, so a banner that breaks sets `Level.overflow`
-  (`tests/pending/scenarios/attached/banner-*`).
 * `CandleBlock.placeLiquid`, by which a bucket of water puts a candle out, is never called:
   flowing water does not enter a candle, and buckets are items.
 * `AbstractCandleBlock.onProjectileHit` and `AmethystBlock.onProjectileHit` are not here: the

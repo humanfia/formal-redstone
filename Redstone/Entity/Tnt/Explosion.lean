@@ -80,17 +80,10 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
   fields for it, but nothing makes such an explosion yet.
 * The collision context of a falling block in powder snow (`Level.overflow` when the line of
   sight to one crosses powder snow).
-* Drops: an exploded block drops nothing, as in a world where the game rule `block_drops` is
-  off, which is how the tests run. The game still evaluates the loot table of every exploded
-  block and draws the position of every stack from the level's generator, so the number of
-  stacks is modelled (`Level.getExplosionDrops`, `addOrAppendStack`, `Level.popResource`). With
-  the game rule on, `Level.popResource` sets `Level.overflow`. A block whose drops depend on
-  chance, on its block entity or on its neighbours (leaves, glowstone, some ores, banners,
-  shulker boxes, heads, ...) sets `Level.overflow` when it explodes. Experience and silverfish
-  (`spawnAfterBreak`) are not modelled.
-* Decay: an explosion of a block or of a mob (`ExplosionInteraction.block`, `mob`) lets only
-  some of the drops survive, by the generator of each loot table. `Level.getExplosionDrops` does
-  not evaluate that, so a block that would drop something sets `Level.overflow` there.
+* Drops: what an exploded block drops is `Level.getExplosionDrops`, also when the explosion
+  lets drops decay (that of a block or of a mob, `ExplosionInteraction.block`, `mob`: only some
+  of the drops survive, by the generator of each loot table). The silverfish of an infested
+  block (`Level.spawnAfterBreak`) is a mob and sets `Level.overflow`.
 * The overrides of `onExplosionHit` of the beehive and the creaking heart, which act on mobs.
 * Game events (`explode`, `entity_damage`, `entity_die`) are announced at the block the
   explosion or the entity is in, without the entity that caused them: what a sculk sensor keeps
@@ -104,12 +97,6 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
 
 In `tests/pending/scenarios`:
 
-* `analog/anchor-explode-soul`, `anchor-explode-stone-floor` and the `analog/adv-fuzz-*`
-  scenarios in which a respawn anchor explodes: the explosion of a respawn anchor lets the
-  drops decay, and the floor it destroys drops something, so the model sets `Level.overflow`
-  (see Decay above); the draws the game makes for the decay also move the fires that
-  `createFire` lights afterwards. What a fire does once it is placed is
-  `Redstone.Component.Fire`.
 * `minecart/tnt-fall-sculk` and `minecart/tnt-fuse-sculk`: a sculk sensor hears the explosion
   and the damage of the entities. The game announces these events at the exact position of the
   explosion or of the entity and with the entity that exploded, while the model's game events
@@ -503,24 +490,26 @@ def shuffle (ps : Array Pos) (r : JavaRandom) : Array Pos × JavaRandom :=
       (ps.swapIfInBounds (i - 1) swapTo, r))
     (ps, r)
 
-/-- `ServerExplosion.addOrAppendStack`: adds a stack of `count` of `item`, dropped by the block at
-`p`, to the ones collected so far (`ServerExplosion.StackCollector`: where the stack will be
-dropped, the item, the count). It is merged into the collected ones of the same item, which
-take up to 16 and keep their position (`StackCollector.tryMerge`, `ItemEntity.merge`), and what
-is left becomes a new stack at `p`. An empty stack is kept only if it is the first. -/
-def addOrAppendStack (collected : Array (Pos × String × ℕ)) (p : Pos) (item : String)
-    (count : ℕ) : Array (Pos × String × ℕ) :=
-  if count == 0 then (if collected.isEmpty then collected.push (p, item, 0) else collected)
+/-- `ServerExplosion.addOrAppendStack`: adds a stack, dropped by the block at `p`, to the ones
+collected so far (`ServerExplosion.StackCollector`: where the stack will be dropped, and the
+stack). It is merged into the collected ones of the same item with the same data components,
+which take up to 16 and keep their position (`StackCollector.tryMerge`,
+`ItemEntity.areMergable`, `ItemEntity.merge`), and what is left becomes a new stack at `p`. An
+empty stack is kept only if it is the first. -/
+def addOrAppendStack (collected : Array (Pos × ItemStack)) (p : Pos) (stack : ItemStack) :
+    Array (Pos × ItemStack) :=
+  if stack.count == 0 then (if collected.isEmpty then collected.push (p, stack) else collected)
   else
-    let size : ℤ := itemMaxStackSize item
+    let size : ℤ := itemMaxStackSize stack.id
     let (collected, rest) := collected.foldl
-      (fun ((acc, n) : Array (Pos × String × ℕ) × ℤ) (q, it, c) =>
-        if n > 0 && c > 0 && it == item && n + c ≤ size then
-          let delta := min (min size 16 - c) n
-          (acc.push (q, it, (c + delta).toNat), n - delta)
-        else (acc.push (q, it, c), n))
-      (#[], (count : ℤ))
-    if rest > 0 then collected.push (p, item, rest.toNat) else collected
+      (fun ((acc, n) : Array (Pos × ItemStack) × ℤ) (q, s) =>
+        if n > 0 && s.count > 0 && s.id == stack.id && s.components == stack.components &&
+            n + s.count ≤ size then
+          let delta := min (min size 16 - s.count) n
+          (acc.push (q, { s with count := (s.count + delta).toNat }), n - delta)
+        else (acc.push (q, s), n))
+      (#[], (stack.count : ℤ))
+    if rest > 0 then collected.push (p, { stack with count := rest.toNat }) else collected
 
 /-- `Explosion.BlockInteraction`: what an explosion does to the blocks it reaches. -/
 inductive BlockInteraction
@@ -549,17 +538,27 @@ def ExplosionInteraction.blockInteraction : ExplosionInteraction → BlockIntera
   | .tnt => .destroy
   | .trigger => .triggerBlock
 
+/-- `LootContextParams.EXPLOSION_RADIUS` of an explosion with the given radius, as the loot
+tables use it (`ExplosionCondition`, `ApplyExplosionDecay`: `random.nextFloat() <= 1.0F /
+radius`), in the form of `LootContext.decay`: the number of values `v` of a draw
+`nextFloat() = v / 2 ^ 24` that pass. The product with `2 ^ 24` is exact. -/
+def decayThreshold (radius : Float32) : ℕ :=
+  ((1.0 / radius) * 16777216).floor.toUInt64.toNat + 1
+
 /-- `BlockState.onExplosionHit(level, pos, explosion, onHit)`.
 
 An explosion that triggers blocks runs the block's own reaction, the hook
 `Behaviour.onExplosionHit`, and nothing else. For every other explosion this is the method of
-`BlockBehaviour`: the drops of a block that is not air (`Level.getExplosionDrops`) are added to
-`collected`, the block is replaced by air, and then told so (`Block.wasExploded`). Only TNT
-reacts to that, and it drops nothing (`dropFromExplosion`): it becomes a primed TNT with a short
-fuse (`TntBlock.wasExploded`). Drops that decay are not evaluated: a block that would drop
-something then sets `Level.overflow`. -/
-def onExplosionHit (interaction : BlockInteraction) (collected : Array (Pos × String × ℕ))
-    (p : Pos) : M (Array (Pos × String × ℕ)) := do
+`BlockBehaviour`: a block that is not air releases what it does besides its loot
+(`Level.spawnAfterBreak`, without experience: the explosion is not a player's), its drops
+(`Level.getExplosionDrops`) are added to `collected`, the block is replaced by air, and then
+told so (`Block.wasExploded`). Only TNT reacts to that, and it drops nothing
+(`dropFromExplosion`): it becomes a primed TNT with a short fuse (`TntBlock.wasExploded`).
+
+`radius` is the radius of the explosion, which the loot tables are given when the drops decay,
+and `thisEntity` says whether an entity exploded (`Explosion.getDirectSourceEntity`). -/
+def onExplosionHit (interaction : BlockInteraction) (radius : Float32) (thisEntity : Bool)
+    (collected : Array (Pos × ItemStack)) (p : Pos) : M (Array (Pos × ItemStack)) := do
   let state ← Level.getBlock p
   if interaction == .triggerBlock then
     (← Level.behaviour state).onExplosionHit p
@@ -567,9 +566,11 @@ def onExplosionHit (interaction : BlockInteraction) (collected : Array (Pos × S
   if state.isAir then return collected
   let mut collected := collected
   if !state.is .tnt then
-    let drops ← Level.getExplosionDrops state p (← Level.peekBlockEntity p)
-    if interaction == .destroyWithDecay && !drops.isEmpty then Level.setOverflow
-    collected := drops.foldl (fun s (item, count) => addOrAppendStack s p item count) collected
+    let be ← Level.peekBlockEntity p
+    let decay := if interaction == .destroyWithDecay then some (decayThreshold radius) else none
+    Level.spawnAfterBreak state p false
+    let drops ← Level.getExplosionDrops state p be decay thisEntity
+    collected := drops.foldl (fun s stack => addOrAppendStack s p stack) collected
   discard <| Level.setBlock p .AIR 3
   if state.is .tnt then discard <| addPrimedTnt p randomShortFuse
   return collected
@@ -579,11 +580,11 @@ explosion hit it, and drops what was collected, every stack where the first bloc
 that item was (`Level.popResource`). What the blocks drop and what dropping a stack does are not
 decided here: both are in `Redstone.Mechanics.Update`, next to `Level.getDrops`. Returns the
 positions as shuffled. -/
-def interactWithBlocks (ps : List Pos) (interaction : BlockInteraction := .destroy) :
-    M (List Pos) := do
+def interactWithBlocks (ps : List Pos) (interaction : BlockInteraction) (radius : Float32)
+    (thisEntity : Bool) : M (List Pos) := do
   let ps := (← drawRandom (shuffle ps.toArray)).toList
-  let collected ← ps.foldlM (onExplosionHit interaction) #[]
-  collected.forM fun (p, item, count) => Level.popResource p item count
+  let collected ← ps.foldlM (onExplosionHit interaction radius thisEntity) #[]
+  collected.forM fun (p, stack) => Level.popResourceStack p stack
   return ps
 
 /-- `BaseFireBlock.getState(level, pos)` above a block that is solid all through
@@ -607,7 +608,14 @@ def createFire (ps : List Pos) : M Unit := do
 interactionType)` and `ServerExplosion.explode`: an explosion of the given power at `center`.
 `source` is the index of the entity that explodes, which the explosion leaves alone, and
 `calculator` what that entity or the caller has to say about blocks; `actor` is as in
-`Entity.Item.spawnAtLocation`. -/
+`Entity.Item.spawnAtLocation`.
+
+Whether the explosion has an entity as its source (`Explosion.getDirectSourceEntity`, which the
+loot tables of the blocks it destroys see as `this`) is read off its kind: the explosions of
+kind `block` that the model has are those of a bed and of a respawn anchor, which have none,
+and every other explosion is that of an entity (which may have been removed already, as a
+primed TNT is, so that `source` does not say). An end crystal, an entity that explodes as a
+block does, is not modelled. -/
 def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : ExplosionInteraction)
     (calculator : DamageCalculator := {}) (source : Option ℕ := none) (actor : ℕ := 0) :
     M Unit := do
@@ -618,7 +626,8 @@ def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : Expl
   hurtEntities center radius calculator source actor
   let blockInteraction := interaction.blockInteraction
   let toBlow ←
-    if blockInteraction != .keep then interactWithBlocks toBlow blockInteraction
+    if blockInteraction != .keep then
+      interactWithBlocks toBlow blockInteraction radius (interaction != .block)
     else pure toBlow
   if fire then createFire toBlow
 
