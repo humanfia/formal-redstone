@@ -66,6 +66,11 @@ theorem lever_updateNeighbours_inv (s : Blocks.Lever) (p : Pos) :
   unfold Lever.updateNeighbours
   inv [updateNeighborsAt_inv _ _]
 
+theorem lever_pull_inv (s : Blocks.Lever) (p : Pos) : InvM m dt dc T (Lever.pull s p) := by
+  unfold Lever.pull
+  dsimp only
+  inv [setBlock_inv p (allowed_lever _) _ _, lever_updateNeighbours_inv _ p, gameEvent_inv _ _ _]
+
 theorem behOK_lever (s : Blocks.Lever) : BehOK m dt dc (Lever.behaviour (.lever s)) :=
   { behOK_inert (allowed_lever s) with
     signal := fun _ _ _ _ => rfl
@@ -73,7 +78,12 @@ theorem behOK_lever (s : Blocks.Lever) : BehOK m dt dc (Lever.behaviour (.lever 
     affectNeighborsAfterRemoval := fun p _ =>
       InvM.ite (fun _ => lever_updateNeighbours_inv s p) fun _ => InvM.pure trivial
     updateShape := fun _ _ _ _ _ => InvM.get_bind' fun _ _ _ =>
-      ⟨rfl, InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_lever s)⟩ }
+      ⟨rfl, InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_lever s)⟩
+    useWithoutItem := fun p _ => by
+      change InvM m dt dc T (do
+        Lever.pull s p
+        return true)
+      inv [lever_pull_inv s p] }
 
 /-! ### The buttons -/
 
@@ -92,6 +102,12 @@ theorem button_checkPressed_inv (id : Blocks.Button.Id) (s : Blocks.Button) (p :
   inv [setBlock_inv p (allowed_button _ _) _ _, button_updateNeighbours_inv id s p,
     gameEvent_inv _ _ _, scheduleTick_inv _ _ _ _]
 
+theorem button_press_inv (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos)
+    (byPlayer : Bool) : InvM m dt dc T (Button.press id s p byPlayer) := by
+  unfold Button.press
+  inv [setBlock_inv p (allowed_button _ _) _ _, button_updateNeighbours_inv id s p,
+    scheduleTick_inv _ _ _ _, gameEvent_inv _ _ _]
+
 theorem behOK_button (id : Blocks.Button.Id) (s : Blocks.Button) :
     BehOK m dt dc (Button.button id s) :=
   { behOK_inert (allowed_button id s) with
@@ -102,7 +118,13 @@ theorem behOK_button (id : Blocks.Button.Id) (s : Blocks.Button) :
     tick := fun p =>
       InvM.ite (fun _ => button_checkPressed_inv id s p) fun _ => InvM.pure trivial
     updateShape := fun _ _ _ _ _ => InvM.get_bind' fun _ _ _ =>
-      ⟨rfl, InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_button id s)⟩ }
+      ⟨rfl, InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_button id s)⟩
+    useWithoutItem := fun p _ => by
+      change InvM m dt dc T (do
+        if !s.powered then Button.press id s p (byPlayer := true)
+        return true)
+      dsimp only
+      inv [button_press_inv id s p _] }
 
 /-! ### The observer -/
 
@@ -186,7 +208,14 @@ theorem behOK_note (s : Blocks.Note) : BehOK m dt dc (NoteBlock.behaviour (.note
           if signal = true then NoteBlock.playNote s p
           discard <| Level.setBlock p (.note { s with powered := signal }))
       inv [hasNeighborSignal_inv p, note_playNote_inv s p, setBlock_inv p (allowed_note _) _ _]
-    triggerEvent := fun _ _ _ => note_triggerEvent_inv s }
+    triggerEvent := fun _ _ _ => note_triggerEvent_inv s
+    useWithoutItem := fun p _ => by
+      change InvM m dt dc T (do
+        NoteBlock.use s p
+        return true)
+      unfold NoteBlock.use
+      dsimp only
+      inv [setBlock_inv p (allowed_note _) _ _, note_playNote_inv _ p] }
 
 end ShiftInvariant
 

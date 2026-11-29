@@ -387,6 +387,142 @@ theorem steps_cycleUpToRandom_take {s : Schedule} {c : Level} {k period dc : ℕ
 
 end Main
 
+/-! ### Runs with inputs
+
+A circuit that is driven from outside (a lever that is switched, a button that is pressed) is
+not a clock: it repeats because its input does. The same commutation holds for a whole run
+with inputs, as long as the inputs are ones the lemmas cover (`inputOK`: a block is used with
+an empty hand, an allowed block is set, a block is destroyed). -/
+
+section Inputs
+
+attribute [local irreducible] Rules.env maxDepth
+
+/-- `f` commutes with the shift on calm levels and keeps them calm, in the mode `m`. -/
+def Commutes (m : Bool) (dt dc : ℕ) (f : Level → Level) : Prop :=
+  ∀ l g, Calm l → (m = false → g = l.random) →
+    (∃ g', (m = false → g' = (f l).random) ∧ f (l.shiftR dt dc g) = (f l).shiftR dt dc g') ∧
+      Calm (f l)
+
+variable {m : Bool} {dt dc : ℕ}
+
+theorem Commutes.comp {f f' : Level → Level} (hf : Commutes m dt dc f)
+    (hf' : Commutes m dt dc f') : Commutes m dt dc fun l => f' (f l) := by
+  intro l g hl hg
+  obtain ⟨⟨g₁, hg₁, h₁⟩, hc₁⟩ := hf l g hl hg
+  obtain ⟨⟨g₂, hg₂, h₂⟩, hc₂⟩ := hf' (f l) g₁ hc₁ hg₁
+  exact ⟨⟨g₂, hg₂, (congrArg f' h₁).trans h₂⟩, hc₂⟩
+
+theorem Commutes.foldl {α : Type} {f : Level → α → Level} {xs : List α}
+    (h : ∀ x ∈ xs, Commutes m dt dc fun l => f l x) :
+    Commutes m dt dc fun l => xs.foldl f l := by
+  induction xs with
+  | nil => exact fun l g hl hg => ⟨⟨g, hg, rfl⟩, hl⟩
+  | cons x xs ih =>
+    exact Commutes.comp (h x (List.mem_cons_self ..)) (ih fun y hy =>
+      h y (List.mem_cons_of_mem _ hy))
+
+theorem commutes_step : Commutes m dt dc rules.step := fun _ g hl hg => step_shiftR hl g hg
+
+/-- An input, as the state transformer the lemmas are about. -/
+theorem input_eq (i : Input) (l : Level) :
+    rules.input i l = (run (i.apply.run (rules.env maxDepth)) l).2 := rfl
+
+theorem commutes_input {i : Input} (hi : inputOK i = true) :
+    Commutes m dt dc (rules.input i) := by
+  intro l g hl hg
+  rw [input_eq, input_eq]
+  exact (apply_inv hi (rules.env maxDepth) (envOK_rules maxDepth) l g hl hg).2
+
+/-- Every input of the schedule is one the lemmas cover. -/
+def scheduleOK (s : Schedule) : Bool := s.all fun is => is.all inputOK
+
+theorem scheduleOK_append {s t : Schedule} (hs : scheduleOK s = true) (ht : scheduleOK t = true) :
+    scheduleOK (s ++ t) = true := by
+  unfold scheduleOK at hs ht ⊢
+  rw [List.all_append, hs, ht]
+  rfl
+
+theorem scheduleOK_repeat {s : Schedule} (hs : scheduleOK s = true) (k : ℕ) :
+    scheduleOK (List.replicate k s).flatten = true := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [List.replicate_succ, List.flatten_cons]
+    exact scheduleOK_append hs ih
+
+theorem commutes_stepWith {is : List Input} (h : is.all inputOK = true) :
+    Commutes m dt dc (rules.stepWith is) :=
+  Commutes.comp (f := fun l => is.foldl (fun l i => rules.input i l) l)
+    (Commutes.foldl fun i hi => commutes_input (List.all_eq_true.1 h i hi)) commutes_step
+
+/-- **A run with inputs commutes with the time shift on calm levels**, in either mode. -/
+theorem commutes_runSchedule {s : Schedule} (hs : scheduleOK s = true) :
+    Commutes m dt dc (rules.runSchedule s) :=
+  Commutes.foldl fun is his => commutes_stepWith (List.all_eq_true.1 hs is his)
+
+end Inputs
+
+section Driven
+
+variable {dt dc : ℕ}
+
+/-- **A run with inputs commutes with the time shift on calm levels, and keeps them calm.** -/
+theorem runSchedule_shift {s : Schedule} (hs : scheduleOK s = true) {l : Level} (hl : Calm l) :
+    rules.runSchedule s (l.shift dt dc) = (rules.runSchedule s l).shift dt dc ∧
+      Calm (rules.runSchedule s l) := by
+  obtain ⟨⟨g', hg', h⟩, hc⟩ :=
+    commutes_runSchedule (m := false) (dt := dt) (dc := dc) hs l l.random hl fun _ => rfl
+  rw [hg' rfl] at h
+  exact ⟨h, hc⟩
+
+/-- The same up to the state of the random number generator, whatever that state is. -/
+theorem runSchedule_upToRandom {s : Schedule} (hs : scheduleOK s = true) {l : Level}
+    (hl : Calm l) (g : JavaRandom) :
+    ∃ g', rules.runSchedule s ((l.shift dt dc).withRandom g) =
+      ((rules.runSchedule s l).shift dt dc).withRandom g' := by
+  obtain ⟨⟨g', -, h⟩, -⟩ :=
+    commutes_runSchedule (m := true) (dt := dt) (dc := dc) hs l g hl fun h => nomatch h
+  exact ⟨g', h⟩
+
+/-- **A circuit under a periodic input, for ever.** If the schedule `s` takes the calm level
+`l` to itself, moved on in time, then `k` rounds of `s` followed by any schedule `t` take `l`
+to where `t` alone takes it, moved on in time `k` times: what the circuit does in a later
+round of the input is what it does in the first. -/
+theorem runSchedule_cycle {s : Schedule} (hs : scheduleOK s = true) {l : Level} (hl : Calm l)
+    (hc : rules.runSchedule s l = l.shift dt dc) (k : ℕ) {t : Schedule}
+    (ht : scheduleOK t = true) :
+    rules.runSchedule ((List.replicate k s).flatten ++ t) l =
+      (rules.runSchedule t l).shift (k * dt) (k * dc) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [List.replicate_succ, List.flatten_cons, List.append_assoc, Rules.runSchedule_append, hc,
+      (runSchedule_shift (scheduleOK_append (scheduleOK_repeat hs k) ht) hl).1, ih,
+      Level.shift_shift, Nat.succ_mul, Nat.succ_mul]
+
+/-- The same for a schedule that takes the level to itself up to the state of the random number
+generator (a circuit with pistons). -/
+theorem runSchedule_cycleUpToRandom {s : Schedule} (hs : scheduleOK s = true) {l : Level}
+    (hl : Calm l) (hc : ∃ g, rules.runSchedule s l = (l.shift dt dc).withRandom g) (k : ℕ)
+    {t : Schedule} (ht : scheduleOK t = true) :
+    ∃ g, rules.runSchedule ((List.replicate k s).flatten ++ t) l =
+      ((rules.runSchedule t l).shift (k * dt) (k * dc)).withRandom g := by
+  induction k with
+  | zero => exact ⟨(rules.runSchedule t l).random, by simp⟩
+  | succ k ih =>
+    obtain ⟨g₀, h₀⟩ := hc
+    obtain ⟨g₁, h₁⟩ := ih
+    obtain ⟨g₂, h₂⟩ := runSchedule_upToRandom (dt := dt) (dc := dc)
+      (scheduleOK_append (scheduleOK_repeat hs k) ht) hl g₀
+    refine ⟨g₂, ?_⟩
+    rw [List.replicate_succ, List.flatten_cons, List.append_assoc, Rules.runSchedule_append, h₀,
+      h₂, h₁]
+    change ((((rules.runSchedule t l).shift (k * dt) (k * dc)).shift dt dc).withRandom g₂) = _
+    rw [Level.shift_shift, Nat.succ_mul, Nat.succ_mul]
+
+end Driven
+
 /-! ### Deciding that a level is calm -/
 
 /-- Every value of the trie satisfies `P`. -/
@@ -449,6 +585,13 @@ assert_standard_axioms ShiftInvariant.steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.blockAt_steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.blocksAt_steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.overflow_steps_cycleUpToRandom
+assert_standard_axioms ShiftInvariant.steps_cycle_take
+assert_standard_axioms ShiftInvariant.steps_cycleUpToRandom_take
+assert_standard_axioms ShiftInvariant.commutes_runSchedule
+assert_standard_axioms ShiftInvariant.runSchedule_shift
+assert_standard_axioms ShiftInvariant.runSchedule_upToRandom
+assert_standard_axioms ShiftInvariant.runSchedule_cycle
+assert_standard_axioms ShiftInvariant.runSchedule_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.Calm.of_calm
 
 end Redstone

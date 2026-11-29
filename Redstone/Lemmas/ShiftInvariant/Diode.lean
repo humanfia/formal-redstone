@@ -110,6 +110,8 @@ theorem repeater_updateShape_inv (s : Blocks.Repeater) (p : Pos) (d : Direction)
   unfold Repeater.updateShape
   inv [repeater_isLocked_inv s p]
 
+theorem allowed_repeater (s : Blocks.Repeater) : allowed (.repeater s) = true := rfl
+
 theorem behOK_repeater (s : Blocks.Repeater) : BehOK m dt dc (Repeater.repeater s) :=
   { behOK_inert (self := .repeater s) rfl with
     signal := fun _ _ _ _ => rfl
@@ -119,7 +121,12 @@ theorem behOK_repeater (s : Blocks.Repeater) : BehOK m dt dc (Repeater.repeater 
     affectNeighborsAfterRemoval := fun p _ =>
       InvM.ite (fun _ => diode_updateNeighborsInFront_inv _ p) fun _ => InvM.pure trivial
     updateShape := fun p d _ ns _ => repeater_updateShape_inv s p d ns
-    tick := fun p => diode_tick_inv (repeater_diodeOK s) p }
+    tick := fun p => diode_tick_inv (repeater_diodeOK s) p
+    useWithoutItem := fun p _ => by
+      change InvM m dt dc T (do
+        discard <| Level.setBlock p (.repeater (Repeater.cycleDelay s))
+        return true)
+      inv [setBlock_inv p (allowed_repeater _) _ _] }
 
 end Repeater
 
@@ -261,6 +268,13 @@ theorem comparator_neighborChanged_inv (s : Blocks.Comparator) (p : Pos) :
     dropResources_inv (allowed_comparator s) _ _, removeBlock_inv p _,
     updateNeighborsAt_inv _ _]
 
+theorem comparator_useWithoutItem_inv (s : Blocks.Comparator) (p : Pos) :
+    InvM m dt dc T (Comparator.useWithoutItem s p) := by
+  unfold Comparator.useWithoutItem
+  dsimp only
+  inv [setBlock_inv p (allowed_comparator _) _ _, getBlock_inv _,
+    comparator_refreshOutputState_inv _ p]
+
 theorem behOK_comparator (s : Blocks.Comparator) : BehOK m dt dc (Comparator.comparator s) :=
   { behOK_inert (allowed_comparator s) with
     signal := fun _ _ _ _ => rfl
@@ -271,7 +285,8 @@ theorem behOK_comparator (s : Blocks.Comparator) : BehOK m dt dc (Comparator.com
       InvM.ite (fun _ => comparator_updateNeighborsInFront_inv s p) fun _ => InvM.pure trivial
     updateShape := fun _ _ _ _ _ =>
       InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_comparator s)
-    tick := fun p => comparator_refreshOutputState_inv s p }
+    tick := fun p => comparator_refreshOutputState_inv s p
+    useWithoutItem := fun p _ => comparator_useWithoutItem_inv s p }
 
 end Comparator
 

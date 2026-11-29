@@ -306,7 +306,14 @@ theorem behOK_movingPiston (s : Blocks.MovingPiston) : BehOK m dt dc (Piston.mov
     preRemoveSideEffects := fun p => by
       change InvM m dt dc T (do
         if let some d ← Piston.movingBlockEntity? p then Piston.finalTick p d)
-      inv [movingBlockEntity_inv _, finalTick_inv _ (by ok)] }
+      inv [movingBlockEntity_inv _, finalTick_inv _ (by ok)]
+    useWithoutItem := fun p _ => by
+      change InvM m dt dc T (do
+        if (← Level.getBlockEntity p).isNone then
+          discard <| Level.removeBlock p false
+          return true
+        else return false)
+      inv [getBlockEntity_inv _, removeBlock_inv _ _] }
 
 end ShiftInvariant
 

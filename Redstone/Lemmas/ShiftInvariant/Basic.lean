@@ -534,6 +534,7 @@ structure HooksOK (B : BehaviourOf (StateM Level)) : Prop where
   triggerEvent : ∀ p a b, Inv m dt dc T (B.triggerEvent p a b)
   preRemoveSideEffects : ∀ p, Inv m dt dc T (B.preRemoveSideEffects p)
   blockEntityTick : ∀ p, Inv m dt dc T (B.blockEntityTick p)
+  useWithoutItem : ∀ p d, Inv m dt dc T (B.useWithoutItem p d)
 
 /-- The environment gives every allowed block a behaviour whose reactions commute with the
 shift, and its game events do too. -/
@@ -751,6 +752,10 @@ theorem lift_blockEntityTick {p : Pos} :
     InvM m dt dc T (liftM (B.blockEntityTick p) : M Unit) :=
   InvM.lift (h.blockEntityTick p)
 
+theorem lift_useWithoutItem {p : Pos} {d : Direction} :
+    InvM m dt dc T (liftM (B.useWithoutItem p d) : M Bool) :=
+  InvM.lift (h.useWithoutItem p d)
+
 end Lift
 
 /-- Closes the postcondition of a `pure`: it holds trivially, by computation, by hypothesis, or
@@ -790,6 +795,7 @@ macro_rules
       | with_reducible exact lift_triggerEvent (by assumption)
       | with_reducible exact lift_preRemoveSideEffects (by assumption)
       | with_reducible exact lift_blockEntityTick (by assumption)
+      | with_reducible exact lift_useWithoutItem (by assumption)
       $[| $alts']*
       | dsimp only
       | split)
@@ -1385,6 +1391,7 @@ structure BehOK (m : Bool) (dt dc : ℕ) (b : Behaviour) : Prop where
   triggerEvent : ∀ p x y, InvM m dt dc T (b.triggerEvent p x y)
   preRemoveSideEffects : ∀ p, InvM m dt dc T (b.preRemoveSideEffects p)
   blockEntityTick : ∀ p, InvM m dt dc T (b.blockEntityTick p)
+  useWithoutItem : ∀ p d, InvM m dt dc T (b.useWithoutItem p d)
 
 /-- The behaviour of `BlockBehaviour` itself, for an allowed block. The behaviours of the
 components are this one with some reactions replaced, and so are their proofs. -/
@@ -1403,6 +1410,7 @@ theorem behOK_inert {self : Block} (h : allowed self = true) :
   triggerEvent _ _ _ := InvM.pure trivial
   preRemoveSideEffects _ := InvM.pure trivial
   blockEntityTick _ := InvM.pure trivial
+  useWithoutItem _ _ := InvM.pure trivial
 
 theorem hooksOK_close {b : Behaviour} (hb : BehOK m dt dc b) {env : Env}
     (henv : EnvOK m dt dc env) : HooksOK m dt dc (b.close env) where
@@ -1419,6 +1427,7 @@ theorem hooksOK_close {b : Behaviour} (hb : BehOK m dt dc b) {env : Env}
   triggerEvent p x y := hb.triggerEvent p x y env henv
   preRemoveSideEffects p := hb.preRemoveSideEffects p env henv
   blockEntityTick p := hb.blockEntityTick p env henv
+  useWithoutItem p d := hb.useWithoutItem p d env henv
 
 theorem hooksOK_exhausted {b : Behaviour} (hb : BehOK m dt dc b) :
     HooksOK m dt dc b.exhausted where
@@ -1435,6 +1444,7 @@ theorem hooksOK_exhausted {b : Behaviour} (hb : BehOK m dt dc b) :
   triggerEvent _ _ _ := fun _ g hl hg => ⟨⟨rfl, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
   preRemoveSideEffects _ := fun _ g hl hg => ⟨⟨rfl, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
   blockEntityTick _ := fun _ g hl hg => ⟨⟨rfl, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
+  useWithoutItem _ _ := fun _ g hl hg => ⟨⟨rfl, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
 
 /-- No allowed block entity listens to vibrations. -/
 theorem vibrationData_of_beOK {be : BlockEntity} (h : beOK be = true) :
@@ -1592,6 +1602,29 @@ theorem tick_inv : InvM m dt dc T Level.tick := by
   unfold Level.tick
   inv [tickStart_inv, tickMiddle_inv, runScheduledTicks_inv, runFluidTicks_inv, tickChunks_inv,
     runBlockEvents_inv, tickEntities_inv, tickBlockEntities_inv]
+
+/-! ### Inputs -/
+
+theorem useWithoutItem_inv (p : Pos) (face : Direction) :
+    InvM m dt dc T (Level.useWithoutItem p face) := by
+  unfold Level.useWithoutItem Level.otherMenuGuard
+  inv [getBlock_inv _, setOverflow_inv, behaviour_inv (by assumption)]
+
+/-- The inputs for which the commutation is proved: a player uses a block with an empty hand,
+an allowed block is set, a block is destroyed. Using an item, and adding or removing an entity,
+are not among them. -/
+def inputOK : Input → Bool
+  | .use _ _ => true
+  | .set _ b _ => allowed b
+  | .destroy _ _ => true
+  | _ => false
+
+theorem apply_inv {i : Input} (h : inputOK i = true) : InvM m dt dc T i.apply := by
+  cases i
+  case use p face => exact InvM.discard (useWithoutItem_inv p face)
+  case set p b flags => exact InvM.discard (setBlock_inv p h flags _)
+  case destroy p drop => exact InvM.discard (destroyBlock_inv p drop _)
+  all_goals exact absurd h Bool.false_ne_true
 
 end Mechanics
 
