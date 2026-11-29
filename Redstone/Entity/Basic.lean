@@ -16,8 +16,9 @@ The entities that take part in redstone: dropped items, falling blocks, primed T
 and projectiles. Every other entity (players, mobs, ...) is kept as `other`: it has a position
 and can be detected, but the model does not move it.
 
-Lightning bolts, item frames and experience orbs have constructors of their own, but they are
-not modelled yet and nothing is decoded into them: such an entity is still an `other`.
+Lightning bolts, item frames and experience orbs have constructors of their own
+(`Redstone.Entity.Lightning`, `Redstone.Entity.Hanging`, `Redstone.Entity.ExperienceOrb`). One
+whose data the model cannot read is still an `other`.
 -/
 
 @[expose] public section
@@ -54,6 +55,13 @@ structure Entities.Other where
   marker : Bool := false
   /-- `ArmorStand.isSmall()` (`Small`). -/
   small : Bool := false
+  /-- `AgeableMob.getAge()` (`Age`): negative for a baby, which grows by one per game tick. -/
+  age : ℤ := 0
+  /-- `AgeableMob.isAgeLocked()` (`AgeLocked`): the baby does not grow. -/
+  ageLocked : Bool := false
+  /-- `IsBaby`, the flag of the mobs that are babies without an age (zombies, piglins and
+  zoglins). -/
+  isBaby : Bool := false
   deriving Repr, Inhabited
 
 /-- The flags are not compared with the server: the model reads them once and never changes
@@ -62,7 +70,12 @@ instance : BEq Entities.Other := ⟨fun _ _ => true⟩
 
 /-- Reads the flags from the entity's saved NBT. -/
 def Entities.Other.ofNbt (nbt : Nbt) : Entities.Other :=
-  ⟨nbt.boolD "NoGravity" false, nbt.boolD "Marker" false, nbt.boolD "Small" false⟩
+  { noGravity := nbt.boolD "NoGravity" false
+    marker := nbt.boolD "Marker" false
+    small := nbt.boolD "Small" false
+    age := nbt.intD "Age" 0
+    ageLocked := nbt.boolD "AgeLocked" false
+    isBaby := nbt.boolD "IsBaby" false }
 
 /-- What an entity is, with the data particular to its kind. -/
 inductive EntityData
@@ -74,7 +87,7 @@ inductive EntityData
   | projectile (type : String) (d : Entities.Projectile)
   /-- A lightning bolt (`minecraft:lightning_bolt`). Not used yet. -/
   | lightning (d : Entities.Lightning)
-  /-- An item frame, or a glow item frame if `glow`. Not used yet. -/
+  /-- An item frame, or a glow item frame if `glow` (`Redstone.Entity.Hanging`). -/
   | itemFrame (glow : Bool) (d : Entities.ItemFrame)
   /-- An experience orb (`minecraft:experience_orb`). Not used yet. -/
   | experienceOrb (d : Entities.ExperienceOrb)
@@ -102,8 +115,8 @@ def projectileTypes : List String :=
     "minecraft:lingering_potion", "minecraft:experience_bottle"]
 
 /-- Reads the kind-specific data of an entity of the type named `type` from its saved NBT. A
-lightning bolt, an item frame or an experience orb whose data the model cannot read (which is
-all of them, for now) is kept as `other`. -/
+lightning bolt, an item frame or an experience orb whose data the model cannot read is kept as
+`other`. -/
 def EntityData.ofNbt? (type : String) (nbt : Nbt) : Option EntityData :=
   let other : EntityData := .other type (.ofNbt nbt)
   match type with
@@ -146,6 +159,8 @@ def Entity.resetFallDistance (e : Entity) : Entity :=
   | .item d => { e with data := .item { d with phys := { d.phys with fallDistance := 0 } } }
   | .fallingBlock d =>
     { e with data := .fallingBlock { d with phys := { d.phys with fallDistance := 0 } } }
+  | .experienceOrb d =>
+    { e with data := .experienceOrb { d with phys := { d.phys with fallDistance := 0 } } }
   | .tnt d => { e with data := .tnt { d with fallDistance := 0 } }
   | .minecart kind d => { e with data := .minecart kind { d with fallDistance := 0 } }
   | _ => e
