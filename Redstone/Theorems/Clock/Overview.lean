@@ -13,14 +13,17 @@ two game ticks.
   without dust. The period is twice the delay round the loop: 24 game ticks. **Proved to run
   for ever**, so the torch never burns out.
 * `RepeaterLoop`: two repeaters side by side with two pieces of dust at each end, for the
-  delays 1-1 and 4-4. The period is 4 and 16 game ticks. Cycle certificate.
+  delays 1-1 and 4-4. The period is 4 and 16 game ticks. Cycle certificate; **proved to run
+  for ever** in `ForeverRepeaterLoop`.
 * `TorchRing5`: five torch inverters joined by dust. The period is 20 game ticks. Cycle
-  certificate.
+  certificate; **proved to run for ever** in `ForeverTorchRing5`.
 * `TorchRing3`: three torch inverters joined by dust. The period is 12 game ticks. Cycle
-  certificate.
+  certificate; **proved to run for ever** in `ForeverTorchRing3`.
 * `ComparatorSubtraction`: a comparator in subtraction mode, fed back into its side by three
   pieces of dust. The output alternates between 15 and 2 with a period of 4 game ticks.
-  Cycle certificate.
+  Cycle certificate; **proved to run for ever** in `ForeverComparatorSubtraction`.
+* `ForeverRepeaterClock`: the four-repeater clock of `Redstone/Theorems/Basics`, whose file has
+  the certificate, **proved to run for ever**.
 * `RapidClock`: one torch that powers its own block through one piece of dust. It flashes
   eight times with a period of 4 game ticks and burns out. Proved: it then stays out for
   ever; a neighbour update 60 game ticks after the first switch-off leaves it out; one a
@@ -29,23 +32,20 @@ two game ticks.
 * `TorchBurnout`: a torch whose signal comes back to its block through one repeater and two
   pieces of dust. It flashes eight times with a period of 8 game ticks, burns out, restarts 160
   game ticks later when its restart tick fires, and begins again: the whole burn-out cycle,
-  with a period of 220 game ticks. Cycle certificate.
+  with a period of 220 game ticks. Cycle certificate; **proved to run for ever** in
+  `ForeverTorchBurnout`.
 
-"Proved to run for ever" is a theorem for every number of game ticks: the blocks after `n`
-game ticks are the blocks after `n` modulo the period game ticks, and the model reaches no
-bound. It follows from the certificate and from `Redstone/Lemmas/ShiftInvariant.lean`: a game
-tick commutes with the time shift on levels made of air, stone, blocks of redstone, repeaters
-and torches. A cycle certificate alone says that the level repeats once, which is what the
-kernel can check for a level with redstone dust or a comparator.
+"Proved to run for ever" is a theorem for every number of game ticks: the observed blocks `n`
+game ticks after the start of the certificate are those of game tick `n` modulo the period of
+the run, and the model reaches no bound. It follows from the certificate, which says that the
+level repeats once, and from `Redstone/Lemmas/ShiftInvariant.lean`: a game tick commutes with
+the time shift on the levels of these clocks (stone, blocks of redstone, repeaters, torches,
+redstone dust, the comparator with its block entity).
 
 The generic lemmas about the burn-out of a torch are in `Redstone/Lemmas/TorchBurnout.lean`.
 
 ## What is not yet proved
 
-* **Periodicity for ever of the clocks with redstone dust or a comparator** (`RepeaterLoop`,
-  `TorchRing5`, `TorchRing3`, `ComparatorSubtraction`, `TorchBurnout`). The obstacle is not in the circuits:
-  `ShiftInvariant.step_shift` has to be extended to the behaviour of redstone dust and of the
-  comparator (a `BehOK` for each, see that file). Neither reads the game time.
 * **The two-repeater loop started by a pulse of one game tick.** The kernel needs more than
   64 GB for the game tick in which the block of redstone is taken away while the first
   repeater is still off: two pieces of dust go down in thirteen steps next to a repeater that

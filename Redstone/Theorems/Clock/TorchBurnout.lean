@@ -45,8 +45,7 @@ before game tick 1 (`Level.setBlock`), which is what starts the clock. What is p
 * `cycle`: 220 game ticks take the level after game tick 1 to itself, moved on in time by 220
   game ticks, with 145 more ticks scheduled: every block, every scheduled tick,
   the list of switch-offs and the random number generator. This is a cycle certificate: it says
-  that the level repeats once. That it repeats for ever is not proved, because the level has
-  redstone dust (`Redstone/Proof/README.md`, "Clocks").
+  that the level repeats once. That it repeats for ever is `ForeverTorchBurnout.lean`.
 
 Whether the real server burns the torch out in the same game tick was not recorded for this
 layout; the burn-out of a single torch is covered by the recorded scenarios of the torch.
