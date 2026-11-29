@@ -1,0 +1,119 @@
+{
+ "name": "loot-resin-piston",
+ "ticks": 42,
+ "box": {
+  "min": [
+   -2,
+   0,
+   -3
+  ],
+  "max": [
+   6,
+   5,
+   9
+  ]
+ },
+ "settings": {
+  "blockDrops": true
+ },
+ "fill": [
+  {
+   "min": [
+    -2,
+    0,
+    -3
+   ],
+   "max": [
+    6,
+    0,
+    9
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    2,
+    1,
+    0
+   ],
+   "state": "minecraft:piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    0
+   ],
+   "state": "minecraft:resin_clump[down=true,east=false,north=false,south=false,up=false,waterlogged=false,west=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    3
+   ],
+   "state": "minecraft:piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    3
+   ],
+   "state": "minecraft:resin_clump[down=true,east=true,north=true,south=false,up=false,waterlogged=false,west=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    6
+   ],
+   "state": "minecraft:piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    6
+   ],
+   "state": "minecraft:resin_clump[down=true,east=true,north=true,south=true,up=true,waterlogged=false,west=true]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "set",
+   "pos": [
+    1,
+    1,
+    0
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 6,
+   "type": "set",
+   "pos": [
+    1,
+    1,
+    3
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 10,
+   "type": "set",
+   "pos": [
+    1,
+    1,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  }
+ ]
+}
