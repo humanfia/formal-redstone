@@ -167,13 +167,20 @@ committing.
   clock (`Rules.periodic_of_shiftInvariant`, `Rules.periodic_of_commute`,
   `Rules.periodic_upToRandom`). That is proved for one class of levels:
   `Redstone/Lemmas/ShiftInvariant.lean` shows `rules.step (l.shift dt dc) = (rules.step
-  l).shift dt dc` for levels made of **air, stone, blocks of redstone, repeaters and redstone
-  torches** (`ShiftInvariant.Calm`, checked on a checkpoint by `Calm.of_calm (by
-  circuit_decide)`), and gives `ShiftInvariant.steps_cycle` and `blockAt_steps_cycle`: the
-  blocks after `n` game ticks are the blocks after `n % period`, for every `n`.
-  `Redstone/Theorems/Clock/RepeaterRing.lean` and `TorchRepeater.lean` are proved for ever
-  that way. For dust, comparators, observers, hoppers and pistons the commutation is not
-  proved, and a clock with one of them has a certificate only.
+  l).shift dt dc` for levels made of **plain blocks (air, stone, glass, ...), blocks of
+  redstone, repeaters, redstone torches, dust, comparators, observers, lamps, levers, buttons,
+  copper bulbs, note blocks and pistons** (`ShiftInvariant.Calm`, checked on a checkpoint by
+  `Calm.of_calm (by circuit_decide)`; the top of that file has the exact class), and gives
+  `ShiftInvariant.steps_cycle`, `blockAt_steps_cycle` and `steps_cycle_take`: the blocks after
+  `n` game ticks are the blocks after `n % period`, for every `n`. A clock with pistons has a
+  certificate up to the random number generator, and `steps_cycleUpToRandom_take` and its
+  companions for it; a circuit driven by a periodic input has `runSchedule_cycle`.
+  `Redstone/Theorems/Clock/RepeaterRing.lean`, `TorchRepeater.lean` and the files
+  `Forever*.lean` of `Clock`, `Observer`, `PistonBasic` and `Memory` are proved for ever that
+  way (`Clock/ForeverTorchRing3.lean` is the shortest to copy). For hoppers, droppers and the
+  other containers the commutation is not proved (a hopper writes the game time into its block
+  entity, so it is false for `Level.shift` as it stands), and a clock with one of them has a
+  certificate only.
 * **A machine that moves** has the certificate `rules.Glide l v period dc`
   (`Redstone/Proof/Translate.lean`): after one period the level is itself moved by `v`,
   shifted in time, up to the random number generator. `Rules.blockAt_glide_for_ever` is the
@@ -274,8 +281,9 @@ rule is for the whole repository, not for one directory:
   chain today is `Redstone/Proof/Smoke.lean` (5.4 GB, for its line of 15 dust) ←
   `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.5 GB), these three in
   `Redstone/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (3.4 GB) ← `PistonDoor/Simple2x2.lean`
-  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB). **Its
-  end today is `Redstone/Theorems/PistonDoor/Door3x3.lean`**; run the script rather than
+  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB) ←
+  `Compact3x3.lean` (about 7 GB). **Its end today is
+  `Redstone/Theorems/PistonDoor/Compact3x3.lean`**; run the script rather than
   trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
   latches, the smaller doors) and stay in it as they are.
 * The rule is checked: CI runs `python3 tools/check_heavy_chain.py`, which fails when a
@@ -339,11 +347,11 @@ On the cluster, give a build with heavy files `--mem 48G`.
 ## What is not here
 
 * Levels with entities (above).
-* Periodicity for ever beyond the levels of `Redstone/Lemmas/ShiftInvariant.lean` (air, stone,
-  blocks of redstone, repeaters, torches): for every other block only the conditional
-  theorems. Extending it to a block means proving that its reactions commute with the time
-  shift (`BehOK` in that file); dust and the comparator do not read the clocks, so nothing is
-  in the way but the size of their code.
+* Periodicity for ever beyond the levels of `Redstone/Lemmas/ShiftInvariant.lean` (plain
+  blocks, the redstone components and pistons; no containers, no entities): for every other
+  block only the conditional theorems. Extending it to a block means proving that its
+  reactions commute with the time shift (`BehOK` in that file); for hoppers and the other
+  containers the last section of that file says what is in the way.
 * Rest for ever for ticking block entities other than hoppers with nothing to do (a furnace
   that is not burning, a brewing stand without a recipe), and for hoppers next to the
   containers `QuiescentBE` does not read (the top of `QuiescentBE.lean`).
@@ -369,15 +377,15 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Wire` | Signal transport: the range of dust, redirection and diagonal cuts, dust into a block, a lever on a block, repeater chains, the slab staircase, torch ladder and torch tower. | each file |
 | `Logic` | Gates with levers as inputs: NOT (two forms), AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, AND and OR of three inputs, a multiplexer, the comparator XOR; full truth tables. | `Logic/Overview.lean` |
 | `Pulse` | Pulse circuits: button pulse, monostable, pulse limiters (comparator, repeater lock), pulse extenders, dual-edge and falling-edge detectors. | each file (`Pulse/Trace.lean` has the helper for traces) |
-| `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, rapid clock. `RepeaterRing` and `TorchRepeater` are proved for ever. | `Clock/Overview.lean` |
+| `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
 | `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, copper bulb), piston memory bit, analog memory, ripple counter; transition tables. | `Memory/Index.lean` |
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
 | `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder, a decoder; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
-| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator). | `PistonBasic/Overview.lean` |
-| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, one stroke of a flying machine. | each file |
-| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, a 3×3 door; doors, trapdoors and gates on a lever. | `Redstone/Contraption/PistonDoor.lean` |
-| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block. | `Observer/Overview.lean` |
-| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), hopper chain, order within a pair, two hoppers that bounce an item (cycle certificate), locking, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
-| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator, the hopper loop. | each file |
+| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it). | `PistonBasic/Overview.lean` |
+| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | each file |
+| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `Redstone/Contraption/PistonDoor.lean` |
+| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter. | `Observer/Overview.lean` |
+| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item (cycle certificate), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
+| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
-| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |
+| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

@@ -27,7 +27,16 @@ consecutive entries that are on.
   locked repeater. One pulse of 2 game ticks, 6 game ticks after the rising edge, however long
   the input stays on, and none on the falling edge; an input of 2 game ticks gives no pulse,
   and one of 4 game ticks leaves the output locked on.
+* `LockLimiterDelays.lean`: the same limiter with the delay 2 on the delaying repeater or on
+  the output repeater. The first changes nothing in the pulse; the second gives a pulse of 4
+  game ticks, 8 game ticks after the rising edge; both jam on an input of the wrong length.
+* `PistonLimiter.lean`: the line runs through a block on a sticky piston, which the input
+  itself pushes away. One pulse of 2 game ticks, 4 game ticks after the rising edge, none on
+  the falling edge; an input of 2 game ticks makes the piston leave the block behind, and the
+  line stays cut.
 * `DualEdge.lean`: an observer watching dust. One pulse of 2 game ticks on each edge.
+* `BlockDualEdge.lean`: a block of redstone on a sticky piston, dust along its two cells and
+  an inverting torch: no observer. One pulse of 2 game ticks, 3 game ticks after each edge.
 * `RepeaterExtender.lean`: the input OR the input delayed by two repeaters. The output is
   longer than the input by the delay of the chain; there is a gap when the input is shorter
   than the chain.
@@ -43,13 +52,19 @@ length of the input.
 
 ## Not yet proved
 
-* **Other pulse limiters built on a locked repeater.** `LockLimiter.lean` is the one proved,
-  for the delay 1 of all three repeaters; it jams on an input of 4 game ticks. Variants with
-  other delays, and a variant that does not jam, were not written.
-* **Pulse limiters that cut the line with a piston** (dust-cut, moved block). The model can
-  evaluate pistons; these layouts were not written.
-* **A dual-edge detector without an observer** (rising-edge and falling-edge detector joined),
-  and a **falling-edge detector made of torches only**. Not written.
+* **Other pulse limiters built on a locked repeater.** `LockLimiter.lean` has the delay 1 on
+  all three repeaters and `LockLimiterDelays.lean` the delay 2 on one of two of them; both jam
+  on an input of a certain length. The other combinations of delays, and a variant that does
+  not jam, were not written.
+* **Pulse limiters that cut a line of dust with a piston.** `PistonLimiter.lean` cuts a line of
+  repeaters by moving a solid block out of it; the layout that takes away the block under a
+  piece of dust was not written (the dust would drop as an item, which is an entity).
+* **A dual-edge detector made of the rising-edge and the falling-edge detector joined**, and a
+  **falling-edge detector made of torches only**. Not written. `BlockDualEdge.lean` is a
+  dual-edge detector without an observer, built on a moving block of redstone instead. A
+  falling-edge detector of torches needs the input at the output block directly and again
+  three torches later; that takes lines of dust in every layout that was considered, and none
+  was built.
 * **The fade-out extender for other loops.** Only the loop of two comparators and four pieces
   of dust is proved; there is no theorem about the decay as a function of the loop.
 * **A wooden button held down by an arrow.** The arrow is an entity; entity motion is `Float`,

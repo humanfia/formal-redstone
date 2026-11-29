@@ -1,0 +1,86 @@
+{
+ "name": "flying-machine-west",
+ "ticks": 22,
+ "box": {
+  "min": [
+   -5,
+   -3,
+   -4
+  ],
+  "max": [
+   7,
+   6,
+   4
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    3,
+    1,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    -1,
+    2,
+    0
+   ],
+   "state": "minecraft:observer[facing=west,powered=false]"
+  },
+  {
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "state": "minecraft:slime_block"
+  },
+  {
+   "pos": [
+    1,
+    2,
+    0
+   ],
+   "state": "minecraft:sticky_piston[extended=false,facing=west]"
+  },
+  {
+   "pos": [
+    0,
+    1,
+    0
+   ],
+   "state": "minecraft:sticky_piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    0
+   ],
+   "state": "minecraft:slime_block"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    0
+   ],
+   "state": "minecraft:observer[facing=east,powered=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 1,
+   "type": "destroy",
+   "pos": [
+    3,
+    1,
+    0
+   ],
+   "drop": false
+  }
+ ]
+}

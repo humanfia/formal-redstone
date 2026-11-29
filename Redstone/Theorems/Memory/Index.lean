@@ -8,6 +8,9 @@ import Redstone.Theorems.Memory.TorchRepeaterTFF
 import Redstone.Theorems.Memory.RippleCounter
 import Redstone.Theorems.Memory.AnalogMemory
 import Redstone.Theorems.Memory.PistonMemoryBit
+import Redstone.Theorems.Memory.RSNorCompact
+import Redstone.Theorems.Memory.Counter3
+import Redstone.Theorems.Memory.AnalogMemoryWrite
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -48,6 +51,16 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   one piston moves the block to the other cell, where it stays for ever; the table of the two
   states against the two pulses.
 
+* `RSNorCompact`: two torches, each read by a repeater that points into the block of the other:
+  the latch without dust. The transition table for pulses of ten game ticks; and what happens
+  when it is not given the time: both levers released together, or a set pulse of four game
+  ticks, start an oscillation in which the torches burn out.
+* `Counter3`: three copper-bulb flip-flops with two torches as the carries. 0 to 7 and back to
+  0 over eight presses; the carry through all three bits.
+* `AnalogMemoryWrite`: the cell of `AnalogMemory` with a gated input line (a cake, a
+  subtracting comparator, and a torch and a repeater that close it). The strengths 14 and 8
+  are written and held with the line closed; a signal of 6 does not overwrite the stored 8.
+
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
 not tick and does not look at its input; when a repeater is locked) and
@@ -59,30 +72,33 @@ game ticks of `JKFlipFlop`, 40 to 50 s each for `RSNorLatch` and `DFlipFlop`, 60
 resets of `AnalogMemory`, 7 s for `PistonMemoryBit`), and a peak of 3.4 GB for `RSNorLatch`,
 whose dust line switches off several times; every other file stays under 2.7 GB. No file is
 heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put at the end of the chain
-of heavy files all the same. The model was not changed.
+of heavy files all the same. The model was not changed. The three files added later
+(`RSNorCompact`, `Counter3`, `AnalogMemoryWrite`) are not in these numbers: measured the same
+way they take about 200 s more (113 s for the 660 game ticks of `RSNorCompact`, 47 s for
+`Counter3`, 40 s for `AnalogMemoryWrite`) and stay under 2.3 GB.
 
 ## Designs that differ from the ones usually named
 
-Three of the circuits above have the state table of the classic circuit and another build.
+Several of the circuits above have the state table of the classic circuit and another build.
 The T flip-flop (`TorchRepeaterTFF`) and the JK flip-flop (`JKFlipFlop`) are the repeater D
 flip-flop with one torch or two comparators in front of it, not the designs made of torches
 only; the RS-NOR latch (`RSNorLatch`) is the one with a line of dust between the torches, not
-the compact one; and the analog memory cell (`AnalogMemory`) is the loop of two comparators,
-not a single comparator. What is missing is listed next.
+the compact one, and the compact one (`RSNorCompact`) has two repeaters where a layout of two
+torches would need dust; and the analog memory cell (`AnalogMemory`) is the loop of two
+comparators, not a single comparator. What is missing is listed next.
 
 ## Not yet proved
 
-* **The compact RS-NOR latch without a line of dust.** No layout with two torches and at most
-  two pieces of dust was found here; that is all that is known. One candidate was evaluated
-  (torch under block `A`, dust on block `B` next to `A`) and is not a latch: dust on a block
-  is powered by any strongly powered block next to it, so the set lever lights the dust on
-  `B` directly. No other layout was evaluated. The latch that is proved is the one with the
-  dust line.
-* **Writing a strength other than 15 into the analog memory cell.** `AnalogMemory` proves
-  hold and reset for every strength from the level loaded with that strength, and reaches
-  only 15 from the empty cell. An input line that brings a strength `s` to the cell (a lever
-  and `15 - s` pieces of dust) was not built: the line switches off after every write, at
-  the cost of a dust line in "What it costs".
+* **A compact RS-NOR latch of two torches and nothing else.** There is none: a torch powers
+  only the block above it, so two torches cannot power each other's blocks, and in a layout of
+  two blocks the two pieces of dust that would carry the signals lie side by side and join
+  (`RSNorCompact`, where the two repeaters stand in their place, has the argument). A compact
+  layout with dust on two levels was not looked for.
+* **Writing every strength into the analog memory cell.** `AnalogMemoryWrite` writes 14 and 8
+  through an input line whose source is a cake; the other strengths through that line are not
+  proved (15 is written with a lever in `AnalogMemory`). An input line of a lever and
+  `15 - s` pieces of dust was not built: the line switches off after every write, at the cost
+  of a dust line in "What it costs".
 * **The two-piston T flip-flop.** Two sticky pistons facing each other with a block between
   them, driven by one pulse, do not toggle in the model unless the pulse is as short as the
   observer's, and then one piston suffices (`PistonTFF`). A canonical two-piston layout with
@@ -95,6 +111,9 @@ not a single comparator. What is missing is listed next.
   which is beyond the budget of this directory. The flip-flops proved here have the same
   tables and are built from repeater latches, one torch or two comparators, and at most two
   pieces of dust.
+* **A counter of more than three bits, and a press while the carry is on its way.** `Counter3`
+  waits 22 game ticks between presses: the 20 game ticks of the button and two more for the
+  level to come to rest.
 * **The dropper and hopper T flip-flop** reads containers with a comparator and belongs to
   the directory of the container circuits.
 * **For ever, across inputs, for every timing and for the other circuits.** The statements

@@ -24,10 +24,17 @@ comparator anywhere. Each file is one layout.
   bone meal leaves through the bottom.
 * `Bounce.lean`: two hoppers that face each other. One item goes back and forth every 7 game
   ticks; cycle certificate.
+* `FullStack.lean`: the chest pipe with a full stack of 64 items. The three counts after every
+  one of 520 game ticks, as a formula in the game tick; the `k`-th item arrives in game tick
+  `8 k + 1`, for every `k` from 1 to 64.
+* `DustLock.lean`: two hopper pipes at a line of redstone dust. The hopper the line points at
+  is locked (for ever, while the lever is on); the hopper beside the line is not.
 
-`CycleStamps.lean` has the time shift that a cycle certificate of a level with hoppers needs:
-`Level.shift` of the foundation leaves the game time a hopper was last ticked at where it
-was. The generic lemmas, and the notion of rest for levels with locked hoppers
+`TraceTicks.lean` has the tactic `unfold_ticks`, which writes out a range of game ticks for
+the theorems that state an observation after every game tick of a run (it is used by files of
+other directories too). `CycleStamps.lean` has the time shift that a cycle certificate of a
+level with hoppers needs: `Level.shift` of the foundation leaves the game time a hopper was
+last ticked at where it was. The generic lemmas, and the notion of rest for levels with locked hoppers
 (`Level.HoppersLocked`), are in `Redstone/Lemmas/Hopper.lean`.
 
 This file has the observations the theorems are stated with.
@@ -49,10 +56,16 @@ face each other.
   an item no such lemma is proved: `Redstone/Lemmas/ShiftInvariant.lean`, which proves that a
   game tick commutes with the time shift for the redstone components and the pistons, leaves
   the hopper out, and its last section says what is in the way.
-* **A count for every number of items.** "After `t` game ticks the lower chest holds
-  `min k ((t + 7) / 8)` items" is checked for the five items of `ChestPipe.lean`, not as a
-  statement for all `k ≤ 64`: each `k` is a run of its own (`8 k` game ticks of kernel
-  evaluation), and a proof by induction on `k` needs the lemma of the previous point.
+* **A count for every number of items in the chest.** `FullStack.lean` proves the count at
+  every game tick, and the arrival of the `k`-th item for every `k ≤ 64`, for a chest that
+  starts with a full stack. A chest that starts with `k < 64` items is another level: that its
+  items arrive at the same game ticks (and that the pipe then stops) is checked for the five
+  items of `ChestPipe.lean` only. As a theorem for every `k` it needs one run per `k` (2080
+  item transfers in all, about forty minutes of kernel evaluation at the measured cost) or the
+  lemma of the previous point, and neither is here.
+* **A hopper under a brewing stand.** `BrewingStandSlots.lean` has the hoppers above and beside
+  the stand. What a hopper below takes out are bottles, and a potion carries its contents in a
+  data component, which the model's brewing stand answers with `Level.overflow`.
 * **Item entities, hopper minecarts, water streams.** A hopper that picks up dropped items, or
   a dropper that throws them, has an entity in the level, and the motion of an entity is
   computed in `Float`, which the kernel cannot evaluate.

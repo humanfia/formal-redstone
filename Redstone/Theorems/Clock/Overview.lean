@@ -29,6 +29,12 @@ two game ticks.
   ever; a neighbour update 60 game ticks after the first switch-off leaves it out; one a
   game tick later starts eight more flashes.
 
+* `TorchBurnout`: a torch whose signal comes back to its block through one repeater and two
+  pieces of dust. It flashes eight times with a period of 8 game ticks, burns out, restarts 160
+  game ticks later when its restart tick fires, and begins again: the whole burn-out cycle,
+  with a period of 220 game ticks. Cycle certificate; **proved to run for ever** in
+  `ForeverTorchBurnout`.
+
 "Proved to run for ever" is a theorem for every number of game ticks: the observed blocks `n`
 game ticks after the start of the certificate are those of game tick `n` modulo the period of
 the run, and the model reaches no bound. It follows from the certificate, which says that the
@@ -51,11 +57,6 @@ The generic lemmas about the burn-out of a torch are in `Redstone/Lemmas/TorchBu
   of dust, recharged by a torch when it has faded out). Not attempted: its loop needs at
   least five pieces of dust that change on every lap, in steps, next to a comparator and a
   torch, which is the expensive case just described.
-* **A torch whose restart tick fires.** When a torch burns out it asks for a tick 160 game
-  ticks later (`RESTART_DELAY`). In `RapidClock` that tick is never scheduled, because the
-  torch already has one waiting. A clock that feeds the switch-off back only in a later game
-  tick and is still fast enough to burn out (a torch and one repeater at delay 1, joined by
-  dust) would show the restart; it is not proved here.
 * The observer clock, the piston clock and the hopper clock belong to the directories of the
   observer, the piston and the hopper. Despawn, minecart and daylight clocks need entity
   motion or the daylight curve, which are floating-point numbers the kernel does not
