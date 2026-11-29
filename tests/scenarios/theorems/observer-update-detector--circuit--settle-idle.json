@@ -1,0 +1,9 @@
+{
+  "name": "observer-update-detector--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-13, -13, -14], "max": [16, 15, 14]},
+  "blocks": [
+    {"pos": [1, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [2, 1, 0], "state": "minecraft:piston[extended=false,facing=up]"}
+  ]
+}

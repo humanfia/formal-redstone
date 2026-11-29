@@ -1,0 +1,14 @@
+{
+  "name": "piston-structure-block-event-order--circuit-b--schedule-rest",
+  "ticks": 24,
+  "box": {"min": [-2, -1, -2], "max": [1, 2, 1]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:piston[extended=false,facing=north]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, -1], "state": "minecraft:piston[extended=false,facing=west]"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, 0], "face": "up"}
+  ]
+}

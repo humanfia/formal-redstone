@@ -1,0 +1,17 @@
+{
+  "name": "analog-max--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-16, -14, -14], "max": [16, 15, 14]},
+  "blocks": [
+    {"pos": [-2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-2, 1, 0], "state": "minecraft:cake[bites=0]"},
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=east,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:cake[bites=0]"}
+  ]
+}
