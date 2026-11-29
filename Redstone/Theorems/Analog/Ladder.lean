@@ -66,7 +66,8 @@ def circuit : Level :=
     ((List.range 31).map fun j => (⟨(j : ℤ) + 1, 0, 0⟩, Block.plain .stone)) ++
     ((List.range 15).map fun j => (⟨(j : ℤ) + 1, 0, 1⟩, Block.plain .stone)) ++
     (lamps.map fun p => (p, lamp false)) ++
-    [(⟨1, 1, 0⟩, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]")] ++
+    [(⟨1, 1, 0⟩,
+      blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]")] ++
     ((List.range 14).map fun j => (⟨(j : ℤ) + 2, 1, 0⟩,
       blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=side]")) ++
     [(cmp, .comparator ⟨.west, .compare, false⟩)] ++
@@ -265,7 +266,8 @@ theorem ladder (s : ℕ) (h1 : 1 ≤ s) (h15 : s ≤ 15) (n : ℕ) :
         (s, thermometer s) ∧
       (rules.runSchedule (.first [.use (lever s) .up] (3 + n)) circuit).overflow = false := by
   interval_cases s
-  exacts [shows1 n, shows2 n, shows3 n, shows4 n, shows5 n, shows6 n, shows7 n, shows8 n, shows9 n, shows10 n, shows11 n, shows12 n, shows13 n, shows14 n, shows15 n]
+  exacts [shows1 n, shows2 n, shows3 n, shows4 n, shows5 n, shows6 n, shows7 n, shows8 n,
+    shows9 n, shows10 n, shows11 n, shows12 n, shows13 n, shows14 n, shows15 n]
 
 assert_standard_axioms ladder
 
