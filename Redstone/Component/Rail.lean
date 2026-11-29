@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.Entity.Minecart.Container
 
 /-!
 # Rails
@@ -23,15 +24,12 @@ and looks again every 20 game ticks until it finds none.
 
 ## What is left out
 
-* Drops (`dropResources`).
 * A boat on a detector rail (pending scenario `detector-not-a-cart-boat`): a boat is never at
   rest, its tick clears `onGround` at once, and boats are not modelled
   (`Redstone.Entity.Still`).
-* The fluid tick a waterlogged rail schedules on every shape update (`updateShape`): the rail
-  does not schedule it yet (`Level.scheduleFluidTick`), and fluids do not flow.
-* `getAnalogOutputSignal` of a detector rail with a command block minecart or a minecart with a
-  container on it: the model does not keep the contents of minecarts and returns zero, which is
-  right for a plain minecart and for an empty container.
+* `getAnalogOutputSignal` of a detector rail with a minecart on it whose container still has a
+  loot table, or with two minecarts that a comparator could read: see
+  `Redstone.Entity.Minecart.Container`.
 * `getStateForPlacement`, `rotate` and `mirror`, which no update calls.
 -/
 
@@ -288,13 +286,16 @@ def updateStateOnPlace (state : Block) (p : Pos) (movedByPiston : Bool) : M Bloc
   if isStraight state then Level.neighborChangedFor state p state.id movedByPiston
   return state
 
-/-- `BaseRailBlock.neighborChanged`: the rail is removed if it lost its support; otherwise
-`updateState` is the reaction of the particular rail (`updateState(state, level, pos, block)`). -/
+/-- `BaseRailBlock.neighborChanged`: the rail drops and is removed if it lost its support;
+otherwise `updateState` is the reaction of the particular rail
+(`updateState(state, level, pos, block)`). -/
 def neighborChanged (self : Block) (updateState : Pos → BlockId → M Unit) (p : Pos)
     (block : BlockId) (movedByPiston : Bool) : M Unit := do
   let l ← get
   if (l.blockAt p).is self.id then
-    if shouldBeRemoved l p (shapeOf self) then discard <| Level.removeBlock p movedByPiston
+    if shouldBeRemoved l p (shapeOf self) then
+      Level.dropResources self p
+      discard <| Level.removeBlock p movedByPiston
     else updateState p block
 
 /-- `BaseRailBlock.affectNeighborsAfterRemoval`. -/
@@ -312,7 +313,11 @@ def base (self : Block) (updateState : Pos → BlockId → M Unit) : Behaviour :
     onPlace := fun p old movedByPiston => do
       if !old.is self.id then discard <| updateStateOnPlace self p movedByPiston
     neighborChanged := neighborChanged self updateState
-    affectNeighborsAfterRemoval := affectNeighborsAfterRemoval self }
+    affectNeighborsAfterRemoval := affectNeighborsAfterRemoval self
+    -- `BaseRailBlock.updateShape`: a waterlogged rail asks for a tick of its water.
+    updateShape := fun p _ _ _ => do
+      if self.waterlogged? = some true then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+      return self }
 
 /-! ### `RailBlock` -/
 
@@ -430,9 +435,8 @@ def detector (s : Blocks.DetectorRail) : Behaviour :=
     signal := fun _ _ _ => if s.powered then 15 else 0
     ownSignal := fun _ _ => if s.powered then 15 else 0
     directSignal := fun _ _ d => if s.powered && d = .up then 15 else 0
-    -- Zero unless a command block minecart or a container minecart is on the rail; see the
-    -- module documentation.
-    analogSignal := fun _ _ _ => 0
+    analogSignal := fun l p _ =>
+      if s.powered then Entity.MinecartContainer.detectorSignal l p else 0
     entityInside := fun p _ => do
       if !s.powered then checkPressed p s
     tick := fun p => do

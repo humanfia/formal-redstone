@@ -1,0 +1,71 @@
+{
+ "name": "tnt-slides-into-shulker",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   7,
+   5,
+   7
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    7,
+    0,
+    7
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:shulker",
+   "pos": [
+    3.5,
+    1.0,
+    3.5
+   ],
+   "nbt": "{NoAI:1b}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    1.0,
+    1.0,
+    3.5
+   ],
+   "nbt": "{fuse:400,Motion:[0.3d,0.0d,0.0d]}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    3.4,
+    1.0,
+    6.4
+   ],
+   "nbt": "{fuse:400,Motion:[0.0d,0.0d,-0.3d]}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    6.3,
+    1.3,
+    3.2
+   ],
+   "nbt": "{fuse:400,Motion:[-0.25d,0.1d,0.02d]}"
+  }
+ ],
+ "actions": []
+}

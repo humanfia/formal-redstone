@@ -24,4 +24,6 @@ jobs:
               || git grep -nE '^[[:space:]]*(private |protected )?axiom ' -- '*.lean'; then
             echo "::error::unfinished or unchecked proofs found"; exit 1
           fi
+      - name: Heavy proof files form one chain of imports
+        run: python3 tools/check_heavy_chain.py
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
