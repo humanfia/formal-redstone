@@ -31,10 +31,10 @@ The level is loaded raw with everything closed; `circuit_quiescent` shows that t
 of rest. Every opening and closing draws from the level's random generator for the pitch of
 its sound; the theorems are about the blocks.
 
-This file does not use `checkpoints`: the command cannot write out a level that has a door, a
-trapdoor or a fence gate (their property `open` is printed without the quotes Lean needs to
-read it back; see `Overview`). The runs are at most three game ticks long, and each statement
-is evaluated by the kernel in one piece.
+The three runs are written out with `checkpoints`. The command could not write a level that
+has a door, a trapdoor or a fence gate when this file was first written (their property `open`
+is a keyword of Lean, and was printed without the quotes Lean needs to read it back); it can
+now, and this file is the example of a level with such blocks going through it.
 -/
 
 set_option Elab.async false
@@ -97,6 +97,12 @@ def onAndOff : Schedule := .first [.use lever .up] 2 ++ .first [.use lever .up] 
 /-- A player uses the door, the trapdoor and the gate before the first game tick. -/
 def byHand : Schedule := .first [.use doorLower .south, .use trapdoor .up, .use gate .south] 1
 
+checkpoints opened := switchOn from circuit
+
+checkpoints toggled := onAndOff from circuit
+
+checkpoints handled := byHand from circuit
+
 /-- With the lever off and everything closed the level is at rest. -/
 theorem circuit_quiescent : circuit.Quiescent ∧ circuit.blocksAt cells = following false := by
   circuit_decide
@@ -109,7 +115,7 @@ theorem on_opens (n : ℕ) :
     (rules.runSchedule switchOn circuit).blocksAt cells = following true ∧
       (rules.steps n (rules.runSchedule switchOn circuit)).blocksAt cells = following true ∧
       (rules.steps n (rules.runSchedule switchOn circuit)).overflow = false := by
-  rw [rules.steps_of_quiescent (by circuit_decide)]
+  rw [opened_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blocksAt_advance, Level.overflow_advance]
   circuit_decide
 
@@ -122,7 +128,7 @@ theorem off_closes (n : ℕ) :
       (rules.runSchedule onAndOff circuit).world = circuit.world ∧
       (rules.steps n (rules.runSchedule onAndOff circuit)).blocksAt cells = following false ∧
       (rules.steps n (rules.runSchedule onAndOff circuit)).overflow = false := by
-  rw [rules.steps_of_quiescent (by circuit_decide)]
+  rw [toggled_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blocksAt_advance, Level.overflow_advance]
   circuit_decide
 
@@ -136,6 +142,7 @@ theorem by_hand :
         [leverState false, doorState .lower false false, doorState .upper false false,
           trapdoorState false false, gateState true false] ∧
       (rules.runSchedule byHand circuit).overflow = false := by
+  rw [handled_run]
   circuit_decide
 
 assert_standard_axioms by_hand

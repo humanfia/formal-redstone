@@ -38,10 +38,11 @@ What is proved, in game ticks from the use of the door:
 The three levels are loaded raw and are at rest (`levels_quiescent`).
 
 **How this file is proved, and why.** The other files of this directory use the command
-`checkpoints`, which writes the level after every game tick as a literal. It cannot be used
-for a level with a door: the literal is what `Repr` prints, parsed back as a term
-(`Redstone.Proof.parseRepr`), and the door's property `open` is printed as the field name
-`open`, which is a keyword and does not parse. Here every statement is therefore evaluated by
+`checkpoints`, which writes the level after every game tick as a literal. It could not be used
+for a level with a door when this file was written: the literal is what `Repr` prints, parsed
+back as a term (`Redstone.Proof.parseRepr`), and the door's property `open` was printed as the
+field name `open`, which is a keyword and did not parse. (The command quotes such names now;
+this file has not been rewritten.) Here every statement is therefore evaluated by
 the kernel from the level as built, up to five game ticks in one evaluation. That is more
 than `Redstone/Proof/README.md` recommends, and it is why the runs are short and the opening
 and the closing start from two levels instead of being one run. The circuit is small: the
