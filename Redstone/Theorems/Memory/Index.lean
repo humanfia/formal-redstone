@@ -36,6 +36,14 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   toggles; holding the input does not.
 * `RippleCounter`: two copper-bulb flip-flops with a torch as the carry. 0, 1, 2, 3, 0 over
   four presses.
+* `ForeverCopperBulbTFF`, `ForeverPistonTFF`, `ForeverTorchRepeaterTFF`,
+  `ForeverRippleCounter` (not imported here): with the input of each of these four files
+  repeated for ever, every pulse toggles and the counter counts modulo four, in every round
+  (`toggles_for_ever`, `counts_for_ever`). One round of the input takes the level to itself,
+  moved on in time (`round`), and a run with inputs commutes with the time shift
+  (`ShiftInvariant.runSchedule_cycle` in `Redstone/Lemmas/ShiftInvariant.lean`). The piston
+  flip-flop has this up to the state of the random number generator, which its piston
+  advances.
 * `AnalogMemory`: two comparators in a loop through two blocks and two pieces of dust, with a
   reset line at the side of the subtracting one. It holds every strength 0 to 15 for ever;
   the write lever stores 15; the reset empties it from every strength.
@@ -108,11 +116,11 @@ comparators, not a single comparator. What is missing is listed next.
   level to come to rest.
 * **The dropper and hopper T flip-flop** reads containers with a comparator and belongs to
   the directory of the container circuits.
-* **For ever, across inputs.** Every "for ever" above is between two inputs, by quiescence.
-  That a flip-flop toggles on *every* pulse for ever is stated as: after two (or four) pulses
-  the blocks and the block entities are those of the start, and the level is at rest
-  (`back_to_start`; `release_set_first` in `RSNorLatch`). The game time
-  and the counter that orders scheduled ticks have advanced, so the levels are not equal; the
-  step from "same blocks at rest" to "same behaviour" is the conditional periodicity theorem
-  of `Redstone/Proof/Quiescent.lean`, whose hypothesis is not proved for any component.
+* **For ever, across inputs, for every timing and for the other circuits.** The statements
+  for ever of the T flip-flops and of the counter are for the schedule of their files (an
+  input every 16, 28 or 12 game ticks), not for every timing of the input. For the latches,
+  the D and JK flip-flops, the analog memory and the piston memory bit every "for ever" is
+  between two inputs, by quiescence, with `back_to_start` (`release_set_first` in
+  `RSNorLatch`) saying that the blocks and block entities return; the step that gives the
+  flip-flops their statement for a periodic input is not taken for them.
 -/
