@@ -27,6 +27,11 @@ tick semantics, and the cells it ever occupies fill a box of 462 blocks. So
   about every level and every schedule of its mechanism. Evaluation proves facts about one
   level; it gives no such bound, and no other argument is formalized. So the least volume is
   not determined, and `minVolume 3 3 ≤ 462` is all that is known here.
+
+A second, smaller door was proved later, in a file of its own so that this one keeps its
+imports: `Redstone/Theorems/PistonDoor/Compact3x3.lean` has a working 3 by 3 door in a box of
+10 by 5 by 4 blocks, and `Compact3x3.minVolume_le : minVolume 3 3 ≤ 200`. It is a design of
+this repository as well, and what is said above about the minimum holds for it unchanged.
 -/
 
 namespace Redstone.Theorems.PistonDoor3x3

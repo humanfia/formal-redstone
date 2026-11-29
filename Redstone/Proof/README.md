@@ -274,8 +274,9 @@ rule is for the whole repository, not for one directory:
   chain today is `Redstone/Proof/Smoke.lean` (5.4 GB, for its line of 15 dust) ←
   `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.5 GB), these three in
   `Redstone/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (3.4 GB) ← `PistonDoor/Simple2x2.lean`
-  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB). **Its
-  end today is `Redstone/Theorems/PistonDoor/Door3x3.lean`**; run the script rather than
+  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB) ←
+  `Compact3x3.lean` (about 7 GB). **Its end today is
+  `Redstone/Theorems/PistonDoor/Compact3x3.lean`**; run the script rather than
   trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
   latches, the smaller doors) and stay in it as they are.
 * The rule is checked: CI runs `python3 tools/check_heavy_chain.py`, which fails when a
@@ -374,10 +375,10 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
 | `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder, a decoder; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
 | `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator). | `PistonBasic/Overview.lean` |
-| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, one stroke of a flying machine. | each file |
-| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, a 3×3 door; doors, trapdoors and gates on a lever. | `Redstone/Contraption/PistonDoor.lean` |
-| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block. | `Observer/Overview.lean` |
-| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), hopper chain, order within a pair, two hoppers that bounce an item (cycle certificate), locking, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
-| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator, the hopper loop. | each file |
+| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | each file |
+| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `Redstone/Contraption/PistonDoor.lean` |
+| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter. | `Observer/Overview.lean` |
+| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item (cycle certificate), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
+| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
-| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |
+| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

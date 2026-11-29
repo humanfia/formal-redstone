@@ -25,6 +25,8 @@ states it for the same run). One redstone tick is two game ticks.
 | `UpdateDetector` | observer with a piston behind it | the block update detector: one piston stroke for each block placed or broken in the watched cell, none otherwise |
 | `MovedByPiston` | observer pushed and pulled by a sticky piston | moved while off it fires 2 game ticks after arriving; moved while on it arrives switched off (`ObserverBlock.onPlace`) and does not fire |
 | `StrongPower` | observer pointing into a stone block with lamps around | the pulse goes through the block behind the observer (strong power) and to no other side |
+| `WatchesBulb` | observer watching a copper bulb on a lever, lamp behind | one pulse for every edge of the lever, rising and falling: the bulb changes `powered` on both, `lit` on the rising ones only |
+| `WatchesComposter` | observer watching a composter, lamp behind | seven pumpkin pies give eight pulses: one per level, and one when the composter ripens to level 8 by itself, 20 game ticks after the seventh |
 
 The generic lemmas about the observer and the note block over an arbitrary level are in
 `Redstone/Lemmas/Observer.lean` and `Redstone/Lemmas/NoteBlock.lean`.
@@ -43,15 +45,20 @@ The generic lemmas about the observer and the note block over an arbitrary level
   of the clock (`Rules.periodic_of_shiftInvariant`), which is not proved for the observer.
 * **Chains of `n` observers for a variable `n`.** `Chain` and `VerticalChain` are the chains
   of four. A statement for every `n` needs a frame rule or an induction over levels, which
-  the foundation does not have (`Redstone/Proof/README.md`, "What is not here").
+  the foundation still does not have: `Redstone/Proof/Translate.lean` defines the translation
+  of a level and proves that a level *at rest* can be moved, and says precisely why the game
+  tick of a level that is not at rest is not known to commute with it for any block.
 * **A pulse multiplier with a fan-in of several observer chains** (`k` pulses out for one in).
   What is proved is its building block: the dual edge detector of `DustPower` gives two pulses
   for one input pulse of at least 4 game ticks, and `NoRetrigger` gives the least distance
   between two pulses of one observer (4 game ticks). A layout that merges `k` delayed copies
   on one line needs dust between the chains and is not written here.
-* **Observers watching a copper bulb, a composter filling, a cauldron, a comparator output.**
-  These are changes of block state like the ones proved here; they are left to the units that
-  own those blocks.
+* **Observers watching a cauldron or a comparator output.** `WatchesBulb` and
+  `WatchesComposter` are the copper bulb (one pulse for every edge of its input, not for every
+  toggle of its light) and the composter (one pulse per level, and one more when it ripens).
+  The cauldron and the comparator are changes of block state of the same kind and are not
+  written. Taking the bone meal out of the composter, which the observer also sees, drops an
+  item entity and has no checkpoint.
 * **Observer and sticky piston as a T flip-flop, and observer flying machines**: they belong
   to the units for flip-flops and for piston structures.
 * **Observers watching water or lava flow, crops growing, or anything an entity does**
