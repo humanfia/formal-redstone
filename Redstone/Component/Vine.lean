@@ -50,8 +50,7 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
   (`ItemStack.canBeHurtBy`, `Item.onDestroyed`). The flag `Invulnerable` of an entity is not
   kept, so an item that has it is hurt all the same.
 * The owner of a projectile that hits a chorus flower (`Projectile.mayInteract`): players and
-  mobs shoot nothing here. The flight of projectiles is another unit; nothing calls
-  `onProjectileHit` until it is there.
+  mobs shoot nothing here.
 * The offset of bamboo and its sapling inside their cell (`BlockState.getOffset`): the
   collisions unit owns the shapes, and the entity units set `Level.overflow` at bamboo.
 * Placement (`getStateForPlacement` with a context, `canBeReplaced`,
@@ -63,23 +62,20 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 * `entity_damage` is announced at the centre of the block the item is in. The game announces
   it at the exact position of the item, which a sculk sensor can tell apart
   (`Redstone.Component.Sculk` hears every game event at the centre of a block).
-* Fluids do not flow in the model yet (`Redstone.Mechanics.Fluid`), and water and lava blocks
-  do nothing (`Redstone.Component.Fluid`): a fluid tick is scheduled as in the game, but when it
-  runs nothing happens.
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-* `kelp-open-dry`, `lichen-waterlogged-open`, `cactus-liquid-above`: the water of kelp or of a
-  waterlogged glow lichen flows out once the block is updated, and the water over a broken
-  cactus flows down. They wait for the fluid unit.
-* `kelp-magma`: the water that broken kelp leaves over a magma block schedules the tick of a
-  bubble column (`LiquidBlock.onPlace`). It waits for the fluid unit as well.
+* `kelp-open-dry`, `lichen-waterlogged-open`: the water of kelp or of a waterlogged glow lichen
+  flows out once the block is updated, and in these two it flows out of the box of the
+  scenario, where the model has no world. `kelp-open-dry-wide` and
+  `lichen-waterlogged-open-wide` are the same scenarios in a box that holds the water, and they
+  agree.
 * `cactus-item-sensor`: a sculk sensor hears the damage of an item on a cactus from the exact
   position of the item (see above).
+* `chorus-flower-arrow-sensor`: a sculk sensor beside an arrow that breaks a chorus flower hears
+  the shot (`projectile_shoot`) from the exact position of the arrow, for the same reason.
 * `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
   vine. It waits for the lid of the shulker box.
-* With the game rule `block_drops` on, a broken block would drop its loot as items, which
-  `Level.dropResources` does not do yet (the drops unit): `Level.overflow` is set.
 -/
 
 @[expose] public section
