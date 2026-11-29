@@ -95,9 +95,12 @@ which compares due times with the game time and orders with each other),
   `Level.shiftStamped`, which moves the stamps too. To prove the commutation for it, the
   relation of `Basic.lean` between the two levels has to compare block entities up to
   `BlockEntity.shiftStamp` (today they are equal, and every lemma that reads a block entity
-  uses that), and the item transfer needs its lemmas: `Component.Hopper` and the some 1300
-  lines of `Component.Container` it runs on (container references, slots, `addItem`, which
-  compares two stamps to decide the cooldown). The clocks with hoppers
+  uses that), and the lemmas about the hopper have to be two-sided: the two runs handle
+  hopper records that differ in their stamp, where `InvM` and the tactic `inv` are about one
+  reaction that returns the same value on both levels. Then the item transfer needs its
+  lemmas: `Component.Hopper` and the some 1300 lines of `Component.Container` it runs on
+  (container references, slots, `addItem`, which compares two stamps to decide the
+  cooldown). The clocks with hoppers
   (`Hopper/Bounce.lean`, `ContainerSignal/HopperClock.lean`) therefore keep their certificates
   of one period.
 * **Droppers, dispensers and the other containers.** Not proved, for the same code of
