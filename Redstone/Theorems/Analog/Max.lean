@@ -30,8 +30,8 @@ The statement about dust for all strengths, that the power of a piece of dust is
 signal it is given and one less than the strongest neighbouring dust, is
 `Redstone/Lemmas/Dust.lean`; here it is seen on a level for fifteen pairs of strengths.
 
-Not proved: the odd strengths and 15 (the sources are cakes), and the maximum of two *lines*
-of dust that merge, where each line also loses one per piece of dust.
+Not proved: the odd strengths and 15 (the sources are cakes). The maximum of two *lines* of
+dust that merge, where each line also loses one per piece of dust, is `MaxLines.lean`.
 
 The level is loaded raw, with the block entities of the comparators as the model leaves them
 when the circuit is built block by block.

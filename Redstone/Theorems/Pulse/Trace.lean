@@ -43,6 +43,13 @@ consecutive entries that are on.
 * `FadeOutExtender.lean`: two comparators and four pieces of dust in a loop. The powers lap by
   lap; the output outlasts the input by exactly 30 game ticks.
 
+* `FadeOutLonger.lean`: the same loop with three and with four pieces of dust at each end. The
+  signal loses 4 and 6 with every lap, and the output outlasts the input by 14 and by 10 game
+  ticks: a longer loop gives a shorter extension.
+* `TorchFallingEdge.lean`: four torches, four blocks and five pieces of dust: no repeater,
+  comparator, observer or piston. No pulse on the rising edge, one of 6 game ticks on the
+  falling edge.
+
 The generic lemmas that go with them are in `Redstone/Lemmas/Button.lean` and
 `Redstone/Lemmas/RepeaterPulse.lean`.
 
@@ -59,14 +66,15 @@ length of the input.
 * **Pulse limiters that cut a line of dust with a piston.** `PistonLimiter.lean` cuts a line of
   repeaters by moving a solid block out of it; the layout that takes away the block under a
   piece of dust was not written (the dust would drop as an item, which is an entity).
-* **A dual-edge detector made of the rising-edge and the falling-edge detector joined**, and a
-  **falling-edge detector made of torches only**. Not written. `BlockDualEdge.lean` is a
-  dual-edge detector without an observer, built on a moving block of redstone instead. A
-  falling-edge detector of torches needs the input at the output block directly and again
-  three torches later; that takes lines of dust in every layout that was considered, and none
-  was built.
-* **The fade-out extender for other loops.** Only the loop of two comparators and four pieces
-  of dust is proved; there is no theorem about the decay as a function of the loop.
+* **A dual-edge detector made of the rising-edge and the falling-edge detector joined.** Not
+  written. `BlockDualEdge.lean` is a dual-edge detector without an observer, built on a moving
+  block of redstone instead. `TorchFallingEdge.lean` is the falling-edge detector made of
+  torches only; an input that goes off again less than six game ticks after it went on is not
+  proved for it.
+* **The fade-out extender as a function of the loop.** Three loops are proved, with two, three
+  and four pieces of dust at each end (`FadeOutExtender.lean`, `FadeOutLonger.lean`); that the
+  loss per lap is `2 (n - 1)` for `n` pieces at each end is read off them and not proved for
+  every `n`. Loops whose two ends differ in length were not built.
 * **A wooden button held down by an arrow.** The arrow is an entity; entity motion is `Float`,
   which the kernel cannot evaluate (`Redstone/Proof/README.md`).
 * The dropper-and-hopper pulse extender, the T flip-flops and pulse dividers, and the observer

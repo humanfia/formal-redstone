@@ -56,8 +56,8 @@ What is proved, about the real rules of the model:
   back.
 * `back_to_start`: after the round the blocks are those the circuit was built with.
 
-Not proved: the sixteen switches of one lever that the round does not make (the round makes
-eight of the 24), and switches of several levers in one game tick.
+The round makes eight of the 24 switches of one lever; the other sixteen are in
+`Majority3Others.lean`. Not proved: switches of several levers in one game tick.
 
 The level is loaded raw with all levers off; its blocks, with the shape and the power of every
 dust and the state of every torch, are those the model settles in when the circuit is built
