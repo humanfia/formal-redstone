@@ -12,7 +12,9 @@ that fact for a class of levels.
 
 **The class** (`ShiftInvariant.Calm`): every block is air, stone, a block of redstone, a
 repeater or a redstone torch (on the floor or on a wall); and the level has no entity, no
-ticking block entity, no scheduled fluid tick and no random ticks. `ShiftInvariant.calm` is
+ticking block entity, no scheduled fluid tick, no random ticks and no drops (the game rule
+`block_drops` is off, as it is in a level built without saying otherwise).
+`ShiftInvariant.calm` is
 the decidable form, for a level between two game ticks (`Calm.of_calm`); a checkpoint is
 shown to be calm by `Calm.of_calm (by circuit_decide)`.
 
@@ -58,7 +60,8 @@ proved, so that the tactic fails fast on a lemma that does not fit.
   `allowed`. Dust does not read the clocks, so nothing is in the way but the size of its
   code. Blocks that do read them (the daylight detector, the sculk sensor, the hopper) do
   not commute with the shift as it is defined.
-* Levels with entities or ticking block entities.
+* Levels with entities or ticking block entities, and levels with the game rule `block_drops`
+  on (a block that breaks would add an item entity).
 * Inputs: the theorem is about `Rules.step`, a game tick without input.
 -/
 
@@ -319,11 +322,14 @@ theorem allowed_fluidBlock {b : Block} (h : allowed b = true) : allowed b.fluidB
   | _ => True
 
 /-- The levels for which the commutation is proved: every block is allowed, and the level has
-no entity, no ticking block entity, no scheduled fluid tick and no random ticks. -/
+no entity, no ticking block entity, no scheduled fluid tick, no random ticks, and the game
+rule `block_drops` off. With the rule on, a repeater that loses the block below it becomes an
+item entity, and the level after that is not in the class. -/
 def Calm (l : Level) : Prop :=
   (∀ p, allowed (l.blockAt p) = true) ∧ l.entities = [] ∧ l.blockEntityTickers = [] ∧
     l.pendingBlockEntityTickers = [] ∧ l.fluidTicks = [] ∧ l.fluidTicksToRun = [] ∧
-    l.randomTickSpeed = 0 ∧ (∀ u ∈ l.updateStack, UpdOK u) ∧ ∀ u ∈ l.updatesAdded, UpdOK u
+    (l.randomTickSpeed = 0 ∧ l.blockDrops = false) ∧ (∀ u ∈ l.updateStack, UpdOK u) ∧
+    ∀ u ∈ l.updatesAdded, UpdOK u
 
 theorem updOK_nil : ∀ u ∈ ([] : List NeighborUpdate), UpdOK u := fun _ h => nomatch h
 
@@ -587,16 +593,54 @@ theorem gameEvent_inv (event : String) (p : Pos) (context : GameEventContext) :
 
 attribute [local irreducible] Level.gameEvent
 
+/-- A reaction that begins by asking the game rule `block_drops`: in a calm level the rule is
+off, so what is left to prove is the branch for that. -/
+macro "drops_off" : tactic => `(tactic|
+  (refine InvM.get_bind' fun l hl => ⟨rfl, ?_⟩
+   have hb : l.blockDrops = false := hl.2.2.2.2.2.2.1.2
+   simp only [hb, Bool.false_eq_true, ↓reduceIte]))
+
+theorem nextRandomInt_inv (bound : ℕ) : InvM dt dc T (nextRandomInt bound) :=
+  InvM.modifyGet fun _ hl => ⟨rfl, rfl, hl, trivial⟩
+
+attribute [local irreducible] Level.nextRandomInt
+
 theorem getDrops_inv (state : Block) (p : Pos) (be : Option BlockEntity) :
     InvM dt dc T (getDrops state p be) := by
   unfold getDrops
   split
-  · exact InvM.modifyGet fun _ hl => ⟨rfl, rfl, hl, trivial⟩
+  · refine InvM.modifyGet fun l hl => ?_
+    have hb : l.blockDrops = false := hl.2.2.2.2.2.2.1.2
+    have hb' : (l.shift dt dc).blockDrops = false := hb
+    simp only [hb, hb', Bool.false_eq_true, ↓reduceIte]
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hl
+    exact ⟨rfl, rfl, ⟨h1, h2, h3, h4, h5, h6, ⟨h7.1, rfl⟩, h8, h9⟩, trivial⟩
   · split
-    · exact InvM.pure trivial
+    · drops_off
+      exact InvM.pure trivial
     · inv [setOverflow_inv]
 
 attribute [local irreducible] Level.getDrops
+
+theorem popExperience_inv (p : Pos) (amount : ℕ) : InvM dt dc T (popExperience p amount) := by
+  unfold popExperience
+  drops_off
+  exact InvM.pure trivial
+
+attribute [local irreducible] Level.popExperience
+
+theorem spawnAfterBreak_inv (state : Block) (p : Pos) (dropExperience : Bool) :
+    InvM dt dc T (spawnAfterBreak state p dropExperience) := by
+  unfold spawnAfterBreak
+  split
+  · exact InvM.pure trivial
+  · inv [popExperience_inv _ _]
+  · inv [nextRandomInt_inv _, popExperience_inv _ _]
+  · inv [nextRandomInt_inv _, popExperience_inv _ _]
+  · drops_off
+    exact InvM.pure trivial
+
+attribute [local irreducible] Level.spawnAfterBreak
 
 theorem dropResources_inv (state : Block) (p : Pos) (be : Option BlockEntity) :
     InvM dt dc T (dropResources state p be) := by
@@ -604,8 +648,9 @@ theorem dropResources_inv (state : Block) (p : Pos) (be : Option BlockEntity) :
   have hm : ∀ n, InvM dt dc T (modify fun l : Level =>
       { l with random := (·.nextDouble53.2)^[n] l.random } : M Unit) :=
     fun n => InvM.modify fun _ hl => ⟨rfl, hl⟩
-  refine InvM.get_bind' fun l hl => ⟨by simp only [Level.blockDrops_shift]; rfl, ?_⟩
-  inv [setOverflow_inv, getDrops_inv state p be, hm _]
+  refine InvM.bind (getDrops_inv state p be) fun drops _ => ?_
+  drops_off
+  inv [spawnAfterBreak_inv state p true, hm _]
 
 attribute [local irreducible] Level.dropResources
 
@@ -1040,7 +1085,8 @@ theorem diode_neighborChanged_inv (p : Pos) : InvM dt dc T (d.neighborChanged p)
   unfold Diode.neighborChanged
   refine InvM.bind (getBlock_inv p) fun b _ => InvM.ite (fun _ => ?_) fun _ => InvM.pure trivial
   refine InvM.get_bind' fun l hl => ⟨rfl, ?_⟩
-  inv [diode_checkTickOnNeighbor_inv hd p, removeBlock_inv p _, updateNeighborsAt_inv _ _]
+  inv [diode_checkTickOnNeighbor_inv hd p, dropResources_inv _ _ _, removeBlock_inv p _,
+    updateNeighborsAt_inv _ _]
 
 end Diode
 
@@ -1284,8 +1330,8 @@ theorem runFluidTicks_inv : InvM dt dc T runFluidTicks :=
       (show l.fluidTicksToRun.map _ = [] by rw [hl.2.2.2.2.2.1]; rfl)
 
 theorem tickChunks_inv : InvM dt dc T tickChunks :=
-  InvM.of_noop (fun env l hl => tickChunks_of_speed_zero env l hl.2.2.2.2.2.2.1)
-    fun env _ hl => tickChunks_of_speed_zero env _ hl.2.2.2.2.2.2.1
+  InvM.of_noop (fun env l hl => tickChunks_of_speed_zero env l hl.2.2.2.2.2.2.1.1)
+    fun env _ hl => tickChunks_of_speed_zero env _ hl.2.2.2.2.2.2.1.1
 
 theorem tickEntities_inv : InvM dt dc T tickEntities := by
   unfold tickEntities
@@ -1420,12 +1466,13 @@ theorem trieAll_get {α : Type} {P : α → Bool} :
       · exact trieAll_get hr e
 
 /-- The decidable form of `Calm`, for a level between two game ticks: every block is allowed,
-and the level has no entity, no ticking block entity, no scheduled fluid tick, no random ticks
-and no pending neighbour update. -/
+and the level has no entity, no ticking block entity, no scheduled fluid tick, no random ticks,
+no drops and no pending neighbour update. -/
 def calm (l : Level) : Bool :=
   trieAll allowed l.world.cells.tree && l.entities.isEmpty && l.blockEntityTickers.isEmpty &&
     l.pendingBlockEntityTickers.isEmpty && l.fluidTicks.isEmpty && l.fluidTicksToRun.isEmpty &&
-    decide (l.randomTickSpeed = 0) && l.updateStack.isEmpty && l.updatesAdded.isEmpty
+    decide (l.randomTickSpeed = 0 ∧ l.blockDrops = false) && l.updateStack.isEmpty &&
+    l.updatesAdded.isEmpty
 
 theorem Calm.of_calm {l : Level} (h : calm l = true) : Calm l := by
   simp only [calm, Bool.and_eq_true, List.isEmpty_iff, decide_eq_true_eq] at h
