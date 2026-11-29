@@ -35,9 +35,10 @@ term when the file was written. Their property `open` is a keyword of Lean, and 
 prints for it did not parse (`Redstone.Proof.parseRepr`, which quotes such names now). The
 blocks are written with their constructors here.
 
-Not proved: a pair of doors side by side (two doors that open away from each other need
-hinges on opposite sides; that is a matter of how they look, not of how they switch), and
-doors opened by a pressure plate, which needs an entity to stand on it.
+Not here: a pair of doors side by side with hinges on opposite sides is `DoubleDoor.lean`,
+the same three blocks on a button are `ButtonDoors.lean`, and two doors that are never open
+together are `Airlock.lean`. Not proved: doors opened by a pressure plate, which needs an
+entity to stand on it.
 
 The level is loaded raw and is at rest (`circuit_quiescent`). It is also a recorded scenario,
 `tests/scenarios/piston-door/lever-doors.json`, so `lake test` checks the model against the

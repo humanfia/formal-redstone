@@ -1,0 +1,251 @@
+{
+ "name": "loot-anchor-stripes",
+ "ticks": 30,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   15,
+   10,
+   15
+  ]
+ },
+ "settings": {
+  "blockDrops": true
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    4,
+    0
+   ],
+   "max": [
+    0,
+    4,
+    15
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    1,
+    4,
+    0
+   ],
+   "max": [
+    1,
+    4,
+    15
+   ],
+   "state": "minecraft:gravel"
+  },
+  {
+   "min": [
+    2,
+    4,
+    0
+   ],
+   "max": [
+    2,
+    4,
+    15
+   ],
+   "state": "minecraft:glowstone"
+  },
+  {
+   "min": [
+    3,
+    4,
+    0
+   ],
+   "max": [
+    3,
+    4,
+    15
+   ],
+   "state": "minecraft:diamond_ore"
+  },
+  {
+   "min": [
+    4,
+    4,
+    0
+   ],
+   "max": [
+    4,
+    4,
+    15
+   ],
+   "state": "minecraft:redstone_ore[lit=false]"
+  },
+  {
+   "min": [
+    5,
+    4,
+    0
+   ],
+   "max": [
+    5,
+    4,
+    15
+   ],
+   "state": "minecraft:melon"
+  },
+  {
+   "min": [
+    6,
+    4,
+    0
+   ],
+   "max": [
+    6,
+    4,
+    15
+   ],
+   "state": "minecraft:clay"
+  },
+  {
+   "min": [
+    7,
+    4,
+    0
+   ],
+   "max": [
+    7,
+    4,
+    15
+   ],
+   "state": "minecraft:sea_lantern"
+  },
+  {
+   "min": [
+    8,
+    4,
+    0
+   ],
+   "max": [
+    8,
+    4,
+    15
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    9,
+    4,
+    0
+   ],
+   "max": [
+    9,
+    4,
+    15
+   ],
+   "state": "minecraft:gravel"
+  },
+  {
+   "min": [
+    10,
+    4,
+    0
+   ],
+   "max": [
+    10,
+    4,
+    15
+   ],
+   "state": "minecraft:glowstone"
+  },
+  {
+   "min": [
+    11,
+    4,
+    0
+   ],
+   "max": [
+    11,
+    4,
+    15
+   ],
+   "state": "minecraft:diamond_ore"
+  },
+  {
+   "min": [
+    12,
+    4,
+    0
+   ],
+   "max": [
+    12,
+    4,
+    15
+   ],
+   "state": "minecraft:redstone_ore[lit=false]"
+  },
+  {
+   "min": [
+    13,
+    4,
+    0
+   ],
+   "max": [
+    13,
+    4,
+    15
+   ],
+   "state": "minecraft:melon"
+  },
+  {
+   "min": [
+    14,
+    4,
+    0
+   ],
+   "max": [
+    14,
+    4,
+    15
+   ],
+   "state": "minecraft:clay"
+  },
+  {
+   "min": [
+    15,
+    4,
+    0
+   ],
+   "max": [
+    15,
+    4,
+    15
+   ],
+   "state": "minecraft:sea_lantern"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "state": "minecraft:respawn_anchor[charges=1]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use",
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "face": "up"
+  }
+ ]
+}

@@ -18,8 +18,8 @@ y = 1   .  .  P→ S  Oe        P← sticky piston facing west; P→ sticky pist
 ```
 
 `X` is a stone block that holds the machine at rest; breaking it is seen by the west observer
-and starts the machine towards the east. (By symmetry, an update at the east observer starts
-it towards the west; that direction is not stated here.)
+and starts the machine towards the east. (An update at the east observer starts it towards the
+west; that direction is `FlyingMachineWest.lean`.)
 
 How one cycle goes, in game ticks counted from the game tick in which the west observer
 switches on (one redstone tick is two game ticks); `cycle_phases` states it:
@@ -67,8 +67,8 @@ cycle, whatever the state of the random number generator. That commutation is no
 any block, and it is not a matter of course for pistons: the model updates the blocks a piston
 moves in the order of the game's `HashMap`, which depends on where they are (see the top of
 `Redstone/Proof/Translate.lean`). What is not stated either: the
-machine carrying anything (entities are not on moving blocks in the model), and stopping it at
-an obstacle.
+machine carrying anything (entities are not on moving blocks in the model). Stopping it at an
+obstacle is `FlyingMachineStop.lean`.
 -/
 
 set_option Elab.async false
