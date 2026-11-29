@@ -451,6 +451,12 @@ theorem scheduleOK_repeat {s : Schedule} (hs : scheduleOK s = true) (k : ℕ) :
     rw [List.replicate_succ, List.flatten_cons]
     exact scheduleOK_append hs ih
 
+theorem scheduleOK_take {s : Schedule} (hs : scheduleOK s = true) (j : ℕ) :
+    scheduleOK (s.take j) = true := by
+  unfold scheduleOK at hs ⊢
+  rw [List.all_eq_true] at hs ⊢
+  exact fun is his => hs is (List.mem_of_mem_take his)
+
 theorem commutes_stepWith {is : List Input} (h : is.all inputOK = true) :
     Commutes m dt dc (rules.stepWith is) :=
   Commutes.comp (f := fun l => is.foldl (fun l i => rules.input i l) l)
