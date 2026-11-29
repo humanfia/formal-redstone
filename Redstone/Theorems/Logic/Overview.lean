@@ -24,9 +24,12 @@ about the two components they are made of are in `Redstone/Lemmas/Torch.lean` an
 | `Majority3.lean` | majority of three inputs, four torches | torch | 4 |
 | `XnorInverter.lean` | XNOR, the XOR gate with a repeater and an inverter behind it | torch | 10 |
 | `PistonAnd.lean` | AND, a piston that moves a block into the line | lamp | 6 |
+| `PistonXor.lean` | XOR, two pistons that each take a block out of the other input's line | lamp | 12 |
 
 `SimultaneousAnd.lean` and `SimultaneousXor.lean` are not new gates: they are the gates of
-`And.lean` and `Xor.lean` with both levers used before the same game tick.
+`And.lean` and `Xor.lean` with both levers used before the same game tick. `Majority3Others.lean`
+is the gate of `Majority3.lean` with the sixteen switches of one lever that its round does not
+make.
 
 "Settles after" is the largest number in the last column of the table in the file: the output
 is final that many game ticks after the lever, where 1 means in the game tick of the lever
@@ -55,11 +58,12 @@ itself. One redstone tick is two game ticks.
 So "Settles after" in the table above is the largest delay over **all** switches of one lever
 from a level at rest.
 
-Two of the gates added later have less: `Majority3.lean` and `XnorInverter.lean` have the truth
-table, the output after every game tick of one round, and `back_to_start`, for one order of the
-levers (eight of the 24 switches of one lever for the majority gate, four of the eight for
-XNOR). `PistonAnd.lean` has both orders. For these three the number in the table is the largest
-delay over the switches that are proved.
+Of the gates added later, `XnorInverter.lean` has less: the truth table, the output after every
+game tick of one round, and `back_to_start`, for one order of the levers (four of the eight
+switches of one lever), and the number in the table is the largest delay over those.
+`Majority3.lean` has one round of eight switches and `Majority3Others.lean` the other sixteen,
+with `all_switches` saying that the two rounds make all 24, and `others_agrees` that they reach
+the same levels. `PistonAnd.lean` and `PistonXor.lean` have both orders.
 
 ## Both levers in the same game tick
 
@@ -74,6 +78,10 @@ lit for two game ticks in between (`SimultaneousXor.trace`), because the torch f
 goes out two game ticks before the torch for "both" is lit. Both off together, and the swaps,
 make no pulse.
 
+**The piston XOR makes a longer one**: with both levers on together the lamp of `PistonXor.lean`
+is lit for eleven game ticks (`PistonXor.both_at_once`), until the two pistons, eight game ticks
+of repeaters away, have taken both blocks out of the lines.
+
 ## The multiplexer glitches
 
 With both inputs on, the output of `Mux.lean` is 15 whichever input is selected, but switching
@@ -87,7 +95,7 @@ theorem; the layout has no third product to cover it.
 
 Each file checked on its own on a compute node (`lean` on the file, imports included), with the
 peak resident memory. The first thirteen files of the table below are about 410 s in all,
-the five added later about 170 s. No file is heavy in the sense of
+the five added later about 170 s, the last two about 110 s. No file is heavy in the sense of
 `Redstone/Proof/README.md` (none needs 4 GB), so none is in the chain of heavy files. The time
 goes where the dust is: the gates of torches alone take 8 to 14 s, a few pieces of dust that
 change in every round cost more than all the torches.
@@ -108,6 +116,8 @@ change in every round cost more than all the torches.
 | `Majority3.lean` | 32 s | 1.7 GB |
 | `XnorInverter.lean` | 42 s | 2.5 GB |
 | `SimultaneousXor.lean` | 54 s | 3.5 GB |
+| `Majority3Others.lean` | 48 s | 1.7 GB |
+| `PistonXor.lean` | 59 s | 1.9 GB |
 
 The times of the three gates with three inputs are those of the build of the whole repository
 (files side by side), where the other files take what they take alone; with one round they
@@ -123,10 +133,9 @@ over the top is what the file has now.
   arrive before the gate has settled. `SimultaneousAnd.lean` and `SimultaneousXor.lean` have
   the two-lever switches of those two gates from a level at rest; every other theorem here
   starts from a level at rest and switches one lever.
-* **The majority gate in the other orders of the levers.** `Majority3.lean` proves the truth
-  table along one round, which makes eight of the 24 switches of one lever. Its layout is that
-  file's own (three NOR gates into a fourth); the two-products-more-than-`Mux.lean` layout that
-  this list used to name was not built.
+* **The majority gate in another layout.** `Majority3.lean` and `Majority3Others.lean` prove
+  all 24 switches of one lever. The layout is that file's own (three NOR gates into a fourth);
+  the two-products-more-than-`Mux.lean` layout that this list used to name was not built.
 * **XNOR as XOR with an inverter and nothing else behind it.** `XnorInverter.lean` has a
   repeater between the XOR torch and the inverter block, where the usual build has a piece of
   dust: a torch does not power a block beside it.
@@ -134,8 +143,10 @@ over the top is what the file has now.
   state it had when the lock came, so two repeaters locked by the select line and its inverse
   hold their inputs rather than switch them off; `Redstone/Theorems/Memory/RepeaterLatch.lean`
   proves that behaviour for one repeater. The gate here is the one made of torches.
-* **The XOR gate made of pistons.** `PistonAnd.lean` is the AND gate; no piston layout for XOR
-  was built.
+* **The piston XOR with wires of dust.** `PistonXor.lean` leads each input to the other
+  input's piston through four repeaters. The same gate with five pieces of dust in their place
+  was evaluated (it is faster, and its pulse for both levers together is four game ticks), but
+  checking it took 5.6 GB, so it is not a file here.
 * **A gate as a component.** The theorems are about these complete levels. There is no frame
   rule yet that would let a gate proved here stand inside a larger circuit
   (`Redstone/Proof/README.md`, "What is not here").
