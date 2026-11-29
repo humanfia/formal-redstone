@@ -1,0 +1,21 @@
+{
+  "name": "wire-torch-tower--circuit--schedule",
+  "ticks": 24,
+  "box": {"min": [-2, -1, -1], "max": [1, 9, 1]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:lever[face=wall,facing=west,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [0, 2, 0], "state": "minecraft:stone"},
+    {"pos": [0, 3, 0], "state": "minecraft:redstone_torch[lit=false]"},
+    {"pos": [0, 4, 0], "state": "minecraft:stone"},
+    {"pos": [0, 5, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [0, 6, 0], "state": "minecraft:stone"},
+    {"pos": [0, 7, 0], "state": "minecraft:redstone_torch[lit=false]"},
+    {"pos": [0, 8, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 0, 0], "face": "west"},
+    {"tick": 11, "type": "use", "pos": [-1, 0, 0], "face": "west"}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "logic-and3--circuit--others",
+  "ticks": 80,
+  "box": {"min": [-2, 0, -2], "max": [4, 3, 3]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=west,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [1, 1, -1], "state": "minecraft:redstone_wall_torch[facing=north,lit=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 1], "state": "minecraft:stone"},
+    {"pos": [1, 1, 2], "state": "minecraft:lever[face=wall,facing=south,powered=false]"},
+    {"pos": [1, 2, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=side]"},
+    {"pos": [1, 2, 1], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [2, 2, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [3, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 6, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 11, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 16, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 21, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 26, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 31, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 36, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 41, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 46, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 51, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 56, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 61, "type": "use", "pos": [1, 1, 2], "face": "up"},
+    {"tick": 66, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 71, "type": "use", "pos": [3, 1, 0], "face": "up"},
+    {"tick": 76, "type": "use", "pos": [-1, 1, 0], "face": "up"}
+  ]
+}

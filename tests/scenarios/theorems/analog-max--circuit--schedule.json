@@ -1,0 +1,33 @@
+{
+  "name": "analog-max--circuit--schedule",
+  "ticks": 56,
+  "box": {"min": [-3, -1, -1], "max": [3, 2, 1]},
+  "blocks": [
+    {"pos": [-2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-2, 1, 0], "state": "minecraft:cake[bites=0]"},
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=14,south=none,west=side]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=east,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:cake[bites=0]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 5, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 9, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 13, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 17, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 21, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 25, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 29, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 33, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 37, "type": "use", "pos": [-2, 1, 0], "face": "up"},
+    {"tick": 41, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 45, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 49, "type": "use", "pos": [2, 1, 0], "face": "up"},
+    {"tick": 53, "type": "use", "pos": [-2, 1, 0], "face": "up"}
+  ]
+}

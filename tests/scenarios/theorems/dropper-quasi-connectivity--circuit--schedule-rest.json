@@ -1,0 +1,17 @@
+{
+  "name": "dropper-quasi-connectivity--circuit--schedule-rest",
+  "ticks": 38,
+  "box": {"min": [-3, 0, -1], "max": [2, 3, 2]},
+  "blocks": [
+    {"pos": [-2, 2, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 2, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:dropper[facing=east,triggered=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:2}]}"},
+    {"pos": [1, 1, 0], "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 2, 0], "face": "east"},
+    {"tick": 7, "type": "set", "pos": [0, 1, 1], "state": "minecraft:stone", "flags": 3},
+    {"tick": 13, "type": "use", "pos": [-1, 2, 0], "face": "east"},
+    {"tick": 16, "type": "destroy", "pos": [0, 1, 1], "drop": false}
+  ]
+}

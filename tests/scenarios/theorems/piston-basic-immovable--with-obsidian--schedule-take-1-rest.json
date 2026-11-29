@@ -1,0 +1,14 @@
+{
+  "name": "piston-basic-immovable--with-obsidian--schedule-take-1-rest",
+  "ticks": 21,
+  "box": {"min": [-2, 0, -1], "max": [2, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [1, 1, 0], "state": "minecraft:obsidian"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 2, 0], "face": "up"}
+  ]
+}
