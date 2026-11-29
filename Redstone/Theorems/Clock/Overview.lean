@@ -36,6 +36,12 @@ two game ticks.
   with a period of 220 game ticks. Cycle certificate; **proved to run for ever** in
   `ForeverTorchBurnout`.
 
+* `ComparatorFader`: the comparator fader clock. A loop of two comparators and five pieces of
+  dust in which a signal fades by two with every lap, and a torch behind a repeater that
+  charges the loop again when the signal has faded out. The output shows 14, 12, 10, 8, 6, 4,
+  2 and nothing; the period is 36 game ticks. Cycle certificate; **proved to run for ever** in
+  `ForeverComparatorFader`.
+
 "Proved to run for ever" is a theorem for every number of game ticks: the observed blocks `n`
 game ticks after the start of the certificate are those of game tick `n` modulo the period of
 the run, and the model reaches no bound. It follows from the certificate, which says that the
@@ -47,14 +53,13 @@ The generic lemmas about the burn-out of a torch are in `Redstone/Lemmas/TorchBu
 
 ## What is not yet proved
 
-* **The comparator fader clock** (a comparator loop whose signal fades by one for every piece
-  of dust, recharged by a torch when it has faded out). Not attempted: its loop needs at
-  least five pieces of dust that change on every lap, in steps, next to a comparator and a
-  torch. Until the model wrote out what it stores (`Block.strict`,
-  `docs/proof-feasibility.md`) the kernel could not check such a game tick at all; that is
-  how the two-repeater loop started by a pulse of one game tick was stuck, which
-  `RepeaterLoop` now proves. What is left is the ordinary price of dust, a fraction of a
-  second for every time a piece of dust changes its power.
+* **The comparator fader clock without its repeater, and with other loops.**
+  `ComparatorFader` has a repeater between the loop and the block of the torch. With the torch
+  on the block under the dust of the loop, the torch is lit for two game ticks only, the first
+  comparator finds its input gone when its tick comes, and the torch flickers and burns out;
+  that was seen with compiled code and is not a theorem. Loops that lose more or less than two
+  per lap were not built as clocks (`Redstone/Theorems/Pulse/FadeOutLonger.lean` has them as
+  pulse extenders). The file takes 3.8 GB, just under what makes a file heavy.
 * The observer clock, the piston clock and the hopper clock belong to the directories of the
   observer, the piston and the hopper. Despawn, minecart and daylight clocks need entity
   motion or the daylight curve, which are floating-point numbers the kernel does not
