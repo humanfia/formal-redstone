@@ -12,13 +12,20 @@ circuits are in `Redstone/Theorems/Analog`.
   emits: in compare mode the input if the side input is not stronger and nothing otherwise, in
   subtract mode the input less the side input, never below zero. It is the same as the game's
   own case distinction (`output_eq_game`), for all natural numbers and so for all
-  16 × 16 × 2 combinations of signals. `calculateOutputSignal_eq` says that
+  16 × 16 × 2 combinations of signals. `calculateOutputSignal_eq_output` says that
   `ComparatorBlock.calculateOutputSignal` computes `output` of the two signals the comparator
   reads, on any level, and reads only; `shouldTurnOn_eq` that the comparator wants to be on
   exactly when that output is not zero.
 * **Reading only.** The input, the side input, the output and `shouldTurnOn` leave the level
   as it is (`inputSignal_eq`, `alternateSignal_eq`, ...); the values they return are named
   `input`, `side`, `controlInput`.
+* **Two hypotheses**, both true of every level without entities and without saved data made
+  by hand. The lemmas about the input ask that the level has no item frame the model could
+  not read (`hasUnreadItemFrame l = false`, from `hasUnreadItemFrame_of_no_entities`):
+  otherwise a comparator that looks behind a conductor sets `Level.overflow`. And a stored
+  comparator output below zero at both sides adds to the output in subtract mode: the general
+  form is `computed` (`calculateOutputSignal_eq`), which is `output` when the sides hold no
+  such value (`sideBelow s p l = 0`, from `sideBelow_eq_zero`).
 * **The side input rule** (`SignalGetter.getControlInputSignal`): a block of redstone counts
   15, redstone dust its power, a signal source its *direct* signal towards the comparator (a
   repeater or comparator that points at the side; a redstone torch at the side gives none,
@@ -27,9 +34,10 @@ circuits are in `Redstone/Theorems/Analog`.
   (`controlInput_redstone_block`, `controlInput_wire`, `controlInput_of_not_source`,
   `controlInput_of_source`). The side input is the stronger of the two sides (`side_eq`).
 * **What it reads at the back** (`input_of_analog`, `input_through_conductor`,
-  `input_of_full`, `input_of_not_conductor`, `input_of_plain`): the measure of a block that
-  can be measured; through one conductor that gives less than 15, the measure of the block
-  behind it; otherwise the redstone signal, or the power of dust if that is more.
+  `input_of_frame`, `input_of_full`, `input_of_not_conductor`, `input_of_plain`): the measure
+  of a block that can be measured; through one conductor that gives less than 15, the measure
+  of the block behind it, or what an item frame in that block shows; otherwise the redstone
+  signal, or the power of dust if that is more.
 * **The delay is two game ticks.** `checkTickOnNeighbor_schedules`: a comparator whose stored
   output or whose `powered` property is out of date, with no tick of its own waiting,
   schedules exactly one tick two game ticks ahead and changes nothing else;
@@ -123,6 +131,26 @@ theorem output_le_fifteen (mode : ComparatorMode) {input : ℕ} (side : ℕ) (h 
     output mode input side ≤ 15 :=
   (output_le mode input side).trans h
 
+/-- What `ComparatorBlock.calculateOutputSignal` returns when the side input is `side` and,
+if both sides are comparators with a stored output below zero, `below` under zero: the game's
+case distinction, in which subtracting a negative side input adds to the input. -/
+def computed (mode : ComparatorMode) (input side below : ℕ) : ℕ :=
+  if input = 0 then 0 else if side > input then 0
+  else if mode = .subtract then input - side + below else input
+
+/-- With no side input below zero, `computed` is `output`. -/
+@[simp]
+theorem computed_zero (mode : ComparatorMode) (input side : ℕ) :
+    computed mode input side 0 = output mode input side := by
+  rw [output_eq_game]
+  rfl
+
+/-- In compare mode a side input below zero changes nothing. -/
+theorem computed_compare (input side below : ℕ) :
+    computed .compare input side below = output .compare input side := by
+  rw [output_eq_game]
+  simp [computed]
+
 /-! ### What the comparator reads, as functions of the level -/
 
 /-- The value of `DiodeBlock.getInputSignal` for the comparator `s` at `p` in the level `l`: the
@@ -136,17 +164,25 @@ def diodeInput (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) : ℕ :
 
 /-- The value of `ComparatorBlock.getInputSignal`: what the comparator `s` at `p` reads at its
 back in the level `l`. The measure of the block behind if it has one; behind a conductor that
-gives less than 15, the measure of the block after it if that has one; otherwise
-`diodeInput`. -/
+gives less than 15, the measure of the block after it if that has one, or what an item frame
+in that block shows, whichever is more; otherwise `diodeInput`. -/
 def input (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) : ℕ :=
   if (l.blockAt (p.step (facing s))).attrs.analog then
     (env.block (l.blockAt (p.step (facing s)))).analogSignal l (p.step (facing s))
       (facing s).opposite
   else if diodeInput s p env l < 15 && (l.blockAt (p.step (facing s))).isConductor then
-    if (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog then
-      (env.block (l.blockAt ((p.step (facing s)).step (facing s)))).analogSignal l
-        ((p.step (facing s)).step (facing s)) (facing s).opposite
-    else diodeInput s p env l
+    match getItemFrame l (facing s) ((p.step (facing s)).step (facing s)) with
+    | none =>
+      if (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog then
+        (env.block (l.blockAt ((p.step (facing s)).step (facing s)))).analogSignal l
+          ((p.step (facing s)).step (facing s)) (facing s).opposite
+      else diodeInput s p env l
+    | some frame =>
+      if (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog then
+        max frame.analogOutput
+          ((env.block (l.blockAt ((p.step (facing s)).step (facing s)))).analogSignal l
+            ((p.step (facing s)).step (facing s)) (facing s).opposite)
+      else frame.analogOutput
   else diodeInput s p env l
 
 /-- The value of `SignalGetter.getControlInputSignal(q, d, false)`: what the block at `q` gives
@@ -162,6 +198,48 @@ in the level `l`. -/
 def side (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) : ℕ :=
   max (controlInput (p.step (clockWise (facing s))) (clockWise (facing s)) env l)
     (controlInput (p.step (counterClockWise (facing s))) (counterClockWise (facing s)) env l)
+
+/-- How far below zero the signal is that the block at `q` gives to the side of a diode
+(`controlInputBelow`): the amount by which the stored output of a powered comparator that
+points at the diode is below zero. `d` points from the diode to `q`. -/
+def controlBelow (q : Pos) (d : Direction) (l : Level) : ℕ :=
+  match l.blockAt q with
+  | .comparator side => if facing side = d && side.powered then outputBelow l q else 0
+  | _ => 0
+
+/-- How far the side input of the comparator `s` at `p` is below zero (`alternateBelow`): the
+larger of the two sides is below zero only if both are. -/
+def sideBelow (s : Blocks.Comparator) (p : Pos) (l : Level) : ℕ :=
+  min (controlBelow (p.step (clockWise (facing s))) (clockWise (facing s)) l)
+    (controlBelow (p.step (counterClockWise (facing s))) (counterClockWise (facing s)) l)
+
+/-- A side gives a signal below zero only if a comparator there stores one. -/
+theorem controlBelow_le (q : Pos) (d : Direction) (l : Level) :
+    controlBelow q d l ≤ outputBelow l q := by
+  unfold controlBelow
+  split
+  · split
+    · exact le_rfl
+    · exact Nat.zero_le _
+  · exact Nat.zero_le _
+
+/-- In a level in which no comparator stores an output below zero, which is every level the
+game itself made, no side input is below zero. -/
+theorem sideBelow_eq_zero (s : Blocks.Comparator) (p : Pos) (l : Level)
+    (h : ∀ q, outputBelow l q = 0) : sideBelow s p l = 0 := by
+  have h₁ := controlBelow_le (p.step (clockWise (facing s))) (clockWise (facing s)) l
+  rw [h] at h₁
+  exact Nat.eq_zero_of_le_zero ((Nat.min_le_left _ _).trans h₁)
+
+/-- A level without entities has no item frame the model could not read. -/
+theorem hasUnreadItemFrame_of_no_entities (l : Level) (h : l.entities = []) :
+    hasUnreadItemFrame l = false := by
+  simp [hasUnreadItemFrame, h]
+
+/-- A level without entities has no item frame for a comparator to read. -/
+theorem getItemFrame_of_no_entities (l : Level) (d : Direction) (q : Pos)
+    (h : l.entities = []) : getItemFrame l d q = none := by
+  simp [getItemFrame, h]
 
 /-! ### Reading leaves the level as it is -/
 
@@ -198,11 +276,26 @@ theorem alternateSignal_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Le
   unfold side alternateSignal
   read_only [controlInputSignal_eq]
 
-/-- `ComparatorBlock.getInputSignal` only reads the level, and returns `input`. -/
-theorem inputSignal_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) :
+/-- `controlInputBelow` only reads the level, and returns `controlBelow`. -/
+theorem controlInputBelow_eq (q : Pos) (d : Direction) (env : Env) (l : Level) :
+    controlInputBelow q d env l = (controlBelow q d l, l) := by
+  unfold controlBelow controlInputBelow
+  read_only []
+
+/-- `alternateBelow` only reads the level, and returns `sideBelow`. -/
+theorem alternateBelow_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) :
+    alternateBelow s p env l = (sideBelow s p l, l) := by
+  unfold sideBelow alternateBelow
+  read_only [controlInputBelow_eq]
+
+/-- `ComparatorBlock.getInputSignal` only reads the level, and returns `input`, in a level
+without an item frame that the model could not read. -/
+theorem inputSignal_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (hframes : hasUnreadItemFrame l = false) :
     inputSignal s p env l = (input s p env l, l) := by
   unfold input inputSignal
-  read_only [diodeInputSignal_eq]
+  cases hf : getItemFrame l (facing s) ((p.step (facing s)).step (facing s)) <;>
+    read_only [diodeInputSignal_eq, hframes, hf, Bool.false_eq_true, ↓reduceIte]
 
 /-! ### The side input rule -/
 
@@ -266,16 +359,32 @@ theorem input_of_analog (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level
 
 /-- **Through one conductor.** If the block behind the comparator cannot be measured, is a
 conductor and gives less than 15, and the block behind it can be measured, the input is the
-measure of that second block. -/
+measure of that second block, if no item frame hangs in it facing away from the comparator. -/
 theorem input_through_conductor (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
     (h₁ : (l.blockAt (p.step (facing s))).attrs.analog = false)
     (h₂ : diodeInput s p env l < 15)
     (h₃ : (l.blockAt (p.step (facing s))).isConductor = true)
-    (h₄ : (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog = true) :
+    (h₄ : (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog = true)
+    (h₅ : getItemFrame l (facing s) ((p.step (facing s)).step (facing s)) = none) :
     input s p env l =
       (env.block (l.blockAt ((p.step (facing s)).step (facing s)))).analogSignal l
         ((p.step (facing s)).step (facing s)) (facing s).opposite := by
-  simp [input, h₁, h₂, h₃, h₄]
+  simp [input, h₁, h₂, h₃, h₄, h₅]
+
+/-- **An item frame behind one conductor.** If the block behind the comparator cannot be
+measured, is a conductor and gives less than 15, and one item frame hangs in the block behind
+it facing away from the comparator, in a block that cannot be measured itself, the input is
+what the frame shows (`Entities.ItemFrame.analogOutput`): nothing for an empty frame, and
+otherwise one more than the rotation of its item. -/
+theorem input_of_frame (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (frame : Entities.ItemFrame)
+    (h₁ : (l.blockAt (p.step (facing s))).attrs.analog = false)
+    (h₂ : diodeInput s p env l < 15)
+    (h₃ : (l.blockAt (p.step (facing s))).isConductor = true)
+    (h₄ : (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog = false)
+    (h₅ : getItemFrame l (facing s) ((p.step (facing s)).step (facing s)) = some frame) :
+    input s p env l = frame.analogOutput := by
+  simp [input, h₁, h₂, h₃, h₄, h₅]
 
 /-- **A full signal is not looked through.** If the block behind the comparator cannot be
 measured and gives 15 or more, the input is that signal, whatever stands behind the block. -/
@@ -293,25 +402,36 @@ theorem input_of_not_conductor (s : Blocks.Comparator) (p : Pos) (env : Env) (l 
     input s p env l = diodeInput s p env l := by
   simp [input, h₁, h₂]
 
-/-- If neither the block behind the comparator can be measured nor the block after it, the
-input is the redstone signal (`diodeInput`). -/
+/-- If neither the block behind the comparator can be measured nor the block after it, and no
+item frame hangs in that block facing away from the comparator, the input is the redstone
+signal (`diodeInput`). -/
 theorem input_of_plain (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
     (h₁ : (l.blockAt (p.step (facing s))).attrs.analog = false)
-    (h₂ : (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog = false) :
+    (h₂ : (l.blockAt ((p.step (facing s)).step (facing s))).attrs.analog = false)
+    (h₃ : getItemFrame l (facing s) ((p.step (facing s)).step (facing s)) = none) :
     input s p env l = diodeInput s p env l := by
-  simp [input, h₁, h₂]
+  simp [input, h₁, h₂, h₃]
 
 /-! ### The output and `shouldTurnOn` -/
 
-/-- **The comparator computes `output`.** On any level, `ComparatorBlock.calculateOutputSignal`
-returns `output mode input side` for the input and the side input the comparator reads, and
-leaves the level as it is. With `output_compare` and `output_subtract` this is the formula of
-the comparator for every combination of signals. -/
-theorem calculateOutputSignal_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) :
+/-- **The comparator computes `computed`.** On any level without an item frame that the model
+could not read, `ComparatorBlock.calculateOutputSignal` returns `computed mode input side below`
+for the input and the side input the comparator reads, and leaves the level as it is. -/
+theorem calculateOutputSignal_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (hframes : hasUnreadItemFrame l = false) :
+    calculateOutputSignal s p env l =
+      (computed s.mode (input s p env l) (side s p env l) (sideBelow s p l), l) := by
+  unfold calculateOutputSignal computed
+  read_only [inputSignal_eq _ _ _ _ hframes, alternateSignal_eq, alternateBelow_eq]
+
+/-- **The comparator computes `output`.** If moreover no stored output below zero stands at the
+sides, `ComparatorBlock.calculateOutputSignal` returns `output mode input side`. With
+`output_compare` and `output_subtract` this is the formula of the comparator for every
+combination of signals. -/
+theorem calculateOutputSignal_eq_output (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (hframes : hasUnreadItemFrame l = false) (hbelow : sideBelow s p l = 0) :
     calculateOutputSignal s p env l = (output s.mode (input s p env l) (side s p env l), l) := by
-  rw [output_eq_game]
-  unfold calculateOutputSignal
-  read_only [inputSignal_eq, alternateSignal_eq]
+  rw [calculateOutputSignal_eq s p env l hframes, hbelow, computed_zero]
 
 /-- The case distinction of `ComparatorBlock.shouldTurnOn` says whether `output` is positive. -/
 theorem turnsOn_eq (mode : ComparatorMode) (input side : ℕ) :
@@ -336,12 +456,13 @@ theorem turnsOn_eq (mode : ComparatorMode) (input side : ℕ) :
 
 /-- **The comparator is on exactly when its output is not zero.** `ComparatorBlock.shouldTurnOn`
 only reads the level, and says whether `output mode input side` is positive. -/
-theorem shouldTurnOn_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level) :
+theorem shouldTurnOn_eq (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (hframes : hasUnreadItemFrame l = false) :
     shouldTurnOn s p env l =
       (decide (output s.mode (input s p env l) (side s p env l) ≠ 0), l) := by
   rw [← turnsOn_eq]
   unfold shouldTurnOn
-  read_only [inputSignal_eq, alternateSignal_eq]
+  read_only [inputSignal_eq _ _ _ _ hframes, alternateSignal_eq]
 
 /-! ### Attribute lemmas -/
 
@@ -384,15 +505,19 @@ def tickPriority (s : Blocks.Comparator) (p : Pos) (l : Level) : TickPriority :=
 
 /-- **The delay of a comparator is two game ticks.** Let no tick of the comparator at `p` be
 collected for the current game tick or waiting, and let the comparator be out of date: the
-output stored in its block entity is not `output mode input side`, or its `powered` property
-is not whether that output is positive. Then a neighbour update makes it schedule exactly one
-tick, due two game ticks after the current game time, and changes nothing else in the level
-but the counter that orders the ticks. That tick is what changes the output
-(`refreshOutputState`). -/
+output stored in its block entity is not what it computes (`computed`, which is
+`output mode input side` unless the sides hold stored outputs below zero) or is below zero
+itself, or its `powered` property is not whether `output mode input side` is positive. Then a
+neighbour update makes it schedule exactly one tick, due two game ticks after the current game
+time, and changes nothing else in the level but the counter that orders the ticks. That tick
+is what changes the output (`refreshOutputState`). -/
 theorem checkTickOnNeighbor_schedules (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
+    (hframes : hasUnreadItemFrame l = false)
     (hwill : l.willTickThisTick p .comparator = false)
     (hsched : l.hasScheduledTick p .comparator = false)
-    (hne : output s.mode (input s p env l) (side s p env l) ≠ outputSignal l p ∨
+    (hne : computed s.mode (input s p env l) (side s p env l) (sideBelow s p l) ≠
+        outputSignal l p ∨
+      outputBelow l p ≠ 0 ∨
       s.powered ≠ decide (output s.mode (input s p env l) (side s p env l) ≠ 0)) :
     checkTickOnNeighbor s p env l =
       ((), { l with
@@ -401,30 +526,39 @@ theorem checkTickOnNeighbor_schedules (s : Blocks.Comparator) (p : Pos) (env : E
           [⟨p, .comparator, l.gameTime + 2, tickPriority s p l, l.subTickCount⟩] }) := by
   have hsched' : Level.hasScheduledTick { l with subTickCount := l.subTickCount + 1 } p
       .comparator = false := hsched
-  have hne' : (output s.mode (input s p env l) (side s p env l) != outputSignal l p ||
+  have hne' : (computed s.mode (input s p env l) (side s p env l) (sideBelow s p l) !=
+        outputSignal l p ||
+      outputBelow l p != 0 ||
       s.powered != decide (output s.mode (input s p env l) (side s p env l) ≠ 0)) = true := by
-    rcases hne with h | h
-    · simp [h]
-    · simp only [Bool.or_eq_true, bne_iff_ne]
-      exact .inr h
+    simp only [Bool.or_eq_true, bne_iff_ne]
+    rcases hne with h | h | h
+    · exact .inl (.inl h)
+    · exact .inl (.inr h)
+    · exact .inr h
   unfold checkTickOnNeighbor tickPriority
-  read_only [calculateOutputSignal_eq, shouldTurnOn_eq, shouldPrioritize_eq, Level.scheduleTick,
+  read_only [calculateOutputSignal_eq _ _ _ _ hframes, shouldTurnOn_eq _ _ _ _ hframes,
+    shouldPrioritize_eq, Level.scheduleTick,
     modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet, hwill, hne', hsched',
     Bool.not_false, Bool.false_eq_true, ↓reduceIte]
 
-/-- **A comparator that is up to date does nothing**: if the stored output is
-`output mode input side` and `powered` says whether it is positive, a neighbour update leaves
-the level as it is. -/
+/-- **A comparator that is up to date does nothing**: if the stored output is what the
+comparator computes and not below zero, and `powered` says whether `output mode input side` is
+positive, a neighbour update leaves the level as it is. -/
 theorem checkTickOnNeighbor_of_agrees (s : Blocks.Comparator) (p : Pos) (env : Env) (l : Level)
-    (hout : output s.mode (input s p env l) (side s p env l) = outputSignal l p)
+    (hframes : hasUnreadItemFrame l = false)
+    (hout : computed s.mode (input s p env l) (side s p env l) (sideBelow s p l) = outputSignal l p)
+    (hbelow : outputBelow l p = 0)
     (hon : s.powered = decide (output s.mode (input s p env l) (side s p env l) ≠ 0)) :
     checkTickOnNeighbor s p env l = ((), l) := by
-  have h : (output s.mode (input s p env l) (side s p env l) != outputSignal l p ||
+  have h : (computed s.mode (input s p env l) (side s p env l) (sideBelow s p l) !=
+        outputSignal l p ||
+      outputBelow l p != 0 ||
       s.powered != decide (output s.mode (input s p env l) (side s p env l) ≠ 0)) = false := by
-    rw [← hon, hout]
+    rw [← hon, hout, hbelow]
     simp
   unfold checkTickOnNeighbor
-  read_only [calculateOutputSignal_eq, shouldTurnOn_eq, h, Bool.false_eq_true, ↓reduceIte]
+  read_only [calculateOutputSignal_eq _ _ _ _ hframes, shouldTurnOn_eq _ _ _ _ hframes, h,
+    Bool.false_eq_true, ↓reduceIte]
 
 /-- While a tick of the comparator is still to run in the current game tick, a neighbour
 update does nothing: the tick that is about to run will read the inputs itself. -/

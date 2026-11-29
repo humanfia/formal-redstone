@@ -2,6 +2,7 @@ module
 
 public import Redstone.Entity.FallingBlock
 public import Redstone.Entity.Still
+public import Redstone.Entity.Hanging
 
 /-!
 # Entities moved by pistons
@@ -24,7 +25,8 @@ piston and have not arrived are not in its way (`NOCLIP`, see `Level.movingPisto
 ## What is left out
 
 * Only dropped items and falling blocks are moved, the entities whose motion goes through
-  `Level.moveEntity`. Primed TNT and minecarts have a motion of their own in the model, which
+  `Level.moveEntity`, and an item frame that a piston moves falls off
+  (`Entity.Hanging.moved`). Primed TNT and minecarts have a motion of their own in the model, which
   does not know the shape of a moving block, and the other entities are not moved at all: when
   a piston would move one of these the model sets `Level.overflow`. Entities that pistons
   ignore (`PushReaction.IGNORE_ENTITY`: markers, marker armour stands, displays, interactions,
@@ -71,7 +73,10 @@ def ignoresPistons (e : Entity) : Bool :=
 def boundingBox? (e : Entity) : Option AABB :=
   match kind? e with
   | some k => some (k.dims.box e.base.pos)
-  | none => Still.boundingBox? e
+  | none =>
+    match e.data with
+    | .itemFrame _ d => some (Hanging.boundingBox d)
+    | _ => Still.boundingBox? e
 
 /-- `Level.getEntities(null, box)`: the entities whose box meets `box` and whose position is in
 a section the search looks at, in the order of the entity sections. -/
@@ -209,6 +214,12 @@ def moveCollidedEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Uni
       if movingAABB.intersects entityAabb then
         Phys.max delta (getMovement movingAABB movement entityAabb)
       else delta
+    if let .itemFrame glow d := e.data then
+      -- `BlockAttachedEntity.move`: a frame that is moved falls off. One that stays keeps the
+      -- velocity a slime block gives it, which the model does not have
+      if !(delta ≤ 0.0) && !d.fixed then Hanging.moved e glow d
+      else if causeBounce then Level.setOverflow
+      continue
     if (kind? e).isNone then
       -- an entity whose motion the model does not have, and that the game would change
       if causeBounce || !(delta ≤ 0.0) then Level.setOverflow
