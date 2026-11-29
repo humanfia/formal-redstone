@@ -2,6 +2,7 @@ module
 
 public import Redstone.Component.Container
 public import Redstone.Component.Dispenser.Items
+public import Redstone.Component.Fire
 public import Redstone.Component.Rail
 public import Redstone.Component.Tnt
 public import Redstone.Entity.Still
@@ -36,7 +37,9 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
 * A bucket of water or lava empties into the block in front (a waterloggable block takes the
   water), a bucket of powder snow places its block, and an empty bucket picks up a source of
   water or lava, the water of a waterlogged block, a bubble column or powder snow.
-* Flint and steel light a candle, a cake with a candle or a campfire, and prime TNT; it wears.
+* Flint and steel set fire where fire can be (`Redstone.Component.Fire`; in an obsidian frame
+  the fire becomes a portal), light a candle, a cake with a candle or a campfire, and prime
+  TNT; it wears.
 * A glass bottle is filled from water or from a full hive; shears harvest a full hive;
   honeycomb waxes copper; glowstone charges a respawn anchor; a water bottle turns dirt to mud.
 * A carved pumpkin, a wither skeleton skull, a brush and a chest, which only act on mobs or
@@ -46,14 +49,12 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
 
 Where the game would do one of these, the model sets `Level.overflow`.
 
-* The flight of the projectiles (`Redstone.Entity.Projectile`): a projectile that the model
-  creates does not move, so every scenario in which a dispenser shoots waits in `tests/pending`.
-  The data of a projectile is not kept either (the item of an arrow, the potion of a tipped
-  arrow). Potions, fireworks and their entities are not created at all.
-* Fire. Flint and steel that would set fire (the block in front is air, and fire can stay there
-  or a portal frame is next to it) is not modelled: `Redstone.Component.Fire` has no fire yet.
-  The same holds for a lit candle or campfire that takes water (`extinguish`, `douse`), and for
-  a dried ghast.
+* The flight of the projectiles is that of `Redstone.Entity.Projectile`, which flies arrows,
+  eggs and snowballs; a bottle o' enchanting, a fire charge and a wind charge are created and
+  then reach its bounds. The data of a projectile is kept as far as that module keeps it (not
+  the item of an arrow, the potion of a tipped arrow, or the rotation). Potions, fireworks and
+  their entities are not created at all.
+* A lit candle or campfire that takes water (`extinguish`, `douse`), and a dried ghast.
 * Mobs: spawn eggs, armour stands, buckets of fish, axolotls, tadpoles and sulfur cubes, and
   everything a dispenser does to a mob in front of it (equipment, shearing, brushing, a chest on
   a donkey, a block fed to a sulfur cube). This is decided coarsely: the level holds an entity
@@ -208,10 +209,11 @@ def dispenseProjectile (cfg : ProjectileConfig) (p : Pos) (facing : Direction)
   let spread := 0.0172275 * cfg.uncertainty.toFloat
   let (dx, r) := triangleOf 0.0 spread r
   let (dy, r) := triangleOf 0.0 spread r
-  let (dz, _) := triangleOf 0.0 spread r
+  let (dz, r) := triangleOf 0.0 spread r
   let pow := cfg.power.toFloat
   let motion : Vec3 := ⟨(n.x + dx) * pow, (n.y + dy) * pow, (n.z + dz) * pow⟩
-  discard <| Level.addEntity ⟨position, motion, false⟩ (.projectile cfg.type default)
+  -- the projectile goes on drawing from its generator where the shot left it
+  discard <| Level.addEntity ⟨position, motion, false⟩ (.projectile cfg.type { random := some r })
   return shrink stack
 
 /-! ### TNT and minecarts -/
@@ -420,21 +422,19 @@ def dispenseBucket (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStac
 
 /-! ### Flint and steel -/
 
-/-- `FireBlock.canBurn(state)`: fire can spread to the block. -/
-def canBurn (b : Block) : Bool :=
-  b.waterlogged? != some true && Items.flammable.contains b.id.name
-
-/-- `BaseFireBlock.canBePlacedAt(level, pos, direction)` for a position that holds air, in the
-overworld: fire, or soul fire, could stay there (the block below is soul sand or soul soil, or
-its top is sturdy, or a block next to the position burns), or a block next to it is obsidian
-and may frame a portal. -/
-def fireCanBePlacedAt (l : Level) (pos : Pos) : Bool :=
-  let below := pos.step .down
-  Items.soulFireBaseBlocks.contains (l.blockAt below).id.name ||
-    (l.supportAttrs below).isFaceSturdy .up ||
-    Direction.values.any fun d =>
-      let b := l.blockAt (pos.step d)
-      canBurn b || b.is .obsidian
+/-- `BaseFireBlock.canBePlacedAt(level, pos, forwardDirection)` in the overworld: the position
+holds air, and the fire that would be lit there can stay (`BaseFireBlock.getState`,
+`canSurvive`) or lights a portal (`isPortal`): a block next to the position is obsidian and
+the position lies in an empty frame. A dispenser that faces up or down draws the axis to try
+first from the level's generator; which axis is tried first does not change the answer. -/
+def fireCanBePlacedAt (pos : Pos) (facing : Direction) : M Bool := do
+  let l ← get
+  if !(l.blockAt pos).isAir then return false
+  if Fire.stateCanSurvive l pos then return true
+  if Direction.values.any fun d => Fire.PortalShape.isFrame (l.blockAt (pos.step d)) then
+    if facing == .up || facing == .down then discard <| Fire.nextInt 2
+    return (Fire.PortalShape.findEmptyPortalShape (← get) pos).isSome
+  return false
 
 /-- `CampfireBlock.canLight`, `CandleBlock.canLight` and `CandleCakeBlock.canLight`: a campfire
 or candle that is neither lit nor waterlogged, or a cake with a candle that is not lit. -/
@@ -446,20 +446,18 @@ def canLight (b : Block) : Bool :=
       Items.candleCakes.contains name)
 
 /-- `FlintAndSteelDispenseItemBehavior.execute`: a candle, a cake with a candle or a campfire in
-front of the dispenser is lit, TNT is primed, and the tool wears, whether it found something to
-light or not. Setting fire to air is not modelled, nor lighting a sulfur cube. -/
+front of the dispenser is lit, TNT is primed, or fire is set where it can be, and the tool
+wears, whether it found something to light or not. Lighting a sulfur cube is not modelled. -/
 def dispenseFlintAndSteel (p : Pos) (facing : Direction) (stack : ItemStack) : M ItemStack := do
   let targetPos := p.step facing
-  let l ← get
-  let target := l.blockAt targetPos
+  let target ← Level.getBlock targetPos
   if ← sulfurCubes then
     Level.setOverflow
     return stack
-  -- `BaseFireBlock.canBePlacedAt`
-  if target.isAir && fireCanBePlacedAt l targetPos then
-    Level.setOverflow
-    return stack
-  if canLight target then
+  if ← fireCanBePlacedAt targetPos facing then
+    discard <| Level.setBlock targetPos (Fire.getState (← get) targetPos)
+    Level.gameEvent "minecraft:block_place" targetPos
+  else if canLight target then
     if let some lit := withProps target target.id [("lit", "true")] then
       discard <| Level.setBlock targetPos lit
       Level.gameEvent "minecraft:block_change" targetPos

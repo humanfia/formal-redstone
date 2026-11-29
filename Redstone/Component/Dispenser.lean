@@ -24,8 +24,8 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
   stands, boats, buckets with a mob in them, bone meal, spawn eggs, and everything that acts on
   a mob in front of the dispenser. For a mob this is decided coarsely: an item that can be
   equipped counts as soon as the level holds any entity other than items, falling blocks, TNT,
-  minecarts and projectiles. The modelled behaviours have limits of their own (fire, the flight
-  of projectiles, item components); see `Redstone.Component.Dispenser.Behaviours`.
+  minecarts and projectiles. The modelled behaviours have limits of their own (the projectiles
+  that fly, item components); see `Redstone.Component.Dispenser.Behaviours`.
 * Items of disabled feature sets (`ItemStack.isItemEnabled`): all items are taken as enabled.
 * What an item entity holds: see `Redstone.ItemDrop`. The containers a dropper pushes items
   into are those of `Redstone.Component.Container`.
@@ -37,18 +37,14 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 
 In `tests/pending/scenarios/dispenser`, with what they wait for:
 
-* `dispenser-special-arrow`, `dispenser-special-fire_charge` and every `shoot-*`: the flight of
-  projectiles (`Redstone.Entity.Projectile`). The projectile is created by the model, but it
-  flies in the game tick in which it is dispensed.
-* `dispenser-special-water_bucket` and every `flow-*`: fluids that flow
-  (`Redstone.Mechanics.Fluid`). The water is placed and picked up by the model, but it spreads
-  in between.
-* `fire-*`: fire as a block (`Redstone.Component.Fire`).
-* `camp-*`: the block entity of a campfire, which the game ticks
-  (`Redstone.Component.SpecialBlock`). The model lights the campfire.
-* `hopper-cart-down`: a hopper minecart dispensed under the dispenser takes items out of it
-  (`Redstone.Entity.Minecart`).
+* `dispenser-special-fire_charge`, `shoot-fire_charge-*`, `shoot-wind_charge-*` and
+  `shoot-experience_bottle-*`: the flight of these projectiles, which
+  `Redstone.Entity.Projectile` does not have. The projectile is created by the model.
+* `shoot-egg-down`: the egg hatches, and the chicken is a mob.
+* `camp-*`: the block entity of a campfire, which the game ticks. The model lights the
+  campfire.
 * `dispenser-special-bone_meal`: bone meal. `dispenser-special-pig_spawn_egg`: mobs.
+* `crafter-*`: recipes of the crafter (`Redstone.Component.Crafter`), not of this module.
 -/
 
 @[expose] public section
