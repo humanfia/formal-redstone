@@ -1,0 +1,45 @@
+{
+ "name": "full-stack",
+ "ticks": 524,
+ "box": {
+  "min": [
+   -2,
+   -2,
+   -2
+  ],
+  "max": [
+   2,
+   4,
+   2
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:64}]}"
+  },
+  {
+   "pos": [
+    0,
+    1,
+    0
+   ],
+   "state": "minecraft:hopper[enabled=true,facing=down]",
+   "nbt": "{TransferCooldown:0}"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  }
+ ],
+ "actions": []
+}
