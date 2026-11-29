@@ -49,10 +49,6 @@ ticks of a scenario are only right once every block in it does. These scenarios 
   water (`KelpBlock.updateShape`, `Redstone.Component.Vine`).
 * `fluid/flow-at-oak_leaves`: leaves schedule the tick that recomputes their distance
   (`LeavesBlock.updateShape`, `Redstone.Component.Ground`).
-* `fluid/into-scaffolding`, `fluid/flow-at-scaffolding`: scaffolding schedules its tick
-  (`ScaffoldingBlock`, `Redstone.Component.FallingStructure`).
-* `fluid/into-oak_sign`: the block entity of a sign ticks (`SignBlock`,
-  `Redstone.Component.Attached`).
 * `fluid/into-campfire`, `fluid/into-campfire-lit-true`: the block entity of a campfire ticks
   (`CampfireBlock`, `Redstone.Component.SpecialBlock`).
 -/

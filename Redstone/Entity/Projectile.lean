@@ -65,9 +65,6 @@ whether it hatches.
 ## Scenarios that wait in `tests/pending/scenarios/projectile`
 
 * `egg-hatches-*`: the egg hatches, and the chicken is a mob.
-* `pot-*`: a projectile shatters a decorated pot. The pot does what the game does
-  (`Component.AnalogSource.decoratedPot`), but the loot of a pot is not evaluated yet
-  (`Level.getDrops`), so the model stops at `Level.overflow`.
 * `sculk-*`: a sculk sensor hears the shot or the landing, see above.
 -/
 
