@@ -67,7 +67,8 @@ the lemma that extends a run that has come to rest (`runSchedule_first_of_quiesc
   circuit is at rest again. With the levers of both bits used before the same game tick it is
   proved for `3 + 0 + 1` only (`TwoBitAdder/AtOnce.lean`); one such run costs the kernel 20 to
   30 seconds.
-* **The 4-bit adder for all 512 inputs.** `FourBitAdder.lean` proves three of them. One input
+* **The 4-bit adder for all 512 inputs.** `FourBitAdder.lean` proves three of them and
+  `FourBitAdderMore.lean` three more. One input
   of the 4-bit adder costs the kernel between 25 and 80 seconds (a game tick in which nothing
   happens costs over a second in a level of 227 blocks, and the carry takes 30 game ticks), so
   all of them would be hours. A proof by composition (four proved full adders, joined) needs a frame
