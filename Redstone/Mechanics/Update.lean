@@ -44,11 +44,7 @@ by taking `kick := runUpdates`.
   table of their own (`Component.AnalogSource.popResource` only draws the three numbers of
   their place, and sets `Level.overflow` while the rule is on).
 
-The scenarios of `tests/pending/scenarios/drops` wait for other parts of the model:
-`piston-direct-*` and `piston-pushed` for a moving piston that pushes the item the block in its
-way dropped (`Component.Piston`: a moving block pushes no entity, and `Level.overflow` is set);
-`explode-twice` for an explosion that reaches item entities (`Entity.Tnt`); `destroy-infested`
-for the silverfish.
+The scenario `destroy-infested` of `tests/pending/scenarios/drops` waits for the silverfish.
 
 Also left out:
 
@@ -788,9 +784,27 @@ def updateOrDestroy (state newState : Block) (p : Pos) (flags : ℕ) (limit : �
 
 /-! ### Players -/
 
+/-- The blocks that open a menu when a player uses them and whose menu no component closes
+the player's previous menu for (`ServerPlayer.openMenu` calls `closeContainer` first). The
+containers do that themselves (`Component.Container.closeContainer`). -/
+def opensOtherMenu (b : Block) : Bool :=
+  match b with
+  | .lectern s => s.has_book
+  | _ =>
+    [BlockId.crafting_table, .anvil, .chipped_anvil, .damaged_anvil, .grindstone, .loom,
+      .stonecutter, .cartography_table, .smithing_table, .enchanting_table, .beacon].any b.is
+
+/-- A player is about to use the block `b` with an empty hand. If that opens a menu the model
+does not know of while the player has a menu of a container open, the game closes that menu,
+and the model does not: `Level.overflow` is set. -/
+def otherMenuGuard (b : Block) : M Unit := do
+  if !(← get).playerMenu.isEmpty && opensOtherMenu b then setOverflow
+
 /-- A player uses the block at `p` with an empty hand on the given face. -/
 def useWithoutItem (p : Pos) (face : Direction) : M Bool := do
-  (← behaviour (← getBlock p)).useWithoutItem p face
+  let block ← getBlock p
+  otherMenuGuard block
+  (← behaviour block).useWithoutItem p face
 
 /-- A player uses the item named `item` on the given face of the block at `p`
 (`ServerPlayerGameMode.useItemOn`). The block is asked first (`BlockState.useItemOn`); a block
@@ -799,7 +813,9 @@ does by default (`Behaviour.tryEmptyHand`), and the game then tries the empty-ha
 of the same block state (`BlockState.useWithoutItem`). What the item would do by itself after
 that (`ItemStack.useOn`, placing a block for instance) is not modelled. -/
 def useItemOn (p : Pos) (face : Direction) (item : String) : M Bool := do
-  let b ← behaviour (← getBlock p)
+  let block ← getBlock p
+  otherMenuGuard block
+  let b ← behaviour block
   if (← b.useItemOn p face item) then return true
   if b.tryEmptyHand face item then b.useWithoutItem p face else return false
 

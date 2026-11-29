@@ -3,14 +3,16 @@ module
 public import Redstone.Basic.Float32
 public import Redstone.Component.AnalogSource
 public import Redstone.Component.CookingTable
+public import Redstone.Component.ShulkerBox
+public import Redstone.Entity.Minecart.Slots
 
 /-!
 # Containers
 
 Java classes: `ChestBlock`, `TrappedChestBlock`, `CopperChestBlock`, `BarrelBlock`,
-`ShulkerBoxBlock`, `AbstractFurnaceBlock`, `BrewingStandBlock`, with their block entities,
-`Container`, `CompoundContainer`, `ContainerOpenersCounter` and
-`AbstractContainerMenu.getRedstoneSignalFromContainer`.
+`ShulkerBoxBlock`, `EnderChestBlock`, `AbstractFurnaceBlock`, `BrewingStandBlock`, with their
+block entities, `Container`, `CompoundContainer`, `ContainerOpenersCounter`,
+`PlayerEnderChestContainer` and `AbstractContainerMenu.getRedstoneSignalFromContainer`.
 
 This file has two parts. The first is the view of the blocks of the level as `Container`s, as
 hoppers, droppers and crafters use them (`HopperBlockEntity.getContainerAt`, `addItem`,
@@ -19,8 +21,9 @@ access to, what may be put in and taken out, and `setChanged`, which tells the c
 around. It covers chests, barrels, shulker boxes, furnaces, brewing stands, hoppers,
 dispensers, droppers, crafters, jukeboxes, chiseled bookshelves, decorated pots, shelves and
 composters. The second part is the behaviour of the container blocks of this component: the
-signal a comparator reads, the openers counter of chests and barrels with the power a trapped
-chest gives, the furnaces and the brewing stand.
+signal a comparator reads, the openers counter of chests, barrels and ender chests with the
+power a trapped chest gives, the shulker box with its lid (`Component.ShulkerBox`), the furnaces
+and the brewing stand.
 
 ## The player
 
@@ -29,7 +32,16 @@ never closes a menu. Opening a menu first closes the menu the player had open, w
 `stopOpen` on its container. `Level.playerMenu` remembers that container. The counter of a
 chest or barrel is then set right by the tick the container schedules five ticks after it was
 opened, which looks for the players around and finds none: the player of the tests is not in the
-world, and the model has no other players.
+world, and the model has no other players. A shulker box has no such tick: it stays open until
+the player opens another menu.
+
+The menu of an ender chest shows the player's own inventory (`PlayerEnderChestContainer`), which
+remembers the chest it was opened through (`activeChest`) and opens and closes that one with the
+menu. While the player's menu is that inventory, `Level.playerMenu` holds the ender chest it was
+last opened through, which is marked (`EnderChest.menu`), and the chest's `viewed` says whether
+it is still the active chest: using an ender chest while the menu of one is open makes the new
+chest the active one first, so it is the new chest that the closing menu closes, and the new
+menu then has no active chest at all.
 
 ## What is left out
 
@@ -38,23 +50,28 @@ world, and the model has no other players.
   depend on components: such a stack is not loaded, and offering one to these blocks sets
   `Level.overflow`. So does offering a jukebox a stack that patches `jukebox_playable`, or a
   composter one that patches `compostable`: the model reads these from the item.
-* Containers that are entities (minecarts, boats): looking for a container where such an entity
-  may be sets `Level.overflow`.
+* Boats with a chest, minecarts whose container has a loot table, and a choice between several
+  container entities in one place: see `Redstone.Entity.Minecart.Slots`. A minecart with a chest
+  or a hopper is a container here (`ContainerRef.entity`).
 * The experience of a furnace that used more than one recipe. A furnace that is removed
   releases the experience of the recipes it used, one recipe after the other in the order of a
   hash map that differs from run to run; when more than one recipe has something to release
   (experience, or a number to draw), `Level.overflow` is set. A furnace that used one recipe is
   modelled (`awardUsedRecipes`).
-* The lid of a shulker box: using a shulker box sets `Level.overflow`.
-* Ender chests, whose inventory belongs to the player: they are inert, and using one sets
-  `Level.overflow`.
-* The menus of blocks of other components. In the game, opening any menu closes the one the
-  player had open; here only the blocks of this file and the hopper do that.
+* The lid of a shulker box and entities, and blocks that do not see that a box with its lid
+  up is no full block: see `Component.ShulkerBox`.
+* The items in the ender chest inventory of the player: no block can reach them. Removing the
+  ender chest through which the player's menu was last opened, while that menu is open, sets
+  `Level.overflow`: the model then no longer knows that the player's menu is that inventory.
+* The lid of a chest or an ender chest (`ChestLidController`), which only the client moves.
+* The menus of blocks that are no containers. In the game, opening any menu closes the one the
+  player had open; the blocks of this file, the hopper, the dispenser, the dropper and the
+  crafter do that (`closeContainer`). Using a block with another menu (a crafting table, an
+  anvil, a lectern with a book, ...) while a menu of the model is open sets `Level.overflow`
+  (`Level.opensOtherMenu`).
 * Brewing: every brewing recipe asks for potion contents, a data component, so with the stacks
   of the model a brewing stand never brews. It still burns its fuel and shows its bottles.
 * A cat sitting on a chest, which blocks it.
-* Waterlogged chests: a shape update of one schedules a fluid tick, which the engine does not
-  have, so it sets `Level.overflow`.
 -/
 
 @[expose] public section
@@ -101,7 +118,8 @@ def withItems (inv : Inventory) : BlockEntity → BlockEntity
   | be => be
 
 /-- The block entity without the data that the game does not save: the tick time of a hopper,
-the openers counter of a chest, the bottle bits a brewing stand remembers. A trace shows saved
+the openers counter of a chest, the lid of a shulker box, the bottle bits a brewing stand
+remembers. A trace shows saved
 data only, so this is what the tests compare with it. -/
 def savedData : BlockEntity → BlockEntity
   | .hopper d => .hopper { d with tickedGameTime := 0 }
@@ -109,6 +127,8 @@ def savedData : BlockEntity → BlockEntity
   | .trappedChest d => .trappedChest { d with openCount := 0, viewed := false }
   | .barrel d => .barrel { d with openCount := 0, viewed := false }
   | .brewingStand d => .brewingStand { d with lastPotionCount := none }
+  | .shulkerBox d => .shulkerBox { items := d.items }
+  | .enderChest _ => .enderChest {}
   | be => be
 
 /-- The three kinds of furnace, which differ in their recipes and in how fast they burn. -/
@@ -142,6 +162,41 @@ def mapCounted (f : BlockEntities.Chest → BlockEntities.Chest) : BlockEntity �
   | .chest d => .chest (f d)
   | .trappedChest d => .trappedChest (f d)
   | .barrel d => .barrel (f d)
+  | be => be
+
+/-- The state of a `ContainerOpenersCounter`, for the block entities that have one (a chest, a
+trapped chest, a barrel, an ender chest): its count, and whether closing the menu of the player
+of the tests will call `stopOpen` on the block entity. -/
+def counter? : BlockEntity → Option (ℤ × Bool)
+  | .chest d | .trappedChest d | .barrel d => some (d.openCount, d.viewed)
+  | .enderChest d => some (d.openCount, d.viewed)
+  | _ => none
+
+/-- The block entity with another count of its `ContainerOpenersCounter`. -/
+def withOpenCount (n : ℤ) : BlockEntity → BlockEntity
+  | .enderChest d => .enderChest { d with openCount := n }
+  | be => mapCounted (fun d => { d with openCount := n }) be
+
+/-- Closing the menu of the player of the tests will call `stopOpen` on the block entity. -/
+def viewed : BlockEntity → Bool
+  | .shulkerBox d => d.viewed
+  | be => (counter? be).any (·.2)
+
+/-- The block entity with another value of `viewed`. -/
+def withViewed (v : Bool) : BlockEntity → BlockEntity
+  | .enderChest d => .enderChest { d with viewed := v }
+  | .shulkerBox d => .shulkerBox { d with viewed := v }
+  | be => mapCounted (fun d => { d with viewed := v }) be
+
+/-- The block entity is the ender chest through which the menu of the player of the tests, the
+ender chest inventory, was last opened. -/
+def holdsEnderMenu : BlockEntity → Bool
+  | .enderChest d => d.menu
+  | _ => false
+
+/-- The block entity with another value of `EnderChest.menu`. -/
+def withEnderMenu (v : Bool) : BlockEntity → BlockEntity
+  | .enderChest d => .enderChest { d with menu := v }
   | be => be
 
 /-! ### Items -/
@@ -259,8 +314,9 @@ def connectedDirection (c : ChestState) : Direction :=
   if c.kind = .left then clockWise c.facing else (clockWise c.facing).opposite
 
 /-- A `Container` of the world: the block entity at a position, the `CompoundContainer` of
-the two halves of a double chest, or the container that a composter in the given state makes
-of itself when it is asked for one (`ComposterBlock.getContainer`).
+the two halves of a double chest, the container that a composter in the given state makes
+of itself when it is asked for one (`ComposterBlock.getContainer`), or the minecart with a chest
+or a hopper that is the entity with the given index (`AbstractMinecartContainer`).
 
 The container of a composter lives only as long as the hopper or dropper that asked for it
 works with it. It remembers the state the composter had then, and whether it has been used
@@ -269,6 +325,7 @@ inductive ContainerRef
   | single (p : Pos)
   | double (first second : Pos)
   | composter (p : Pos) (state : Blocks.Composter)
+  | entity (index : ℕ)
   deriving DecidableEq, Repr
 
 /-- The positions of the block entities that make up the container. -/
@@ -276,6 +333,7 @@ def ContainerRef.positions : ContainerRef → List Pos
   | .single p => [p]
   | .double p q => [p, q]
   | .composter _ _ => []
+  | .entity _ => []
 
 /-- `entityType.getBlockEntity(level, pos)` is not null, for the block entity type of a chest
 block: there is a chest block entity of the right type at `p`. -/
@@ -285,8 +343,13 @@ def hasChestEntity (l : Level) (trapped : Bool) (p : Pos) : Bool :=
   | some (.trappedChest _) => trapped
   | _ => false
 
+/-- `BlockState.isRedstoneConductor(level, pos)` as a chest asks it of the block above: a
+shulker box whose lid is not closed is no conductor (`Level.supportAttrs`). -/
+def isRedstoneConductor (l : Level) (p : Pos) : Bool :=
+  (l.blockAt p).isConductor && (l.supportAttrs p).conductor
+
 /-- `ChestBlock.isChestBlockedAt`: a conductor sits on the chest. The cat is left out. -/
-def isChestBlockedAt (l : Level) (p : Pos) : Bool := (l.blockAt (p.step .up)).isConductor
+def isChestBlockedAt (l : Level) (p : Pos) : Bool := isRedstoneConductor l (p.step .up)
 
 /-- `ChestBlock.combine(state, level, pos, ignoreBeingBlocked)`: the chest at `p`, alone or with
 its other half, or `none` when there is no block entity or the chest is blocked. The first
@@ -396,13 +459,16 @@ meal yet (level 7) is an `EmptyContainer`. -/
 def size (c : ContainerRef) : M ℕ :=
   match c with
   | .composter _ s => return if s.level.val = 7 then 0 else 1
+  | .entity i => Entity.MinecartContainer.containerSize i
   | _ => return (c.items (← get)).length
 
 /-- The block entity that holds `slot`, and the slot's number in it
-(`CompoundContainer.getItem` and the like). -/
+(`CompoundContainer.getItem` and the like). The slots of a minecart are in no block entity:
+the operations below treat it before they ask. -/
 def locate (c : ContainerRef) (slot : ℕ) : M (Pos × ℕ) :=
   match c with
   | .single p | .composter p _ => return (p, slot)
+  | .entity _ => return (⟨0, 0, 0⟩, slot)
   | .double p q => do
     let n := (← getItems p).length
     return if slot ≥ n then (q, slot - n) else (p, slot)
@@ -411,6 +477,7 @@ def locate (c : ContainerRef) (slot : ℕ) : M (Pos × ℕ) :=
 def getItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
   if let .composter _ s := c then
     return if s.level.val = 8 && slot = 0 then .of "minecraft:bone_meal" else .empty
+  if let .entity e := c then return ← Entity.MinecartContainer.getItem e slot
   let (p, i) ← c.locate slot
   return (← getItems p).getItem i
 
@@ -418,13 +485,14 @@ def getItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
 def isEmpty (c : ContainerRef) : M Bool :=
   match c with
   | .composter _ s => return s.level.val ≠ 8
+  | .entity i => Entity.MinecartContainer.isEmpty i
   | _ => return (c.items (← get)).isEmpty
 
 /-- `Container.getMaxStackSize()`: how many items a slot holds at most. -/
 def maxStackSize (c : ContainerRef) : M ℕ := do
   match c with
   | .composter _ _ => return 1
-  | .double _ _ => return 99
+  | .double _ _ | .entity _ => return 99
   | .single p =>
     return match ← Level.getBlockEntity p with
       | some (.jukebox _) | some (.chiseledBookshelf _) => 1
@@ -432,7 +500,8 @@ def maxStackSize (c : ContainerRef) : M ℕ := do
 
 /-- `setChanged()`; for a double chest, of both halves. The `InputContainer` of a composter has
 turned what it was given into a layer by now and does nothing; its `OutputContainer` empties
-the composter, again if need be. -/
+the composter, again if need be. A minecart does nothing
+(`AbstractMinecartContainer.setChanged`). -/
 def setChanged (c : ContainerRef) : M Unit :=
   match c with
   | .composter p s => do
@@ -441,13 +510,14 @@ def setChanged (c : ContainerRef) : M Unit :=
   | .double p q => do
     blockEntityChanged p
     blockEntityChanged q
+  | .entity _ => pure ()
 
 /-- The container is a `WorldlyContainer`: a shulker box, a furnace, a brewing stand or a
 composter. -/
 def isWorldly (c : ContainerRef) : M Bool := do
   match c with
   | .composter _ _ => return true
-  | .double _ _ => return false
+  | .double _ _ | .entity _ => return false
   | .single p =>
     return match ← Level.getBlockEntity p with
       | some (.shulkerBox _) | some (.furnace _) | some (.blastFurnace _) | some (.smoker _)
@@ -462,7 +532,7 @@ def slotsForFace (c : ContainerRef) (d : Direction) : M (List ℕ) := do
     return if s.level.val = 8 then (if d = .down then [0] else [])
       else if s.level.val < 7 then (if d = .up then [0] else [])
       else []
-  | .double _ _ => return []
+  | .double _ _ | .entity _ => return []
   | .single p =>
     return match ← Level.getBlockEntity p with
       | some (.shulkerBox _) => List.range 27
@@ -526,7 +596,7 @@ def canPlaceItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack)
   | .composter _ cs =>
     if patches s "minecraft:compostable" then Level.setOverflow
     return cs.level.val < 7 && d = some .up && (AnalogSource.compostChance s.item).isSome
-  | .double _ _ => return true
+  | .double _ _ | .entity _ => return true
   | .single p =>
     match ← Level.getBlockEntity p with
     | some (.shulkerBox _) => return !isShulkerBoxItem s.item
@@ -555,7 +625,7 @@ def canTakeItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack) (d : 
     M Bool := do
   match c with
   | .composter _ cs => return cs.level.val = 8 && d = .down && s.is "minecraft:bone_meal"
-  | .double _ _ => return true
+  | .double _ _ | .entity _ => return true
   | .single p =>
     return match ← Level.getBlockEntity p with
       | some (.furnace _) | some (.blastFurnace _) | some (.smoker _) =>
@@ -587,6 +657,7 @@ def removeItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
     let s ← c.getItem slot
     if !s.isEmpty then c.setChanged
     return s
+  if let .entity e := c then return ← Entity.MinecartContainer.removeItem e slot
   let (p, i) ← c.locate slot
   let inv ← getItems p
   let s := inv.getItem i
@@ -621,6 +692,7 @@ def setItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Unit := do
     if let some chance := AnalogSource.compostChance s.item then
       if !s.isEmpty then AnalogSource.composterAddLayer cs p chance
     return
+  if let .entity e := c then return ← Entity.MinecartContainer.setItem e slot s
   let (p, i) ← c.locate slot
   let inv ← getItems p
   let old := inv.getItem i
@@ -666,6 +738,7 @@ def restoreItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Unit := do
   if let .composter _ _ := c then
     if s.count = 1 then c.setChanged
     return
+  if let .entity e := c then return ← Entity.MinecartContainer.putItem e slot s
   let (p, i) ← c.locate slot
   match ← Level.getBlockEntity p with
   | some (.jukebox _) | some (.chiseledBookshelf _) => if s.count = 1 then c.setItem slot s
@@ -694,35 +767,17 @@ def getBlockContainer (p : Pos) : M (Option ContainerRef) := do
       return combine (← get) state p true
     else return some (.single p)
 
-/-- The entity is a `Container` (`EntitySelector.CONTAINER_ENTITY_SELECTOR`): a minecart with a
-chest or a hopper, or a boat with a chest. -/
-def isContainerEntity (e : Entity) : Bool :=
-  match e.data with
-  | .minecart .chest _ | .minecart .hopper _ => true
-  | .other type _ => type.endsWith "chest_boat" || type.endsWith "chest_raft"
-  | _ => false
-
-/-- The bounding box of an entity, with the given half width and height, intersects the column
-of `blocks` blocks that starts with the block at `p`. -/
-def intersectsColumn (e : Entity) (halfWidth height : Float) (p : Pos) (blocks : Float) : Bool :=
-  let within (a : Float) (b : ℤ) : Bool :=
-    a - halfWidth < Float.ofInt b + 1 && a + halfWidth > Float.ofInt b
-  within e.base.pos.x p.x && within e.base.pos.z p.z
-    && e.base.pos.y < Float.ofInt p.y + blocks && e.base.pos.y + height > Float.ofInt p.y
-
-/-- `HopperBlockEntity.getEntityContainer`: the container entities whose bounding box touches
-the block at `p`. They are not modelled: if there may be one, `Level.overflow` is set. The box
-assumed for the entity is at least as large as that of a minecart or a boat. -/
-def getEntityContainer (p : Pos) : M Unit := do
-  if (← get).entities.any fun e => isContainerEntity e && intersectsColumn e 0.7 0.7 p 1 then
-    Level.setOverflow
+/-- `HopperBlockEntity.getEntityContainer(level, x, y, z)` for the centre of the block at `p`:
+a minecart with a chest or a hopper whose bounding box meets the block. -/
+def getEntityContainer (p : Pos) : M (Option ContainerRef) :=
+  return (← Entity.MinecartContainer.getEntityContainer (AABB.ofBlock p)).map .entity
 
 /-- `HopperBlockEntity.getContainerAt(level, pos)`: the container at `p`, a block or else an
 entity. -/
 def getContainerAt (p : Pos) : M (Option ContainerRef) := do
-  let c ← getBlockContainer p
-  if c.isNone then getEntityContainer p
-  return c
+  match ← getBlockContainer p with
+  | some c => return some c
+  | none => getEntityContainer p
 
 /-! ### Moving items into a container -/
 
@@ -762,8 +817,11 @@ def tryMoveInItem (fromHopper : Option Pos) (c : ContainerRef) (stack : ItemStac
     -- `canMergeItems`
     let count := min stack.count (stack.maxStackSize - current.count)
     stack := stack.withCount (stack.count - count)
-    let (p, i) ← c.locate slot
-    setItems p ((← getItems p).setItem i (current.withCount (current.count + count)))
+    if let .entity e := c then
+      Entity.MinecartContainer.putItem e slot (current.withCount (current.count + count))
+    else
+      let (p, i) ← c.locate slot
+      setItems p ((← getItems p).setItem i (current.withCount (current.count + count)))
     success := count > 0
   if success then
     if wasEmpty then
@@ -800,19 +858,24 @@ def addItem (fromHopper : Option Pos) (c : ContainerRef) (stack : ItemStack)
 def drawSoundPitch : M Unit := modify fun l => { l with random := l.random.nextFloat24.2 }
 
 /-- The counter's `onOpen` and `onClose`. A barrel plays a sound and shows its new state; a
-chest plays a sound unless it is the left half of a double chest. -/
+chest plays a sound unless it is the left half of a double chest; an ender chest plays a
+sound. -/
 def onOpenOrClose (state : Block) (p : Pos) (isOpen : Bool) : M Unit :=
   match state with
   | .barrel s => do
     drawSoundPitch
     discard <| Level.setBlock p (.barrel { s with «open» := isOpen })
+  | .enderChest _ => drawSoundPitch
   | _ => do
     if (chestState? state).any (·.kind ≠ .left) then drawSoundPitch
 
-/-- The counter's `openerCountChanged`. A chest sends a block event; a trapped chest also
-updates the neighbours of itself and of the block below when the count changed. A barrel does
-nothing. -/
+/-- The counter's `openerCountChanged`. A chest or an ender chest sends a block event; a trapped
+chest also updates the neighbours of itself and of the block below when the count changed. A
+barrel does nothing. -/
 def openerCountChanged (state : Block) (p : Pos) (previous current : ℤ) : M Unit := do
+  if let .enderChest _ := state then
+    Level.blockEvent p state.id 1 current
+    return
   if (chestState? state).isNone then return
   Level.blockEvent p state.id 1 current
   if let some (.trappedChest _) ← Level.getBlockEntity p then
@@ -822,12 +885,12 @@ def openerCountChanged (state : Block) (p : Pos) (previous current : ℤ) : M Un
 
 /-- The count of the counter of the container at `p`. -/
 def openCount (l : Level) (p : Pos) : ℤ :=
-  (((l.blockEntities p).bind counted?).map (·.openCount)).getD 0
+  (((l.blockEntities p).bind counter?).map (·.1)).getD 0
 
 /-- Sets the count of the counter of the container at `p`. -/
 def setOpenCount (p : Pos) (n : ℤ) : M Unit := do
   if let some be ← Level.getBlockEntity p then
-    Level.setBlockEntity p (mapCounted (fun d => { d with openCount := n }) be)
+    Level.setBlockEntity p (withOpenCount n be)
 
 /-- `ContainerOpenersCounter.incrementOpeners`, as called by `startOpen`. -/
 def incrementOpeners (p : Pos) : M Unit := do
@@ -854,7 +917,7 @@ def decrementOpeners (p : Pos) : M Unit := do
 (`recheckOpen`). It counts the players near the container that have it open; the model has
 none, so the container closes. -/
 def recheckOpeners (p : Pos) : M Unit := do
-  if ((← Level.getBlockEntity p).bind counted?).isNone then return
+  if ((← Level.getBlockEntity p).bind counter?).isNone then return
   let state ← Level.getBlock p
   let previous := openCount (← get) p
   if previous ≠ 0 then
@@ -864,15 +927,19 @@ def recheckOpeners (p : Pos) : M Unit := do
   openerCountChanged state p previous 0
 
 /-- `ServerPlayer.closeContainer()`: the menu the player had open is removed, which calls
-`stopOpen` on its container, unless that block entity is gone. -/
+`stopOpen` on its container, unless that block entity is gone. For the menu of an ender chest
+the container is the active chest, if there still is one. -/
 def closeContainer : M Unit := do
   let ps := (← get).playerMenu
   modify fun l => { l with playerMenu := [] }
   ps.forM fun p => do
     if let some be ← Level.getBlockEntity p then
-      if (counted? be).any (·.viewed) then
-        Level.setBlockEntity p (mapCounted (fun d => { d with viewed := false }) be)
-        decrementOpeners p
+      if viewed be || holdsEnderMenu be then
+        Level.setBlockEntity p (withEnderMenu false (withViewed false be))
+      if viewed be then
+        match be with
+        | .shulkerBox _ => ShulkerBox.stopOpen p
+        | _ => decrementOpeners p
 
 /-- `ServerPlayer.openMenu(provider)` for a menu that calls `startOpen` on the containers at
 `ps`: the player's previous menu is closed first. -/
@@ -883,6 +950,39 @@ def openMenu (ps : List Pos) : M Unit := do
       Level.setBlockEntity p (mapCounted (fun d => { d with viewed := true }) be)
       incrementOpeners p
   modify fun l => { l with playerMenu := ps }
+
+/-- The block entity at `p` is an ender chest. -/
+def isEnderChestAt (l : Level) (p : Pos) : Bool :=
+  match l.blockEntities p with
+  | some (.enderChest _) => true
+  | _ => false
+
+/-- The menu of the player of the tests is the ender chest inventory. -/
+def hasEnderMenu (l : Level) : Bool :=
+  l.playerMenu.any fun p => (l.blockEntities p).any holdsEnderMenu
+
+/-- What `EnderChestBlock.useWithoutItem` does with the ender chest at `p` when nothing blocks
+it: `container.setActiveChest(enderChest)`, then `player.openMenu` with a menu of the player's
+ender chest inventory.
+
+The active chest is set before the menu the player had open is closed. If that menu was the
+ender chest inventory too, closing it calls `stopOpen` on the chest at `p`, not on the chest
+it was opened through, and forgets the active chest; the new menu then opens no chest. -/
+def openEnderChest (p : Pos) : M Unit := do
+  let l ← get
+  if hasEnderMenu l then
+    l.playerMenu.forM fun q => do
+      if let some be ← Level.getBlockEntity q then
+        Level.setBlockEntity q (withEnderMenu false (withViewed false be))
+    decrementOpeners p
+    if let some be ← Level.getBlockEntity p then
+      Level.setBlockEntity p (withEnderMenu true be)
+  else
+    closeContainer
+    if let some be ← Level.getBlockEntity p then
+      Level.setBlockEntity p (withEnderMenu true (withViewed true be))
+      incrementOpeners p
+  modify fun l => { l with playerMenu := [p] }
 
 /-! ### Removal -/
 
@@ -902,7 +1002,7 @@ def base (self : Block) : Behaviour :=
 /-- `ChestBlock.updateShape`: a single chest joins a neighbouring half that points at it, and a
 half whose other half is gone becomes single again. A copper chest then takes the block of the
 half it is joined to (`CopperChestBlock.updateShape`). The fluid tick that a waterlogged chest
-schedules first is not part of this function: the behaviour sets `Level.overflow` for it. -/
+schedules first is not part of this function: the behaviour schedules it. -/
 def chestUpdateShape (self : Block) (c : ChestState) (d : Direction) (neighbour : Block) :
     Block :=
   let canConnect := if isCopperChest self then isCopperChest neighbour else neighbour.is self.id
@@ -943,9 +1043,8 @@ def chest (self : Block) (c : ChestState) : Behaviour :=
       | some container => redstoneSignal (container.items l)
       | none => 0
     keepsBlockEntity := fun old => isCopperChest self && isCopperChest old
-    updateShape := fun _ d _ neighbour => do
-      -- `ticks.scheduleTick(pos, Fluids.WATER, ...)`: fluid ticks are not modelled.
-      if c.waterlogged then Level.setOverflow
+    updateShape := fun p d _ neighbour => do
+      if c.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
       pure (chestUpdateShape self c d neighbour)
     useWithoutItem := fun p _ => do
       if let some container := combine (← get) self p false then openMenu container.positions
@@ -963,16 +1062,46 @@ def barrel (self : Block) : Behaviour :=
       return true
     tick := recheckOpeners }
 
-/-- The behaviour of a shulker box. Its block entity is ticked, which does nothing while the
-box is closed; opening it is not modelled. -/
+/-- The behaviour of a shulker box. Using it opens its menu, if nothing is in the way of the
+lid (`ShulkerBoxBlock.useWithoutItem`); the menu calls `startOpen`, and the block event that
+sends sets the lid moving. Its block entity is ticked and moves the lid
+(`Component.ShulkerBox`). -/
 def shulkerBox (self : Block) : Behaviour :=
   { base self with
     analogSignal := fun l p _ => redstoneSignalAt l p
     ticksBlockEntity := true
+    blockEntityTick := ShulkerBox.tick self
+    triggerEvent := ShulkerBox.triggerEvent self
     preRemoveSideEffects := fun _ => pure ()
-    useWithoutItem := fun _ _ => do
-      Level.setOverflow
+    useWithoutItem := fun p _ => do
+      if let some d ← ShulkerBox.getData p then
+        if ← ShulkerBox.canOpen self p d then
+          closeContainer
+          if let some be ← Level.getBlockEntity p then
+            Level.setBlockEntity p (withViewed true be)
+            ShulkerBox.startOpen p
+            modify fun l => { l with playerMenu := [p] }
       return true }
+
+/-- The behaviour of an ender chest. It opens unless a conductor sits on it, counts its viewers
+like a chest (`recheckOpen` on its scheduled tick) and sends a block event for its lid, which
+only the client moves. A waterlogged one schedules a fluid tick on every shape update. -/
+def enderChest (self : Block) (waterlogged : Bool) : Behaviour :=
+  { Behaviour.inert self with
+    updateShape := fun p _ _ _ => do
+      -- `ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level))`
+      if waterlogged then Level.scheduleFluidTick p .water 5
+      pure self
+    useWithoutItem := fun p _ => do
+      let l ← get
+      if isEnderChestAt l p && !isRedstoneConductor l (p.step .up) then openEnderChest p
+      return true
+    tick := recheckOpeners
+    triggerEvent := fun p a _ => do return isEnderChestAt (← get) p && a = 1
+    preRemoveSideEffects := fun p => do
+      let l ← get
+      if l.playerMenu.contains p && (l.blockEntities p).any holdsEnderMenu then
+        Level.setOverflow }
 
 /-! ### Furnaces -/
 
@@ -1176,12 +1305,7 @@ def behaviour (self : Block) : Behaviour :=
   | .shulkerBox _ _ => shulkerBox self
   | .furnace _ | .blastFurnace _ | .smoker _ => furnace self
   | .brewingStand _ => brewingStand self
-  | .enderChest _ =>
-    -- Not modelled: its menu shows the player's own inventory, and it counts its viewers.
-    { Behaviour.inert self with
-      useWithoutItem := fun _ _ => do
-        Level.setOverflow
-        return true }
+  | .enderChest s => enderChest self s.waterlogged
   | _ =>
     match chestState? self with
     | some c => chest self c
