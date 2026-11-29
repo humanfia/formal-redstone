@@ -74,7 +74,7 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
 * An item whose stack has data components sets `Level.overflow`: the components may make it
   resistant, or make it drop what it holds when it is destroyed.
 * The flag `Invulnerable` of an entity, custom names of minecarts (the dropped item carries the
-  name), passengers, and the components of the items in a minecart that breaks.
+  name), and passengers.
 * Explosions caused by wind charges, which leave items and armour stands alone
   (`shouldAffectBlocklikeEntities`) and push with another strength: the calculator has the
   fields for it, but nothing makes such an explosion yet.
@@ -407,11 +407,7 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
     let slots := if kind == .chest then 27 else if kind == .hopper then 5 else 0
     if slots != 0 && d.hasLootTable then Level.setOverflow
     for slot in List.range slots do
-      let stack : ItemStack :=
-        match d.items.find? (·.1 == slot) with
-        | some (_, item, count) => ⟨item, count, []⟩
-        | none => .empty
-      dropItemStack (blockPos pos) stack actor
+      dropItemStack (blockPos pos) (d.items.getItem slot) actor
     Level.removeEntity e.index
     Level.gameEvent "minecraft:entity_die" (blockPos pos)
     discard <| Item.spawnAtLocation pos (minecartDropItem kind) actor

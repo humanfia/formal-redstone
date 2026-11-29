@@ -4,6 +4,7 @@ public import Redstone.Mechanics.Tick
 public import Redstone.Entity.Minecart.Tables
 public import Redstone.Block.Generated.Items
 public import Redstone.Entity.Still
+public import Redstone.Entity.Minecart.Container
 public import Redstone.Entity.Tnt.Explosion
 
 /-!
@@ -30,22 +31,19 @@ longer a faithful image of the game, when it meets one of these:
 * an entity other than a minecart that can act on the minecart, or the minecart on it, and
   whose box meets the box in which the minecart looks for entities or the way the minecart goes
   (a minecart picks up mobs and boats, living entities and boats push minecarts and stand in
-  their way, and a hopper minecart collects items); see `contact`. Entities that cannot do any
-  of this (items next to a minecart that is no hopper, falling blocks, primed TNT) are ignored.
+  their way); see `contact`. Entities that cannot do any of this (items, falling blocks, primed
+  TNT) are ignored; the items that a hopper minecart collects are modelled
+  (`Redstone.Entity.Minecart.Container`).
   An armour stand only counts when it would push the minecart (`standPushes`); it is no
   obstacle. A projectile or an entity of unknown size within four blocks sets the flag as well;
 * passengers: nothing rides a minecart in the model, and the entity that would be picked up
   sets the flag as above;
 * lava in or next to the minecart's box, or met by the minecart (lava sets a minecart on fire,
   hurts it and breaks it; water is modelled, see `updateFluidInteraction`);
-* a hopper or a dropper next to the box of a minecart with a container (hoppers pull items out
-  of such a minecart and push items into it);
 * a block next to the minecart's path whose collision shape depends on the entity or on a block
   entity (scaffolding, powder snow, moving pistons);
 * a TNT minecart that lands on a turtle egg or on pointed dripstone (what `fallOn` of these
   blocks passes on is not modelled);
-* a command block minecart with a command on an active activator rail;
-* a hopper minecart that is enabled under a block with a block entity or a composter;
 * a movement of a block or more per tick while falling (the game then traces a ray to reset
   the fall distance).
 
@@ -60,10 +58,13 @@ Minecarts among themselves are modelled: they stop at each other's boxes and pus
 at the end of their ticks (`Redstone.Entity.Push`). So are the collision shapes that are shifted
 by the position of the block (bamboo, pointed dripstone, sulfur spikes; `Block.shapeOffset?`).
 
-Scenarios that wait in `tests/pending/scenarios/minecart` for one of these:
-`fuzz-minecart-harsh-*` (a hopper or a dropper next to a minecart with a container; in
-`s12-028` it is the hopper that gives up, see `Redstone.Component.Hopper`) and
-`pending-hopper-cart-under-chest`. In `tests/pending/scenarios/entity-fluid`:
+The load of a minecart with a chest, a hopper or a command block, and what hoppers and droppers
+do with it, is in `Redstone.Entity.Minecart.Container`, with what is left out there (loot
+tables, the commands the oracle does not know).
+
+Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` and
+`fuzz-minecart-container-*` see `Redstone.Entity.Minecart.Container`; for `tnt-fall-sculk` and
+`tnt-fuse-sculk` see `Redstone.Entity.Tnt.Explosion`. In `tests/pending/scenarios/entity-fluid`:
 `cart-lava-pool` (a minecart in lava) and `fuzz-cart-05` (a TNT minecart explodes among
 water; the fluid ticks of that game tick are the right ones but in another order).
 
@@ -239,7 +240,11 @@ def intRange (lo hi : ℤ) : List ℤ := (List.range (hi - lo + 1).toNat).map (l
 /-- `BlockCollisions`: the blocks whose collision shape meets `box`, with their shapes, in the
 order of the game's cursor (x fastest, then y, then z). Positions one block outside the box are
 visited as well, for the shapes that reach outside their block; the world border and the
-moving pistons are left out. -/
+moving pistons are left out. A full cube meets the box when their interiors do
+(`AABB.intersects`); any other shape is joined with the box on a common grid, on which planes
+less than `1.0E-7` apart are one (`Shapes.joinIsNotEmpty`), so a box that reaches into a shape
+by less than that does not meet it. The shape is the one at the position
+(`Block.collisionShapeAt`), shifted for the blocks that stand off the middle of their block. -/
 def blockCollisions (l : Level) (box : AABB) : List (Pos × List AABB) :=
   let x0 := floor (box.minX - 1.0E-7) - 1
   let x1 := floor (box.maxX + 1.0E-7) + 1
@@ -255,8 +260,11 @@ def blockCollisions (l : Level) (box : AABB) : List (Pos × List AABB) :=
       let b := l.blockAt p
       if type ≥ 2 || (type == 1 && !hasLargeCollisionShape b) then none
       else
-        let boxes := collisionBoxes l p
-        if boxes.any (·.intersects box) then some (p, boxes) else none
+        let shape := b.collisionShapeAt p
+        let meets :=
+          if shape.isBlock then box.intersects (AABB.ofBlock p)
+          else (PlacedShape.mk shape p).intersectsBox box
+        if meets then some (p, collisionBoxes l p) else none
 
 /-- A collision shape in the world, as the game keeps it (`VoxelShape`): a grid, given by the
 coordinates of its planes along each axis, some of whose cells are full. The full cells are the
@@ -537,7 +545,7 @@ abbrev CartM := StateT Cart M
 def level : CartM Level := getThe Level
 
 /-- `EntityType.getDimensions` of a minecart, which is `0.98F` wide and `0.7F` high. -/
-def dims : Dimensions := ⟨((0.98 : Float32) / 2.0).toFloat, (0.7 : Float32).toFloat⟩
+def dims : Dimensions := MinecartContainer.dims
 
 /-- `Entity.getBoundingBox()`, which always is `EntityDimensions.makeBoundingBox(position)`: a
 minecart is `0.98F` wide and `0.7F` high. -/
@@ -677,17 +685,17 @@ def applyEffectsFromBlocks : CartM Unit := do
 /-- How another entity can act on a minecart, or the minecart on it. -/
 inductive Contact
   /-- Not at all, or in a way that is modelled. The entity is not pushable, cannot be collided
-  with and is not picked up (falling blocks, primed TNT, items next to a minecart that is no
-  hopper, end crystals, experience orbs, displays, ...); or it is a minecart, which pushes and
-  stops this one as `Redstone.Entity.Push` says; or it is an armour stand, which is no obstacle
-  and whose push `standPushes` looks for. -/
+  with and is not picked up (falling blocks, primed TNT, end crystals, experience orbs,
+  displays, ...); or it is an item, which only a hopper minecart takes in
+  (`MinecartHopper.suckInItems`, see `MinecartContainer.tryConsumeItems`); or it is a minecart,
+  which pushes and stops this one as `Redstone.Entity.Push` says; or it is an armour stand,
+  which is no obstacle and whose push `standPushes` looks for. -/
   | never
   /-- By touching, in a way that is not modelled. A living entity and a boat push a minecart
   whose box meets theirs (`LivingEntity.pushEntities`, `AbstractBoat.tick`), a moving empty
   minecart picks up a mob or a boat (`OldMinecartBehavior.pushAndPickupEntities`), and all of
   them stop a minecart that runs into them (`AbstractMinecart.canCollideWith`, which is
-  `AbstractBoat.canVehicleCollide`). A hopper minecart that is enabled takes in the items
-  within a quarter of a block (`MinecartHopper.suckInItems`). -/
+  `AbstractBoat.canVehicleCollide`). -/
   | touching
   /-- In a way that does not depend on the boxes alone, or that the model does not know: a
   projectile in flight, an entity of a type the model has no size for. -/
@@ -704,11 +712,10 @@ def Contact.ofKnown : Option Bool → Contact
 /-- How the entity `e` and the minecart `c` can act on each other. The kinds that are not
 modelled yet answer in their own modules, so that the unit that models one edits only its own
 file. -/
-def contact (c : Cart) (e : Entity) : Contact :=
+def contact (_c : Cart) (e : Entity) : Contact :=
   match e.data with
   | .minecart _ _ => .never
-  | .item _ => if c.kind == .hopper && c.d.enabled then .touching else .never
-  | .fallingBlock _ | .tnt _ => .never
+  | .item _ | .fallingBlock _ | .tnt _ => .never
   | .projectile _ _ => .unknown
   | .lightning d => .ofKnown d.touchesMinecart
   | .itemFrame _ d => .ofKnown d.touchesMinecart
@@ -723,10 +730,10 @@ def contact (c : Cart) (e : Entity) : Contact :=
       else .never
 
 /-- The box in which a minecart looks for entities to push or to pick up
-(`getBoundingBox().inflate(0.2F, 0.0, 0.2F)`), or, for a hopper minecart, for items to take in
-(`inflate(0.25, 0.0, 0.25)`, which is the larger). -/
+(`getBoundingBox().inflate(0.2F, 0.0, 0.2F)`). The larger box in which a hopper minecart looks
+for items to take in is in `MinecartContainer.tryConsumeItems`. -/
 def hitbox (c : Cart) : AABB :=
-  let reach := if c.kind == .hopper then 0.25 else (0.2 : Float32).toFloat
+  let reach := (0.2 : Float32).toFloat
   (boundingBox c.pos).inflate reach 0.0 reach
 
 /-- Another entity is where it and the minecart act on each other: its box meets `area`, or it
@@ -969,35 +976,19 @@ def comeOffTrack : CartM Unit := do
 
 /-! ### The load -/
 
-/-- `AbstractContainerMenu.getRedstoneSignalFromContainer` for the stacks of a minecart with
-`size` slots. -/
-def containerSignal (items : List (ℕ × String × ℕ)) (size : ℕ) : ℤ :=
-  let filled := items.filter (fun (slot, _, count) => slot < size && count > 0)
-  let sorted := filled.mergeSort (fun a b => a.1 ≤ b.1)
-  let total : Float32 := sorted.foldl (init := 0) fun t (_, item, count) =>
-    t + (Float.ofNat count).toFloat32 / (Float.ofNat (itemMaxStackSize item)).toFloat32
-  let total := total / (Float.ofNat size).toFloat32
-  floor (total * 14).toFloat + (if total > 0 then 1 else 0)
-
-/-- The number of slots of a minecart with a container (`getContainerSize`). -/
-def containerSize : MinecartKind → Option ℕ
-  | .chest => some 27
-  | .hopper => some 5
-  | _ => none
-
 /-- `applyNaturalSlowdown(movement)`: the friction of the rail. A plain minecart keeps `0.96`
 of its speed; a minecart with a container keeps more the emptier it is
 (`AbstractMinecartContainer`); a furnace minecart is driven by its push (`MinecartFurnace`).
 In water each of them keeps less. The vertical velocity is cleared. -/
 def applyNaturalSlowdown (movement : Vec3) : CartM Vec3 := do
   let c ← getThe Cart
-  match containerSize c.kind with
-  | some size =>
+  match MinecartContainer.signal c.kind c.d with
+  | some signal =>
     let keep : Float32 := 0.98
     let keep :=
       if c.d.hasLootTable then keep
       else
-        let emptiness := 15 - containerSignal c.d.items size
+        let emptiness : ℤ := 15 - signal
         keep + (Float.ofInt emptiness).toFloat32 * 0.001
     let keep := if c.d.wasTouchingWater then keep * 0.95 else keep
     return vmul movement keep.toFloat 0.0 keep.toFloat
@@ -1027,13 +1018,14 @@ def applyNaturalSlowdown (movement : Vec3) : CartM Vec3 := do
 /-- `activateMinecart(level, x, y, z, state)`: what an activator rail does to the minecart
 standing on it. An active rail primes a TNT minecart and disables a hopper minecart, an inactive
 one enables it again. In a plain minecart an active rail starts the hurt animation, which is not
-kept; in a command block minecart it runs the command, which is not modelled. -/
+kept; in a command block minecart it runs the command
+(`MinecartContainer.activateCommandBlock`). -/
 def activateMinecart (powered : Bool) : CartM Unit := do
   let c ← getThe Cart
   match c.kind with
   | .tnt => if powered && c.d.fuse < 0 then modifyData fun d => { d with fuse := 80 }
   | .hopper => modifyData fun d => { d with enabled := !powered }
-  | .commandBlock => if powered && c.d.command != "" then unmodelled
+  | .commandBlock => if powered then withLevel (MinecartContainer.activateCommandBlock c.index)
   | _ => pure ()
 
 /-! ### Moving along rails -/
@@ -1150,7 +1142,7 @@ def blocksAround (l : Level) (c : Cart) (test : Block → Bool) : Bool :=
 
 /-- The entity guard of `checkSurroundings`: an entity that the minecart and it act on each
 other with in a way that is not modelled is in the minecart's reach (`entityInReach` with
-`hitbox`: mobs, boats, items next to a hopper minecart, entities the model knows too little
+`hitbox`: mobs, boats, entities the model knows too little
 about), or an armour stand pushes the minecart (`standPushes`). Other minecarts are not among
 them: what minecarts do to each other is modelled (`Redstone.Entity.Push`). -/
 def entityGuard (l : Level) (c : Cart) : Bool := entityInReach l c (hitbox c) || standPushes l c
@@ -1178,18 +1170,19 @@ def updateFluidInteraction : CartM Unit := do
     withLevel (Level.gameEvent "minecraft:splash" (blockPosOf c.pos))
   if found.inLava && !c.d.firstTick then unmodelled
 
-/-- The container guard of `checkSurroundings`: a hopper or a dropper is next to the box of a
-minecart with a container. `HopperBlockEntity.getContainerAt` finds the minecarts with a
-container whose box meets the block a hopper pulls from or pushes into, and a dropper pushes
-into them as well; none of this is modelled. -/
+/-- The container guard of `checkSurroundings`: the minecart is on a detector rail behind which
+a comparator would read something the model cannot tell (`MinecartContainer.detectorUnknown`).
+What hoppers, droppers and crafters do with a minecart that has a container is modelled
+(`HopperBlockEntity.getContainerAt` finds the minecart, see
+`Redstone.Component.Container.getEntityContainer`), and what remains left out of that sets
+`Level.overflow` where it happens (`Redstone.Entity.Minecart.Slots`). -/
 def containerGuard (l : Level) (c : Cart) : Bool :=
-  (containerSize c.kind).isSome && blocksAround l c (fun b => b.id == .hopper || b.id == .dropper)
+  MinecartContainer.detectorUnknown l c.index c.kind c.d c.pos
 
 /-- The model's check for what it leaves out around the minecart: another entity in its reach
-(`entityGuard`), lava in or next to its box (`fluidGuard`), or a hopper or a dropper next to
-the box of a minecart with a container (`containerGuard`). It is made before and after the
-minecart moves, so that it also covers what the other entities do to the minecart in their own
-ticks. -/
+(`entityGuard`), lava in or next to its box (`fluidGuard`), or a load that a detector rail
+cannot be read from (`containerGuard`). It is made before and after the minecart moves, so that
+it also covers what the other entities do to the minecart in their own ticks. -/
 def checkSurroundings : CartM Unit := do
   let c ← getThe Cart
   let l ← level
@@ -1232,8 +1225,8 @@ def behaviorTick (old : Vec3) (yRotO : Float32) : CartM Unit := do
 /-- What the subclasses add to `tick()` after `AbstractMinecart.tick()`: the fuse of a TNT
 minecart burns down and the minecart explodes when it runs out or when the minecart runs into
 something (`MinecartTNT`); a furnace minecart burns its fuel and loses its push when the fuel
-is gone (`MinecartFurnace`); a hopper minecart that is enabled looks for items (`MinecartHopper`),
-which is modelled only when there is nothing to find. -/
+is gone (`MinecartFurnace`); a hopper minecart that is enabled takes in an item
+(`MinecartHopper.tryConsumeItems`). -/
 def kindTick : CartM Unit := do
   let c ← getThe Cart
   match c.kind with
@@ -1246,10 +1239,7 @@ def kindTick : CartM Unit := do
     if c.d.fuel > 0 then modifyData fun d => { d with fuel := d.fuel - 1 }
     if (← getThe Cart).d.fuel ≤ 0 then
       modifyData fun d => { d with pushX := 0.0, pushY := 0.0, pushZ := 0.0 }
-  | .hopper =>
-    if c.d.enabled then
-      let above := (← level).blockAt (blockPosOf ⟨c.pos.x, c.pos.y + 0.5 + 1.0, c.pos.z⟩)
-      if above.hasBlockEntity || above.id == .composter then unmodelled
+  | .hopper => withLevel (MinecartContainer.tryConsumeItems c.index)
   | _ => pure ()
 
 /-- `tick()` of a minecart: `Entity.commonTick`, `AbstractMinecart.tick` and the additions of
@@ -1263,6 +1253,8 @@ def cartTick : CartM Unit := do
     StateT.lift (Level.removeEntity c.index)
     modifyThe Cart fun c => { c with alive := false }
     return
+  -- `Entity.commonTick`: `tickCount++`
+  modifyData fun d => { d with tickCount := d.tickCount + 1 }
   -- `AbstractMinecart.tick`: the damage wears off
   modifyData fun d => if d.damage > 0.0 then { d with damage := d.damage - 1.0 } else d
   checkSurroundings
