@@ -30,7 +30,7 @@ Java classes: `TargetBlock`, `LightningRodBlock`, `WeatheringLightningRodBlock`,
   under it (`Redstone.Entity.Lightning`), and cleans the copper of a rod that weathers.
 * Daylight detector: `ownSignal`, `useWithoutItem`, the ticker, `updateSignalStrength`. The sun
   angle and the darkening of the sky are computed from the clock and the weather in
-  `Redstone.Component.Sensor.Sky`, the sky light of the cell in `Redstone.Component.Sensor.Light`;
+  `Redstone.Component.Sensor.Sky`, the sky light of the cell in `Redstone.World.Light`;
   both files state their assumptions. The player always may build.
 -/
 

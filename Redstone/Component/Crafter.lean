@@ -27,7 +27,8 @@ disabled.
 * What an item entity holds: see `Redstone.ItemDrop`. The containers a crafter pushes its
   results into are those of `Redstone.Component.Container`.
 * `setPlacedBy` (a player places an already powered crafter) and menus: using the block opens
-  its menu and changes nothing in the level. Players change `disabled` through the menu only.
+  its menu, which closes the menu the player had open (`Container.closeContainer`) and changes
+  nothing else in the level. Players change `disabled` through the menu only.
 * Sounds, particles and advancements.
 -/
 
@@ -186,7 +187,10 @@ def crafter (s : Blocks.Crafter) : Behaviour :=
     tick := dispenseFrom s
     affectNeighborsAfterRemoval := fun p _ => Level.updateNeighbourForOutputSignal p .crafter
     preRemoveSideEffects := dropContents
-    useWithoutItem := fun _ _ => return true }
+    useWithoutItem := fun p _ => do
+      -- `player.openMenu(crafter)`, which first closes the menu the player had open.
+      if (← Level.getBlockEntity p) matches some (.crafter _) then Container.closeContainer
+      return true }
 
 /-- The behaviour of the blocks of this component. -/
 def behaviour (self : Block) : Behaviour :=
