@@ -37,9 +37,11 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 
 In `tests/pending/scenarios/dispenser`, with what they wait for:
 
-* `dispenser-special-fire_charge`, `shoot-fire_charge-*`, `shoot-wind_charge-*` and
-  `shoot-experience_bottle-*`: the flight of these projectiles, which
+* `shoot-experience_bottle-*`: the flight of this projectile, which
   `Redstone.Entity.Projectile` does not have. The projectile is created by the model.
+* `shoot-fire_charge-down`: the second fireball flies through the fire that the first one lit,
+  which sets it on fire for longer; fire does not do that to a projectile in the model
+  (`Redstone.Entity.Projectile.meetsFire`).
 * `shoot-egg-down`: the egg hatches, and the chicken is a mob.
 * `dispenser-special-bone_meal`: bone meal. `dispenser-special-pig_spawn_egg`: mobs.
 * `crafter-*`: recipes of the crafter (`Redstone.Component.Crafter`), not of this module.

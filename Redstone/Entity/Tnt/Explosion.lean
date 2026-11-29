@@ -63,11 +63,21 @@ method of `BlockBehaviour` does nothing for an explosion that triggers blocks. T
 it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and does the work of
 `BlockBehaviour` for every other.
 
+## Wind charges
+
+The burst of a wind charge (`Redstone.Entity.Projectile`) is an explosion of this kind
+(`Level.ExplosionInteraction.TRIGGER`, with the calculator `windChargeCalculator`). Its rays are
+stopped by nothing but barriers and bedrock, it destroys nothing and hurts nothing: the blocks it
+reaches are told (`Behaviour.onExplosionHit`), and the entities are pushed. It leaves alone what
+the game calls block-like entities (`ServerExplosion.shouldAffectBlocklikeEntities`: items, item
+frames, paintings, leash knots and armour stands).
+
 ## What is left out
 
 * Living entities: damage needs health, which the model does not keep. A mob, a boat, an end
   crystal or any other entity not listed above within reach sets `Level.overflow`; so do
-  projectiles other than arrows, item frames, experience orbs and lightning bolts.
+  projectiles other than arrows, fireballs and wind charges (and, for a wind burst, snowballs
+  and eggs), item frames, experience orbs and lightning bolts.
 * An armour stand is taken to be visible and to carry nothing (the model keeps neither the flag
   `Invisible` nor the equipment): it breaks and drops nothing. A marker armour stand, which is
   not hurt but pushed, sets `Level.overflow`.
@@ -75,9 +85,10 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
   resistant, or make it drop what it holds when it is destroyed.
 * The flag `Invulnerable` of an entity, custom names of minecarts (the dropped item carries the
   name), and passengers.
-* Explosions caused by wind charges, which leave items and armour stands alone
-  (`shouldAffectBlocklikeEntities`) and push with another strength: the calculator has the
-  fields for it, but nothing makes such an explosion yet.
+* The game rule `mob_griefing` has its default value: the burst of a wind charge of a breeze
+  triggers blocks (`canTriggerBlocks`).
+* The owner that an explosion gives to a fireball or a wind charge it reaches
+  (`REDIRECTABLE_PROJECTILE`).
 * The collision context of a falling block in powder snow (`Level.overflow` when the line of
   sight to one crosses powder snow).
 * Drops: what an exploded block drops is `Level.getExplosionDrops`, also when the explosion
@@ -173,6 +184,11 @@ structure DamageCalculator where
   shouldDamageEntity : Bool := true
   /-- `getKnockbackMultiplier(entity)`, for an entity that is not a flying player. -/
   knockbackMultiplier : Float32 := 1.0
+  /-- `ServerExplosion.shouldAffectBlocklikeEntities()`, which belongs to the explosion and not
+  to its calculator in the game: with the game rule `mob_griefing` on, it holds unless a wind
+  charge explodes. Items, item frames, paintings, leash knots and armour stands ignore an
+  explosion for which it does not hold (`Entity.ignoreExplosion`). -/
+  affectsBlocklikeEntities : Bool := true
 
 /-- The calculator of an explosion whose source is a TNT minecart
 (`MinecartTNT.getBlockExplosionResistance` and `shouldBlockExplode`): while the minecart is
@@ -182,6 +198,21 @@ def minecartTntCalculator (primed : Bool) : DamageCalculator where
     (blockExplosionResistance b).map fun r =>
       if primed && (b.isRail || (l.blockAt (p.step .up)).isRail) then 0.0 else r
   shouldBlockExplode l p b := !(primed && (b.isRail || (l.blockAt (p.step .up)).isRail))
+
+/-- The block tag `minecraft:blocks_wind_charge_explosions`. -/
+def blocksWindChargeExplosions (b : Block) : Bool := b.is .barrier || b.is .bedrock
+
+/-- The calculator of the burst of a wind charge (`SimpleExplosionDamageCalculator(true, false,
+knockback, BLOCKS_WIND_CHARGE_EXPLOSIONS)`): a block of the tag stops a ray, no other block or
+fluid weakens it, every block reached is told, and entities are pushed but not hurt. `knockback`
+is 1.22 for the wind charge that is thrown (`WindCharge.EXPLOSION_DAMAGE_CALCULATOR`) and 1 for
+the wind charge of a breeze (`AbstractWindCharge.EXPLOSION_DAMAGE_CALCULATOR`). -/
+def windChargeCalculator (knockback : Float32) : DamageCalculator where
+  getBlockExplosionResistance _ _ b :=
+    if blocksWindChargeExplosions b then some 3600000.0 else none
+  shouldDamageEntity := false
+  knockbackMultiplier := knockback
+  affectsBlocklikeEntities := false
 
 /-- The inner loop of `calculateExplodedPositions`, bounded by `fuel` steps: follows one ray
 from `pos` in steps of 0.3 along `dir` while it has power left, and collects what it reaches. -/
@@ -269,6 +300,9 @@ def getSeenPercent (center : Vec3) (bb : AABB) (clip : Vec3 → Vec3 → Bool ×
         if !hit then hits := hits + 1
         count := count + 1
   return (Float32.ofNat hits / Float32.ofNat count, bad)
+
+/-- The entity types of the class `AbstractWindCharge`. -/
+def windChargeTypes : List String := ["minecraft:wind_charge", "minecraft:breeze_wind_charge"]
 
 /-- What `hurtEntities` needs to know of an entity before it looks at its kind. -/
 structure Target where
@@ -438,6 +472,17 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
   for found in found.foldl (fun acc e => insertBySection e acc) [] do
     let l ← get
     let some e := l.entity? found.index | continue
+    -- `Entity.ignoreExplosion(explosion)`
+    let blocklike :=
+      match e.data with
+      | .item _ | .itemFrame _ _ => true
+      | .other type _ =>
+        type == "minecraft:armor_stand" || type == "minecraft:painting" ||
+          type == "minecraft:leash_knot"
+      | _ => false
+    if blocklike && !rules.affectsBlocklikeEntities then continue
+    -- `AbstractWindCharge.push` does nothing, and `AbstractHurtingProjectile.hurtServer` neither
+    if windChargeTypes.contains e.data.typeName then continue
     let some t := target? e
       | Level.setOverflow
     let pos := e.base.pos
@@ -469,6 +514,12 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
       if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" then
         -- `AbstractArrow.push`
         if !d.inGround then push
+      else if type == "minecraft:fireball" || type == "minecraft:small_fireball" then
+        -- `AbstractHurtingProjectile.hurtServer` does nothing
+        push
+      else if !rules.shouldDamageEntity &&
+          (type == "minecraft:snowball" || type == "minecraft:egg") then
+        push
       else Level.setOverflow
     | .other "minecraft:armor_stand" d =>
       if d.marker || !rules.shouldDamageEntity then Level.setOverflow
@@ -547,8 +598,9 @@ def decayThreshold (radius : Float32) : ℕ :=
 /-- `BlockState.onExplosionHit(level, pos, explosion, onHit)`.
 
 An explosion that triggers blocks runs the block's own reaction, the hook
-`Behaviour.onExplosionHit`, and nothing else. For every other explosion this is the method of
-`BlockBehaviour`: a block that is not air releases what it does besides its loot
+`Behaviour.onExplosionHit`, and nothing else (the candle of a cake is put out here, as a
+burning projectile lights a candle in `Redstone.Entity.Projectile.onHitBlock`). For every
+other explosion this is the method of `BlockBehaviour`: a block that is not air releases what it does besides its loot
 (`Level.spawnAfterBreak`, without experience: the explosion is not a player's), its drops
 (`Level.getExplosionDrops`) are added to `collected`, the block is replaced by air, and then
 told so (`Block.wasExploded`). Only TNT reacts to that, and it drops nothing
@@ -560,7 +612,13 @@ def onExplosionHit (interaction : BlockInteraction) (radius : Float32) (thisEnti
     (collected : Array (Pos × ItemStack)) (p : Pos) : M (Array (Pos × ItemStack)) := do
   let state ← Level.getBlock p
   if interaction == .triggerBlock then
-    (← Level.behaviour state).onExplosionHit p
+    match state with
+    | .candleCake id s =>
+      -- `AbstractCandleBlock.onExplosionHit` for the candle of a cake (`extinguish`)
+      if s.lit then
+        discard <| Level.setBlock p (.candleCake id { s with lit := false }) 11
+        Level.gameEvent "minecraft:block_change" p
+    | _ => (← Level.behaviour state).onExplosionHit p
     return collected
   if state.isAir then return collected
   let mut collected := collected

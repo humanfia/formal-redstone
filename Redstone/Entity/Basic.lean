@@ -111,6 +111,7 @@ def EntityData.typeName : EntityData → String
 def projectileTypes : List String :=
   ["minecraft:arrow", "minecraft:spectral_arrow", "minecraft:trident", "minecraft:snowball",
     "minecraft:egg", "minecraft:ender_pearl", "minecraft:wind_charge", "minecraft:firework_rocket",
+    "minecraft:breeze_wind_charge",
     "minecraft:small_fireball", "minecraft:fireball", "minecraft:splash_potion",
     "minecraft:lingering_potion", "minecraft:experience_bottle"]
 

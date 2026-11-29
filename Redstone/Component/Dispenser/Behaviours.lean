@@ -212,8 +212,11 @@ def dispenseProjectile (cfg : ProjectileConfig) (p : Pos) (facing : Direction)
   let (dz, r) := triangleOf 0.0 spread r
   let pow := cfg.power.toFloat
   let motion : Vec3 := ⟨(n.x + dx) * pow, (n.y + dy) * pow, (n.z + dz) * pow⟩
-  -- the projectile goes on drawing from its generator where the shot left it
-  discard <| Level.addEntity ⟨position, motion, false⟩ (.projectile cfg.type { random := some r })
+  -- the projectile goes on drawing from its generator where the shot left it; the constructor
+  -- of a wind charge sets `accelerationPower` to zero
+  let accelerationPower : Float := if cfg.type == "minecraft:wind_charge" then 0.0 else 0.1
+  discard <| Level.addEntity ⟨position, motion, false⟩
+    (.projectile cfg.type { random := some r, accelerationPower })
   return shrink stack
 
 /-! ### TNT and minecarts -/
