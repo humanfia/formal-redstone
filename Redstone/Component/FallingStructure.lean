@@ -38,27 +38,16 @@ A waterlogged scaffolding or speleothem schedules the tick of its water on every
 * What a stalagmite does to an entity that falls on it (`PointedDripstoneBlock.fallOn`) and
   what a falling stalactite does to the living entities it lands on: `Redstone.Entity.Physics`
   and `Redstone.Entity.FallingBlock` set `Level.overflow` there.
-* The collision shapes. That of scaffolding depends on the entity that asks, that of a
-  speleothem on its position (a random horizontal offset), and a moving piston has none in the
-  model. `Redstone.Entity.Physics` sets `Level.overflow` when an entity comes next to
-  scaffolding, a pointed dripstone or a moving piston; for a sulfur spike it does not, and
-  takes the shape without its offset, which is wrong. So a falling block or an item that comes
-  down on or beside one of these is not followed: a scaffolding that falls past another one, a
-  stalactite that falls on a stalagmite, a column that falls beside the piston that took its
-  support. These scenarios wait in `tests/pending/scenarios/falling-structure`
-  (`scaffolding-bridge-built`, `scaffolding-falls-beside-column`, `scaffolding-stack-falls`,
-  `*-merged-ceiling-removed`, `*-piston-pulls-ceiling`, `*-piston-pushes-stalactite`,
-  `dripstone-stalactite-onto-stalagmite`, `suspicious-piston`) for the units that give
-  entities these shapes.
-* Fluids do not flow (`Redstone.Mechanics.Fluid` is a stub): the tick of the water is
-  scheduled, and does nothing. `scaffolding-waterlogged` and `dripstone-waterlogged` wait in
-  `tests/pending` for that.
+* The collision shape of scaffolding, which depends on the entity that asks:
+  `Redstone.Entity.Physics` sets `Level.overflow` when an entity comes next to scaffolding. So
+  a scaffolding that falls past another one is not followed: `scaffolding-bridge-built`,
+  `scaffolding-falls-beside-column` and `scaffolding-stack-falls` wait in
+  `tests/pending/scenarios/falling-structure` for that. (The shape of a speleothem, shifted by
+  its position, and that of a block a piston is moving are modelled there.)
 * A suspicious block that breaks on landing announces it (`BrushableBlock.onBrokenAfterFall`,
   in `Redstone.Entity.FallingBlock`). `Redstone.Component.Sculk` hears a game event at the
   centre of a block and without the UUID of its entity, where the game takes the centre of the
   falling block: `suspicious-lands-by-sensor` waits in `tests/pending` for that.
-* A falling block that touches water, a waterlogged one in particular (it leaves its water
-  behind), sets `Level.overflow` (`Redstone.Entity.FallingBlock`).
 * Brushing. The brush is an item used by a player, so the block entity of a suspicious block
   never counts a brush, and `BrushableBlockEntity.checkReset`, which the tick of the block
   calls first, has nothing to take back. The loot of the block entity is not kept.
