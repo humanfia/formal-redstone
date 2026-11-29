@@ -332,6 +332,55 @@ theorem overflow_steps_cycleUpToRandom {l : Level} {period dc : ℕ}
   rw [h]
   rfl
 
+/-! ### Reading the period off the checkpoints of a run -/
+
+/-- No input in the game ticks `k + 1` to `k + m` of a schedule: then none in a shorter
+stretch from `k`. -/
+theorem idleBetween_of_le {s : Schedule} {k m i : ℕ} (h : s.idleBetween k m = true)
+    (hi : i ≤ m) : s.idleBetween k i = true := by
+  simp only [Schedule.idleBetween, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h ⊢
+  obtain ⟨hlen, hall⟩ := h
+  refine ⟨by omega, fun x hx => hall x ?_⟩
+  have e : ∀ j, (s.take (k + j)).drop k = (s.drop k).take j := fun j => by
+    rw [List.drop_take, Nat.add_sub_cancel_left]
+  rw [e] at hx ⊢
+  have e' : (s.drop k).take i = ((s.drop k).take m).take i := by
+    rw [List.take_take, Nat.min_eq_left hi]
+  rw [e'] at hx
+  exact List.mem_of_mem_take hx
+
+/-- The level `i` game ticks after game tick `k` of a run is the level after game tick `k + i`
+of the run, while no input arrives. -/
+theorem steps_take {s : Schedule} {k m : ℕ} (l : Level) (h : s.idleBetween k m = true) {i : ℕ}
+    (hi : i ≤ m) :
+    rules.steps i (rules.runSchedule (s.take k) l) = rules.runSchedule (s.take (k + i)) l :=
+  Rules.steps_of_runs rfl rfl (idleBetween_of_le h hi)
+
+/-- **A clock of calm levels, read off its run.** If the certificate starts after game tick
+`k` of a schedule that has no input in the period after it, the level `n` game ticks later is
+the level after game tick `k + n % period` of the run, moved on in time by the whole
+periods. -/
+theorem steps_cycle_take {s : Schedule} {c : Level} {k period dc : ℕ}
+    (hc : rules.Cycle (rules.runSchedule (s.take k) c) period dc)
+    (hl : Calm (rules.runSchedule (s.take k) c)) (hp : 0 < period)
+    (hidle : s.idleBetween k period = true) (n : ℕ) :
+    rules.steps n (rules.runSchedule (s.take k) c) =
+      (rules.runSchedule (s.take (k + n % period)) c).shift ((n / period) * period)
+        ((n / period) * dc) := by
+  rw [steps_cycle_mod hc hl hp n, steps_take c hidle (Nat.le_of_lt (Nat.mod_lt n hp))]
+
+/-- The same for a certificate up to the random number generator. -/
+theorem steps_cycleUpToRandom_take {s : Schedule} {c : Level} {k period dc : ℕ}
+    (hc : rules.CycleUpToRandom (rules.runSchedule (s.take k) c) period dc)
+    (hl : Calm (rules.runSchedule (s.take k) c)) (hp : 0 < period)
+    (hidle : s.idleBetween k period = true) (n : ℕ) :
+    ∃ g, rules.steps n (rules.runSchedule (s.take k) c) =
+      ((rules.runSchedule (s.take (k + n % period)) c).shift ((n / period) * period)
+        ((n / period) * dc)).withRandom g := by
+  obtain ⟨g, h⟩ := steps_cycleUpToRandom_mod hc hl hp n
+  rw [steps_take c hidle (Nat.le_of_lt (Nat.mod_lt n hp))] at h
+  exact ⟨g, h⟩
+
 end Main
 
 /-! ### Deciding that a level is calm -/
