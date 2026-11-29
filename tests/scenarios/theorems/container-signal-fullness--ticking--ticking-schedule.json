@@ -1,0 +1,21 @@
+{
+  "name": "container-signal-fullness--ticking--ticking-schedule",
+  "ticks": 4,
+  "box": {"min": [-1, -1, -1], "max": [3, 2, 5]},
+  "blocks": [
+    {"pos": [0, 1, 0], "state": "minecraft:hopper[enabled=true,facing=down]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:22}],TransferCooldown:-1}"},
+    {"pos": [0, 1, 2], "state": "minecraft:hopper[enabled=true,facing=down]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:23}],TransferCooldown:-1}"},
+    {"pos": [0, 1, 4], "state": "minecraft:furnace[facing=west,lit=false]", "nbt": "{Items:[{Slot:2b,id:\"minecraft:iron_ingot\",count:64}],lit_time_remaining:0s,lit_total_time:0s,cooking_time_spent:0s,cooking_total_time:0s,RecipesUsed:{}}"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 2], "state": "minecraft:stone"},
+    {"pos": [1, 0, 4], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 2], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 4], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [2, 1, 0], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 2], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 4], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3}
+  ]
+}

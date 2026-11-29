@@ -1,0 +1,26 @@
+{
+  "name": "piston-basic-push-limit--thirteen--schedule-take-1-rest",
+  "ticks": 21,
+  "box": {"min": [-2, 0, -1], "max": [14, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [3, 1, 0], "state": "minecraft:stone"},
+    {"pos": [4, 1, 0], "state": "minecraft:stone"},
+    {"pos": [5, 1, 0], "state": "minecraft:stone"},
+    {"pos": [6, 1, 0], "state": "minecraft:stone"},
+    {"pos": [7, 1, 0], "state": "minecraft:stone"},
+    {"pos": [8, 1, 0], "state": "minecraft:stone"},
+    {"pos": [9, 1, 0], "state": "minecraft:stone"},
+    {"pos": [10, 1, 0], "state": "minecraft:stone"},
+    {"pos": [11, 1, 0], "state": "minecraft:stone"},
+    {"pos": [12, 1, 0], "state": "minecraft:stone"},
+    {"pos": [13, 1, 0], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 2, 0], "face": "up"}
+  ]
+}

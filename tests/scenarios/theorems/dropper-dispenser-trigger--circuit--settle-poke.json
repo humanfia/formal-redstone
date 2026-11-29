@@ -1,0 +1,31 @@
+{
+  "name": "dropper-dispenser-trigger--circuit--settle-poke",
+  "ticks": 30,
+  "box": {"min": [-14, -13, -14], "max": [14, 16, 14]},
+  "blocks": [
+    {"pos": [0, 1, 0], "state": "minecraft:dispenser[facing=east,triggered=false]"},
+    {"pos": [0, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [-1, 1, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [-1, 1, 0], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [-1, 2, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [-1, 2, 0], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 0, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 0, 0], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 1, -1], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 1, -1], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 1, 1], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 1, 1], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 2, -1], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 2, -1], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 2, 1], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 2, 1], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 3, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [0, 3, 0], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [1, 1, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [1, 1, 0], "state": "minecraft:air", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [1, 2, 0], "state": "minecraft:glass", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [1, 2, 0], "state": "minecraft:air", "flags": 3}
+  ]
+}

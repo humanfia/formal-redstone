@@ -86,8 +86,6 @@ whether it hatches.
   candle or a campfire (`AbstractCandleBlock.onProjectileHit`,
   `CampfireBlock.onProjectileHit`): these are done here (`onHitBlock`), since only the
   projectile knows whether it burns.
-* A projectile that may break blocks destroys a chorus flower
-  (`ChorusFlowerBlock.onProjectileHit`): the model sets `Level.overflow`.
 * Blocks that light or put out an entity that passes through them do not do so to a projectile:
   when its way meets fire, soul fire or a cauldron of lava, or, while it burns, powder snow or a
   cauldron of water or powder snow, the model sets `Level.overflow` (`meetsFire`).
@@ -344,9 +342,6 @@ def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
     -- `CampfireBlock.onProjectileHit`: a burning projectile lights the fire
     if burning && !s.lit && !s.waterlogged then
       discard <| Level.setBlock hit.blockPos (.campfire id { s with lit := true }) 11
-  | .chorusFlower _ =>
-    -- `ChorusFlowerBlock.onProjectileHit`: the flower breaks, if the projectile may break blocks
-    Level.setOverflow
   | _ =>
     if state.is .amethyst_block || state.is .budding_amethyst then
       modify fun l => { l with random := l.random.nextFloat24.2 }

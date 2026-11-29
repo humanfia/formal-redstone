@@ -126,7 +126,7 @@ component's module docstring says what it does not model.
 | `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | defined, tested; a banner that breaks, and fire set beside a candle, set `overflow` |
 | `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support | defined, tested; growth and dripping (random ticks) are not |
 | `Redstone.Component.SpecialBlock` | campfire (cooking, signal fire, shovel), cobweb and powder snow slowing entities, nether portal losing its frame, carved pumpkin, dried ghast, turtle eggs, frogspawn, sniffer egg | defined, tested; entities in powder snow, TNT and minecarts in cobwebs and whatever makes a mob are not |
-| `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen and sculk veins | stub |
+| `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen, sculk veins and resin clumps: survival, the columns that break piece by piece, what a cactus does to items | defined, tested; growth is not |
 | `Redstone.Component.Ground` | farmland, paths, leaves, grass, nylium, mushroom blocks, mud | stub |
 | `Redstone.Component.Fire` | fire and soul fire | stub |
 | `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners; what they release is in `Level.spawnAfterBreak` (`Redstone.Mechanics.Update`), next to the loot of every block | defined, tested |

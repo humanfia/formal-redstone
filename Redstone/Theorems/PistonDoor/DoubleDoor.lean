@@ -71,7 +71,7 @@ def circuit : Level :=
     (⟨-1, 3, 0⟩, .plain .stone), (⟨0, 3, 0⟩, .plain .stone), (⟨1, 3, 0⟩, .plain .stone),
     (lever, .lever ⟨.floor, .north, false⟩),
     (⟨0, 4, 0⟩, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"),
-    (⟨1, 4, 0⟩, blk% "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=side]")]
+    (⟨1, 4, 0⟩, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]")]
     ++ halves.zip (doors false))
 
 /-- The lever is switched on before game tick 1; two game ticks. -/

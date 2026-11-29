@@ -1,0 +1,27 @@
+NO RUN in Redstone.Theorems.Analog.Common
+NO RUN in Redstone.Theorems.Analog.Index
+NO RUN in Redstone.Theorems.Arithmetic.Cell
+NO RUN in Redstone.Theorems.Arithmetic.TwoBitAdder.Layout
+NO RUN in Redstone.Theorems.Clock.Overview
+NO RUN in Redstone.Theorems.ContainerSignal.Overview
+NO RUN in Redstone.Theorems.Dropper.Basic
+NO RUN in Redstone.Theorems.Hopper.Common
+NO RUN in Redstone.Theorems.Hopper.CycleStamps
+NO RUN in Redstone.Theorems.Hopper.TraceTicks
+NO RUN in Redstone.Theorems.Logic.Overview
+NO RUN in Redstone.Theorems.Memory.Index
+NO RUN in Redstone.Theorems.Memory.Observe
+NO RUN in Redstone.Theorems.Observer.Overview
+NO RUN in Redstone.Theorems.PistonBasic.Cycle
+NO RUN in Redstone.Theorems.PistonBasic.Overview
+NO RUN in Redstone.Theorems.PistonDoor3x3
+NO RUN in Redstone.Theorems.Pulse.Trace
+NO RUN in Redstone.Theorems.RailMisc.Overview
+SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Hopper.count_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Hopper.enabled_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Hopper.periodic_of_commute: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Hopper.slots_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Hopper.steps_commute: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.PistonBasic.CycleUpToRandom.blockAt: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.PistonBasic.CycleUpToRandom.overflow: a run with a bound variable that is not a Boolean, a number or in a Fin

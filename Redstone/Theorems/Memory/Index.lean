@@ -11,6 +11,7 @@ import Redstone.Theorems.Memory.PistonMemoryBit
 import Redstone.Theorems.Memory.RSNorCompact
 import Redstone.Theorems.Memory.Counter3
 import Redstone.Theorems.Memory.AnalogMemoryWrite
+import Redstone.Theorems.Memory.TwoPistonTFF
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -61,6 +62,11 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   subtracting comparator, and a torch and a repeater that close it). The strengths 14 and 8
   are written and held with the line closed; a signal of 6 does not overwrite the stored 8.
 
+* `TwoPistonTFF`: two pistons facing each other across two cells, one block, and one input
+  that is sent into both cells: only the cell with the block passes it on, to the piston behind
+  the block. Every rising edge moves the block to the other cell, however long the input stays
+  on; pulses of two game ticks toggle too.
+
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
 not tick and does not look at its input; when a repeater is locked) and
@@ -99,18 +105,24 @@ comparators, not a single comparator. What is missing is listed next.
   proved (15 is written with a lever in `AnalogMemory`). An input line of a lever and
   `15 - s` pieces of dust was not built: the line switches off after every write, at the cost
   of a dust line in "What it costs".
-* **The two-piston T flip-flop.** Two sticky pistons facing each other with a block between
-  them, driven by one pulse, do not toggle in the model unless the pulse is as short as the
-  observer's, and then one piston suffices (`PistonTFF`). A canonical two-piston layout with
-  its wiring (the input line reaches both pistons through dust, and the block's position
-  selects which one fires) was not built here; it needs a dust line of five or more that
-  switches off at every pulse, about eight seconds of kernel time per pulse.
-* **The T and JK flip-flops made of torches only.** The classic designs are five or more
-  NOR gates joined by dust lines; every edge switches several lines off, at seven to fourteen
-  seconds and three to five gigabytes each (`Redstone/Proof/README.md`, "What it costs"),
-  which is beyond the budget of this directory. The flip-flops proved here have the same
+* **The two-piston T flip-flop in other layouts, and under outside updates.** `TwoPistonTFF`
+  is one layout, this directory's own, in which the block's position selects the piston that
+  fires. While the input stays on, the piston on the side the block has arrived at is powered
+  without extending, because no block update reaches it; what a block update from outside
+  the circuit does in that state is not proved (it would push the block back). Two *sticky*
+  pistons facing each other with a block between them, driven by one pulse, do not toggle in
+  the model unless the pulse is as short as the observer's, and then one piston suffices
+  (`PistonTFF`).
+* **The T and JK flip-flops made of torches only.** Still not built. An edge-triggered
+  flip-flop of NOR gates needs six torches (the three-latch D flip-flop with its output fed
+  back) or nine (master and slave), with thirteen to seventeen connections between them, each
+  a line of dust unless a torch happens to stand under the block it feeds; the JK flip-flop
+  needs three torches more. No layout was found whose lines are short enough: every edge
+  switches most of them, and a line that goes off costs seconds and gigabytes
+  (`Redstone/Proof/README.md`, "What it costs"). The flip-flops proved here have the same
   tables and are built from repeater latches, one torch or two comparators, and at most two
-  pieces of dust.
+  pieces of dust; `Redstone/Theorems/Pulse/TorchFallingEdge.lean` is an edge detector made of
+  torches only.
 * **A counter of more than three bits, and a press while the carry is on its way.** `Counter3`
   waits 22 game ticks between presses: the 20 game ticks of the button and two more for the
   level to come to rest.
