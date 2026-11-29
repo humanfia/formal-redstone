@@ -2,7 +2,7 @@ import Redstone.Contraption.PistonDoor
 -- Heavy chain: imported only so that the files of this directory, and the memory-heavy files of
 -- the repository, are checked one after the other (about 3 GB here); see "What it costs" in
 -- `Redstone/Proof/README.md`.
-import Redstone.Theorems.Basics.DustDecay
+import Redstone.Theorems.Memory.RSNorLatch
 
 /-!
 # The simple 2×2 piston door
