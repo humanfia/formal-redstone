@@ -1,3 +1,4 @@
+import Redstone.Proof.QuiescentBE
 import Redstone.Theorems.Hopper.Common
 
 /-!
@@ -30,9 +31,15 @@ What the theorems say:
 * `conserved`: after every one of the 44 game ticks the three containers hold five items.
 * `finished`: after game tick 41 nothing moves any more (stated up to game tick 44), and the
   model has not reached a bound.
+* `finished_for_ever`: and nothing moves ever again. After game tick 44 the hopper is empty
+  under an empty chest: it has nothing to push and nothing to pull, the level is at rest in
+  the sense of `Level.QuiescentBE` (`Redstone/Proof/QuiescentBE.lean`), and the five items
+  stay in the lower chest after any number of further game ticks.
 
 The level is loaded raw, with the hopper off cooldown. A level with a hopper is never
-quiescent, so the statements are about a bounded run of 44 game ticks.
+quiescent in the sense of `Level.Quiescent` (the hopper is ticked in every game tick), so the
+statements about the 44 game ticks are about a bounded run; the statement for all later times
+uses the notion of rest for levels with idle hoppers.
 -/
 
 set_option Elab.async false
@@ -207,5 +214,23 @@ theorem finished :
   circuit_decide
 
 assert_standard_axioms finished
+
+/-- **And so for ever.** After the 44 game ticks the hopper has nothing to do: it is empty, and
+the chest above it is empty. The level is at rest but for the ticking of the hopper
+(`Level.QuiescentBE`), so after any number of further game ticks the five items are in the
+lower chest, in the same slots, the upper chest and the hopper are empty, and the model has
+not reached a bound. -/
+theorem finished_for_ever (n : ℕ) :
+    counts (rules.steps n (rules.runSchedule schedule circuit)) = (0, 0, 5) ∧
+      slots (rules.steps n (rules.runSchedule schedule circuit)) bottom =
+        [(0, redstone, 3), (1, ironIngot, 2)] ∧
+      (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
+  have h : state_44.QuiescentBE := by circuit_decide
+  rw [state_run]
+  simp only [counts, count, slots, Rules.containerItems_steps_of_quiescentBE h,
+    Rules.overflow_steps_of_quiescentBE h]
+  circuit_decide
+
+assert_standard_axioms finished_for_ever
 
 end Redstone.Theorems.Hopper.ChestPipe
