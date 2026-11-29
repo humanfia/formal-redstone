@@ -1,0 +1,76 @@
+{
+ "name": "loot-beehive-shear",
+ "ticks": 30,
+ "box": {
+  "min": [
+   -2,
+   0,
+   -2
+  ],
+  "max": [
+   8,
+   5,
+   4
+  ]
+ },
+ "settings": {
+  "blockDrops": true
+ },
+ "fill": [
+  {
+   "min": [
+    -2,
+    0,
+    -2
+   ],
+   "max": [
+    8,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "state": "minecraft:beehive[facing=north,honey_level=5]"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    1
+   ],
+   "state": "minecraft:bee_nest[facing=south,honey_level=5]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "face": "north",
+   "item": "minecraft:shears"
+  },
+  {
+   "tick": 6,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    1
+   ],
+   "face": "up",
+   "item": "minecraft:shears"
+  }
+ ]
+}

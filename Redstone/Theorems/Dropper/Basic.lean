@@ -61,11 +61,10 @@ This file has what the circuits share: the observation of what a container holds
 * **Slots of a crafter toggled by a player.** The model changes `disabled` through the menu
   only, which no input of a schedule reaches; `CrafterDisabledSlots` starts with the slots
   disabled.
-* **A barrel as the container.** The circuits use a chest. The block state of a barrel has the
-  property `open`, and the literal of a level is read back from what `Repr` prints
-  (`Redstone.Proof.parseRepr`), where a field of that name is not a term: `checkpoints` fails
-  on any level with a barrel (and `blk%` on a barrel). The model handles barrels; it is the
-  proof foundation that cannot write them down yet.
+* **A barrel as the container.** The circuits use a chest. When they were written,
+  `checkpoints` failed on any level with a barrel (and `blk%` on a barrel): the block state of
+  a barrel has the property `open`, which was not read back from what `Repr` prints. That is
+  repaired (`Redstone/Proof/Literals.lean`); no circuit with a barrel has been added.
 * **Comparator readouts** of the dropper and hopper loop and of a crafter (a comparator
   behind the block) belong to the unit of the hopper circuits. The crafter's own signal, which
   is what a comparator reads, is stated here as `analogSignal`.

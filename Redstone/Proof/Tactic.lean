@@ -18,6 +18,10 @@ import Redstone.Proof.Checkpoint
   that the first `k` ticks of the schedule end in `name_k` (`name_run_k`), and that the whole
   schedule ends in the last literal (`name_run`).
 
+* `check_literals α : xs` checks that every value of the list `xs : List α` survives being
+  written out and read back by this machinery; `Redstone/Proof/Literals.lean` runs it on the
+  default state of every block.
+
 Nothing here is trusted. Compiled code only proposes the literals; every `name_step_k` is
 checked by the kernel, and the command fails unless `name_run` depends on the three standard
 axioms only.
@@ -39,15 +43,77 @@ elab "circuit_decide" : tactic => do
       (docs/proof-feasibility.md)."
   evalTactic (← `(tactic| decide +kernel))
 
+/-- A character that can begin a name. -/
+private def isNameStart (c : Char) : Bool := isIdFirst c
+
+/-- A character that can continue a name; the dot is counted, so that a qualified name is one
+word. -/
+private def isNameRest (c : Char) : Bool := isIdRest c || c == '.'
+
+/-- What `Repr` printed, with every field name that `isKeyword` holds of put in `«»`.
+
+The derived `Repr` of a structure prints `{ field := value, ... }` with the field names bare.
+A field whose name is a keyword of Lean (the property `open` of doors, trapdoors, fence gates
+and barrels) is declared as `«open»`, and has to be written so to be read back. A field name is
+recognised by the ` :=` after it; string and character literals are copied as they are. -/
+def quoteKeywordFields (isKeyword : String → Bool) (str : String) : String := Id.run do
+  let cs := str.toList.toArray
+  let n := cs.size
+  let mut out : String := ""
+  let mut i := 0
+  let mut inString := false
+  while i < n do
+    let c := cs[i]!
+    if inString then
+      out := out.push c
+      if c == '\\' && i + 1 < n then
+        out := out.push cs[i + 1]!
+        i := i + 2
+      else
+        if c == '"' then inString := false
+        i := i + 1
+    else if c == '"' then
+      inString := true
+      out := out.push c
+      i := i + 1
+    else if c == '\'' then
+      -- a character literal: `'x'`, or `'\…'` up to the quote that closes it (the escaped
+      -- character may itself be a quote)
+      let mut stop := i + 3
+      if i + 1 < n && cs[i + 1]! == '\\' then
+        stop := i + 3
+        while stop < n && cs[stop]! != '\'' do
+          stop := stop + 1
+        stop := stop + 1
+      stop := min n stop
+      out := out ++ String.ofList (cs.extract i stop).toList
+      i := stop
+    else if isNameStart c then
+      let mut j := i
+      while j < n && isNameRest cs[j]! do
+        j := j + 1
+      let word := String.ofList (cs.extract i j).toList
+      let isField := j + 2 < n && cs[j]! == ' ' && cs[j + 1]! == ':' && cs[j + 2]! == '='
+      out := out ++ (if isField && isKeyword word then "«" ++ word ++ "»" else word)
+      i := j
+    else
+      out := out.push c
+      i := i + 1
+  return out
+
 /-- Parses what `Repr` printed as a term. A proof field is printed as `_`: it is replaced by
 `by decide` (the bounds of an `IntRange`, in a repeater's delay or the power of redstone
-dust). -/
+dust). A field name that is a token of the grammar in use is put in `«»`
+(`quoteKeywordFields`). -/
 def parseRepr (str : String) : CoreM Term := do
+  let tokens := Parser.getTokenTable (← getEnv)
+  let str := quoteKeywordFields (fun w => (tokens.find? w).isSome) str
   let str := [",", " }", "}", "\n"].foldl
     (fun s close => s.replace (":= _" ++ close) (":= by decide" ++ close)) str
   match Parser.runParserCategory (← getEnv) `term str with
   | .ok stx => return ⟨stx⟩
-  | .error e => throwError "what `Repr` printed is not a term: {e}"
+  | .error e =>
+    throwError "what `Repr` printed is not a term: {e}\n{String.ofList (str.toList.take 2000)}"
 
 private unsafe def evalStringUnsafe (e : Expr) : MetaM String :=
   evalExpr String (mkConst ``String) e
@@ -83,6 +149,35 @@ elab "blk% " s:str : term => do
   unless toString b == s.getString do
     throwError "write the block state in full, as the game prints it: {b}"
   elabTermEnsuringType (← parseRepr (reprStr b)) (mkConst ``Block)
+
+/-- `check_literals α : xs`, for a closed term `xs : List α`, checks the machinery behind
+`lit%`, `blk%` and `checkpoints` on every value of the list: the value is printed by `Repr`,
+what was printed is read back as a term of type `α` (`parseRepr`), and that term, evaluated,
+has to print as the value did. The command fails at the first value that cannot be read back
+or comes back changed. Compiled code does the evaluating: this is a test of the tools, not a
+theorem. -/
+syntax (name := checkLiteralsCmd) "check_literals " term:max " : " term : command
+
+@[command_elab checkLiteralsCmd] def elabCheckLiterals : CommandElab := fun stx => do
+  let ty : Term := ⟨stx[1]⟩
+  let xs : Term := ⟨stx[3]⟩
+  let strings := mkApp (mkConst ``List [Lean.Level.zero]) (mkConst ``String)
+  let printed (xs : Term) : CommandElabM (List String) := liftTermElabM do
+    let e ← elabTermEnsuringType (← `(List.map (fun x : $ty => reprStr x) $xs)) strings
+    synthesizeSyntheticMVarsNoPostponing
+    evalStrings (← instantiateMVars e)
+  let mut rest ← printed xs
+  if rest.isEmpty then throwErrorAt xs "the list is empty: nothing was checked"
+  while !rest.isEmpty do
+    let chunk := rest.take 32
+    rest := rest.drop 32
+    let lits ← chunk.toArray.mapM fun s => liftCoreM (parseRepr s)
+    let back ← printed (← `([$lits,*]))
+    for (s, s') in chunk.zip back do
+      unless s == s' do
+        throwErrorAt xs "a value changed when it was written out and read back:\n{s}\nbecame\n{s'}"
+    unless back.length == chunk.length do
+      throwErrorAt xs "values were lost when they were written out and read back"
 
 /-- What `Repr` prints for the level after each game tick of the schedule `s` played from `l`.
 A level with entities gives the empty string: it has no literal. -/

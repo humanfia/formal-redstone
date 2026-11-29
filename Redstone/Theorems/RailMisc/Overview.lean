@@ -72,13 +72,12 @@ sense of `Redstone/Proof/README.md`, so none is in the chain of heavy imports.
   `RailState.place` (or `placeShape`) that the kernel can evaluate on a level that is not a
   literal. The same obstacle is to be expected for a junction switched by a button, by dust or
   by a torch next to it, and for rails placed next to each other in one input.
-* **Longer runs with a door, a trapdoor or a fence gate.** `checkpoints` reads back what
-  `Repr` prints for a level, and `Repr` prints the property `open` of these blocks as
-  `open := true`, which Lean does not parse (the field is `«open»`): the command stops with
-  "what `Repr` printed is not a term". `Openables` therefore evaluates its runs of one and
-  three game ticks in one piece each. A circuit that needs more ticks with one of these blocks
-  in the level (a door behind a delay line, say) has to wait for `parseRepr` in
-  `Redstone/Proof/Tactic.lean` to quote the field.
+* **Longer runs with a door, a trapdoor or a fence gate.** None is proved. `checkpoints`
+  could not write a level with one of these blocks when the files of this directory were
+  written (the property `open` was printed without the quotes Lean needs); it can now, and
+  `Openables` goes through it with its runs of one and three game ticks. A circuit that needs
+  more ticks with one of these blocks in the level (a door behind a delay line, say) is within
+  reach, and none is here.
 * **Updates above and below a sloped powered rail** (`PoweredRailBlock.updateState` updates
   the neighbours of the cell below, and of the cell above for a slope). A rail gives no
   signal, so the update is visible only in a block that reacts to an update without a change

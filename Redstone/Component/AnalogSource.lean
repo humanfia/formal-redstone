@@ -89,16 +89,6 @@ def setChanged (p : Pos) (block : BlockId) : M Unit :=
 def updateNeighboursAfterDestroy (p : Pos) (block : BlockId) : M Unit :=
   Level.updateNeighbourForOutputSignal p block
 
-/-- `Block.popResource(level, pos, stack)` for a stack the model does not make (the honeycombs
-of a beehive, which come from a loot table): three doubles are drawn for the position of the
-item before the game rule `block_drops` is looked at. While the rule is on, the item is
-missing, and `Level.overflow` is set. -/
-def popResource : M Unit := do
-  nextDouble
-  nextDouble
-  nextDouble
-  if (← get).blockDrops then Level.setOverflow
-
 /-- `ItemStack.isEmpty` for an item given by name: the empty hand is `minecraft:air`. -/
 def isEmptyHand (item : String) : Bool := item = "minecraft:air"
 
@@ -381,7 +371,7 @@ def beehive (id : Blocks.Beehive.Id) (s : Blocks.Beehive) : Behaviour :=
     useItemOn := fun p _ item => do
       if s.honey_level.val ≥ 5 && item = "minecraft:shears" then
         -- `dropHoneycomb`: one stack of honeycombs.
-        popResource
+        Level.dropHoneycomb p
         Level.gameEvent "minecraft:shear" p
         resetHoneyLevel p
         return true
@@ -717,7 +707,7 @@ def decoratedPot (s : Blocks.DecoratedPot) : Behaviour :=
         Level.blockEvent p .decorated_pot 1 0
         let newItem : ItemStack :=
           if d.item.isEmpty then .of item else d.item.withCount (d.item.count + 1)
-        Level.setBlockEntity p (.decoratedPot ⟨newItem⟩)
+        Level.setBlockEntity p (.decoratedPot { d with item := newItem })
         setChanged p .decorated_pot
         Level.gameEvent "minecraft:block_change" p
         return true

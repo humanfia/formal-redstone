@@ -21,8 +21,8 @@ projectiles in fluids (the names start with `wind-`, `breeze-`, `fireball-`, `wa
 A summoned fireball or wind charge has the acceleration 0.1 unless its data says otherwise
 (`acceleration_power`); the game makes wind charges with none, so most scenarios say 0.
 
-The scenarios named in `PENDING` are written to `tests/pending/scenarios/projectile` instead:
-the model does not reproduce them yet (see `Redstone/Entity/Projectile.lean`).
+A scenario named in `PENDING` is written to `tests/pending/scenarios/projectile` instead: one
+the model does not reproduce yet (see `Redstone/Entity/Projectile.lean`). There is none now.
 
 Record with `tools/record.sh tests/scenarios/projectile/<name>.json ...`.
 """
@@ -36,10 +36,7 @@ out = args[0] if args else os.path.join(
 pending = os.path.join(out, "..", "..", "pending", "scenarios", os.path.basename(out))
 os.makedirs(out, exist_ok=True)
 
-# a large fireball on dirt (the drops of an explosion of a mob decay); a campfire that is lit
-# (its block entity starts to tick, which is the campfire's own behaviour)
-PENDING = {"fireball-large-dirt", "fireball-small-campfire",
-           "fireball-small-campfire-soul", "fireball-small-campfire-wet"}
+PENDING = set()
 
 STONE = "minecraft:stone"
 OBSIDIAN = "minecraft:obsidian"
@@ -324,6 +321,12 @@ write("fireball-large-side", 30, BOX, OFLOOR,
       [fill((5, 1, 2), (5, 3, 4), "minecraft:glass"),
        block((4, 1, 3), "minecraft:tnt[unstable=false]")],
       [fireball((1.5, 2.5, 3.5), (0.5, 0.0, 0.0), kind="fireball")])
+# a decorated pot: a wind charge and a fireball shatter it (`DecoratedPotBlock.onProjectileHit`)
+POT = [block((3, 1, 3), "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]")]
+write("wind-pot", 20, BOX, FLOOR, POT, [wind((1.5, 1.6, 3.5), (0.5, 0.0, 0.0))])
+write("breeze-pot", 20, BOX, FLOOR, POT,
+      [wind((1.5, 1.6, 3.5), (0.5, 0.0, 0.0), kind="breeze_wind_charge")])
+write("fireball-small-pot", 20, BOX, FLOOR, POT, [fireball((1.5, 1.6, 3.5), (0.5, 0.0, 0.0))])
 write("wind-tnt-block", 20, BOX, FLOOR, [block((3, 1, 3), "minecraft:tnt[unstable=false]")],
       [wind(*WHERE["on"])])
 write("wind-water-lever", 20, (6, 7, 6),

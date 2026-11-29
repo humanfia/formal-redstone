@@ -267,6 +267,93 @@ theorem ext_of_wf (t t' : Trie α) (h : t.WF) (h' : t'.WF) (heq : ∀ k, t.get k
         simpa [h1, h2] using heq (2 * k + 1 + 1)
       rw [hv, el, er]
 
+/-- The trie with `f` applied to every value. -/
+def map {β : Type} (f : α → β) : Trie α → Trie β
+  | leaf => leaf
+  | node l v r => node (l.map f) (v.map f) (r.map f)
+
+theorem get_map {β : Type} (f : α → β) (t : Trie α) (k : ℕ) :
+    (t.map f).get k = (t.get k).map f := by
+  induction t generalizing k with
+  | leaf => rfl
+  | node l v r ihl ihr =>
+    cases k with
+    | zero => rfl
+    | succ k =>
+      simp only [map, get_node_succ]
+      split
+      · exact ihl _
+      · exact ihr _
+
+theorem map_eq_leaf {β : Type} (f : α → β) (t : Trie α) : t.map f = leaf ↔ t = leaf := by
+  cases t <;> simp [map]
+
+theorem wf_map {β : Type} (f : α → β) (t : Trie α) (h : t.WF) : (t.map f).WF := by
+  induction t with
+  | leaf => trivial
+  | node l v r ihl ihr =>
+    obtain ⟨hl, hr, hne⟩ := h
+    refine ⟨ihl hl, ihr hr, fun ⟨a, b, c⟩ =>
+      hne ⟨(map_eq_leaf f l).1 a, ?_, (map_eq_leaf f r).1 c⟩⟩
+    cases v with
+    | none => rfl
+    | some x => exact absurd b (by simp)
+
+/-- The list of entries of a trie holds exactly its entries. -/
+theorem mem_toList_iff (t : Trie α) (k : ℕ) (v : α) : (k, v) ∈ t.toList ↔ t.get k = some v := by
+  induction t generalizing k with
+  | leaf => simp [toList]
+  | node l x r ihl ihr =>
+    rw [toList, List.mem_append, List.mem_append]
+    cases k with
+    | zero =>
+      rw [get_node_zero]
+      constructor
+      · rintro ((h | h) | h)
+        · cases x with
+          | none => simp at h
+          | some x =>
+            simp only [Option.map_some, Option.toList_some, List.mem_singleton,
+              Prod.mk.injEq, true_and] at h
+            rw [h]
+        · obtain ⟨e, -, he⟩ := List.mem_map.1 h
+          simp at he
+        · obtain ⟨e, -, he⟩ := List.mem_map.1 h
+          simp at he
+      · intro h
+        exact Or.inl (Or.inl (by simp [h]))
+    | succ k =>
+      rw [get_node_succ]
+      constructor
+      · rintro ((h | h) | h)
+        · cases x with
+          | none => simp at h
+          | some x => simp at h
+        · obtain ⟨⟨k', v'⟩, hk', he⟩ := List.mem_map.1 h
+          simp only [Prod.mk.injEq] at he
+          obtain ⟨hk, rfl⟩ := he
+          have h0 : k % 2 = 0 := by omega
+          have h1 : k / 2 = k' := by omega
+          simp only [h0, ↓reduceIte, h1]
+          exact (ihl _).1 hk'
+        · obtain ⟨⟨k', v'⟩, hk', he⟩ := List.mem_map.1 h
+          simp only [Prod.mk.injEq] at he
+          obtain ⟨hk, rfl⟩ := he
+          have h0 : ¬ k % 2 = 0 := by omega
+          have h1 : k / 2 = k' := by omega
+          simp only [h0, ↓reduceIte, h1]
+          exact (ihr _).1 hk'
+      · intro h
+        split at h
+        · next hk =>
+          refine Or.inl (Or.inr (List.mem_map.2 ⟨(k / 2, v), (ihl _).2 h, ?_⟩))
+          simp only [Prod.mk.injEq, and_true]
+          omega
+        · next hk =>
+          refine Or.inr (List.mem_map.2 ⟨(k / 2, v), (ihr _).2 h, ?_⟩)
+          simp only [Prod.mk.injEq, and_true]
+          omega
+
 end Trie
 
 namespace Pos
@@ -405,6 +492,35 @@ theorem update_apply (m : PosMap α) (p q : Pos) (v : Option α) :
 @[simp] theorem update_apply_of_ne (m : PosMap α) {p q : Pos} (v : Option α) (h : q ≠ p) :
     m.update p v q = m q := by
   simp [update_apply, h]
+
+/-- The map with `f` applied to every value. -/
+def map {β : Type} (f : α → β) (m : PosMap α) : PosMap β :=
+  ⟨m.tree.map f, Trie.wf_map f _ m.wf⟩
+
+@[simp] theorem map_apply {β : Type} (f : α → β) (m : PosMap α) (p : Pos) :
+    m.map f p = (m p).map f :=
+  Trie.get_map f _ _
+
+/-- Writing the value that is there leaves the map as it is. -/
+theorem insert_eq_self (m : PosMap α) {p : Pos} {v : α} (h : m p = some v) : m.insert p v = m := by
+  ext q
+  rw [insert_apply]
+  split
+  · next hq => rw [hq, h]
+  · rfl
+
+/-- The list of entries of a map holds exactly its entries. -/
+theorem mem_toList_iff (m : PosMap α) (p : Pos) (v : α) : (p, v) ∈ m.toList ↔ m p = some v := by
+  constructor
+  · intro h
+    obtain ⟨⟨k, v'⟩, hk, he⟩ := List.mem_map.1 h
+    simp only [Prod.mk.injEq] at he
+    obtain ⟨rfl, rfl⟩ := he
+    change m.tree.get (Pos.ofKey k).key = some v'
+    rw [Pos.key_ofKey]
+    exact (Trie.mem_toList_iff _ _ _).1 hk
+  · intro h
+    exact List.mem_map.2 ⟨(p.key, v), (Trie.mem_toList_iff _ _ _).2 h, by simp⟩
 
 end PosMap
 

@@ -43,8 +43,6 @@ In `tests/pending/scenarios/dispenser`, with what they wait for:
   which sets it on fire for longer; fire does not do that to a projectile in the model
   (`Redstone.Entity.Projectile.meetsFire`).
 * `shoot-egg-down`: the egg hatches, and the chicken is a mob.
-* `camp-*`: the block entity of a campfire, which the game ticks. The model lights the
-  campfire.
 * `dispenser-special-bone_meal`: bone meal. `dispenser-special-pig_spawn_egg`: mobs.
 * `crafter-*`: recipes of the crafter (`Redstone.Component.Crafter`), not of this module.
 -/

@@ -29,7 +29,8 @@ A fireball or a wind charge (`AbstractHurtingProjectile`) has no weight: every t
 its acceleration along its way and loses a part of its speed. A small fireball burns and, where
 it hits a block, lights a fire in front of the face it hit (and what a burning projectile
 lights: TNT, a campfire, a candle). A large fireball explodes there, as a mob does
-(`Level.ExplosionInteraction.MOB`, with fire). A wind charge bursts a quarter of a block in
+(`Level.ExplosionInteraction.MOB`, with fire, so only some of the drops of what it destroys
+survive: `Redstone.Entity.Tnt.Explosion`). A wind charge bursts a quarter of a block in
 front of the face: an explosion that destroys nothing and instead triggers the blocks it
 reaches (`Level.ExplosionInteraction.TRIGGER`, `Redstone.Entity.Tnt.windChargeCalculator`):
 doors, trapdoors and fence gates open or close, buttons are pressed, levers are pulled, bells
@@ -64,9 +65,6 @@ whether it hatches.
 * Every other projectile: ender pearls, potions, experience bottles and fireworks set
   `Level.overflow`: they have a life of their own. Dragon fireballs and wither skulls are not
   projectiles of the model at all (`projectileTypes`).
-* A large fireball explodes as a mob does, so the drops of what it destroys decay, which the
-  model of explosions does not evaluate (`Redstone.Entity.Tnt.Explosion`): it sets
-  `Level.overflow` unless the blocks it destroys drop nothing (glass, TNT).
 * The box of a wind charge lies 0.15 below its position (`AbstractWindCharge.makeBoundingBox`).
   The flight, the fluids and the blocks it touches use that box. The blocks are found along the
   way of the position moved down by as much, which can differ from the game in the last bit of
@@ -85,10 +83,10 @@ whether it hatches.
   (`clipIncludingBorder`), portals, and `noPhysics` (a trident coming back).
 * A block of amethyst, a cluster or a bud chimes when it is hit, at a pitch drawn from the
   generator of the level (`AmethystBlock.onProjectileHit`), and a burning projectile lights a
-  candle (`AbstractCandleBlock.onProjectileHit`): both are done here (`onHitBlock`), since
-  these blocks have no behaviour of their own for it.
-* A burning projectile that hits an unlit campfire lights it (`CampfireBlock.onProjectileHit`,
-  done here as for the candle). A projectile that may break blocks destroys a chorus flower
+  candle or a campfire (`AbstractCandleBlock.onProjectileHit`,
+  `CampfireBlock.onProjectileHit`): these are done here (`onHitBlock`), since only the
+  projectile knows whether it burns.
+* A projectile that may break blocks destroys a chorus flower
   (`ChorusFlowerBlock.onProjectileHit`): the model sets `Level.overflow`.
 * Blocks that light or put out an entity that passes through them do not do so to a projectile:
   when its way meets fire, soul fire or a cauldron of lava, or, while it burns, powder snow or a
@@ -102,16 +100,10 @@ whether it hatches.
 ## Scenarios that wait in `tests/pending/scenarios/projectile`
 
 * `egg-hatches-*`: the egg hatches, and the chicken is a mob.
-* `pot-*`: a projectile shatters a decorated pot. The pot does what the game does
-  (`Component.AnalogSource.decoratedPot`), but the loot of a pot is not evaluated yet
-  (`Level.getDrops`), so the model stops at `Level.overflow`.
 * `sculk-*`: a sculk sensor hears the shot or the landing, see above.
-* `fireball-large-dirt`: a large fireball destroys dirt, whose drops decay.
-* `fireball-small-campfire`, `fireball-small-campfire-soul`, `fireball-small-campfire-wet`: a
-  small fireball lights a campfire, which the model does (`onHitBlock`), but the block entity
-  of a lit campfire starts to tick, and a waterlogged campfire asks for a tick of its water
-  when the fire is lit above it; both are the campfire's own behaviour, which is still a stub
-  (`Redstone.Component.SpecialBlock`).
+
+The scenarios of the fireballs and the wind charges in `tests/scenarios/projectile` are written
+by `tests/palettes/wind_charge_gen.py`.
 -/
 
 @[expose] public section
