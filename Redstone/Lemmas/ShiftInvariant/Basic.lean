@@ -375,13 +375,15 @@ def plainOK : Blocks.Plain.Id → Bool
 blocks of `plainOK`. With properties and the behaviour of `BlockBehaviour` itself: logs and the
 other pillars, glazed terracotta, the hay bale. The components: the repeater, the redstone
 torch on the floor or on a wall, redstone dust, the comparator, the observer, the redstone
-lamp, the lever, the buttons, the copper bulbs and the note block. -/
+lamp, the lever, the buttons, the copper bulbs, the note block, and the pistons: the base
+(sticky or not), the head and the moving block. -/
 def allowed : Block → Bool
   | .plain i => plainOK i
   | .rotatedPillar _ _ | .glazedTerracotta _ _ | .hay _ => true
   | .repeater _ | .redstoneTorch _ | .redstoneWallTorch _ => true
   | .redstoneWire _ | .comparator _ | .observer _ | .redstoneLamp _ | .lever _ => true
   | .button _ _ | .copperBulb _ _ | .weatheringCopperBulb _ _ | .note _ => true
+  | .pistonBase _ _ | .pistonHead _ | .movingPiston _ => true
   | _ => false
 
 theorem allowed_air : allowed .AIR = true := rfl
@@ -407,11 +409,32 @@ theorem afterBreak_of_allowed {b : Block} (h : allowed b = true) :
     | (rename_i i; cases i <;> first | exact absurd h Bool.false_ne_true | rfl)
     | (rename_i i _; cases i <;> rfl)
 
+/-- An allowed block has no water in it to lose. -/
+theorem clearWaterlogged_of_allowed {b : Block} (h : allowed b = true) :
+    b.clearWaterlogged = b := by
+  cases b <;> first
+    | exact absurd h Bool.false_ne_true
+    | rfl
+
 /-- The block entities of the levels for which the commutation is proved: that of a
-comparator. -/
+comparator, and that of a block a piston is moving, if the block it moves is allowed. -/
 def beOK : BlockEntity → Bool
   | .comparator _ => true
+  | .piston d => allowed d.movedState
   | _ => false
+
+/-- Every block of the list is allowed. -/
+@[reducible] def AllOK (bs : List Block) : Prop := ∀ b ∈ bs, allowed b = true
+
+theorem allOK_nil : AllOK [] := fun _ h => nomatch h
+
+theorem allOK_snoc {bs : List Block} {b : Block} (h : AllOK bs) (hb : allowed b = true) :
+    AllOK (bs ++ [b]) := by
+  intro x hx
+  rcases List.mem_append.1 hx with hx | hx
+  · exact h x hx
+  · rw [List.mem_singleton.1 hx]
+    exact hb
 
 theorem beOK_of_all {o : Option BlockEntity} (h : o.all beOK = true) {be : BlockEntity}
     (heq : o = some be) : beOK be = true := by
@@ -633,6 +656,34 @@ theorem InvM.forIn {Q : β → Prop} {l : List α} {f : α → β → M (ForInSt
     | done b => exact InvM.pure hr
     | yield b => exact ih hr fun c hc => h c (List.mem_cons_of_mem _ hc)
 
+/-- A fold over a list whose every step keeps the property `Q` of the accumulator. -/
+theorem InvM.foldlM {Q : β → Prop} {l : List α} {f : β → α → M β} {init : β}
+    (hinit : Q init) (h : ∀ a ∈ l, ∀ b, Q b → InvM m dt dc Q (f b a)) :
+    InvM m dt dc Q (l.foldlM f init) := by
+  induction l generalizing init with
+  | nil => exact InvM.pure hinit
+  | cons a l ih =>
+    rw [List.foldlM_cons]
+    exact InvM.bind (h a (List.mem_cons_self ..) init hinit) fun b hb =>
+      ih hb fun c hc => h c (List.mem_cons_of_mem _ hc)
+
+/-- A map over a list: every result has the property `Q` of the results of the steps. -/
+theorem InvM.mapM {Q : β → Prop} {l : List α} {f : α → M β}
+    (h : ∀ a ∈ l, InvM m dt dc Q (f a)) :
+    InvM m dt dc (fun bs => ∀ b ∈ bs, Q b) (l.mapM f) := by
+  induction l with
+  | nil =>
+    rw [List.mapM_nil]
+    exact InvM.pure fun _ hb => nomatch hb
+  | cons a l ih =>
+    rw [List.mapM_cons]
+    refine InvM.bind (h a (List.mem_cons_self ..)) fun b hb =>
+      InvM.bind (ih fun c hc => h c (List.mem_cons_of_mem _ hc)) fun bs hbs => InvM.pure ?_
+    intro x hx
+    rcases List.mem_cons.1 hx with rfl | hx
+    · exact hb
+    · exact hbs x hx
+
 end Combinators
 
 
@@ -702,6 +753,12 @@ theorem lift_blockEntityTick {p : Pos} :
 
 end Lift
 
+/-- Closes the postcondition of a `pure`: it holds trivially, by computation, by hypothesis, or
+it says that a list of allowed blocks with one more allowed block is one. -/
+macro "inv_pure" : tactic =>
+  `(tactic| first
+    | exact trivial | exact rfl | assumption | exact allOK_snoc (by assumption) (by assumption))
+
 /-- Proves that a reaction commutes with the shift from the same fact about its parts: the
 lemmas given in brackets, the hypotheses, and the reactions of allowed blocks. -/
 syntax "inv" (" [" term,* "]")? : tactic
@@ -715,10 +772,13 @@ macro_rules
     `(tactic| repeat' first
       | with_reducible assumption
       | with_reducible exact trivial
-      | ((with_reducible apply InvM.pure); first | exact trivial | exact rfl | assumption)
+      | ((with_reducible apply InvM.pure); inv_pure)
       $[| $alts]*
       | with_reducible apply InvM.discard
       | (with_reducible apply InvM.forM; intro _ _)
+      | (with_reducible apply InvM.forIn (Q := AllOK) allOK_nil; intro _ _ _ _)
+      | (with_reducible apply InvM.forIn (Q := T) trivial; intro _ _ _ _)
+      | (with_reducible apply InvM.get_bind'; intro _ _ _; refine ⟨rfl, ?_⟩)
       | (with_reducible apply InvM.bind; rotate_left; intro _ _; rotate_right)
       | (with_reducible apply InvM.ite <;> intro _)
       | with_reducible exact lift_neighborChanged (by assumption)
@@ -731,6 +791,7 @@ macro_rules
       | with_reducible exact lift_preRemoveSideEffects (by assumption)
       | with_reducible exact lift_blockEntityTick (by assumption)
       $[| $alts']*
+      | dsimp only
       | split)
 
 /-- Makes the definitions of `Redstone/Mechanics` that have a lemma in

@@ -3,6 +3,7 @@ import Redstone.Lemmas.ShiftInvariant.Torch
 import Redstone.Lemmas.ShiftInvariant.Diode
 import Redstone.Lemmas.ShiftInvariant.Dust
 import Redstone.Lemmas.ShiftInvariant.Simple
+import Redstone.Lemmas.ShiftInvariant.Piston
 
 /-!
 # A game tick commutes with the time shift
@@ -138,6 +139,9 @@ theorem behOK_rules {b : Block} (h : allowed b = true) : BehOK m dt dc (rules.bl
     exact behOK_bulb (mk := fun lit powered => .weatheringCopperBulb i ⟨lit, powered⟩)
       (fun _ _ => rfl) s.lit s.powered
   case note s => exact behOK_note s
+  case pistonBase i s => exact behOK_pistonBase i s
+  case pistonHead s => exact behOK_pistonHead s
+  case movingPiston s => exact behOK_movingPiston s
   all_goals exact absurd h Bool.false_ne_true
 
 /-- **The environment of the rules, at any nesting depth, is good.** -/
