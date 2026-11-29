@@ -12,52 +12,73 @@ A clock never rests, so what `Redstone/Proof` can check about it is a *cycle cer
 (`Rules.Cycle`): after one period the level is itself, moved on in time (`Level.shift`). That
 the clock then repeats for ever needs one more fact (`Rules.periodic_of_shiftInvariant`): a
 game tick does the same thing to a level and to the level moved on in time. This file proves
-that fact for a class of levels.
+that fact for a class of levels, and with it that the clocks of that class run for ever.
 
-**The class** (`ShiftInvariant.Calm`). Every block is one of (`ShiftInvariant.allowed`):
+## The class of levels
+
+`ShiftInvariant.Calm`. Every block is one of (`ShiftInvariant.allowed`):
 
 * a block without properties whose behaviour is that of `BlockBehaviour` itself, with no block
-  entity and nothing but its loot to leave (`ShiftInvariant.plainOK`: air, stone and 212 other
-  full blocks, glass among them), or the block of redstone;
+  entity and nothing but its loot to leave (`ShiftInvariant.plainOK`: air, stone, glass and
+  some two hundred other blocks), or the block of redstone;
 * a log or another pillar, glazed terracotta, a hay bale;
 * a repeater, a redstone torch (on the floor or on a wall), redstone dust, a comparator, an
-  observer, a redstone lamp, a lever, a button, a copper bulb, a note block.
+  observer, a redstone lamp, a lever, a button, a copper bulb, a note block;
+* a piston or a sticky piston, a piston head, a block that a piston is moving.
 
-Every block entity is that of a comparator; and the level has no entity, no scheduled fluid
-tick, no random ticks and no drops (the game rule `block_drops` is off, as it is in a level
-built without saying otherwise). `ShiftInvariant.calm` is the decidable form, for a level
-between two game ticks (`Calm.of_calm`); a checkpoint is shown to be calm by
-`Calm.of_calm (by circuit_decide)`.
+Every block entity is that of a comparator, or that of a moving block that holds an allowed
+block (`ShiftInvariant.beOK`); and the level has no entity, no scheduled fluid tick, no random
+ticks and no drops (the game rule `block_drops` is off, as it is in a level built without
+saying otherwise). `ShiftInvariant.calm` is the decidable form, for a level between two game
+ticks (`Calm.of_calm`); a checkpoint is shown to be calm by `Calm.of_calm (by circuit_decide)`.
 
-**The theorem** (`ShiftInvariant.step_shift`): for a calm level `l` and any `dt` and `dc`,
+## The theorems
+
+**A game tick** (`ShiftInvariant.step_shift`): for a calm level `l` and any `dt` and `dc`,
 `rules.step (l.shift dt dc) = (rules.step l).shift dt dc`, and `rules.step l` is calm again.
-With a cycle certificate this gives periodicity for ever (`steps_cycle`,
-`blockAt_steps_cycle`, `blocksAt_steps_cycle`, `dustPower_steps_cycle`,
-`blockEntities_steps_cycle`, `overflow_steps_cycle`): the blocks after `n` game ticks are the
-blocks after `n % period` game ticks, for every `n`. The files `Forever*.lean` of
-`Redstone/Theorems/Clock`, `Observer` and `Memory`, and `Clock/RepeaterRing.lean` and
-`Clock/TorchRepeater.lean`, use it.
 
 **Up to the random number generator** (`ShiftInvariant.step_upToRandom`): for a calm level `l`
 and *any* state `g` of the random number generator, `rules.step ((l.shift dt dc).withRandom g)`
-is `((rules.step l).shift dt dc).withRandom g'` for some `g'`. This is the hypothesis of
-`Rules.periodic_upToRandom`, and with a certificate `Rules.CycleUpToRandom` it gives the same
-statements for ever (`steps_cycleUpToRandom`, `blockAt_steps_cycleUpToRandom`,
-`overflow_steps_cycleUpToRandom`). Among the allowed blocks only the note block draws from the
-generator when it does not break (the seed of its sound, which it drops), so this is the form
-for a clock that plays a note.
+is `((rules.step l).shift dt dc).withRandom g'` for some `g'`. The allowed blocks draw random
+numbers (a piston for the pitch of its sound, a note block for the seed of its sound, a block
+that breaks for the place of its drops) and drop them: nothing they do depends on the state of
+the generator. This is the hypothesis of `Rules.periodic_upToRandom`. Both are instances of
+`step_shiftR`.
+
+**Clocks for ever.** With a cycle certificate `Rules.Cycle`: `steps_cycle`, `steps_cycle_mod`,
+`blockAt_steps_cycle`, `blocksAt_steps_cycle`, `dustPower_steps_cycle`,
+`blockEntities_steps_cycle`, `overflow_steps_cycle`, and `steps_cycle_take`, which reads the
+level after `n` game ticks off the run the certificate was taken from. With a certificate
+`Rules.CycleUpToRandom` (a clock with pistons): `steps_cycleUpToRandom`,
+`steps_cycleUpToRandom_mod`, `steps_cycleUpToRandom_take`, `blockAt_steps_cycleUpToRandom`,
+`blocksAt_steps_cycleUpToRandom`, `overflow_steps_cycleUpToRandom`. In both cases: after `n`
+game ticks the level is the level after `n % period` game ticks, moved on in time, for every
+`n`; in the second case up to the state of the random number generator, about which nothing
+is said.
+
+**Runs with inputs** (`commutes_runSchedule`, `runSchedule_shift`, `runSchedule_upToRandom`):
+the same commutation for a whole schedule whose inputs use a block with an empty hand, set an
+allowed block or destroy a block (`inputOK`). With it a circuit that is driven by a periodic
+input repeats for ever (`runSchedule_cycle`, `runSchedule_cycleUpToRandom`): if one round of
+the input takes the level to itself, moved on in time, every later round does what the first
+did.
+
+The files `Forever*.lean` of `Redstone/Theorems/Clock`, `Observer`, `PistonBasic` and `Memory`,
+and `Clock/RepeaterRing.lean` and `Clock/TorchRepeater.lean`, use these.
 
 ## How it is proved
 
 `Redstone/Lemmas/ShiftInvariant/Basic.lean` has the framework and everything a game tick does
 that is not the reaction of one block; `Torch.lean`, `Diode.lean` (repeater and comparator),
-`Dust.lean` and `Simple.lean` (lamp, copper bulb, lever, button, observer, note block) have
-the reactions of the components, a `BehOK` for each; this file puts them together:
+`Dust.lean`, `Simple.lean` (lamp, copper bulb, lever, button, observer, note block) and
+`Piston.lean` have the reactions of the components, a `BehOK` for each; this file puts them
+together:
 
 * every allowed block has a behaviour whose reactions commute with the shift (`behOK_rules`);
 * the environment of the rules is good at every nesting depth (`envOK_rules`), by induction
   on the depth;
-* so a game tick commutes with the shift (`step_shiftR`).
+* so a game tick commutes with the shift (`step_shiftR`), and so does an input
+  (`commutes_input`).
 
 What the shift changes is the game time, the due time and the order of every scheduled tick,
 the counter the order is drawn from, and the times on the torches' burn-out list. The model
@@ -67,34 +88,35 @@ which compares due times with the game time and orders with each other),
 
 ## What is left out, and what is in the way
 
-* **Pistons** (base, head and the moving block). Not proved. Nothing in their code reads a
-  clock, and the random number each stroke draws is dropped, so the statement up to the random
-  number generator should hold for them; what is missing is the proof for
-  `Component.Piston` and `Mechanics.PistonMotion`: the structure resolver, the loops of
-  `moveBlocks` that carry a state, and the ticker of the moving block entity, which holds
-  the block it moves (so that `beOK` would have to ask that block to be allowed). The
-  framework is ready for it: block entities and their tickers are handled
-  (`tickBlockEntities_inv`, `HooksOK.blockEntityTick`), and so are loops with a state
-  (`InvM.forIn`) and the mode up to the generator. The piston clocks therefore keep their
-  certificates `Rules.CycleUpToRandom` of one period.
-* **Hoppers, droppers, dispensers and the other containers.** Not proved. A hopper stores the
-  game time of its last transfer, so the shift that fits it is `Level.shiftStamped`; the
-  relation of this file would have to become "shifted, with the stamps of the hoppers moved",
-  and `Component.Container` and `Component.Hopper` (some 1500 lines of item transfer) would
-  need their lemmas. A dropper or dispenser with more than one filled slot chooses the slot by
-  a random number, so for them only the exact mode can hold, and a clock that also has a piston
-  has no statement for ever at all.
+* **Hoppers.** Not proved, and for a level with a hopper `step_shift` is false as it stands:
+  the ticker of a hopper writes the game time into its block entity at every game tick
+  (`Component.Hopper.pushItemsTick`, the field `tickedGameTime`), and `Level.shift` leaves
+  block entities alone, so the two sides differ in that field. The shift that fits is
+  `Level.shiftStamped`, which moves the stamps too. To prove the commutation for it, the
+  relation of `Basic.lean` between the two levels has to compare block entities up to
+  `BlockEntity.shiftStamp` (today they are equal, and every lemma that reads a block entity
+  uses that), and the item transfer needs its lemmas: `Component.Hopper` and the some 1300
+  lines of `Component.Container` it runs on (container references, slots, `addItem`, which
+  compares two stamps to decide the cooldown). The clocks with hoppers
+  (`Hopper/Bounce.lean`, `ContainerSignal/HopperClock.lean`) therefore keep their certificates
+  of one period.
+* **Droppers, dispensers and the other containers.** Not proved, for the same code of
+  `Component.Container`. Besides, a dropper or dispenser with more than one filled slot chooses
+  the slot by a random number (`DispenserBlockEntity.getRandomSlot`): what it does depends on
+  the state of the generator, so for it only the exact statement can hold, and a clock that
+  has such a dropper *and* a piston has neither.
 * **A comparator that measures a container.** The comparator is covered; the container it
   reads is not an allowed block. What it reads from an allowed block with a measure (a copper
   bulb) is covered.
+* **A piston that moves an entity**, and every level with an entity: a calm level has none.
+  So no dropped items either: the game rule `block_drops` has to be off, or a block that
+  breaks would add an item entity.
 * Blocks that read the clocks in a way the shift does not follow (the daylight detector, the
-  sculk sensor with its vibration times, the command block), blocks with a fluid, and every
-  block not named above.
-* Levels with entities, and levels with the game rule `block_drops` on (a block that breaks
-  would add an item entity).
-* Inputs: the theorem is about `Rules.step`, a game tick without input. A lever or a button
-  in a calm level is never used by a game tick; what is proved for them is that they may be
-  there.
+  sculk sensor with its vibration times, the command block), blocks with a fluid, rails,
+  doors, pressure plates, and every block not named above. Slime and honey blocks are among
+  them, so a piston of a calm level moves no structure that sticks together.
+* Inputs other than those of `inputOK`: using an item on a block, adding or removing an
+  entity.
 -/
 
 namespace Redstone
@@ -587,12 +609,17 @@ assert_standard_axioms ShiftInvariant.blocksAt_steps_cycle
 assert_standard_axioms ShiftInvariant.dustPower_steps_cycle
 assert_standard_axioms ShiftInvariant.blockEntities_steps_cycle
 assert_standard_axioms ShiftInvariant.overflow_steps_cycle
+assert_standard_axioms ShiftInvariant.calm_step
+assert_standard_axioms ShiftInvariant.calm_steps
+assert_standard_axioms ShiftInvariant.shiftStamped_eq_shift
 assert_standard_axioms ShiftInvariant.steps_cycleUpToRandom
+assert_standard_axioms ShiftInvariant.steps_cycleUpToRandom_mod
 assert_standard_axioms ShiftInvariant.blockAt_steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.blocksAt_steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.overflow_steps_cycleUpToRandom
 assert_standard_axioms ShiftInvariant.steps_cycle_take
 assert_standard_axioms ShiftInvariant.steps_cycleUpToRandom_take
+assert_standard_axioms ShiftInvariant.commutes_input
 assert_standard_axioms ShiftInvariant.commutes_runSchedule
 assert_standard_axioms ShiftInvariant.runSchedule_shift
 assert_standard_axioms ShiftInvariant.runSchedule_upToRandom

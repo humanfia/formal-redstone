@@ -99,7 +99,7 @@ assert_standard_axioms every_round
 passed): 16 game ticks in, after the first rising edge, the lever is on, `Q` is 1 and the lamp
 is lit; 32 game ticks in, after the falling edge, `Q` is still 1; 48 game ticks in, after the
 second rising edge, `Q` is 0 and the lamp is dark; at the end of the round the lever is off
-and `Q` is 0; and the model has reached no bound. -/
+and `Q` is 0; and at each of these four game ticks the model has reached no bound. -/
 theorem toggles_for_ever (k : ℕ) :
     flipFlop (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 16)
         circuit) = (some true, some true, some true) ∧
@@ -109,10 +109,16 @@ theorem toggles_for_ever (k : ℕ) :
         circuit) = (some true, some false, some false) ∧
       flipFlop (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 64)
         circuit) = (some false, some false, some false) ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 16)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 32)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 48)
+        circuit).overflow = false ∧
       (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 64)
         circuit).overflow = false := by
   rw [(every_round k 16).1, (every_round k 32).1, (every_round k 48).1, (every_round k 64).1,
-    (every_round k 64).2]
+    (every_round k 16).2, (every_round k 32).2, (every_round k 48).2, (every_round k 64).2]
   simp only [Rules.runSchedule_append, state_run, again_run_16, again_run_32, again_run_48,
     again_run_64]
   circuit_decide

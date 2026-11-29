@@ -84,8 +84,8 @@ theorem overflow_moved (l : Level) (dt dc : ℕ) (g : JavaRandom) :
 /-- **Every pulse toggles, for ever.** After any number `k` of rounds of four uses of the
 lever: twelve game ticks after the first and the third use of the next round the piston is
 retracted, the block of redstone is in the far cell and the lamp is lit; twelve game ticks
-after the second and the fourth it is in the near cell and the lamp is dark; and the model has
-reached no bound. -/
+after the second and the fourth it is in the near cell and the lamp is dark; and at each of
+these four game ticks the model has reached no bound. -/
 theorem toggles_for_ever (k : ℕ) :
     (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 12)
         circuit).blocksAt [piston, near, far, lamp] =
@@ -99,6 +99,12 @@ theorem toggles_for_ever (k : ℕ) :
       (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 48)
         circuit).blocksAt [piston, near, far, lamp] =
         [retracted, redstoneBlock, .AIR, .redstoneLamp ⟨false⟩] ∧
+      (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 12)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 24)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 36)
+        circuit).overflow = false ∧
       (rules.runSchedule ((List.replicate k schedule).flatten ++ schedule.take 48)
         circuit).overflow = false := by
   obtain ⟨g₁, h₁⟩ := every_round k 12
@@ -106,7 +112,8 @@ theorem toggles_for_ever (k : ℕ) :
   obtain ⟨g₃, h₃⟩ := every_round k 36
   obtain ⟨g₄, h₄⟩ := every_round k 48
   rw [h₁, h₂, h₃, h₄, blocksAt_moved, blocksAt_moved, blocksAt_moved, blocksAt_moved,
-    overflow_moved, state_run_12, state_run_24, state_run_36, state_run_48]
+    overflow_moved, overflow_moved, overflow_moved, overflow_moved, state_run_12, state_run_24,
+    state_run_36, state_run_48]
   circuit_decide
 
 assert_standard_axioms toggles_for_ever

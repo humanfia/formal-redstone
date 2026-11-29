@@ -46,7 +46,9 @@ face each other.
   is `Level.step_of_hoppersLocked`; for an enabled hopper with nothing to push and nothing to
   pull it is `Rules.step_of_quiescentBE` (`Redstone/Proof/QuiescentBE.lean`), which
   `ChestPipe.finished_for_ever` uses for the pipe that has run empty. For a hopper that moves
-  an item no such lemma is proved.
+  an item no such lemma is proved: `Redstone/Lemmas/ShiftInvariant.lean`, which proves that a
+  game tick commutes with the time shift for the redstone components and the pistons, leaves
+  the hopper out, and its last section says what is in the way.
 * **A count for every number of items.** "After `t` game ticks the lower chest holds
   `min k ((t + 7) / 8)` items" is checked for the five items of `ChestPipe.lean`, not as a
   statement for all `k ≤ 64`: each `k` is a run of its own (`8 k` game ticks of kernel

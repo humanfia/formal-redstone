@@ -21,7 +21,7 @@ states it for the same run). One redstone tick is two game ticks.
 | `RepeaterLock` | observer watching a repeater that another repeater locks | a pulse when the repeater is locked and when it is unlocked |
 | `Chain` | four observers in a line | the pulse arrives 2 game ticks later per observer, each observer fires once |
 | `VerticalChain` | four observers stacked, faces up | the same straight down a 1×1 column |
-| `Clock` | two observers facing each other | period 6 game ticks, on 2 and off 4, the pulses alternating; cycle certificate |
+| `Clock` | two observers facing each other | period 6 game ticks, on 2 and off 4, the pulses alternating; cycle certificate, and for ever in `ForeverClock` |
 | `UpdateDetector` | observer with a piston behind it | the block update detector: one piston stroke for each block placed or broken in the watched cell, none otherwise |
 | `MovedByPiston` | observer pushed and pulled by a sticky piston | moved while off it fires 2 game ticks after arriving; moved while on it arrives switched off (`ObserverBlock.onPlace`) and does not fire |
 | `StrongPower` | observer pointing into a stone block with lamps around | the pulse goes through the block behind the observer (strong power) and to no other side |
@@ -38,9 +38,6 @@ The generic lemmas about the observer and the note block over an arbitrary level
   the field name `open`, a keyword (so for the trapdoor, the fence gate and the barrel). The
   command quotes that field name now; `Doorbell.lean` has not been rewritten, and the opening
   and the closing of the door are still two runs, each from a level as built.
-* **The observer clock for ever.** `Clock.cycle` is a cycle certificate: the level repeats
-  once. Periodicity for ever needs a game tick to commute with the time shift on the levels
-  of the clock (`Rules.periodic_of_shiftInvariant`), which is not proved for the observer.
 * **Chains of `n` observers for a variable `n`.** `Chain` and `VerticalChain` are the chains
   of four. A statement for every `n` needs a frame rule or an induction over levels, which
   the foundation does not have (`Redstone/Proof/README.md`, "What is not here").

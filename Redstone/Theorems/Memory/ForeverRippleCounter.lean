@@ -94,7 +94,8 @@ assert_standard_axioms every_round
 
 /-- **The counter counts modulo four, for ever.** In every round after the first (`k + 1`
 rounds have passed), the count 28 game ticks after each of the four presses is 1, 2, 3 and 0,
-as (light of the high bulb, light of the low bulb); and the model has reached no bound. -/
+as (light of the high bulb, light of the low bulb); and at each of these four game ticks the
+model has reached no bound. -/
 theorem counts_for_ever (k : ℕ) :
     count (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 28)
         circuit) = (some false, some true) ∧
@@ -104,10 +105,16 @@ theorem counts_for_ever (k : ℕ) :
         circuit) = (some true, some true) ∧
       count (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 112)
         circuit) = (some false, some false) ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 28)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 56)
+        circuit).overflow = false ∧
+      (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 84)
+        circuit).overflow = false ∧
       (rules.runSchedule ((List.replicate (k + 1) schedule).flatten ++ schedule.take 112)
         circuit).overflow = false := by
   rw [(every_round k 28).1, (every_round k 56).1, (every_round k 84).1, (every_round k 112).1,
-    (every_round k 112).2]
+    (every_round k 28).2, (every_round k 56).2, (every_round k 84).2, (every_round k 112).2]
   simp only [Rules.runSchedule_append, state_run, again_run_28, again_run_56, again_run_84,
     again_run_112]
   circuit_decide

@@ -52,7 +52,11 @@ how many items give which signal for hoppers, chests, double chests, droppers an
   period, and it holds up to the random number generator, which every piston movement
   advances; the general theorem `Rules.periodic_of_shiftInvariant` asks for an equation of
   whole levels and does not apply. `Level.shift` does not move the times hoppers record;
-  `HopperClock.later` is the local extension.
+  `HopperClock.later` is the local extension. `Redstone/Lemmas/ShiftInvariant.lean` proves
+  that a game tick commutes with the time shift for the pistons, the comparator, the dust
+  and the repeaters of this clock, and not for its hoppers, its droppers or the comparator's
+  reading of a container: the end of that file says what is in the way (the time stamp a
+  hopper writes into its block entity at every tick, and the code of the containers).
 * **A barrel tick by tick.** The command `checkpoints` could not write a level with a barrel
   as a term when `Fullness` was written (its block state has a property `open`, which did not
   parse back; it does now); `Fullness.barrel_reads` is a single evaluation of two game
