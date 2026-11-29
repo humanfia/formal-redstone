@@ -35,12 +35,19 @@ structure Tnt where
   /-- `Entity.wasTouchingWater` (`isInWater()`): the entity was in water when it last updated
   its fluid interaction, at the end of its tick. Not saved. -/
   wasTouchingWater : Bool := false
+  /-- `Entity.pistonDeltas`: how far pistons have moved the entity along each axis in the game
+  tick `pistonDeltasGameTime`. Not saved. -/
+  pistonDeltas : Vec3 := ⟨0, 0, 0⟩
+  /-- `Entity.pistonDeltasGameTime`. Not saved. -/
+  pistonDeltasGameTime : ℕ := 0
   deriving Repr
 
 namespace Tnt
 
 /-- The data of a `PrimedTnt` right after its constructor: a fuse of 80 ticks and power 4. -/
-instance : Inhabited Tnt := ⟨⟨80, 0x40800000, 0.0, none, false, false⟩⟩
+instance : Inhabited Tnt :=
+  ⟨{ fuse := 80, explosionPower := 0x40800000, fallDistance := 0.0, supportingBlock := none,
+     onGroundNoBlocks := false }⟩
 
 /-- Two primed TNT have the same data when their saved fields agree, the `double` bit for bit.
 The fields that the game does not save are not compared. -/
@@ -65,7 +72,8 @@ def ofNbt? (nbt : Nbt) : Option Tnt :=
     match nbt.get? "fall_distance" with
     | some (.double bits) => Float.ofBits (UInt64.ofNat bits)
     | _ => 0.0
-  some ⟨nbt.intD "fuse" 80, power, fall, none, false, false⟩
+  some { fuse := nbt.intD "fuse" 80, explosionPower := power, fallDistance := fall,
+         supportingBlock := none, onGroundNoBlocks := false }
 
 end Tnt
 

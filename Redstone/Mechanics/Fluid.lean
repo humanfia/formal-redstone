@@ -44,7 +44,7 @@ the level while they are alive, so they are left out.
   random number generator; a block whose loot the model cannot count sets `Level.overflow`.
 * Sounds and particles (`LavaFluid.fizz`, `animateTick`).
 * `LavaFluid.randomTick` (lava sets fire to what is near it) is in
-  `Redstone.Component.Fluid`.
+  `Redstone.Component.LavaFire`.
 -/
 
 @[expose] public section
