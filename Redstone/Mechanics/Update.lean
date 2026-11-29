@@ -259,18 +259,28 @@ def newEntityRandom : M JavaRandom := do
   let id := (← get).nextEntityIndex + 2
   return (fun (r : JavaRandom) => (r.next 32).2)^[4] (.ofSeed ((id * 0x9E3779B97F4A7C15) % 2 ^ 64))
 
-/-- `ItemContainerContents.fromItems(items)` as the value of the component `container`, in the
-model's own writing: the stacks that are not empty, each with its slot. `none` for a container
-that is empty, whose component is the one every such item has. -/
+/-- A compound tag as `Nbt.render` writes it, from its entries with their values already
+written. The entries must be in the order of their names. -/
+def renderedCompound (fields : List (String × String)) : String :=
+  "{" ++ String.join (fields.map fun (k, v) => k.quote ++ ":" ++ v ++ ",") ++ "}"
+
+/-- `ItemContainerContents.fromItems(items)` as the value of the component `container`, as
+`Nbt.render` writes its saved form: the stacks that are not empty, each with its slot. `none`
+for a container that is empty, whose component is the one every such item has. -/
 def containerComponent (items : Inventory) : Option String :=
   let entries := (items.zipIdx.filter fun (s, _) => !s.isEmpty).map fun (s, slot) =>
-    let components := ", ".intercalate (s.components.map fun (k, v) => s!"{k}={v}")
-    s!"{slot}:{s.count}*{s.id}[{components}]"
-  if entries.isEmpty then none else some ("[" ++ ", ".intercalate entries ++ "]")
+    let components :=
+      if s.components.isEmpty then [] else [("components", renderedCompound s.components)]
+    -- The game does not save a count of one.
+    let count := if s.count == 1 then [] else [("count", toString s.count)]
+    let item := renderedCompound (components ++ count ++ [("id", s.id.quote)])
+    renderedCompound [("item", item), ("slot", toString slot)]
+  if entries.isEmpty then none else some ("[" ++ String.join (entries.map (· ++ ",")) ++ "]")
 
 /-- `BlockEntity.collectComponents()` as a patch on the item of the block: the data components
-of a block entity that differ from those the item has anyway, each with its value in the
-model's own writing. These are what `CopyComponentsFunction` can put on a dropped stack.
+of a block entity that differ from those the item has anyway, each with its value as
+`Nbt.render` writes its saved form, which is how an item stack keeps its components. These are
+what `CopyComponentsFunction` can put on a dropped stack.
 
 * A banner: its patterns if it has any, its name, and the components it keeps for the item.
 * A head: its profile, its note block sound and its name.
@@ -287,13 +297,15 @@ def blockEntityComponents : BlockEntity → List (String × String)
         k != "minecraft:banner_patterns" && k != "minecraft:custom_name"
   | .skull d =>
     (d.profile.map ("minecraft:profile", ·)).toList ++
-      (d.noteBlockSound.map ("minecraft:note_block_sound", ·)).toList ++
+      (d.noteBlockSound.map fun s => ("minecraft:note_block_sound", s.quote)).toList ++
       (d.customNameTag.map ("minecraft:custom_name", ·)).toList
   | .shulkerBox d => ((containerComponent d.items).map ("minecraft:container", ·)).toList
   | .decoratedPot d =>
-    let sides := [d.back, d.left, d.right, d.front]
-    if sides.all (· == some "minecraft:brick") then []
-    else [("minecraft:pot_decorations", toString (sides.map fun s => s.getD ""))]
+    let sides := [("back", d.back), ("front", d.front), ("left", d.left), ("right", d.right)]
+    if sides.all (·.2 == some "minecraft:brick") then []
+    else
+      [("minecraft:pot_decorations", renderedCompound <| sides.filterMap fun (side, sherd) =>
+        sherd.map fun item => (side, renderedCompound [("id", item.quote)]))]
   | _ => []
 
 /-- What a loot function copies onto a stack (`CopyComponentsFunction` with the block entity as
@@ -310,7 +322,7 @@ def copiedComponents (state : Block) (be : Option BlockEntity) : LootCopy → Li
   | .state properties =>
     let values := state.toProps.filter fun (k, _) => properties.contains k
     if values.isEmpty || values == [("copper_golem_pose", "standing")] then []
-    else [("minecraft:block_state", ", ".intercalate (values.map fun (k, v) => s!"{k}={v}"))]
+    else [("minecraft:block_state", renderedCompound (values.map fun (k, v) => (k, v.quote)))]
 
 /-- A stack of a loot table as an item stack: the functions that copy are applied to it, a
 later one replacing what an earlier one set. The components are sorted by name, so that two
@@ -403,7 +415,7 @@ def addItemEntity (pos : Vec3) (stack : ItemStack) : M Unit := do
   let motion : Vec3 := ⟨toDouble dx * scale - shift, scale, toDouble dz * scale - shift⟩
   let data : Entities.Item :=
     { item := stack.id, count := stack.count, hasComponents := stack.hasComponents
-      pickupDelay := 10
+      components := stack.components, pickupDelay := 10
       yRot := ((Float32.ofNat yaw / 16777216) * 360).toBits.toNat
       phys := { random := some r, sectionEntry := ((← get).gameTime, 0) } }
   discard <| addEntity ⟨pos, motion, false⟩ (.item data)
