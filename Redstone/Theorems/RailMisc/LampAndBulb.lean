@@ -93,7 +93,7 @@ theorem first_rising_edge :
       (rules.runSchedule (schedule.take 2) circuit).blocksAt cells =
         [leverState true, lampState true, bulbState true true, comparatorState true] ∧
       (rules.runSchedule (schedule.take 2) circuit).blockEntities comparator =
-        some (.comparator ⟨15⟩) ∧
+        some (.comparator ⟨15, 0⟩) ∧
       (rules.runSchedule (schedule.take 2) circuit).overflow = false := by
   rw [state_run_1, state_run_2]
   circuit_decide
@@ -112,7 +112,7 @@ theorem first_falling_edge :
       (rules.runSchedule (schedule.take 6) circuit).blocksAt cells =
         [leverState false, lampState false, bulbState true false, comparatorState true] ∧
       (rules.runSchedule (schedule.take 6) circuit).blockEntities comparator =
-        some (.comparator ⟨15⟩) ∧
+        some (.comparator ⟨15, 0⟩) ∧
       (rules.runSchedule (schedule.take 6) circuit).overflow = false := by
   rw [state_run_3, state_run_4, state_run_5, state_run_6]
   circuit_decide
@@ -140,7 +140,7 @@ theorem second_rising_edge :
       (rules.runSchedule (schedule.take 10) circuit).blocksAt cells =
         [leverState true, lampState true, bulbState false true, comparatorState false] ∧
       (rules.runSchedule (schedule.take 10) circuit).blockEntities comparator =
-        some (.comparator ⟨0⟩) ∧
+        some (.comparator ⟨0, 0⟩) ∧
       (rules.runSchedule (schedule.take 10) circuit).overflow = false := by
   rw [state_run_9, state_run_10]
   circuit_decide

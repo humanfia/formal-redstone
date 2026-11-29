@@ -144,10 +144,12 @@ theorem signal_detector_of_off (s : Blocks.DetectorRail) (h : s.powered = false)
   · change (if s.powered && d = .up then 15 else 0) = 0
     simp [h]
 
-/-- A comparator reads zero from a detector rail in the model, whatever its state (the contents
-of minecarts are not kept). -/
-theorem analogSignal_detector (s : Blocks.DetectorRail) :
-    (detector s).analogSignal = fun _ _ _ => 0 := rfl
+/-- A comparator reads zero from a detector rail that is not powered, whatever is on it (a
+powered one gives what `Entity.MinecartContainer.detectorSignal` finds in the minecarts). -/
+theorem analogSignal_detector_of_off (s : Blocks.DetectorRail) (h : s.powered = false)
+    (l : Level) (p : Pos) (d : Direction) : (detector s).analogSignal l p d = 0 := by
+  change (if s.powered then Entity.MinecartContainer.detectorSignal l p else 0) = 0
+  simp [h]
 
 end Rail
 

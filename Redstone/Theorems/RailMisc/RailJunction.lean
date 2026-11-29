@@ -33,8 +33,10 @@ never change.
 the same thing in both cases, a neighbour update from a signal source, but a used lever sends
 it twice (once from `Level.setBlock`, once from `LeverBlock.updateNeighbours`), and the kernel
 cannot evaluate the second `RailState.place`, which runs on the level the first one produced:
-that evaluation ran out of 12 GB. Compiled code gives the same junction for the used lever;
-the obstacle is described in `Overview`, under what is not yet proved.
+that evaluation ran out of 16 GB. Compiled code gives the same levels for the used lever: the
+two `#guard`s at the end of this file compare the runs with `Level.beqBlocks`. They are tests
+by compiled code, not theorems. The obstacle is described in `Overview`, under what is not yet
+proved.
 
 The level is loaded raw with the lever off and the junction `south_east`, which is the shape
 the model gives a rail placed last into this layout; `circuit_quiescent` shows that it is a
@@ -132,5 +134,17 @@ theorem off_again (n : ℕ) :
   circuit_decide
 
 assert_standard_axioms off_again
+
+/-! ### The used lever, by compiled code only
+
+Not theorems: compiled code plays the same experiment with a player using the lever
+(`Input.use`) and finds the same levels as the runs above, after the lever is switched on and
+after it is switched off again. -/
+
+#guard (rules.runSchedule [[.use lever .up]] circuit).beqBlocks
+  (rules.runSchedule (schedule.take 1) circuit)
+
+#guard (rules.runSchedule [[.use lever .up], [], [.use lever .up]] circuit).beqBlocks
+  (rules.runSchedule (schedule.take 3) circuit)
 
 end Redstone.Theorems.RailMisc.RailJunction

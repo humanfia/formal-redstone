@@ -67,7 +67,7 @@ comparator has read zero. -/
 theorem no_signal :
     (sensors.map fun s => circuit.signalTo (s.1.step .east)) = List.replicate 8 0 ∧
       (sensors.map fun s => circuit.signalTo (s.1.step .up)) = List.replicate 8 0 ∧
-      circuit.blockEntities comparator = some (.comparator ⟨0⟩) := by
+      circuit.blockEntities comparator = some (.comparator ⟨0, 0⟩) := by
   circuit_decide
 
 assert_standard_axioms no_signal
@@ -79,7 +79,7 @@ theorem stay_off (n : ℕ) :
     (rules.steps n circuit).blocksAt (sensors.map (·.1)) = sensors.map (·.2) ∧
       (rules.steps n circuit).blocksAt [comparator, lamp] =
         [comparatorOff, .redstoneLamp ⟨false⟩] ∧
-      (rules.steps n circuit).blockEntities comparator = some (.comparator ⟨0⟩) ∧
+      (rules.steps n circuit).blockEntities comparator = some (.comparator ⟨0, 0⟩) ∧
       (rules.steps n circuit).overflow = false := by
   rw [rules.steps_of_quiescent circuit_quiescent.1]
   simp only [Level.blocksAt_advance, Level.blockEntities_advance, Level.overflow_advance]
