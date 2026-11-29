@@ -1,0 +1,86 @@
+{
+ "name": "fly-east",
+ "ticks": 45,
+ "box": {
+  "min": [
+   1,
+   4,
+   3
+  ],
+  "max": [
+   15,
+   13,
+   13
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    2,
+    9,
+    8
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    9,
+    8
+   ],
+   "state": "minecraft:observer[facing=west,powered=false]"
+  },
+  {
+   "pos": [
+    4,
+    9,
+    8
+   ],
+   "state": "minecraft:slime_block"
+  },
+  {
+   "pos": [
+    5,
+    9,
+    8
+   ],
+   "state": "minecraft:sticky_piston[extended=false,facing=west]"
+  },
+  {
+   "pos": [
+    4,
+    8,
+    8
+   ],
+   "state": "minecraft:sticky_piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    5,
+    8,
+    8
+   ],
+   "state": "minecraft:slime_block"
+  },
+  {
+   "pos": [
+    6,
+    8,
+    8
+   ],
+   "state": "minecraft:observer[facing=east,powered=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "destroy",
+   "pos": [
+    2,
+    9,
+    8
+   ],
+   "drop": false
+  }
+ ]
+}

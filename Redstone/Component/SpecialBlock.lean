@@ -41,13 +41,11 @@ carved pumpkin completes, the happy ghast of a soaked dried ghast, the tadpoles 
 and the sniffer of a sniffer egg. So does every entity that touches a nether portal (it would
 leave for the nether).
 
-* **A burning projectile lights a campfire** (`CampfireBlock.onProjectileHit`). The model keeps
-  no fire of entities (`Entities.Projectile`), so it cannot tell whether the projectile burns:
-  a projectile that hits a campfire that could be lit sets `Level.overflow`. Nothing calls the
-  hook yet anyway, as projectiles do not fly in the model.
-* **Water that flows into a campfire or a dried ghast** (`placeLiquid`) is defined here
-  (`placeLiquid`), with the fluid tick scheduled through `Level.scheduleFluidTick`, but nothing
-  calls it until fluids flow (`Redstone.Mechanics.Fluid`).
+* **A burning projectile lights a campfire** (`CampfireBlock.onProjectileHit`): this is done
+  where the projectile hits (`Redstone.Entity.Projectile.onHitBlock`), since only the projectile
+  knows whether it burns.
+* **Water that flows into a campfire or a dried ghast** (`placeLiquid`) is done where fluids
+  flow (`Redstone.Mechanics.Fluid.placeLiquid`).
 * Lighting a campfire with flint and steel or a fire charge, and a water bucket or a splash
   potion putting it out: these are `ItemStack.useOn` and potions, which are not modelled.
 * The damage a lit campfire does to the living entities inside it, and the freezing of living
@@ -79,13 +77,6 @@ leave for the nether).
   the stuck speed in `Redstone.Entity.PrimedTnt` and `Redstone.Entity.Minecart` (see above).
 * `snow-*` (nine scenarios): items, falling blocks, TNT and minecarts in powder snow. They need
   the collision shape of powder snow in `Redstone.Entity.Physics` (see above).
-* `campfire-arrow-burning`: a burning arrow shot at a campfire. It needs the flight of
-  projectiles, and their fire.
-* `campfire-water-source-forms`, `ghast-water-source-forms`: a water source forms in the cell of
-  a campfire or a dried ghast between two sources. They need the flow of fluids, which has to
-  call `placeLiquid`.
-* `ghast-random-ticks`: a dried ghast soaking and drying. It needs the random ticks of the
-  chunks (`Redstone.Mechanics.RandomTick`), which give the ghast its scheduled ticks.
 * `pumpkin-snow-golem`, `pumpkin-iron-golem`, `pumpkin-copper-golem`, `pumpkin-golem-nearby`,
   `pumpkin-copper-far` and `portal-item`: a golem is built, or an item falls into a portal. The
   model sets `Level.overflow` at the right tick and will not do more: mobs and other dimensions
@@ -220,16 +211,6 @@ def campfireUseItemOn (id : Blocks.Campfire.Id) (s : Blocks.Campfire) (p : Pos) 
     return true
   return false
 
-/-- `CampfireBlock.placeLiquid(level, pos, state, fluidState)`: water flows into a campfire,
-which becomes waterlogged and goes out. Returns whether the campfire took the fluid. -/
-def campfirePlaceLiquid (id : Blocks.Campfire.Id) (s : Blocks.Campfire) (p : Pos)
-    (fluid : FluidState) : M Bool := do
-  if s.waterlogged || fluid.fluid != .water then return false
-  if s.lit then Level.gameEvent "minecraft:block_change" p
-  discard <| Level.setBlock p (.campfire id { s with waterlogged := true, lit := false })
-  Level.scheduleFluidTick p fluid.fluid waterTickDelay
-  return true
-
 /-- The behaviour of a campfire or soul campfire. -/
 def campfire (id : Blocks.Campfire.Id) (s : Blocks.Campfire) : Behaviour :=
   let self : Block := .campfire id s
@@ -243,9 +224,6 @@ def campfire (id : Blocks.Campfire.Id) (s : Blocks.Campfire) : Behaviour :=
       if dir = .down then return .campfire id { s with signal_fire := neighbour.is .hay_block }
       else return self
     useItemOn := fun p _ item => campfireUseItemOn id s p item
-    onProjectileHit := fun _ _ _ _ => do
-      -- a burning projectile would light the campfire; whether it burns is not known
-      if !s.lit && !s.waterlogged then Level.setOverflow
     -- a lit campfire hurts the living entities inside it
     entityInside := fun _ i => do
       let some e ← Level.getEntity i | return
@@ -502,14 +480,6 @@ def carvedPumpkin (id : Blocks.CarvedPumpkin.Id) (s : Blocks.CarvedPumpkin) : Be
 /-- `DriedGhastBlock.HYDRATION_TICK_DELAY`. -/
 def hydrationTickDelay : ℕ := 5000
 
-/-- `DriedGhastBlock.placeLiquid(level, pos, state, fluidState)`: water flows into a dried
-ghast. Returns whether the block took the fluid. -/
-def driedGhastPlaceLiquid (s : Blocks.DriedGhast) (p : Pos) (fluid : FluidState) : M Bool := do
-  if s.waterlogged || fluid.fluid != .water then return false
-  discard <| Level.setBlock p (.driedGhast { s with waterlogged := true })
-  Level.scheduleFluidTick p fluid.fluid waterTickDelay
-  return true
-
 /-- The behaviour of a dried ghast. -/
 def driedGhast (s : Blocks.DriedGhast) : Behaviour :=
   let self : Block := .driedGhast s
@@ -617,15 +587,6 @@ def snifferEgg (s : Blocks.SnifferEgg) : Behaviour :=
         Level.setOverflow }
 
 /-! ### The component -/
-
-/-- `LiquidBlockContainer.placeLiquid(level, pos, state, fluidState)` for the blocks of this
-component that override it: water flowing into the block `state` at `p`. `none` for the other
-blocks. Nothing calls this yet: fluids do not flow (`Redstone.Mechanics.Fluid`). -/
-def placeLiquid (state : Block) (p : Pos) (fluid : FluidState) : Option (M Bool) :=
-  match state with
-  | .campfire id s => some (campfirePlaceLiquid id s p fluid)
-  | .driedGhast s => some (driedGhastPlaceLiquid s p fluid)
-  | _ => none
 
 /-- The behaviour of the blocks of this component. -/
 def behaviour (self : Block) : Behaviour :=

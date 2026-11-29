@@ -27,13 +27,11 @@ clicking of activated sensors, and shrieks when a player caused it.
   shrieker), and that it is kept in the vibration. Sneaking, spectators and entities that dampen
   vibrations (`Entity.dampensVibrations`) are not modelled, nor is the owner of a projectile.
   A vibration read from saved data only has the UUID of its source, which the game looks up
-  when the vibration arrives; no entity is ever found (`GameEventSource.resolve`). The UUID of
-  the tests' player is the exception: it is read as the live player, which is wrong for a
-  scenario that starts with such a vibration (pending scenarios `v-saved-player-uuid-*`).
+  when the vibration arrives; no entity is ever found (`GameEventSource.resolve`), not even for
+  the UUID of the tests' player, who is not an entity of the server's world.
 * The shrieker never warns and never summons a warden (`canRespond` is false): the tests run
   with the game rule `spawn_wardens` off, and the warning level of a player is not part of the
   model. With that, `tryRespond` and `preRemoveSideEffects` do nothing.
-* A waterlogged block does not schedule the fluid tick of `updateShape`; fluids do not flow.
 * The catalyst does not react to deaths (mobs are not modelled) and its charge cursors do not
   spread; a catalyst that has cursors sets `Level.overflow`.
 * `requiresAdjacentChunksToBeTicking`: every chunk is loaded and ticking.
@@ -311,6 +309,14 @@ def setVibrationData (be : BlockEntity) (v : VibrationData) : BlockEntity :=
   | .sculkShrieker d => .sculkShrieker { d with listener := v }
   | be => be
 
+/-- The block entity as the game saves it, as far as vibrations go: a vibration caused by a
+player is written with the player's UUID (`VibrationData.saved`). A trace shows saved data
+only, so this is what the tests compare with it. -/
+def savedData (be : BlockEntity) : BlockEntity :=
+  match vibrationData? be with
+  | some d => setVibrationData be d.saved
+  | none => be
+
 /-- `User.getListenerRadius`. -/
 def listenerRadius : BlockEntity → ℕ
   | .calibratedSculkSensor _ => 16
@@ -559,6 +565,9 @@ def vibrationTick (q : Pos) : M Unit := do
 def sensor (self : Block) (st : SensorState) : Behaviour :=
   let signal (d : Direction) : ℕ := if st.facing = some d then 0 else st.power
   { Behaviour.inert self with
+    updateShape := fun p _ _ _ => do
+      if st.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+      return self
     signal := fun _ _ d => signal d
     ownSignal := fun _ _ => st.power
     directSignal := fun _ _ d => if d = .up then signal d else 0
@@ -602,6 +611,9 @@ player sets off the shrieker, and players do not walk in the model. -/
 def shrieker (s : Blocks.SculkShrieker) : Behaviour :=
   let self : Block := .sculkShrieker s
   { Behaviour.inert self with
+    updateShape := fun p _ _ _ => do
+      if s.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+      return self
     ticksBlockEntity := true
     blockEntityTick := vibrationTick
     tick := fun p => do
