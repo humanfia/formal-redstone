@@ -28,9 +28,6 @@ by taking `kick := runUpdates`.
   default, nothing drops and only the random numbers the game draws are modelled. With the rule
   on, a broken block drops its loot as item entities and its experience as experience orbs, with
   these gaps, each of which sets `Level.overflow`:
-  * loot tables the generator does not evaluate (`Entity.Tnt.brokenChanceLoot` lists them:
-    tables that read a block entity or a neighbour, weighted choices), which also set it while
-    the rule is off;
   * the silverfish of an infested block, a mob: it appears as an entity the model does not
     move;
   * an experience orb that appears inside a block whose collision shape does not enclose it,
@@ -40,11 +37,25 @@ by taking `kick := runUpdates`.
   made before the entities were ticked (`Entities.Physics.sectionEntry`), also when an
   exploding entity made it. This is the order in which items and orbs meet others to merge
   with.
-* Drops that do not come through here: the honeycombs of a sheared beehive come from a loot
-  table of their own (`Component.AnalogSource.popResource` only draws the three numbers of
-  their place, and sets `Level.overflow` while the rule is on).
+* Data components on a dropped stack are those the loot table copies from the block entity
+  (`blockEntityComponents`), written in the model's own way: the model only ever asks whether
+  a stack has any, and whether two stacks have the same. The custom name of a container, which
+  the model does not keep, is not copied.
+* Loot tables other than those of blocks, except the one of a sheared beehive
+  (`dropHoneycomb`). No block table has a weighted choice or a number of rolls that is not
+  constant (`Entity.Tnt.brokenChanceLoot`).
 
-The scenario `destroy-infested` of `tests/pending/scenarios/drops` waits for the silverfish.
+In `tests/pending/scenarios/drops`:
+
+* `destroy-infested` waits for the silverfish.
+* `loot-anchor-entities`: a respawn anchor explodes among banners, pots, heads and shulker
+  boxes with the game rule `block_drops` on. The stacks are those of the game, but they appear
+  in the fire the explosion lights and burn, which the item entity does not model
+  (`Level.overflow`). `norule-anchor-entities` is the same world without drops.
+* `loot-anchor-resin`: the anchor explodes among resin clumps. A clump whose floor is blown
+  away first loses its face and is gone before the explosion reaches it
+  (`MultifaceBlock.updateShape`, `Redstone.Component.Vine`), which is not modelled yet, so the
+  model evaluates the loot of clumps that the game no longer has.
 
 Also left out:
 
@@ -431,10 +442,104 @@ def newEntityRandom : M JavaRandom := do
   let id := (← get).nextEntityIndex + 2
   return (fun (r : JavaRandom) => (r.next 32).2)^[4] (.ofSeed ((id * 0x9E3779B97F4A7C15) % 2 ^ 64))
 
+/-- A compound tag as `Nbt.render` writes it, from its entries with their values already
+written. The entries must be in the order of their names. -/
+def renderedCompound (fields : List (String × String)) : String :=
+  "{" ++ String.join (fields.map fun (k, v) => k.quote ++ ":" ++ v ++ ",") ++ "}"
+
+/-- `ItemContainerContents.fromItems(items)` as the value of the component `container`, as
+`Nbt.render` writes its saved form: the stacks that are not empty, each with its slot. `none`
+for a container that is empty, whose component is the one every such item has. -/
+def containerComponent (items : Inventory) : Option String :=
+  let entries := (items.zipIdx.filter fun (s, _) => !s.isEmpty).map fun (s, slot) =>
+    let components :=
+      if s.components.isEmpty then [] else [("components", renderedCompound s.components)]
+    -- The game does not save a count of one.
+    let count := if s.count == 1 then [] else [("count", toString s.count)]
+    let item := renderedCompound (components ++ count ++ [("id", s.id.quote)])
+    renderedCompound [("item", item), ("slot", toString slot)]
+  if entries.isEmpty then none else some ("[" ++ String.join (entries.map (· ++ ",")) ++ "]")
+
+/-- `BlockEntity.collectComponents()` as a patch on the item of the block: the data components
+of a block entity that differ from those the item has anyway, each with its value as
+`Nbt.render` writes its saved form, which is how an item stack keeps its components. These are
+what `CopyComponentsFunction` can put on a dropped stack.
+
+* A banner: its patterns if it has any, its name, and the components it keeps for the item.
+* A head: its profile, its note block sound and its name.
+* A shulker box: its contents, unless it is empty.
+* A decorated pot: its decorations, unless they are four bricks, which is what the item has.
+  A pot that was not placed from an item has none, and that differs.
+
+Custom names of containers are not kept by the model and are missing here. -/
+def blockEntityComponents : BlockEntity → List (String × String)
+  | .banner d =>
+    (d.patterns.map ("minecraft:banner_patterns", ·)).toList ++
+      (d.customName.map ("minecraft:custom_name", ·)).toList ++
+      d.components.filter fun (k, _) =>
+        k != "minecraft:banner_patterns" && k != "minecraft:custom_name"
+  | .skull d =>
+    (d.profile.map ("minecraft:profile", ·)).toList ++
+      (d.noteBlockSound.map fun s => ("minecraft:note_block_sound", s.quote)).toList ++
+      (d.customNameTag.map ("minecraft:custom_name", ·)).toList
+  | .shulkerBox d => ((containerComponent d.items).map ("minecraft:container", ·)).toList
+  | .decoratedPot d =>
+    let sides := [("back", d.back), ("front", d.front), ("left", d.left), ("right", d.right)]
+    if sides.all (·.2 == some "minecraft:brick") then []
+    else
+      [("minecraft:pot_decorations", renderedCompound <| sides.filterMap fun (side, sherd) =>
+        sherd.map fun item => (side, renderedCompound [("id", item.quote)]))]
+  | _ => []
+
+/-- What a loot function copies onto a stack (`CopyComponentsFunction` with the block entity as
+source, `CopyBlockState`), as the components the stack gets. Without a block entity nothing is
+copied; of the block state, the listed properties that it has become the component
+`block_state`, unless that is what the item has anyway: the only block whose table copies its
+state when it is broken without a tool is the copper golem statue, and its items have the pose
+`standing` (`Items.java`). -/
+def copiedComponents (state : Block) (be : Option BlockEntity) : LootCopy → List (String × String)
+  | .components names =>
+    match be with
+    | some be => (blockEntityComponents be).filter fun (k, _) => names.contains k
+    | none => []
+  | .state properties =>
+    let values := state.toProps.filter fun (k, _) => properties.contains k
+    if values.isEmpty || values == [("copper_golem_pose", "standing")] then []
+    else [("minecraft:block_state", renderedCompound (values.map fun (k, v) => (k, v.quote)))]
+
+/-- A stack of a loot table as an item stack: the functions that copy are applied to it, a
+later one replacing what an earlier one set. The components are sorted by name, so that two
+stacks with the same components are equal (the game compares them as maps). An empty stack has
+no components. -/
+def lootStack (state : Block) (be : Option BlockEntity) (s : LootStack) : ItemStack :=
+  if s.count == 0 then ItemStack.of s.item 0
+  else
+    { id := s.item, count := s.count
+      components := (s.copies.foldl (fun acc c =>
+        let new := copiedComponents state be c
+        acc.filter (fun (k, _) => !new.any (·.1 == k)) ++ new) []).mergeSort
+          fun a b => a.1 ≤ b.1 }
+
+/-- What the loot table of the block `state` at `p` reads in the level `l` (`LootParams` with
+the parameters of `Block.getDrops` or of `BlockBehaviour.onExplosionHit`): the blocks above and
+below (`LocationCheck`), the properties of the state, the sherds of a decorated pot
+(`DecoratedPotBlock.getDrops` gives them as a dynamic drop), and `decay`, the radius of an
+explosion that lets drops decay (`LootContext.decay`). -/
+def lootContext (l : Level) (state : Block) (p : Pos) (be : Option BlockEntity)
+    (decay : Option ℕ := none) : LootContext where
+  decay := decay
+  location := fun dy block properties =>
+    let b := l.blockAt ⟨p.x, p.y + dy, p.z⟩
+    b.id.name == block && properties.all fun (k, v) => Entity.Tnt.prop b k == v
+  state := Entity.Tnt.prop state
+  dynamic :=
+    match be with
+    | some (.decoratedPot d) => d.sherds
+    | _ => []
+
 /-- `Block.getDrops(state, level, pos, blockEntity)`: the stacks that the block `state` at `p`
 drops when it is broken without tool and without breaker (a block that lost its support, for
-instance), with the block entity it had. `p` and `be` are not used: loot that depends on them
-is not evaluated.
+instance), with the block entity it had.
 
 While the game rule `block_drops` is off, only the number of stacks is computed, which is all
 `dropResources` needs then: the result has the right length, and every stack in it is a
@@ -442,21 +547,24 @@ placeholder, `ItemStack.empty`. With the rule on, the stacks are those of the lo
 (`Entity.Tnt.brokenDrops`, `ChanceLoot.drops`); a stack of the table that is empty is in the
 list, as in the game.
 
-The loot may depend on chance (`Entity.Tnt.brokenChanceLoot`): the loot table then draws from
-its own random sequence, `Level.lootSequences`, which starts from the world seed the first time
-the table is used. A block whose loot the model cannot evaluate (see
-`Entity.Tnt.brokenChanceLoot` for which) sets `Level.overflow` and gives no stack. -/
-def getDrops (state : Block) (_p : Pos) (_be : Option BlockEntity := none) :
+Where the block state alone does not decide the loot (`Entity.Tnt.brokenChanceLoot`), the table
+is evaluated here. It may depend on chance: it then draws from its own random sequence,
+`Level.lootSequences`, which starts from the world seed the first time the table is used. It
+may read the other half of a tall plant (`lootContext`) or the block entity: a banner, a head,
+a shulker box, a decorated pot and a copper golem statue drop an item with data components
+(`lootStack`), and a cracked pot drops its sherds. A block whose loot table the generator could
+not translate sets `Level.overflow` and gives no stack; there is none in the game's data. -/
+def getDrops (state : Block) (p : Pos) (be : Option BlockEntity := none) :
     M (List ItemStack) :=
   match Entity.Tnt.brokenChanceLoot state with
   | some table => modifyGet fun l =>
     let sequence := (l.lootSequences.lookup table.key).getD table.newSequence
     if l.blockDrops then
-      let (found, sequence) := table.drops sequence
-      (found.map fun (item, count) => ItemStack.of item count, { l with
+      let (found, sequence) := table.drops (lootContext l state p be) sequence
+      (found.map (lootStack state be), { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
     else
-      let (n, sequence) := table.stackCount sequence
+      let (n, sequence) := table.stackCount (lootContext l state p be) sequence
       (List.replicate n ItemStack.empty, { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
   | none =>
@@ -490,30 +598,39 @@ def addItemEntity (pos : Vec3) (stack : ItemStack) : M Unit := do
   let motion : Vec3 := ⟨toDouble dx * scale - shift, scale, toDouble dz * scale - shift⟩
   let data : Entities.Item :=
     { item := stack.id, count := stack.count, hasComponents := stack.hasComponents
-      pickupDelay := 10
+      components := stack.components, pickupDelay := 10
       yRot := ((Float32.ofNat yaw / 16777216) * 360).toBits.toNat
       phys := { random := some r, sectionEntry := ((← get).gameTime, 0) } }
   discard <| addEntity ⟨pos, motion, false⟩ (.item data)
 
-/-- `Block.popResource(level, pos, stack)` for a stack of `count` of `item`: the stack becomes
-an item entity at a random place in the middle of the block at `p`. The three coordinates are
-drawn from the level's random number generator before the game looks at the stack or at the
-game rule `block_drops`; then, if the stack is not empty and the rule is on, the entity is
-made (`addItemEntity`). An explosion drops what it collected through this
-(`ServerExplosion.interactWithBlocks`). -/
-def popResource (p : Pos) (item : String) (count : ℕ) : M Unit := do
+/-- `Block.popResource(level, pos, stack)`: the stack becomes an item entity at a random place
+in the middle of the block at `p`. The three coordinates are drawn from the level's random
+number generator before the game looks at the stack or at the game rule `block_drops`; then,
+if the stack is not empty and the rule is on, the entity is made (`addItemEntity`). -/
+def popResourceStack (p : Pos) (stack : ItemStack) : M Unit := do
   if (← get).blockDrops then
     -- `Mth.nextDouble(random, -0.25, 0.25)`
     let dx := (← nextRandomDouble) * 0.5 + (-0.25)
     let dy := (← nextRandomDouble) * 0.5 + (-0.25)
     let dz := (← nextRandomDouble) * 0.5 + (-0.25)
-    let stack := ItemStack.of item count
     -- `EntityTypes.ITEM.getHeight() / 2.0` is 0.125
     if !stack.isEmpty then
       addItemEntity
         ⟨Float.ofInt p.x + 0.5 + dx, Float.ofInt p.y + 0.5 + dy - 0.125, Float.ofInt p.z + 0.5 + dz⟩
         stack
   else modify fun l => { l with random := (·.nextDouble53.2)^[3] l.random }
+
+/-- `Block.popResource(level, pos, stack)` for a stack of `count` of `item` without data
+components. An explosion drops what it collected through this
+(`ServerExplosion.interactWithBlocks`). -/
+def popResource (p : Pos) (item : String) (count : ℕ) : M Unit :=
+  popResourceStack p (ItemStack.of item count)
+
+/-- `BeehiveBlock.dropHoneycomb(level, tool, state, blockEntity, entity, pos)`: the loot table
+`harvest/beehive` of a hive that is sheared (`Block.dropFromBlockInteractLootTable`), whose
+stack drops through `popResource`. The table has one pool with one entry, three honeycombs,
+without conditions: it draws nothing from its random sequence. -/
+def dropHoneycomb (p : Pos) : M Unit := popResource p "minecraft:honeycomb" 3
 
 /-! #### Experience -/
 
@@ -683,37 +800,43 @@ generator advances as in the game: by the three coordinates of every stack, and 
 `spawnAfterBreak` draws. -/
 def dropResources (state : Block) (p : Pos) (be : Option BlockEntity := none) : M Unit := do
   let drops ← getDrops state p be
-  if (← get).blockDrops then drops.forM fun stack => popResource p stack.id stack.count
+  if (← get).blockDrops then drops.forM fun stack => popResourceStack p stack
   else modify fun l => { l with random := (·.nextDouble53.2)^[3 * drops.length] l.random }
   spawnAfterBreak state p true
 
-/-- `BlockState.getDrops` as `BlockBehaviour.onExplosionHit` calls it: the stacks, as item and
-count, that the block `state` at `p` drops when an explosion destroys it, with the block entity
-it had. `p` and `be` are not used: loot that depends on them is not evaluated.
+/-- `BlockState.getDrops` as `BlockBehaviour.onExplosionHit` calls it: the stacks that the block
+`state` at `p` drops when an explosion destroys it, with the block entity it had.
 
 This is for an exploded block what `getDrops` is for a broken one: the explosion
-(`Entity.Tnt.onExplosionHit`) only calls it. The stacks come from `Entity.Tnt.explosionDrops`
-or, where they depend on chance, from the loot table (`Entity.Tnt.brokenChanceLoot`, which is
-the same for an explosion), drawing from the table's random sequence. A stack of the table
-that is empty is in the list, with count zero. A block whose drops neither can give (they
-depend on a block entity or on the neighbours) sets `Level.overflow` and gives no stack.
+(`Entity.Tnt.onExplosionHit`) only calls it. `thisEntity` says whether an entity exploded,
+which the loot context then has as `this` (`Explosion.getDirectSourceEntity`; an exploding
+block has none), and `decay` is the radius of an explosion that lets drops decay, in the form
+of `LootContext.decay`: the tables then draw from their random sequences for the conditions
+`survives_explosion` and the functions `explosion_decay`.
 
-Just before it asks for the drops, the game calls `spawnAfterBreak` without experience, which
-only matters for an infested block when blocks drop: its silverfish. The explosion does not
-make that call (`Level.spawnAfterBreak` is there for it), so this case sets `Level.overflow`
-here. -/
-def getExplosionDrops (state : Block) (_p : Pos) (_be : Option BlockEntity := none) :
-    M (List (String × ℕ)) := do
-  if (← get).blockDrops && Entity.Tnt.afterBreak state.id == .infested then setOverflow
-  match Entity.Tnt.explosionDrops state with
-  | some drops => pure drops
-  | none =>
+Where the block state alone decides the loot, the stacks are those of
+`Entity.Tnt.explosionDrops`, or of `Entity.Tnt.brokenDrops` without the entity. Otherwise the
+loot table is evaluated (`Entity.Tnt.brokenChanceLoot`, and `Entity.Tnt.decayLoot` for the
+tables that draw only when drops decay), as in `getDrops`. A stack of the table that is empty
+is in the list, with count zero. A block whose loot table the generator could not translate
+sets `Level.overflow` and gives no stack; there is none in the game's data. -/
+def getExplosionDrops (state : Block) (p : Pos) (be : Option BlockEntity := none)
+    (decay : Option ℕ := none) (thisEntity : Bool := true) : M (List ItemStack) := do
+  let table :=
     match Entity.Tnt.brokenChanceLoot state with
-    | some table => modifyGet fun l =>
+    | some table => some table
+    | none => if decay.isSome then Entity.Tnt.decayLoot state thisEntity else none
+  match table with
+  | some table =>
+    let found ← modifyGet fun l =>
       let sequence := (l.lootSequences.lookup table.key).getD table.newSequence
-      let (found, sequence) := table.drops sequence
+      let (found, sequence) := table.drops (lootContext l state p be decay) sequence
       (found, { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
+    pure (found.map (lootStack state be))
+  | none =>
+    match if thisEntity then Entity.Tnt.explosionDrops state else Entity.Tnt.brokenDrops state with
+    | some drops => pure (drops.map fun (item, count) => ItemStack.of item count)
     | none => do
       setOverflow
       pure []

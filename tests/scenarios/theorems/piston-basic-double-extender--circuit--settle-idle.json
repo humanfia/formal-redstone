@@ -1,0 +1,10 @@
+{
+  "name": "piston-basic-double-extender--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -13, -14], "max": [17, 15, 14]},
+  "blocks": [
+    {"pos": [0, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
+    {"pos": [1, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
+    {"pos": [2, 1, 0], "state": "minecraft:stone"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "piston-door-button-doors--circuit--schedule-rest",
+  "ticks": 41,
+  "box": {"min": [-2, -1, -2], "max": [2, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:oak_fence_gate[facing=north,in_wall=false,open=false,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, -1], "state": "minecraft:stone_button[face=wall,facing=north,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, 0], "state": "minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]"},
+    {"pos": [1, 2, 0], "state": "minecraft:iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, -1], "face": "north"}
+  ]
+}

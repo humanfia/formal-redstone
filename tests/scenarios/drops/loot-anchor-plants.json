@@ -1,0 +1,440 @@
+{
+ "name": "loot-anchor-plants",
+ "ticks": 5,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   15,
+   10,
+   15
+  ]
+ },
+ "settings": {
+  "blockDrops": true
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    4,
+    0
+   ],
+   "max": [
+    15,
+    4,
+    15
+   ],
+   "state": "minecraft:dirt"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "state": "minecraft:respawn_anchor[charges=1]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    4
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    5
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    6
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    7
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    8
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    9
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    10
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    4
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    5
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    6
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    7
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    8
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    9
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    10
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    4
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    5
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    6
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    7
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    8
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    9
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    10
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    4
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    5
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    6
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    8
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    9
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    10
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    4
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    5
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    6
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    7
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    8
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    9
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    10
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    4
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    5
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    6
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    7
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    8
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    9
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    10
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    4
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    5
+   ],
+   "state": "minecraft:snow[layers=3]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    6
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    7
+   ],
+   "state": "minecraft:short_grass"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    8
+   ],
+   "state": "minecraft:torch"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    9
+   ],
+   "state": "minecraft:snow[layers=8]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    10
+   ],
+   "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use",
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "face": "up"
+  }
+ ]
+}

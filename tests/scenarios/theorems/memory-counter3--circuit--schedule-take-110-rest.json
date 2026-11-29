@@ -1,0 +1,34 @@
+{
+  "name": "memory-counter3--circuit--schedule-take-110-rest",
+  "ticks": 130,
+  "box": {"min": [-1, -1, -1], "max": [10, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone_button[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:waxed_copper_bulb[lit=false,powered=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [3, 0, 0], "state": "minecraft:stone"},
+    {"pos": [3, 1, 0], "state": "minecraft:stone"},
+    {"pos": [4, 0, 0], "state": "minecraft:stone"},
+    {"pos": [4, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [5, 0, 0], "state": "minecraft:stone"},
+    {"pos": [5, 1, 0], "state": "minecraft:waxed_copper_bulb[lit=false,powered=true]"},
+    {"pos": [6, 0, 0], "state": "minecraft:stone"},
+    {"pos": [6, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [7, 0, 0], "state": "minecraft:stone"},
+    {"pos": [7, 1, 0], "state": "minecraft:stone"},
+    {"pos": [8, 0, 0], "state": "minecraft:stone"},
+    {"pos": [8, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [9, 0, 0], "state": "minecraft:stone"},
+    {"pos": [9, 1, 0], "state": "minecraft:waxed_copper_bulb[lit=false,powered=true]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 23, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 45, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 67, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 89, "type": "use", "pos": [0, 1, 0], "face": "up"}
+  ]
+}

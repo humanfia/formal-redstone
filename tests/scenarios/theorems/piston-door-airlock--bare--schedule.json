@@ -1,0 +1,22 @@
+{
+  "name": "piston-door-airlock--bare--schedule",
+  "ticks": 10,
+  "box": {"min": [-2, -1, -1], "max": [3, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]"},
+    {"pos": [-1, 2, 0], "state": "minecraft:iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:iron_door[facing=north,half=lower,hinge=left,open=true,powered=true]"},
+    {"pos": [2, 2, 0], "state": "minecraft:iron_door[facing=north,half=upper,hinge=left,open=true,powered=true]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 2, 0], "face": "up"},
+    {"tick": 6, "type": "use", "pos": [0, 2, 0], "face": "up"}
+  ]
+}

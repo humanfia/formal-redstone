@@ -55,12 +55,12 @@ sense of `Redstone/Proof/README.md`, so none is in the chain of heavy imports.
 
 ## Not yet proved
 
-* **Longer runs with a door, a trapdoor or a fence gate.** None is proved. `checkpoints`
-  could not write a level with one of these blocks when the files of this directory were
-  written (the property `open` was printed without the quotes Lean needs); it can now, and
-  `Openables` goes through it with its runs of one and three game ticks. A circuit that needs
-  more ticks with one of these blocks in the level (a door behind a delay line, say) is within
-  reach, and none is here.
+* **Longer runs with a door, a trapdoor or a fence gate** are not in this directory. They are
+  in `Redstone/Theorems/PistonDoor`: `ButtonDoors` (door, trapdoor and gate open for the 20
+  game ticks of a stone button), `DoubleDoor` (two doors with opposite hinges on one line of
+  dust) and `Airlock` (two doors with a NOT gate between them, and the repeater that keeps
+  them from being open together). Not proved anywhere: a door opened by a pressure plate,
+  which needs an entity.
 * **Updates above and below a sloped powered rail** (`PoweredRailBlock.updateState` updates
   the neighbours of the cell below, and of the cell above for a slope). A rail gives no
   signal, so the update is visible only in a block that reacts to an update without a change

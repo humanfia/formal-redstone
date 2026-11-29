@@ -1,0 +1,456 @@
+{
+ "name": "loot-anchor-entities",
+ "ticks": 5,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   15,
+   10,
+   15
+  ]
+ },
+ "settings": {
+  "blockDrops": true
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    4,
+    0
+   ],
+   "max": [
+    15,
+    4,
+    15
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "state": "minecraft:respawn_anchor[charges=1]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    4
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    5
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    6
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    7
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    8
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    9
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    10
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    4
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    5
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    6
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    7
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    8
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    9
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    5,
+    5,
+    10
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    4
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    5
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    6
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    7
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    8
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    9
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    6,
+    5,
+    10
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    4
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    5
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    6
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    8
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    9
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    7,
+    5,
+    10
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    4
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    5
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    6
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    7
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    8
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    9
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    8,
+    5,
+    10
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    4
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    5
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    6
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    7
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    8
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    9
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    9,
+    5,
+    10
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    4
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    5
+   ],
+   "state": "minecraft:white_banner[rotation=0]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    6
+   ],
+   "state": "minecraft:shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    7
+   ],
+   "state": "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:brick\",left:\"minecraft:brick\",right:\"minecraft:brick\",front:\"minecraft:brick\"}}"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    8
+   ],
+   "state": "minecraft:decorated_pot[cracked=true,facing=north,waterlogged=false]",
+   "nbt": "{sherds:{back:\"minecraft:angler_pottery_sherd\",front:\"minecraft:brick\",left:\"minecraft:skull_pottery_sherd\"}}"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    9
+   ],
+   "state": "minecraft:skeleton_skull[powered=false,rotation=0]"
+  },
+  {
+   "pos": [
+    10,
+    5,
+    10
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use",
+   "pos": [
+    7,
+    5,
+    7
+   ],
+   "face": "up"
+  }
+ ]
+}
