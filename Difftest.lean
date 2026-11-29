@@ -431,7 +431,11 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
   if tickers ≠ f.tickers then
     out := s!"block entity tickers: expected {f.tickers.map showPos}, \
       got {tickers.map showPos}" :: out
-  let scheduled := (ScheduledTickOf.sortTicks l.ticks).map fun t =>
+  -- The trace lists the scheduled ticks inside the box only (`tests/FORMAT.md`): an explosion
+  -- may light a fire above the box, which schedules its tick there.
+  let inBox (p : Pos) : Bool :=
+    s.lo.x ≤ p.x && p.x ≤ s.hi.x && s.lo.y ≤ p.y && p.y ≤ s.hi.y && s.lo.z ≤ p.z && p.z ≤ s.hi.z
+  let scheduled := (ScheduledTickOf.sortTicks (l.ticks.filter (inBox ·.pos))).map fun t =>
     (t.pos, t.block, (t.trigger : ℤ) - l.gameTime, t.priority.value)
   if scheduled ≠ f.scheduled then
     let show' (ts : List (Pos × BlockId × ℤ × ℤ)) :=
@@ -439,8 +443,6 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
     out := s!"scheduled ticks: expected {show' f.scheduled}, got {show' scheduled}" :: out
   if compareFluidTicks then
     -- The trace lists the fluid ticks inside the box only.
-    let inBox (p : Pos) : Bool :=
-      s.lo.x ≤ p.x && p.x ≤ s.hi.x && s.lo.y ≤ p.y && p.y ≤ s.hi.y && s.lo.z ≤ p.z && p.z ≤ s.hi.z
     let fluidTicks := (ScheduledTickOf.sortTicks (l.fluidTicks.filter (inBox ·.pos))).map fun t =>
       (t.pos, t.fluid, (t.trigger : ℤ) - l.gameTime, t.priority.value)
     if fluidTicks ≠ f.fluidTicks then

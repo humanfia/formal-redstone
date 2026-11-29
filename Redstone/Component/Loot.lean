@@ -32,7 +32,8 @@ orbs of `Level.awardExperience`.
 * Enchanted tools: nothing in the model breaks a block with a tool, so the experience is never
   changed by an enchantment (`EnchantmentHelper.processBlockExperience`) and the silverfish is
   never kept in (`PREVENTS_INFESTED_SPAWNS`).
-* An explosion calls `spawnAfterBreak` without experience; see `Level.getExplosionDrops`.
+* An explosion calls `spawnAfterBreak` without experience (`Entity.Tnt.onExplosionHit`): no
+  orb appears and no number is drawn, and an infested block still releases its silverfish.
 -/
 
 @[expose] public section
