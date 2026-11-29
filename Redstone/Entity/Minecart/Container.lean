@@ -36,8 +36,8 @@ Java classes: `AbstractMinecartContainer`, `MinecartChest`, `MinecartHopper`,
   rail (the signals of the model are natural numbers, as for command blocks).
 * The components of the stack of an item entity (`Entities.Item`), as for hoppers: a hopper
   minecart that would take in an item entity whose stack has components sets `Level.overflow`.
-* The menu of a minecart with a container (`interact`), and the contents a minecart drops when
-  it is destroyed: the model never destroys a minecart.
+* The menu of a minecart with a container (`interact`). What a minecart drops when an explosion
+  breaks it is in `Redstone.Entity.Tnt.hurtMinecart`.
 * The output of a command (`LastOutput`), and the entity as the source of the command: the
   oracle is given the position only.
 
@@ -48,11 +48,6 @@ Scenarios that wait in `tests/pending/scenarios/minecart`:
 * `container-unload-loot-table`: a hopper under a minecart whose chest has a loot table.
 * `container-detector-chest-cart-loot-table` and `container-detector-two-chest-carts`: the two
   cases of `detectorUnknown`.
-* `fuzz-minecart-container-s21-015`, `-022`, `-039`, `s22-030`, `-038` and `-058`: a rail or
-  another block that loses its support is removed, and the game draws the place of its drops from
-  the level's random numbers even when nothing is dropped; `Redstone.Component.Rail` leaves the
-  drops out, so what a dropper throws out later differs. They fail in the same way without their
-  minecart.
 -/
 
 @[expose] public section

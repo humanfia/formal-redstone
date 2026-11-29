@@ -21,10 +21,9 @@ only the slots the minecart has, so the data it saves never fills the others; da
 (a hopper minecart summoned with a stack in slot 5 or beyond, which the game drops) is not
 represented.
 
-Not kept: the hurt animation (`hurtTime`, `hurtDir`, `damage`), fire and air, the display block,
-the name, the loot table itself and its seed (only that there is one), the explosion parameters
-of a TNT minecart, the name and the output of a command block minecart (`CustomName`,
-`TrackOutput`, `LastOutput`), and whether the minecart is in water.
+Not kept: the hurt animation (`hurtTime`, `hurtDir`), fire and air, the display block,
+the name, the loot table itself and its seed (only that there is one), and the name and the
+output of a command block minecart (`CustomName`, `TrackOutput`, `LastOutput`).
 -/
 
 @[expose] public section
@@ -66,6 +65,10 @@ structure Minecart where
   updateLastExecution : Bool
   /-- `Entity.isNoGravity()` (`NoGravity`): gravity does not act on the minecart. -/
   noGravity : Bool
+  /-- `MinecartTNT.explosionPowerBase` (`explosion_power`). -/
+  explosionPower : Float32
+  /-- `MinecartTNT.explosionSpeedFactor` (`explosion_speed_factor`). -/
+  explosionSpeedFactor : Float32
   /-- The vertical component of `MinecartFurnace.push`, which the game keeps but does not
   save. -/
   pushY : Float
@@ -85,6 +88,23 @@ structure Minecart where
   /-- `MinecartCommandBlock.lastActivated`: the value of `tickCount` when an activator rail last
   ran the command. Not saved. -/
   lastActivated : ℕ
+  /-- `VehicleEntity.getDamage()`: the damage the minecart has taken, which wears off by one a
+  game tick; a minecart with more than 40 breaks. Not saved. -/
+  damage : Float32
+  /-- `Entity.random`, the entity's own generator, once the model has drawn from it. `none`
+  stands for the generator as the constructor of the entity left it. Not saved. -/
+  random : Option JavaRandom
+  /-- When the minecart was last put into the entity section it is in, as
+  `Entities.Physics.sectionEntry`. Not saved. -/
+  sectionEntry : ℕ × ℕ
+  /-- `Entity.wasTouchingWater` (`isInWater()`): the minecart was in water when it last updated
+  its fluid interaction, after it moved. Not saved. -/
+  wasTouchingWater : Bool := false
+  /-- `Entity.firstTick`. A minecart saves it as `HasTicked` and reads it back with `false` for
+  a missing key, so a minecart that is loaded from saved data (as `/summon` and the scenarios
+  do) is never in its first tick; one that the game constructs is, until its first tick ends.
+  It is not compared with the server. -/
+  firstTick : Bool := false
   deriving Repr
 
 namespace Minecart
@@ -94,9 +114,10 @@ instance : Inhabited Minecart :=
   ⟨{ yRot := 0, xRot := 0, fallDistance := 0, flipped := false, fuse := -1, enabled := true,
      pushX := 0, pushZ := 0, fuel := 0, items := .empty 27, hasLootTable := false,
      command := "", successCount := 0, lastExecution := -1, updateLastExecution := true,
-     noGravity := false, pushY := 0,
+     noGravity := false, explosionPower := 4, explosionSpeedFactor := 1, pushY := 0,
      supportingPos := none, onGroundNoBlocks := false, horizontalCollision := false,
-     moveDist := 0, nextStep := 1, tickCount := 0, lastActivated := 0 }⟩
+     moveDist := 0, nextStep := 1, tickCount := 0, lastActivated := 0, damage := 0,
+     random := none, sectionEntry := (0, 0) }⟩
 
 /-- Two `double` values have the same bits, or are both zero. The game saves `-0.0` as `0.0`
 (`DoubleTag.valueOf` and `FloatTag.valueOf` return a shared zero tag), so the sign of a zero
@@ -117,7 +138,9 @@ instance : BEq Minecart :=
       && a.fuel == b.fuel && a.items == b.items && a.hasLootTable == b.hasLootTable
       && a.command == b.command && a.successCount == b.successCount
       && a.lastExecution == b.lastExecution && a.updateLastExecution == b.updateLastExecution
-      && a.noGravity == b.noGravity⟩
+      && a.noGravity == b.noGravity
+      && sameFloat a.explosionPower b.explosionPower
+      && sameFloat a.explosionSpeedFactor b.explosionSpeedFactor⟩
 
 /-- The `double` at `key`, or `d` when the key is absent. -/
 def doubleD (t : Nbt) (key : String) (d : Float) : Float :=
@@ -125,6 +148,14 @@ def doubleD (t : Nbt) (key : String) (d : Float) : Float :=
   | some (.double bits) => Float.ofBits (UInt64.ofNat bits)
   | _ => d
 
+/-- The `float` at `key` clamped to the range from 0 to 128 (`Mth.clamp`), or `d` when the key
+is absent: how `MinecartTNT` reads its explosion parameters. -/
+def explosionParameter (t : Nbt) (key : String) (d : Float32) : Float32 :=
+  match t.get? key with
+  | some (.float bits) =>
+    let v := Float32.ofBits (UInt32.ofNat bits)
+    if v < 0.0 then 0.0 else if v > 128.0 then 128.0 else v
+  | _ => d
 /-- Reads the data from the entity's saved NBT. Fields the model does not keep are ignored. -/
 def ofNbt? (t : Nbt) : Option Minecart := do
   let (yRot, xRot) ←
@@ -153,7 +184,10 @@ def ofNbt? (t : Nbt) : Option Minecart := do
     successCount := t.intD "SuccessCount" 0
     lastExecution := if updateLastExecution then t.intD "LastExecution" (-1) else -1
     updateLastExecution
-    noGravity := t.boolD "NoGravity" false }
+    noGravity := t.boolD "NoGravity" false
+    explosionPower := explosionParameter t "explosion_power" 4
+    explosionSpeedFactor := explosionParameter t "explosion_speed_factor" 1
+    firstTick := t.boolD "HasTicked" false }
 
 end Minecart
 
