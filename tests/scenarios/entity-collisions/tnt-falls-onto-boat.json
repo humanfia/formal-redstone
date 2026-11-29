@@ -1,0 +1,71 @@
+{
+ "name": "tnt-falls-onto-boat",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   7,
+   5,
+   7
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    7,
+    0,
+    7
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:oak_boat",
+   "pos": [
+    3.5,
+    2.0,
+    3.5
+   ],
+   "nbt": "{NoGravity:1b}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    3.5,
+    4.5,
+    3.5
+   ],
+   "nbt": "{fuse:400}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    4.6,
+    3.6,
+    2.5
+   ],
+   "nbt": "{fuse:400}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    6.2,
+    4.0,
+    6.2
+   ],
+   "nbt": "{fuse:400}"
+  }
+ ],
+ "actions": []
+}
