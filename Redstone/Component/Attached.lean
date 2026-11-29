@@ -69,11 +69,10 @@ the sign is among the ticking block entities.
 
 * `Level.overflow` is set (the level is then no longer a faithful image of the game) by:
   * flint and steel or a fire charge used on a candle that cannot be lit: the item would then
-    try to set fire to the block next to it (`BaseFireBlock.canBePlacedAt`);
+    try to set fire to the block next to it (`BaseFireBlock.canBePlacedAt`,
+    `tests/pending/scenarios/attached/candle-fire-beside`);
   * a dye, an ink sac, a glow ink sac or honeycomb used on a sign: what it does depends on, and
     changes, the text of the sign, which the model does not keep;
-  * a projectile that hits a candle which could be lit: whether it is lit depends on whether
-    the projectile burns, and the model keeps no fire on entities;
   * the random tick of a potted eyeblossom (it opens and closes with the time of day) and of a
     copper lantern that can still weather (`WeatheringLanternBlock`).
 * A sign whose text runs commands when it is clicked (`executeClickCommandsIfPresent`), and a
@@ -81,15 +80,11 @@ the sign is among the ticking block entities.
 * The drops of a banner: `Level.getDrops` cannot evaluate a loot table that reads the block
   entity, so a banner that breaks sets `Level.overflow`
   (`tests/pending/scenarios/attached/banner-*`).
-* Fluids do not flow (`Redstone.Mechanics.Fluid` is a stub): the water a waterlogged block
-  leaves behind when it breaks stays where it is (`tests/pending/scenarios/attached/water-open`).
-  `CandleBlock.placeLiquid`, by which a bucket of water puts a candle out, is never called:
+* `CandleBlock.placeLiquid`, by which a bucket of water puts a candle out, is never called:
   flowing water does not enter a candle, and buckets are items.
-* Random ticks are not delivered yet (`Redstone.Mechanics.RandomTick` is a stub), so the growth
-  of cocoa, `cocoaRandomTick`, is not reached (`tests/pending/scenarios/attached/cocoa-grow`).
-* Projectiles do not fly yet, so nothing calls `onProjectileHit`
-  (`tests/pending/scenarios/attached/candle-burning-arrow`,
-  `tests/pending/scenarios/attached/amethyst-arrow`).
+* `AbstractCandleBlock.onProjectileHit` and `AmethystBlock.onProjectileHit` are not here: the
+  projectile knows whether it burns, so `Redstone.Entity.Projectile.onHitBlock` lights the
+  candle and draws the pitch of the chime itself, before it calls the hook of the block.
 * `AbstractCandleBlock.onExplosionHit`: only an explosion that triggers blocks (a wind charge)
   puts a candle out, and the hook of `Behaviour` does not carry the explosion; `explosionHit`
   is the candle's part of the method, to be called by the model of explosions.
@@ -190,11 +185,6 @@ def hangingRootsCanSurvive (l : Level) (p : Pos) : Bool := isFaceSturdy l (p.ste
 there is no water where the blossom is. -/
 def sporeBlossomCanSurvive (l : Level) (p : Pos) : Bool :=
   canSupportCenter l (p.step .up) .down && !(l.fluidStateAt p).fluid.isWater
-
-/-- `AmethystBlock.onProjectileHit`: the chime, whose pitch is drawn from the level's
-generator (`level.getRandom().nextFloat()`). -/
-def amethystProjectileHit : M Unit :=
-  modify fun l => { l with random := l.random.nextFloat24.2 }
 
 /-! ### Lanterns -/
 
@@ -328,11 +318,7 @@ def candle (id : Blocks.Candle.Id) (s : Blocks.Candle) : Behaviour :=
     updateShape := fun p _ _ _ => do
       scheduleWater s.waterlogged p
       return self
-    useItemOn := fun p _ item => candleUseItemOn id s p item
-    -- `AbstractCandleBlock.onProjectileHit`: a burning projectile lights the candle. Whether
-    -- the projectile burns is not known to the model.
-    onProjectileHit := fun _ _ _ _ => do
-      if canLight s then Level.setOverflow }
+    useItemOn := fun p _ item => candleUseItemOn id s p item }
 
 /-! ### Flower pots -/
 
@@ -487,8 +473,7 @@ def behaviour (self : Block) : Behaviour :=
     let facing := s.facing.toDirection
     attached self (facingCanSurvive facing) facing.opposite s.waterlogged (waterFirst := false)
   | .amethystCluster _ s =>
-    { attached self (facingCanSurvive s.facing) s.facing.opposite s.waterlogged with
-      onProjectileHit := fun _ _ _ _ => amethystProjectileHit }
+    attached self (facingCanSurvive s.facing) s.facing.opposite s.waterlogged
   | .shelfMushroom s =>
     let facing := s.facing.toDirection
     attached self (facingCanSurvive facing) facing.opposite
