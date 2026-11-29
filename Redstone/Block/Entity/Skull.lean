@@ -1,6 +1,6 @@
 module
 
-public import Redstone.Basic.Nbt
+public import Redstone.Block.Entity.Inventory
 public import Redstone.Block.Generated.State
 
 /-!
@@ -23,6 +23,10 @@ structure Skull where
   noteBlockSound : Option String := none
   /-- `customName`: the name saved as `custom_name`, when it is saved as a string. -/
   customName : Option String := none
+  /-- `owner`: the profile saved as `profile`, as `Nbt.render` writes it. -/
+  profile : Option String := none
+  /-- `customName` in whatever form it is saved as `custom_name`, as `Nbt.render` writes it. -/
+  customNameTag : Option String := none
   deriving DecidableEq, Repr, Inhabited
 
 namespace Skull
@@ -32,7 +36,9 @@ Fields the model does not keep are ignored. -/
 def ofNbt? (nbt : Nbt) : Option Skull :=
   some {
     noteBlockSound := (nbt.get? "note_block_sound").bind Nbt.toString?
-    customName := (nbt.get? "custom_name").bind Nbt.toString? }
+    customName := (nbt.get? "custom_name").bind Nbt.toString?
+    profile := (nbt.get? "profile").map Nbt.render
+    customNameTag := (nbt.get? "custom_name").map Nbt.render }
 
 end Skull
 

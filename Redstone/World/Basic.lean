@@ -118,6 +118,23 @@ theorem set_comm (w : World) {p q : Pos} (b c : Block) (h : p ≠ q) :
   ext r
   by_cases h₁ : r = p <;> by_cases h₂ : r = q <;> simp_all
 
+/-- The cells of a world are the positions that do not hold air, with their blocks. -/
+theorem mem_toList_iff (w : World) (p : Pos) (b : Block) :
+    (p, b) ∈ w.toList ↔ w.blockAt p = b ∧ b ≠ .AIR := by
+  rw [toList, PosMap.mem_toList_iff]
+  unfold blockAt
+  constructor
+  · intro h
+    exact ⟨by rw [h]; rfl, fun hb => w.noAir p (hb ▸ h)⟩
+  · rintro ⟨h, hb⟩
+    cases hc : w.cells p with
+    | none =>
+      rw [hc] at h
+      exact absurd h.symm hb
+    | some c =>
+      rw [hc] at h
+      exact congrArg some h
+
 end World
 
 end Redstone

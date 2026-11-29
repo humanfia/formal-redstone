@@ -1,9 +1,9 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.World.Light
 public import Redstone.Block.FaceShape
 public import Redstone.Block.Generated.Tags
-public import Redstone.World.Light
 
 /-!
 # Blocks that need support: carpets, snow layers, torches, plants, beds
@@ -34,13 +34,8 @@ on mycelium, podzol or nylium (the tag `overrides_mushroom_light_requirement`).
 
 ## What is not modelled
 
-* Light itself. `Level.rawBrightness` is a stub that answers 15 until block light is modelled
-  (`Redstone.World.Light`). Until then a crop never breaks for lack of light, and a mushroom
-  that gets a shape update breaks wherever it does not stand on mycelium, podzol or nylium, as
-  it does in the game under the open sky; a mushroom in the dark stays in the game. The
-  scenario `plants-dark-room` of `tests/pending/scenarios/ground` records both.
 * What a ravager does to crops (`CropBlock.entityInside`).
-* Random ticks (growth, snow melting, sapling trees, spreading; those of crops, pitcher crops
+* Random ticks of the plants (growth, sapling trees, spreading; those of crops, pitcher crops
   and mushrooms set `Level.overflow`), bone meal and every other use
   of an item (`useItemOn`), and what the plants do to entities inside them (`entityInside`:
   sweet berry bushes, wither roses, lily pads under boats, eyeblossoms).
@@ -48,7 +43,6 @@ on mycelium, podzol or nylium (the tag `overrides_mushroom_light_requirement`).
 * Picking sweet berries (`SweetBerryBushBlock.useWithoutItem` at age 2 and 3) and using a bed
   (`AbstractBedBlock.useWithoutItem`: sleeping, the explosion outside the overworld) set
   `Level.overflow`.
-* The fluid tick a waterlogged block schedules on a shape update: fluids do not flow.
 * Collision shapes that come from a block entity (a moving piston, a shulker box), where a
   snow layer or a sea pickle reads the shape of the block below: the shape of the block state
   is used.
@@ -186,9 +180,16 @@ def canSurvive (self : Block) (l : Level) (p : Pos) : Bool :=
 /-! ### Shape updates -/
 
 /-- `updateShape` of `CarpetBlock`, `SnowLayerBlock`, `VegetationBlock`, `SeaPickleBlock` and
-`MangrovePropaguleBlock`: a block that cannot stay becomes air. -/
+`MangrovePropaguleBlock`: a block that cannot stay becomes air. A waterlogged sea pickle that
+stays asks for a tick of its water, and a waterlogged propagule does so in any case. -/
 def updateShape (self : Block) (p : Pos) : M Block := do
-  if canSurvive self (← get) p then return self else return .AIR
+  let logged := self.waterlogged? = some true
+  if logged && self.is .mangrove_propagule then
+    Level.scheduleFluidTick p .water Fluid.water.tickDelay
+  if canSurvive self (← get) p then
+    if logged && self.is .sea_pickle then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+    return self
+  else return .AIR
 
 /-- `BaseTorchBlock.updateShape` and `WallTorchBlock.updateShape`: the torch checks its support
 only when the update comes from the block it is attached to, in direction `attachment`. -/
@@ -283,7 +284,17 @@ def behaviour (self : Block) : Behaviour :=
   match self with
   | .bed id s => bedBehaviour self s.facing s.part fun o => .bed id { s with occupied := o }
   | .strawBed s => bedBehaviour self s.facing s.part fun o => .strawBed { s with occupied := o }
-  | .snowLayer _ | .leafLitter _ | .mangrovePropagule _ | .seaPickle _ | .sapling _ _
+  | .snowLayer _ =>
+    -- `SnowLayerBlock.randomTick`: under block light above 11 the snow melts away. Block light
+    -- is `Level.blockLight` (`Redstone.World.Light`); snow in the dark, and a full layer, which
+    -- lets no light in, stay.
+    { supported self with
+      randomTick := fun p => do
+        if (← get).blockLight p > 11 then
+          Level.dropResources self p
+          discard <| Level.removeBlock p false
+          Level.gameEvent "minecraft:block_destroy" p { affectedState := some self } }
+  | .leafLitter _ | .mangrovePropagule _ | .seaPickle _ | .sapling _ _
   | .netherWart _ | .stem _ _ | .flowerBed _ _ => supported self
   | .crop _ | .carrot _ | .potato _ | .beetroot _ | .torchflowerCrop _ =>
     unmodelledGrowth (supported self)
@@ -308,7 +319,11 @@ def behaviour (self : Block) : Behaviour :=
   | .doublePlant _ s => doublePlant self s.half
   | .tallFlower _ s => doublePlant self s.half
   | .tallSeagrass s => doublePlant self s.half
-  | .smallDripleaf s => doublePlant self s.half
+  | .smallDripleaf s =>
+    { doublePlant self s.half with
+      updateShape := fun p d _ neighbour => do
+        if s.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+        doubleUpdateShape self s.half p d neighbour }
   | .plain _ =>
     if BlockClass.carpetBlock self.id || BlockClass.vegetationBlock self.id then supported self
     else .inert self

@@ -1,0 +1,82 @@
+{
+ "name": "wind-water-lever",
+ "ticks": 20,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   6,
+   7,
+   6
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    6,
+    1,
+    6
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    1,
+    1,
+    1
+   ],
+   "max": [
+    5,
+    1,
+    5
+   ],
+   "state": "minecraft:water[level=0]"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    3,
+    3,
+    3
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    3
+   ],
+   "state": "minecraft:lever[face=ceiling,facing=north,powered=false]"
+  },
+  {
+   "pos": [
+    2,
+    3,
+    3
+   ],
+   "state": "minecraft:redstone_lamp[lit=false]"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:wind_charge",
+   "pos": [
+    4.5,
+    4.0,
+    3.5
+   ],
+   "nbt": "{Motion:[0.0d,-0.4d,0.0d],acceleration_power:0.0d}"
+  }
+ ],
+ "actions": []
+}

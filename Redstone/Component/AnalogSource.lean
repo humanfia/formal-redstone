@@ -2,6 +2,7 @@ module
 
 public import Redstone.Basic.Float32
 public import Redstone.Entity.ItemDrop
+public import Redstone.Entity.Tnt.Explosion
 public import Redstone.Component.AnalogSource.ItemData
 
 /-!
@@ -27,34 +28,72 @@ the centre of the face. As in the game, `useItemOn` falls back to the empty-hand
 when the block asks for it (`TRY_WITH_EMPTY_HAND`). The player is in creative mode, so it can
 always eat.
 
+## The scenarios that waited in `tests/pending/scenarios/analog`
+
+Thirty-eight scenarios did not agree with the server when the ticker of the creaking heart was
+written. By cause:
+
+| cause | scenarios | state |
+|---|---|---|
+| ticker of the creaking heart | `heart-dormant`, `heart-uproot` | pass, moved to the tests |
+| explosion of a respawn anchor | `adv-fuzz-*` (32) | pass with explosions and fire, moved to the tests |
+| water of a waterlogged block | `adv-waterlogged`, `adv-cauldron-underwater` | pass with fluids, moved to the tests |
+| inventory of the player | `adv-inventory-leak`, `shelf-swap-twice` | left out |
+
+* The ticker is `heartServerTick`.
+* A charged respawn anchor that is used explodes (`RespawnAnchorBlock.explode`); every one of
+  the 32 scenarios uses one, and the explosion leaves fire, which is another component.
+* A waterlogged block that gets a shape update schedules a fluid tick (`waterloggedUpdateShape`).
+* The recorder uses one player for a whole scenario, whose inventory keeps what it was given;
+  the model has no player (see below).
+
+The nineteen scenarios `bis-*` are fuzz scenarios of creaking hearts cut down to a single
+action next to a comparator that stands on a block which cannot carry it. The comparator pops
+off, and `Block.popResource` draws three random numbers for the place of the item even when
+blocks do not drop; without `Level.dropResources` in `Diode.neighborChanged` and in
+`Comparator.neighborChanged` every later random draw was shifted, which showed in the tick at
+which the heart next looked for its logs. They agree now that both call it.
+
+No scenario waited for the order of block entity tickers, the lectern, the jukebox, the
+composter, the cauldron interactions, bees or the copper golem statue.
+
 ## What is left out
 
 Where the game does something the model cannot represent, the reaction calls `unmodelled`,
 which sets `Level.overflow`: the level is then no longer a faithful image of the game.
 
-* The explosion of a respawn anchor used outside the Nether (`unmodelled`).
+* The drops of the blocks that the explosion of a respawn anchor destroys, which decay
+  (`Redstone.Entity.Tnt.onExplosionHit`). The fire it leaves is modelled
+  (`Redstone.Entity.Tnt.createFire`, `Redstone.Component.Fire`).
 * An axe or honeycomb used on a copper golem statue (`unmodelled`): scraping, waxing and
   bringing the golem back are behaviours of the items and of a mob.
 * What an item does by itself after the block has passed (`Item.useOn`): placing a block,
   lighting a candle cake, putting an eye in an end portal frame. The reaction then returns
   `false` and nothing happens.
-* The inventory of the player, which is not part of the level. A powered shelf swaps its items
-  with the hotbar; every such interaction is modelled for a player whose hotbar is empty except
-  for the held item, so what the shelf gave to the player earlier does not come back.
+* The inventory of the player, which is not part of the level: the player as an entity is left
+  out of the model by decision. Every interaction is that of a player in creative mode whose
+  inventory is empty except for the held item. A powered shelf swaps its items with the hotbar
+  (`swapHotbar`), and some interactions put an item into the inventory (a book taken from a
+  chiseled bookshelf, the bucket or bottle a cauldron fills or empties in creative mode, a
+  washed shulker box); in the game these stay there, and a later swap with a powered shelf
+  brings them back. The model does not follow them, so it agrees with the game only as long as
+  no powered shelf is used after the player received something.
 * Bees: a hive that holds bees releases them over time and when it is harvested
   (`unmodelled`).
-* The creaking of a creaking heart, and the heart's ticker (`unmodelled`), whose counters the
-  game does not save. A heart that gets its logs back becomes dormant, as it does by day; from
-  then on its ticker runs.
+* The creaking of a creaking heart, which is a mob. A heart never has one: an awake heart
+  spawns it only with a player within 32 blocks, and the level has neither players nor mobs (in
+  the tests the game rule `spawn_monsters` is off as well); a heart whose saved data names a
+  creaking does not find it and forgets it (`heartServerTick`).
+  The counters of the hurt effect (`creakingHurt`, `emitter`) and the resin it spreads need the
+  creaking and are left out with it.
 * Cauldrons: dripstone (`tick`), rain and snow (`handlePrecipitation`), burning entities
   (`entityInside`), and the interactions that need item components (water bottles, dyed armour,
   banners).
-* Projectiles hitting a decorated pot or an unlit candle cake (`unmodelled`), explosions, and the
-  menu of the lectern as an interface (`setPage` and `takeBook` are defined, but nothing calls
-  them). The side of these blocks that hoppers and droppers see is in
-  `Redstone.Component.Container`.
-* Fluid ticks: a waterlogged shelf, decorated pot or copper golem statue that gets a shape update
-  schedules a fluid tick, after which its water flows (`unmodelled`).
+* Explosions, and the menu of the lectern as an interface (`setPage` and `takeBook` are
+  defined, but nothing calls them). The side of these blocks that hoppers and droppers see is
+  in `Redstone.Component.Container`.
+* A burning projectile lights a candle cake and any projectile of the tag `impact_projectiles`
+  shatters a decorated pot (`onProjectileHit`); the owner of the projectile is not modelled.
 * Components of stored items: the stacks keep their component patch (`Redstone.ItemStack`), but
   whether an item is a record, a book or compostable is read from the item, not from the patch.
 -/
@@ -87,14 +126,6 @@ def setChanged (p : Pos) (block : BlockId) : M Unit :=
 def updateNeighboursAfterDestroy (p : Pos) (block : BlockId) : M Unit :=
   Level.updateNeighbourForOutputSignal p block
 
-/-- `Block.popResource(level, pos, stack)` while blocks drop nothing (the game rule
-`block_drops` is off, as in every test): three doubles are drawn for the position of the item
-before the rule is looked at. -/
-def popResource : M Unit := do
-  nextDouble
-  nextDouble
-  nextDouble
-
 /-- `ItemStack.isEmpty` for an item given by name: the empty hand is `minecraft:air`. -/
 def isEmptyHand (item : String) : Bool := item = "minecraft:air"
 
@@ -117,10 +148,9 @@ def counterClockWise : HorizontalDirection → Direction
   | .east => .north
 
 /-- `updateShape` of a block that can be waterlogged (shelf, decorated pot, copper golem statue):
-a waterlogged block schedules a fluid tick for its water, which then flows. The model has no
-fluid ticks, so this is `unmodelled`. -/
-def waterloggedUpdateShape (self : Block) (waterlogged : Bool) : M Block := do
-  if waterlogged then unmodelled
+a waterlogged block at `p` schedules a fluid tick for its water. -/
+def waterloggedUpdateShape (self : Block) (waterlogged : Bool) (p : Pos) : M Block := do
+  if waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
   return self
 
 /-! ### Cake and candle cake -/
@@ -172,21 +202,42 @@ def cake (s : Blocks.Cake) : Behaviour :=
         return true
       else eat s p }
 
+/-- `Entity.isOnFire()` for the projectile with the given index. -/
+def projectileOnFire (l : Level) (index : ℕ) : Bool :=
+  (l.entity? index).any fun e =>
+    match e.data with
+    | .projectile _ d => d.fire > 0
+    | _ => false
+
+/-- `Projectile.mayBreak(level, pos)` for the projectile with the given index, which has no
+owner: it is in the entity tag `impact_projectiles`. The game rule
+`projectiles_can_break_blocks` is taken to be on, as it is by default. -/
+def projectileBreaksBlocks (l : Level) (index : ℕ) : Bool :=
+  (l.entity? index).any fun e =>
+    match e.data with
+    | .projectile type _ =>
+      type ∈ ["minecraft:arrow", "minecraft:spectral_arrow", "minecraft:firework_rocket",
+        "minecraft:snowball", "minecraft:fireball", "minecraft:small_fireball", "minecraft:egg",
+        "minecraft:trident", "minecraft:dragon_fireball", "minecraft:wither_skull",
+        "minecraft:wind_charge", "minecraft:breeze_wind_charge"]
+    | _ => false
+
 /-- The behaviour of a cake with a candle. Eating from it leaves a cake with one bite taken and
 drops the candle (`dropResources`: one stack). -/
 def candleCake (id : Blocks.CandleCake.Id) (s : Blocks.CandleCake) : Behaviour :=
   let self : Block := .candleCake id s
   let eatCake (p : Pos) : M Bool := do
     discard <| eat ⟨0⟩ p
-    popResource
+    Level.dropResources self p
     return true
   { Behaviour.inert self with
     analogSignal := fun _ _ _ => 14
     canSurvive := cakeCanSurvive
     updateShape := fun p d _ _ => cakeUpdateShape self p d
     -- `AbstractCandleBlock.onProjectileHit`: a burning projectile lights the candle.
-    onProjectileHit := fun _ _ _ _ => do
-      if !s.lit then unmodelled
+    onProjectileHit := fun p _ _ index => do
+      if !s.lit && projectileOnFire (← get) index then
+        discard <| Level.setBlock p (.candleCake id { s with lit := true }) 11
     useWithoutItem := fun p _ => eatCake p
     useItemOn := fun p face item => do
       -- Flint and steel and fire charges pass; lighting the candle is up to the item.
@@ -357,7 +408,7 @@ def beehive (id : Blocks.Beehive.Id) (s : Blocks.Beehive) : Behaviour :=
     useItemOn := fun p _ item => do
       if s.honey_level.val ≥ 5 && item = "minecraft:shears" then
         -- `dropHoneycomb`: one stack of honeycombs.
-        popResource
+        Level.dropHoneycomb p
         Level.gameEvent "minecraft:shear" p
         resetHoneyLevel p
         return true
@@ -600,7 +651,7 @@ def shelf (id : Blocks.Shelf.Id) (s : Blocks.Shelf) : Behaviour :=
           let bit (i : ℕ) : ℕ := if (e.items.getItem i).isEmpty then 0 else 1
           bit 0 + 2 * bit 1 + 4 * bit 2
         | _ => 0
-    updateShape := fun _ _ _ _ => waterloggedUpdateShape self s.waterlogged
+    updateShape := fun p _ _ _ => waterloggedUpdateShape self s.waterlogged p
     neighborChanged := fun p _ _ => do
       let signal ← Level.hasNeighborSignal p
       if s.powered != signal then
@@ -666,12 +717,18 @@ def decoratedPot (s : Blocks.DecoratedPot) : Behaviour :=
       match l.blockEntities p with
       | some (.decoratedPot d) => potSignal d
       | _ => 0
-    updateShape := fun _ _ _ _ => waterloggedUpdateShape self s.waterlogged
+    updateShape := fun p _ _ _ => waterloggedUpdateShape self s.waterlogged p
     affectNeighborsAfterRemoval := fun p _ => updateNeighboursAfterDestroy p .decorated_pot
     preRemoveSideEffects := fun p => do
       if let some d ← getPot p then ItemDrop.dropContents p [d.item]
-    -- A projectile that may break blocks shatters the pot.
-    onProjectileHit := fun _ _ _ _ => unmodelled
+    -- `DecoratedPotBlock.onProjectileHit`: a projectile that may break blocks (the entity tag
+    -- `impact_projectiles`, with the game rule `projectiles_can_break_blocks` on, as it is by
+    -- default) cracks the pot and destroys it.
+    onProjectileHit := fun p _ _ index => do
+      if projectileBreaksBlocks (← get) index then
+        -- `UPDATE_INVISIBLE | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS`
+        discard <| Level.setBlock p (.decoratedPot { s with cracked := true }) 260
+        discard <| Level.destroyBlock p true
     triggerEvent := fun p a b => do
       -- `DecoratedPotBlockEntity.triggerEvent`: the pot wobbles, which nothing here observes.
       return (← getPot p).isSome && decide (a = 1 ∧ 0 ≤ b ∧ b < 2)
@@ -687,7 +744,7 @@ def decoratedPot (s : Blocks.DecoratedPot) : Behaviour :=
         Level.blockEvent p .decorated_pot 1 0
         let newItem : ItemStack :=
           if d.item.isEmpty then .of item else d.item.withCount (d.item.count + 1)
-        Level.setBlockEntity p (.decoratedPot ⟨newItem⟩)
+        Level.setBlockEntity p (.decoratedPot { d with item := newItem })
         setChanged p .decorated_pot
         Level.gameEvent "minecraft:block_change" p
         return true
@@ -695,27 +752,52 @@ def decoratedPot (s : Blocks.DecoratedPot) : Behaviour :=
 
 /-! ### Respawn anchor -/
 
+/-- `RespawnAnchorBlock.isWaterThatWouldFlow(pos, level)`: a source of water, or flowing water
+of amount 2 or more that has no water below. -/
+def isWaterThatWouldFlow (l : Level) (p : Pos) : Bool :=
+  let fluid := (l.blockAt p).fluidState
+  if !fluid.fluid.isWater then false
+  else if fluid.isSource then true
+  else if fluid.amount < 2 then false
+  else !(l.blockAt (p.step .down)).fluidState.fluid.isWater
+
+/-- `RespawnAnchorBlock.explode(state, level, pos)`: the anchor is removed and explodes at its
+centre with power 5, making fire, as a block does (`ExplosionInteraction.block`). When water
+that would flow is next to the anchor, or any water above it, the explosion takes the
+anchor's own position to resist like water, which keeps it from reaching any block. -/
+def explodeRespawnAnchor (p : Pos) : M Unit := do
+  discard <| Level.removeBlock p false
+  let l ← get
+  let anyWaterNeighbors :=
+    [Direction.north, .east, .south, .west].any fun d => isWaterThatWouldFlow l (p.step d)
+  let inWater := anyWaterNeighbors || (l.blockAt (p.step .up)).fluidState.fluid.isWater
+  let calculator : Entity.Tnt.DamageCalculator :=
+    { getBlockExplosionResistance := fun _ q b =>
+        if q == p && inWater then some 100.0 else Entity.Tnt.blockExplosionResistance b }
+  let boomPos : Vec3 := ⟨Float.ofInt p.x + 0.5, Float.ofInt p.y + 0.5, Float.ofInt p.z + 0.5⟩
+  Entity.Tnt.explode boomPos 5.0 true .block calculator
+
 /-- The behaviour of a respawn anchor. A comparator reads `floor(charges / 4 * 15)`. Glowstone
-charges it; using a charged anchor where it does not work makes it explode, which is not
-modelled. -/
+charges it; using a charged anchor where it does not work, which is everywhere in the
+overworld (`RespawnAnchorBlock.canSetSpawn`), makes it explode. -/
 def respawnAnchor (s : Blocks.RespawnAnchor) : Behaviour :=
   let self : Block := .respawnAnchor s
-  let useWithoutItem : M Bool := do
+  let useWithoutItem (p : Pos) : M Bool := do
     if s.charges.val = 0 then return false
-    unmodelled
+    explodeRespawnAnchor p
     return true
   { Behaviour.inert self with
     analogSignal := fun _ _ _ => s.charges.val * 15 / 4
-    useWithoutItem := fun _ _ => useWithoutItem
+    useWithoutItem := fun p _ => useWithoutItem p
     useItemOn := fun p _ item => do
-      if item ≠ "minecraft:glowstone" then useWithoutItem
+      if item ≠ "minecraft:glowstone" then useWithoutItem p
       else if h : s.charges.val < 4 then
         -- `charge`.
         discard <| Level.setBlock p
           (.respawnAnchor { s with charges := ⟨s.charges.val + 1, by omega⟩ })
         Level.gameEvent "minecraft:block_change" p
         return true
-      else useWithoutItem }
+      else useWithoutItem p }
 
 /-! ### Copper golem statue -/
 
@@ -751,7 +833,7 @@ def copperGolemStatue (self : Block) (block : BlockId) (pose : Pose)
     (weathering waterlogged : Bool) (withPose : Pose → Block) : Behaviour :=
   { Behaviour.inert self with
     analogSignal := fun _ _ _ => poseSignal pose
-    updateShape := fun _ _ _ _ => waterloggedUpdateShape self waterlogged
+    updateShape := fun p _ _ _ => waterloggedUpdateShape self waterlogged p
     keepsBlockEntity := isCopperGolemStatue
     affectNeighborsAfterRemoval := fun p _ => Level.updateNeighbourForOutputSignal p block
     useItemOn := fun p _ item => do
@@ -784,25 +866,72 @@ def hasRequiredLogs (s : Blocks.CreakingHeart) (l : Level) (p : Pos) : Bool :=
     | .rotatedPillar id log => paleOakLogs.contains id.toBlockId && log.axis = s.axis
     | _ => false
 
+/-- `EnvironmentAttributes.CREAKING_ACTIVE` in the overworld: the timeline of the day turns it
+on at 12600 and off at 23401 (`Timelines.DAY`). Nothing else sets it there. -/
+def creakingActive (l : Level) : Bool :=
+  let time := l.dayTime % 24000
+  decide (12600 ≤ time ∧ time < 23401)
+
+/-- The state of a heart that has its logs: awake by night, dormant by day. -/
+def rootedState (l : Level) : CreakingHeartState := if creakingActive l then .awake else .dormant
+
+/-- The block entity of the creaking heart at `p`. -/
+def getHeart (p : Pos) : M (Option BlockEntities.CreakingHeart) := do
+  match ← Level.getBlockEntity p with
+  | some (.creakingHeart d) => return some d
+  | _ => return none
+
+/-- `CreakingHeartBlockEntity.serverTick`, which runs while the heart is not uprooted.
+
+A heart whose saved data names a creaking looks for it every tick (`getCreakingProtector`, from
+`computeAnalogOutputSignal`). The level has no mobs, so it is never found, and from the 30th
+tick on the heart forgets it (`clearCreakingInfo`). The signal the heart computes is therefore
+always 0, the value the block entity starts with. The game counts these ticks in
+`ticksExisted` and reads the count only here; the model counts while there is a creaking to
+forget.
+
+When the counter `ticker` is negative it is set to a random number from 20 to 24 and the heart
+looks at its logs (`updateCreakingState`): without them, and without a creaking, it is uprooted,
+and otherwise it is awake by night and dormant by day. An awake heart without a creaking then
+spawns one if a player is within 32 blocks and monsters spawn. The level has no players, so
+none is spawned (in the tests the game rule `spawn_monsters` is off as well). -/
+def heartServerTick (s : Blocks.CreakingHeart) (p : Pos) : M Unit := do
+  let some d ← getHeart p | return
+  let ticksExisted := if d.creaking then d.ticksExisted + 1 else d.ticksExisted
+  let forgets := d.creaking && decide (ticksExisted ≥ 30)
+  let creaking := d.creaking && !forgets
+  if forgets then
+    Level.setBlockEntity p (.creakingHeart { d with creaking, ticksExisted })
+    setChanged p .creaking_heart
+  if d.ticker ≥ 0 then
+    Level.setBlockEntity p (.creakingHeart { creaking, ticksExisted, ticker := d.ticker - 1 })
+  else
+    let r ← nextInt 5
+    Level.setBlockEntity p (.creakingHeart { creaking, ticksExisted, ticker := r + 20 })
+    let l ← get
+    let newState : CreakingHeartState :=
+      if !hasRequiredLogs s l p && !creaking then .uprooted else rootedState l
+    if newState ≠ s.creaking_heart_state then
+      discard <| Level.setBlock p (.creakingHeart { s with creaking_heart_state := newState })
+
 /-- The behaviour of a creaking heart. Every shape update schedules a tick, in which an
-uprooted heart with its logs becomes dormant (it would be awake at night, which the model does
-not have). A comparator reads 0 from a heart without a creaking. The block entity's ticker
-(`CreakingHeartBlockEntity.serverTick`), which runs while the heart is not uprooted, is not
-modelled: about once a second it draws a random number, uproots a heart that has lost its logs
-and may spawn the creaking. -/
+uprooted heart with its logs becomes awake or dormant. A comparator reads 0 from a heart
+without a creaking. -/
 def creakingHeart (s : Blocks.CreakingHeart) : Behaviour :=
   let self : Block := .creakingHeart s
   { Behaviour.inert self with
     analogSignal := fun _ _ _ => 0
     ticksBlockEntity := s.creaking_heart_state != .uprooted
-    blockEntityTick := fun _ => unmodelled
+    blockEntityTick := heartServerTick s
     affectNeighborsAfterRemoval := fun p _ => updateNeighboursAfterDestroy p .creaking_heart
     updateShape := fun p _ _ _ => do
       Level.scheduleTick p .creaking_heart 1
       return self
     tick := fun p => do
-      if s.creaking_heart_state = .uprooted && hasRequiredLogs s (← get) p then
-        discard <| Level.setBlock p (.creakingHeart { s with creaking_heart_state := .dormant }) }
+      let l ← get
+      if s.creaking_heart_state = .uprooted && hasRequiredLogs s l p then
+        discard <| Level.setBlock p
+          (.creakingHeart { s with creaking_heart_state := rootedState l }) }
 
 /-! ### Jukebox -/
 
@@ -987,7 +1116,9 @@ def lectern (s : Blocks.Lectern) : Behaviour :=
             ⟨Float.ofInt p.x + 0.5 + 0.25 * front.x, Float.ofInt p.y + 1,
               Float.ofInt p.z + 0.5 + 0.25 * front.z⟩
             { id := book.id, count := 1, components := book.components }
-    -- With a book the lectern opens its menu; without one it consumes the click.
+    -- With a book the lectern opens its menu; without one it consumes the click. Opening it
+    -- closes the menu the player had open, which this component cannot do: see
+    -- `Level.useWithoutItem`.
     useWithoutItem := fun _ _ => return true
     useItemOn := fun p _ item => do
       if !s.has_book && lecternBooks.contains item then

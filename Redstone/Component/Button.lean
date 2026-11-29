@@ -17,17 +17,15 @@ the release tick looks for one and, if it finds one, schedules itself again.
 ## What is left out
 
 * `onExplosionHit`: the method presses the button when `explosion.canTriggerBlocks()` holds
-  and then runs `Block.onExplosionHit`. The hook of `Behaviour` does not carry the explosion,
-  so it is not overridden here; `explosionHit` is the button's part of the method, to be called
-  by the model of explosions.
+  and then runs `Block.onExplosionHit`. The hook of `Behaviour` is called only for an explosion
+  that triggers blocks (the burst of a wind charge, `Redstone.Entity.Tnt.onExplosionHit`), so
+  it is the first half alone (`explosionHit`).
 * Sounds.
 * `getStateForPlacement`: there are no block items.
 
-`entityInside` is called by the entity units (`Redstone.Entity.Touch`). Of the projectiles only
-an arrow that is stuck in a block is modelled (`Redstone.Entity.Projectile`), so an arrow that
-lies in a block presses a wooden button, and one that flies does not: the scenarios in which an
-arrow falls out of the wall next to a button (`adv-arrow-wall-*-short-neg`) wait in
-`tests/pending`.
+`entityInside` is called by the entity units (`Redstone.Entity.Touch`). An arrow presses a
+wooden button while it flies through it and while it lies in the block behind it, and lets it go
+when it falls out of the wall (`Redstone.Entity.Projectile`).
 -/
 
 @[expose] public section
@@ -65,12 +63,15 @@ def updateNeighbours (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) : M U
   Level.updateNeighborsAt p id.toBlockId
   Level.updateNeighborsAt (p.step (connectedDirection s).opposite) id.toBlockId
 
-/-- `press`: the button goes down and its release is scheduled. -/
-def press (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) : M Unit := do
+/-- `press(state, level, pos, player)`: the button goes down and its release is scheduled. The
+game event names the player who pressed it (`byPlayer`); an explosion presses it for nobody. -/
+def press (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) (byPlayer : Bool := false) :
+    M Unit := do
   discard <| Level.setBlock p (.button id { s with powered := true })
   updateNeighbours id s p
   Level.scheduleTick p id.toBlockId (ticksToStayPressed id)
   Level.gameEvent "minecraft:block_activate" p
+    { sourceEntity := if byPlayer then some .player else none }
 
 /-- `getShape(state).bounds()`, the box of `makeShapes`, in sixteenths of a block: the two
 corners `(minX, minY, minZ)` and `(maxX, maxY, maxZ)`. The button is 6 wide, 4 high and 2 thick,
@@ -135,7 +136,7 @@ def button (id : Blocks.Button.Id) (s : Blocks.Button) : Behaviour :=
     directSignal := fun _ _ d => if s.powered && connectedDirection s = d then 15 else 0
     canSurvive := canSurvive s
     useWithoutItem := fun p _ => do
-      if !s.powered then press id s p
+      if !s.powered then press id s p (byPlayer := true)
       return true
     affectNeighborsAfterRemoval := fun p moved => do
       if !moved && s.powered then updateNeighbours id s p
@@ -143,6 +144,7 @@ def button (id : Blocks.Button.Id) (s : Blocks.Button) : Behaviour :=
       if s.powered then checkPressed id s p
     entityInside := fun p _ => do
       if canButtonBeActivatedByArrows id && !s.powered then checkPressed id s p
+    onExplosionHit := fun p => explosionHit id s p true
     updateShape := fun p d _ _ => do
       if (connectedDirection s).opposite = d && !canSurvive s (← get) p then return .AIR
       else return self }

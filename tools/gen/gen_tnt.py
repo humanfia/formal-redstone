@@ -13,19 +13,31 @@ this gives `Redstone/Entity/Tnt/Tables.lean`, which must not be edited by hand.
 
 The loot tables are evaluated here, for every block state, as the game evaluates them when a
 block is destroyed without a tool: by an explosion that does not decay drops (`explosionDrops`)
-and by losing its support (`brokenDropStacks`). The model drops nothing, but the game draws
-random numbers for every dropped stack, so the number of stacks is part of the model.
+and by losing its support (`brokenDrops`, and `brokenDropStacks` for the number of stacks alone:
+while the game rule `block_drops` is off nothing is dropped, but the game still draws random
+numbers for every stack).
 
-Where the loot of a broken block depends on chance, the table is not evaluated but translated
-(`brokenChanceLoot`) into the types of `Redstone/Basic/Loot.lean`, which the model evaluates
-with the table's random sequence. The hash of the key of the sequence, from which the game
-seeds it, is computed here (MD5).
+Where the loot of a broken block depends on chance, on the block entity or on the blocks
+around, the table is not evaluated but translated (`brokenChanceLoot`) into the types of
+`Redstone/Basic/Loot.lean`, which the model evaluates with the table's random sequence. The
+hash of the key of the sequence, from which the game seeds it, is computed here (MD5).
+
+An explosion that lets drops decay (that of a block or of a mob) gives the loot tables its
+radius, and then the conditions `survives_explosion` and the functions `explosion_decay` draw
+from the sequence too: almost every table depends on chance then. The translation keeps both
+in every table, and `decayPools` has the pools of the tables that draw only then, with
+`lootSequence` for their keys.
+
+What a block does in `spawnAfterBreak` (`afterBreak`: experience, silverfish) is not in any data
+file: the experience of the `DropExperienceBlock`s is read from the decompiled `Blocks.java`
+(`$MC_SRC`), and that of the other classes is written here, next to the class names.
 
 `--no-dump` reuses an existing `tntdump.json`.
 """
 import hashlib
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -138,7 +150,9 @@ def predicate(o, name, doc, ids, known):
     o.append("")
 
 
-# Blocks whose drops depend on more than three properties (one item per face): left unknown.
+# Blocks whose drops depend on more than three properties (one item per face): the static
+# evaluation is left unknown, and the translation applies the functions by property
+# (`LootFunction.whenState`).
 MANY_PROPERTIES = {"minecraft:resin_clump", "minecraft:glow_lichen", "minecraft:sculk_vein"}
 
 
@@ -146,34 +160,104 @@ MANY_PROPERTIES = {"minecraft:resin_clump", "minecraft:glow_lichen", "minecraft:
 # for a block that breaks because it lost its support.
 THIS_ENTITY = [True]
 
-# Blocks that override `spawnAfterBreak`: broken with drops they may release experience or
-# silverfish, which draws from the level's generator.
-SPAWN_AFTER_BREAK = {"InfestedBlock", "DropExperienceBlock", "SculkCatalystBlock", "SpawnerBlock",
-                     "SculkShriekerBlock", "RedStoneOreBlock", "SculkSensorBlock"}
+# The blocks whose block entity keeps its custom name in the model (heads and banners): a table
+# that copies nothing but the name is translated for these. Filled in by `main`.
+NAMED = set()
+
+# Whether a table is being translated (`loot_chance`) rather than evaluated: the condition
+# `survives_explosion` is then not decided here.
+TRANSLATING = [False]
+
+# The classes that override `spawnAfterBreak`, with what they do there as an `AfterBreak`
+# (`Redstone/Basic/Loot.lean`); None for `DropExperienceBlock`, whose experience is an argument
+# of the constructor (see `drop_experience`). A block has the entry of the first of its classes
+# that is listed.
+SPAWN_AFTER_BREAK = {
+    "SculkBlock": ".experience 1",  # `super(ConstantInt.of(1), properties)`
+    "DropExperienceBlock": None,
+    "RedStoneOreBlock": ".uniformExperience 1 5",
+    "SculkSensorBlock": ".experience 5",
+    "SculkShriekerBlock": ".experience 5",
+    "SculkCatalystBlock": ".experience 5",
+    "SpawnerBlock": ".spawner",
+    "InfestedBlock": ".infested",
+}
+
+
+def drop_experience(src):
+    """The experience of every `DropExperienceBlock` registered in `Blocks.java`, by block id, as
+    an `AfterBreak`."""
+    with open(os.path.join(src, "net/minecraft/world/level/block/Blocks.java")) as f:
+        text = f.read()
+    out = {}
+    pattern = r"BlockItemIds\.(\w+),\s*p -> new DropExperienceBlock\((\w+)\.of\(([^)]*)\), p\)"
+    for m in re.finditer(pattern, text):
+        args = [int(a) for a in m.group(3).split(",")]
+        if m.group(2) == "ConstantInt":
+            rule = f".experience {args[0]}"
+        else:
+            assert m.group(2) == "UniformInt" and args[0] < args[1], m.group(0)
+            rule = f".uniformExperience {args[0]} {args[1]}"
+        out["minecraft:" + m.group(1).lower()] = rule
+    return out
+
+
+def after_break(o, dump, src):
+    """`afterBreak : BlockId → AfterBreak`."""
+    experience = drop_experience(src)
+    rules = {}
+    for b in dump["blocks"]:
+        first = next((c for c in b["classes"] if c in SPAWN_AFTER_BREAK), None)
+        if first is None:
+            continue
+        rule = SPAWN_AFTER_BREAK[first]
+        if rule is None:
+            rule = experience.pop(b["id"])  # a KeyError: the block was not found in `Blocks.java`
+        rules.setdefault(rule, []).append(b["id"])
+    assert not experience, experience
+    o.append("/-- What the block does in `spawnAfterBreak`, which the game calls for a block that was")
+    o.append("broken with drops and for one an explosion destroyed. -/")
+    o.append("def afterBreak : BlockId → AfterBreak")
+    for rule in sorted(rules):
+        o.append(match_arms(o, [lean_id(i) for i in rules[rule]]) + " => " + rule)
+    o.append("  | _ => .nothing")
+    o.append("")
 
 
 CHANCE_DOC = """/-- The loot table of a block that is broken with drops, without tool and without breaker
 (a block that lost its support, for instance), where the table draws from its random sequence:
 what `LootTable.getRandomItems` does, with everything that does not depend on chance decided.
-`none` when the table draws nothing (then `brokenDropStacks` has the number of stacks), and
-when the model cannot evaluate it. Evaluated are tables whose pools have a constant number of
-rolls and one entry, an item or alternatives of items, with the conditions `random_chance` and
-`table_bonus` on the items and the functions `set_count` (constant, uniform, binomial),
-`apply_bonus`, `limit_count` and `explosion_decay`: short grass, ferns, dead bushes, leaves,
-gravel, glowstone, melons, sea lanterns, mushroom blocks, ripe crops, stems, vines, chorus
-plants, gilded blackstone and the like.
+`none` when the block state alone decides the result (then `brokenDropStacks` has the number
+of stacks). Translated are tables whose pools have a constant number of rolls and one entry,
+an item, a dynamic drop or alternatives of these, with the conditions `random_chance`,
+`table_bonus` and `survives_explosion` on the pools and the items, `location_check` with a
+block predicate above or below, and the functions `set_count` (constant, uniform, binomial),
+`apply_bonus`, `limit_count`, `explosion_decay`, `copy_components` from the block entity and
+`copy_state`. That is every block table of the game that is not decided by the block state:
+* chance: short grass, ferns, dead bushes, leaves, gravel, glowstone, melons, sea lanterns,
+  mushroom blocks, ripe crops, stems, vines, chorus plants, gilded blackstone, the ores that
+  drop more than one item and the like;
+* the other half of the plant: tall grass and large ferns;
+* the block entity: banners, shulker boxes, heads, decorated pots (also their sherds, a
+  dynamic drop) and, with the block state, copper golem statues;
+* one item for each face, where the functions are applied by property
+  (`LootFunction.whenState`): resin clumps.
 
-Not evaluated, so that `Level.dropResources` sets `Level.overflow`:
-* blocks that override `spawnAfterBreak` (ores, sculk, spawners, infested blocks): they may
-  release experience or silverfish, which draws from the level's generator;
-* tall grass and large ferns, whose table reads the other half of the plant (`location_check`);
-* tables that read a block entity (`copy_components`, `dynamic`: shulker boxes, banners, heads,
-  decorated pots, copper golem statues) and blocks with one item for each face (glow lichen,
-  sculk veins, resin clumps);
-* tables with a weighted choice among several entries, with a number of rolls that is not
-  constant, or with a condition that depends on chance on anything but an item.
+No block table has a weighted choice among several entries or a number of rolls that is not
+constant; the generator would leave such a table out (`none` here and in `brokenDropStacks`,
+so that `Level.dropResources` sets `Level.overflow`).
 
-Explosions (`explosionDrops`) do not evaluate chance at all. -/"""
+The table does not depend on whether the loot context has the entity `this` (the generator
+checks this), so `Level.getExplosionDrops` evaluates it too. The conditions
+`survives_explosion` and the functions `explosion_decay` are kept: they draw only for an
+explosion that lets drops decay (`LootContext.decay`). -/"""
+
+DECAY_DOC = """/-- The pools of the loot table of a block that an explosion destroys, for the blocks whose
+`brokenChanceLoot` is `none`: a table that draws from its random sequence only when the
+explosion lets drops decay (`survives_explosion`, `explosion_decay`), translated as
+`brokenChanceLoot` is. `thisEntity` says whether the loot context has the entity `this`, the
+entity that exploded; an exploding block has none. `none` when the table draws nothing even
+then (the stacks are those of `explosionDrops`, or of `brokenDrops` without the entity). -/"""
 
 
 class Unknown(Exception):
@@ -191,6 +275,8 @@ def loot_condition(c, block_id, props):
         raise Unknown(c)
     t = c["type"].split(":", 1)[1]
     if t == "survives_explosion":
+        if TRANSLATING[0]:
+            raise Unknown(t)  # only where `chance_conditions` can keep it
         return True
     if t == "match_tool":
         return False
@@ -309,9 +395,30 @@ def threshold(p):
     return -((-exact.numerator) // exact.denominator)
 
 
+def location(term):
+    """A `location_check` with a block predicate straight above or below, as a `LootCondition`."""
+    predicate = term.get("predicate", {})
+    if (set(term) - {"type", "offsetY", "predicate"} or set(predicate) != {"block"}
+            or set(predicate["block"]) - {"blocks", "state"}
+            or not isinstance(predicate["block"].get("blocks"), str)
+            or predicate["block"]["blocks"].startswith("#")):
+        raise Unknown("location_check")
+    state = predicate["block"].get("state", {})
+    if not all(isinstance(v, str) for v in state.values()):
+        raise Unknown("location_check")
+    pairs = ", ".join(f"({json.dumps(k)}, {json.dumps(v)})" for k, v in sorted(state.items()))
+    return (f".location {lean_int(integer(term.get('offsetY', 0)))} "
+            f"{json.dumps(predicate['block']['blocks'])} [{pairs}]")
+
+
+def draws(condition):
+    """Whether a translated condition may draw from the random sequence."""
+    return not condition.startswith(".location") and condition != ".never"
+
+
 def chance_conditions(c, block_id, props):
-    """The conditions `c` of an entry, tested in order: False when one that does not depend on
-    chance fails before any draw, else the thresholds of those that draw."""
+    """The conditions `c` of an entry or a pool, tested in order: False when one that the block
+    state decides fails before any draw, else the others as `LootCondition`s."""
     if isinstance(c, list):
         terms = c
     elif isinstance(c, dict) and c["type"] == "minecraft:all_of":
@@ -324,18 +431,24 @@ def chance_conditions(c, block_id, props):
         if t == "all_of":
             inner = chance_conditions(term, block_id, props)
             if inner is False:
-                if out:
-                    raise Unknown("a condition that fails after a draw")
+                if any(draws(o) for o in out):
+                    return out + [".never"]  # fails, after conditions that may draw
                 return False
             out += inner
+            if inner and inner[-1] == ".never":
+                return out
         elif t == "random_chance":
-            out.append(threshold(term["chance"]))
+            out.append(f".chance {threshold(term['chance'])}")
         elif t == "table_bonus":
             # the enchantment level of the empty tool is 0
-            out.append(threshold(term["chances"][0]))
+            out.append(f".chance {threshold(term['chances'][0])}")
+        elif t == "survives_explosion":
+            out.append(".survivesExplosion")
+        elif t == "location_check":
+            out.append(location(term))
         elif not loot_condition(term, block_id, props):
-            if out:
-                raise Unknown("a condition that fails after a draw")
+            if any(draws(o) for o in out):
+                return out + [".never"]  # fails, after conditions that may draw
             return False
     return out
 
@@ -365,31 +478,64 @@ def chance_number(n):
     raise Unknown(t)
 
 
-def chance_functions(modifiers, block_id, props):
-    """Item functions as `LootFunction`s, and whether one of them draws."""
-    out, draws = [], False
+class Flags:
+    """What makes a translated table needed: it draws from its random sequence (`chance`), it
+    draws when an explosion lets drops decay (`decay`), or it reads something besides the block
+    state (`reads`: a block entity, the blocks around, a property that is tested by the
+    model)."""
+
+    def __init__(self):
+        self.chance = self.decay = self.reads = False
+
+    def conditions(self, conditions):
+        for c in conditions:
+            if c.startswith(".chance"):
+                self.chance = True
+            elif c == ".survivesExplosion":
+                self.decay = True
+            elif c != ".never":
+                self.reads = True
+
+
+def state_condition(c, block_id):
+    """The property and value of a condition `match_block` on one property of this block."""
+    if (not isinstance(c, dict) or c["type"] != "minecraft:match_block"
+            or c.get("blocks") != block_id or len(c.get("state", {})) != 1):
+        return None
+    (key, value), = c["state"].items()
+    return None if isinstance(value, dict) else (key, str(value).lower())
+
+
+def chance_functions(modifiers, block_id, props, flags):
+    """Item functions as `LootFunction`s."""
+    out = []
     for m in [modifiers] if isinstance(modifiers, dict) else modifiers:
-        # a condition that depends on chance raises `Unknown`
-        if "condition" in m and not loot_condition(m["condition"], block_id, props):
-            continue
         t = m["type"].split(":", 1)[1]
+        when = None
+        if "condition" in m:
+            when = state_condition(m["condition"], block_id) if block_id in MANY_PROPERTIES else None
+            # a condition that depends on chance raises `Unknown`
+            if when is None and not loot_condition(m["condition"], block_id, props):
+                continue
+        before = len(out)
         if t == "explosion_decay":
-            pass  # no explosion radius
+            out.append(".explosionDecay")
+            flags.decay = True
         elif t == "set_count":
             number, d = chance_number(m["count"])
             out.append(f".setCount {'true' if m.get('add') else 'false'} ({number})")
-            draws |= d
+            flags.chance |= d
         elif t == "apply_bonus":
             # the tool is the empty stack, so the enchantment level is 0
             formula = m["formula"].split(":", 1)[1]
             if formula == "uniform_bonus_count":
                 out.append(".uniformBonus")  # `nextInt(1)`: a draw that adds nothing
-                draws = True
+                flags.chance = True
             elif formula == "binomial_with_bonus_count":
                 params = m["parameters"]
                 out.append(f".binomialBonus {integer(params['extra'])} "
                            f"{threshold(params['probability'])}")
-                draws = True
+                flags.chance = True
             elif formula != "ore_drops":  # which changes nothing and draws nothing at level 0
                 raise Unknown(formula)
         elif t == "limit_count":
@@ -398,71 +544,152 @@ def chance_functions(modifiers, block_id, props):
                 raise Unknown(t)
             bound = lambda k: f"(some {lean_int(limit[k])})" if k in limit else "none"
             out.append(f".limit {bound('min')} {bound('max')}")
-        elif t == "copy_components" and set(m["include"]) <= {"minecraft:custom_name"}:
-            pass
+        elif (t == "copy_components" and set(m["include"]) <= {"minecraft:custom_name"}
+              and block_id not in NAMED):
+            pass  # the custom name of a container is not modelled
+        elif t == "copy_components" and m.get("source") == "block_entity" and when is None:
+            names = ", ".join(json.dumps(n) for n in m["include"])
+            out.append(f".copy (.components [{names}])")
+            flags.reads = True
+        elif t == "copy_state" and m.get("block") == block_id and when is None:
+            names = ", ".join(json.dumps(n) for n in m["properties"])
+            out.append(f".copy (.state [{names}])")
+            flags.reads = True
         else:
             raise Unknown(t)
-    return out, draws
+        if when is not None and len(out) > before:
+            out[-1] = f".whenState {json.dumps(when[0])} {json.dumps(when[1])} ({out[-1]})"
+            flags.reads = True
+    return out
 
 
 def chance_expand(entry, block_id, props):
-    """The item entries an entry may expand to, in the order in which they are tried, each with
-    the thresholds of its conditions: the first whose conditions hold is the one."""
+    """The entries an entry may expand to, in the order in which they are tried: an item entry
+    with its conditions, `(conditions, entry)`, the first of which whose conditions hold is the
+    one, or the conditions of alternatives with the number of entries that follow and belong to
+    them, `(conditions, n)`. Also returns whether one of them always holds."""
     t = entry["type"].split(":", 1)[1]
-    if t == "item":
-        chances = chance_conditions(entry.get("condition", []), block_id, props)
-        if chances is False:
-            return []
+    if t in ("item", "dynamic"):
+        conditions = chance_conditions(entry.get("condition", []), block_id, props)
+        if conditions is False:
+            return [], False
         if entry.get("weight", 1) != 1:
             raise Unknown("weight")
-        return [(chances, entry)]
+        if t == "dynamic" and entry["name"] != "minecraft:sherds":
+            raise Unknown(t)
+        return [(conditions, entry)], conditions == []
     if t == "alternatives":
-        # a condition that depends on chance raises `Unknown`
-        if "condition" in entry and not loot_condition(entry["condition"], block_id, props):
-            return []
-        out = []
+        conditions = chance_conditions(entry.get("condition", []), block_id, props)
+        if conditions is False:
+            return [], False
+        out, always = [], False
         for child in entry["children"]:
-            out += chance_expand(child, block_id, props)
-            if out and out[-1][0] == []:
+            expanded, always = chance_expand(child, block_id, props)
+            out += expanded
+            if always:
                 break  # this one always holds: the rest is never reached
-        return out
+        if any(draws(c) for c in conditions) or (conditions and out):
+            # the conditions are tested, and may draw, even when no alternative is left
+            return [(conditions, len(out))] + out, False
+        return out, always
     raise Unknown(t)
 
 
-def loot_chance(table, block_id, props, max_stack):
-    """The loot of a broken block as a `ChanceLoot`, or None when it draws nothing from the
-    table's random sequence."""
-    pools, draws = [], False
-    for pool in table.get("pools", []):
-        # a condition that depends on chance raises `Unknown`
-        if "condition" in pool and not loot_condition(pool["condition"], block_id, props):
-            continue
-        if not isinstance(pool["rolls"], (int, float)) or pool.get("bonus_rolls", 0) != 0:
-            raise Unknown("rolls")
-        expanded = [e for e in (chance_expand(entry, block_id, props) for entry in pool["entries"])
-                    if e]
-        if len(expanded) > 1:
-            raise Unknown("choice")  # a weighted choice among the entries that hold
-        if not expanded or integer(pool["rolls"]) == 0:
-            continue
-        items = []
-        for chances, entry in expanded[0]:
-            functions = []
-            for modifiers in (entry.get("modifier", []), pool.get("modifier", []),
-                              table.get("modifier", [])):
-                fs, d = chance_functions(modifiers, block_id, props)
-                functions += fs
-                draws |= d
-            draws |= bool(chances)
-            items.append(f"⟨[{', '.join(map(str, chances))}], [{', '.join(functions)}], "
-                         f"{max_stack[entry['name']]}⟩")
-        pools.append(f"⟨{integer(pool['rolls'])}, [{', '.join(items)}]⟩")
-    if not draws:
-        return None
+def loot_pools(table, block_id, props, max_stack, own=None):
+    """The pools of a loot table as `LootPool`s, with what makes them needed (`Flags`). `own` is
+    the text for the name of the block's own item."""
+    TRANSLATING[0] = True
+    try:
+        pools, flags = [], Flags()
+        for pool in table.get("pools", []):
+            conditions = chance_conditions(pool.get("condition", []), block_id, props)
+            if conditions is False:
+                continue
+            if not isinstance(pool["rolls"], (int, float)) or pool.get("bonus_rolls", 0) != 0:
+                raise Unknown("rolls")
+            expanded = [e for e, _ in
+                        (chance_expand(entry, block_id, props) for entry in pool["entries"]) if e]
+            if len(expanded) > 1:
+                raise Unknown("choice")  # a weighted choice among the entries that hold
+            if (integer(pool["rolls"]) == 0 or not expanded) and not any(
+                    draws(c) for c in conditions):
+                continue  # nothing is rolled, and the conditions draw nothing
+            flags.conditions(conditions)
+            items = []
+            for item_conditions, entry in (expanded[0] if expanded else []):
+                flags.conditions(item_conditions)
+                if isinstance(entry, int):
+                    items.append(f".guard [{', '.join(item_conditions)}] {entry}")
+                    continue
+                functions = []
+                for modifiers in (entry.get("modifier", []), pool.get("modifier", []),
+                                  table.get("modifier", [])):
+                    functions += chance_functions(modifiers, block_id, props, flags)
+                dynamic = entry["type"] == "minecraft:dynamic"
+                if dynamic:
+                    # the stacks of the drop are sherds or bricks, one item each
+                    flags.reads = True
+                    size = max_stack["minecraft:brick"]
+                    assert size == max_stack["minecraft:angler_pottery_sherd"]
+                else:
+                    size = max_stack[entry["name"]]
+                name = own if own and entry["name"] == block_id else json.dumps(entry["name"])
+                items.append(f".item ⟨[{', '.join(item_conditions)}], [{', '.join(functions)}], "
+                             f"{size}, {name}, {'true' if dynamic else 'false'}⟩")
+            pools.append(f"⟨[{', '.join(conditions)}], {integer(pool['rolls'])}, "
+                         f"[{', '.join(items)}]⟩")
+        return f"[{', '.join(pools)}]", flags
+    finally:
+        TRANSLATING[0] = False
+
+
+def sequence(table):
+    """The key of the random sequence of a table and the two halves of its hash
+    (`RandomSupport.seedFromHashOf`), as Lean text."""
     key = table["random_sequence"]
-    digest = hashlib.md5(key.encode()).digest()  # `RandomSupport.seedFromHashOf`
-    return (f"⟨{json.dumps(key)}, 0x{digest[:8].hex()}, 0x{digest[8:].hex()}, "
-            f"[{', '.join(pools)}]⟩")
+    digest = hashlib.md5(key.encode()).digest()
+    return f"{json.dumps(key)}, 0x{digest[:8].hex()}, 0x{digest[8:].hex()}"
+
+
+def loot_chance(table, block_id, props, max_stack):
+    """The loot of a broken block as a `ChanceLoot`, or None when the block state decides it."""
+    pools, flags = loot_pools(table, block_id, props, max_stack)
+    if not (flags.chance or flags.reads):
+        return None
+    return f"⟨{sequence(table)}, {pools}⟩"
+
+
+def loot_decay(table, block_id, props, max_stack):
+    """The pools of the loot of a block whose `loot_chance` is None, or None when the table
+    draws nothing even when an explosion lets drops decay."""
+    pools, flags = loot_pools(table, block_id, props, max_stack, "b.id.name")
+    assert not (flags.chance or flags.reads)
+    return pools if flags.decay else None
+
+
+def check_explosion_chance(dump, tnt, loot_dir):
+    """Checks that `brokenChanceLoot`, which is made for a block that is broken, is also right
+    for a block an explosion destroys: the two differ in the loot context (the exploding entity
+    is `this`), and no table that is translated reads it."""
+    max_stack = {i["id"]: i["maxStackSize"] for i in dump["items"]}
+
+    def evaluate(f, this, *args):
+        THIS_ENTITY[0] = this
+        try:
+            return f(*args)
+        except Unknown:
+            return "unknown"
+
+    for b, tb in zip(dump["blocks"], tnt["blocks"]):
+        if tb["lootTable"] is None:
+            continue
+        name = tb["lootTable"].rstrip("]").split(" / ")[1].split(":", 1)[1]
+        with open(os.path.join(loot_dir, name + ".json")) as f:
+            table = json.load(f)
+        for s in b["states"]:
+            props = {p["name"]: p["values"][v] for p, v in zip(b["properties"], s["values"])}
+            assert (evaluate(loot_chance, True, table, b["id"], props, max_stack)
+                    == evaluate(loot_chance, False, table, b["id"], props, max_stack)), b["id"]
 
 
 def match_arms(o, ids):
@@ -478,11 +705,15 @@ def match_arms(o, ids):
 
 def drops_table(o, dump, tnt, loot_dir, mode):
     """`explosionDrops : Block → Option (List (String × ℕ))` (mode `explosion`),
-    `brokenDropStacks : Block → Option ℕ` (mode `broken`) or
-    `brokenChanceLoot : Block → Option ChanceLoot` (mode `chance`), as a match on the block id
-    and, where the drops depend on the state, on up to three properties."""
-    broken = mode != "explosion"
-    chance = mode == "chance"
+    `brokenDrops : Block → Option (List (String × ℕ))` (mode `drops`),
+    `brokenDropStacks : Block → Option ℕ` (mode `broken`),
+    `brokenChanceLoot : Block → Option ChanceLoot` (mode `chance`) or
+    `decayPools : Block → Bool → Option (List LootPool)` (mode `decay`), as a match on the block
+    id and, where the drops depend on the state, on up to three properties."""
+    broken = mode not in ("explosion", "decay")
+    decay = mode == "decay"
+    chance = mode == "chance" or decay
+    counted = mode == "broken"
     THIS_ENTITY[0] = not broken
     max_stack = {i["id"]: i["maxStackSize"] for i in dump["items"]}
     rules = {}  # rule text -> block ids
@@ -493,7 +724,7 @@ def drops_table(o, dump, tnt, loot_dir, mode):
             return "none"
         if chance:
             return "some " + drops
-        if broken:
+        if counted:
             return f"some {len(drops)}"
         for item, _ in drops:
             used_items.add(item)
@@ -501,6 +732,31 @@ def drops_table(o, dump, tnt, loot_dir, mode):
             "(%s, %d)" % ("b.id.name" if item == block_id else json.dumps(item), count)
             for item, count in drops)
         return f"some [{items}]"
+
+    def decay_rule(table, block_id, props):
+        """The rule of `decayPools` for a block state: with and without the entity `this`."""
+        if table is None:
+            return "none"
+        texts = []
+        for this in (True, False):
+            THIS_ENTITY[0] = this
+            try:
+                if loot_chance(table, block_id, props, max_stack) is not None:
+                    return "none"  # `brokenChanceLoot` has the table
+                pools = loot_decay(table, block_id, props, max_stack)
+            except Unknown:
+                # a table that cannot be translated must be one that cannot be evaluated
+                # either (`explosionDrops` is `none`, and the model stops), or its drops
+                # would be taken not to decay
+                try:
+                    loot_drops(table, block_id, props, max_stack)
+                except Unknown:
+                    return "none"
+                raise AssertionError(block_id)
+            texts.append("none" if pools is None else "some " + pools)
+        if texts[0] == texts[1]:
+            return texts[0]
+        return f"if thisEntity then {texts[0]} else {texts[1]}"
 
     for b, tb in zip(dump["blocks"], tnt["blocks"]):
         table = None
@@ -514,14 +770,15 @@ def drops_table(o, dump, tnt, loot_dir, mode):
         per_state = []
         for s in b["states"]:
             props = {p["name"]: p["values"][v] for p, v in zip(b["properties"], s["values"])}
+            if decay:
+                per_state.append((props, decay_rule(table, b["id"], props)))
+                continue
             try:
                 if chance:
                     drops = None if table is None else loot_chance(table, b["id"], props, max_stack)
                 else:
                     drops = [] if table is None else loot_drops(table, b["id"], props, max_stack)
             except Unknown:
-                drops = None
-            if broken and SPAWN_AFTER_BREAK & set(b["classes"]):
                 drops = None
             per_state.append((props, lean(drops, b["id"])))
         texts = {t for _, t in per_state}
@@ -553,19 +810,30 @@ def drops_table(o, dump, tnt, loot_dir, mode):
             rule += "    | " + ", ".join("_" for _ in keys) + " => " + common
         rules.setdefault(rule, []).append(b["id"])
 
-    if chance:
+    if decay:
+        default = Counter({r: len(ids) for r, ids in rules.items()}).most_common(1)[0][0]
+        o.append(DECAY_DOC)
+        o.append("def decayPools (b : Block) (thisEntity : Bool) : Option (List LootPool) :=")
+    elif chance:
         default = "    none"
         o.append(CHANCE_DOC)
         o.append("def brokenChanceLoot (b : Block) : Option ChanceLoot :=")
-    elif broken:
+    elif counted:
         default = "    some 1"
         o.append("/-- The number of stacks `Block.dropResources` drops for a block that is broken")
         o.append("with drops, without tool and without breaker (a block that lost its support,")
         o.append("for instance), where `brokenChanceLoot` is `none`: the stacks of the block's")
         o.append("loot table. `none` when that is not a function of the block state (chance, a")
-        o.append("block entity, neighbouring blocks), or when the block overrides")
-        o.append("`spawnAfterBreak`. -/")
+        o.append("block entity, neighbouring blocks). This is the length of `brokenDrops`. -/")
         o.append("def brokenDropStacks (b : Block) : Option ℕ :=")
+    elif broken:
+        default = "    some [(b.id.name, 1)]"
+        o.append("/-- `Block.getDrops` for a block that is broken with drops, without tool and")
+        o.append("without breaker (a block that lost its support, for instance), where")
+        o.append("`brokenChanceLoot` is `none`: the stacks of the block's loot table, as item and")
+        o.append("count. `none` when they are not a function of the block state (chance, a block")
+        o.append("entity, neighbouring blocks). -/")
+        o.append("def brokenDrops (b : Block) : Option (List (String × ℕ)) :=")
     else:
         default = "    some [(b.id.name, 1)]"
         o.append("/-- The value of the property `key` of a block state; empty if it has none. -/")
@@ -585,6 +853,33 @@ def drops_table(o, dump, tnt, loot_dir, mode):
             o.append(rule)
     o.append("  | _ =>")
     o.append(default)
+    o.append("")
+
+
+def loot_sequence(o, dump, tnt, loot_dir):
+    """`lootSequence : BlockId → Option (String × ℕ × ℕ)` and `decayLoot`."""
+    by_key = {}
+    for b, tb in zip(dump["blocks"], tnt["blocks"]):
+        if tb["lootTable"] is None:
+            continue
+        name = tb["lootTable"].rstrip("]").split(" / ")[1].split(":", 1)[1]
+        with open(os.path.join(loot_dir, name + ".json")) as f:
+            by_key.setdefault(sequence(json.load(f)), []).append(b["id"])
+    o.append("/-- The random sequence of the loot table of a block: its key, such as")
+    o.append("`minecraft:blocks/stone`, and the two halves of the MD5 hash of the key")
+    o.append("(`ChanceLoot.key`, `hashLo`, `hashHi`). `none` for a block without a loot table. -/")
+    o.append("def lootSequence : BlockId → Option (String × ℕ × ℕ)")
+    for text in sorted(by_key):
+        o.append(match_arms(o, [lean_id(i) for i in by_key[text]]) + " =>")
+        o.append(f"    some ({text})")
+    o.append("  | _ => none")
+    o.append("")
+    o.append("/-- The loot table of a block that an explosion destroys, where it draws from its")
+    o.append("random sequence only when the explosion lets drops decay (`decayPools`). -/")
+    o.append("def decayLoot (b : Block) (thisEntity : Bool) : Option ChanceLoot :=")
+    o.append("  match lootSequence b.id, decayPools b thisEntity with")
+    o.append("  | some (key, hashLo, hashHi), some pools => some ⟨key, hashLo, hashHi, pools⟩")
+    o.append("  | _, _ => none")
     o.append("")
 
 
@@ -657,9 +952,16 @@ def main():
     predicate(o, "isFenceGate", "The block is a `FenceGateBlock`.",
               [b["id"] for b in dump["blocks"] if "FenceGateBlock" in b["classes"]], known)
     loot_dir = os.path.join(os.environ["MC_SRC"], "data", "minecraft", "loot_table")
+    NAMED.update(b["id"] for b in dump["blocks"]
+                 if b["blockEntity"] in ("minecraft:skull", "minecraft:banner"))
+    check_explosion_chance(dump, tnt, loot_dir)
     drops_table(o, dump, tnt, loot_dir, "explosion")
+    drops_table(o, dump, tnt, loot_dir, "drops")
     drops_table(o, dump, tnt, loot_dir, "broken")
     drops_table(o, dump, tnt, loot_dir, "chance")
+    drops_table(o, dump, tnt, loot_dir, "decay")
+    loot_sequence(o, dump, tnt, loot_dir)
+    after_break(o, dump, os.environ["MC_SRC"])
     o.append(FOOTER)
     with open(out_path, "w") as f:
         f.write("\n".join(o))
