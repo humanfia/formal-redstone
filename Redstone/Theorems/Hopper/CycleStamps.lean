@@ -93,4 +93,11 @@ theorem periodic_of_commute (r : Rules) (σ : Level → Level) {l : Level} {peri
     rw [Nat.succ_mul, Rules.steps_add, ih, steps_commute r (σ^[k]) (hinv k) period le_rfl, hc,
       ← Function.iterate_succ_apply]
 
+assert_standard_axioms blockAt_shift
+assert_standard_axioms world_shift
+assert_standard_axioms overflow_shift
+assert_standard_axioms gameTime_shift
+assert_standard_axioms steps_commute
+assert_standard_axioms periodic_of_commute
+
 end Redstone.Theorems.Hopper

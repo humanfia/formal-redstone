@@ -105,4 +105,8 @@ theorem enabled_steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) (n : â„
     enabled (rules.steps n l) p = enabled l p := by
   rw [enabled, Level.blockAt_steps_of_hoppersLocked h, enabled]
 
+assert_standard_axioms slots_steps_of_hoppersLocked
+assert_standard_axioms count_steps_of_hoppersLocked
+assert_standard_axioms enabled_steps_of_hoppersLocked
+
 end Redstone.Theorems.Hopper
