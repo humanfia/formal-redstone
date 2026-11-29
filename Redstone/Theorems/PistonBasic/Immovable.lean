@@ -13,7 +13,8 @@ A piston facing east, behind it a stone block with a lever on top, and in front 
 that cannot be moved. Four circuits, which differ in what is in front of the piston:
 
 * `withObsidian`: obsidian;
-* `withPiston`: an extended piston (facing up, its head above it);
+* `withPiston`: an extended piston (facing up, its head above it, and under it, at
+  `⟨1, 0, 0⟩`, the block of redstone that holds it out);
 * `withChest`: a chest, which has a block entity;
 * `behindStone`: a stone block and then obsidian: the stone could move, the row cannot.
 
@@ -70,10 +71,12 @@ def circuit (cells : List (Pos × Block)) : Level :=
 /-- Obsidian in front of the piston. -/
 def withObsidian : Level := circuit [(front, .plain .obsidian)]
 
-/-- An extended piston, facing up, in front of the piston. -/
+/-- An extended piston, facing up, in front of the piston. A block of redstone under it holds
+it out; that block touches neither the piston that is tested nor the cell above it, so it gives
+that piston no signal. -/
 def withPiston : Level :=
   circuit [(front, .pistonBase .piston ⟨true, .up⟩),
-    (aboveFront, .pistonHead ⟨.up, false, .normal⟩)]
+    (aboveFront, .pistonHead ⟨.up, false, .normal⟩), (⟨1, 0, 0⟩, .plain .redstone_block)]
 
 /-- A chest in front of the piston. -/
 def withChest : Level := circuit [(front, chest)]

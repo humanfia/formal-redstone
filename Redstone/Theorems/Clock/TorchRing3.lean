@@ -66,7 +66,7 @@ def circuit : Level :=
     (⟨1, 1, 3⟩, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"),
     (⟨0, 1, 3⟩, blk% "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"),
     (⟨0, 1, 2⟩, blk% "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"),
-    (⟨0, 1, 1⟩, blk% "minecraft:redstone_wire[east=none,north=none,power=0,south=none,west=none]")])
+    (⟨0, 1, 1⟩, blk% "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]")])
 
 /-- The third torch is placed, lit, before game tick 1; 72 game ticks in all. -/
 def schedule : Schedule :=

@@ -1,0 +1,34 @@
+{
+  "name": "container-signal-fullness--passive--schedule-rest",
+  "ticks": 24,
+  "box": {"min": [-1, -1, -1], "max": [3, 2, 12]},
+  "blocks": [
+    {"pos": [0, 1, 0], "state": "minecraft:chest[facing=west,type=single,waterlogged=false]"},
+    {"pos": [0, 1, 2], "state": "minecraft:chest[facing=west,type=single,waterlogged=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:64},{Slot:5b,id:\"minecraft:cobblestone\",count:59}]}"},
+    {"pos": [0, 1, 4], "state": "minecraft:chest[facing=west,type=single,waterlogged=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:64},{Slot:5b,id:\"minecraft:cobblestone\",count:60}]}"},
+    {"pos": [0, 1, 6], "state": "minecraft:chest[facing=west,type=right,waterlogged=false]"},
+    {"pos": [0, 1, 7], "state": "minecraft:chest[facing=west,type=left,waterlogged=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:64},{Slot:1b,id:\"minecraft:cobblestone\",count:64},{Slot:2b,id:\"minecraft:cobblestone\",count:64},{Slot:3b,id:\"minecraft:cobblestone\",count:64},{Slot:4b,id:\"minecraft:cobblestone\",count:64},{Slot:5b,id:\"minecraft:cobblestone\",count:64},{Slot:6b,id:\"minecraft:cobblestone\",count:64},{Slot:7b,id:\"minecraft:cobblestone\",count:64},{Slot:8b,id:\"minecraft:cobblestone\",count:64},{Slot:9b,id:\"minecraft:cobblestone\",count:64},{Slot:10b,id:\"minecraft:cobblestone\",count:64},{Slot:11b,id:\"minecraft:cobblestone\",count:64},{Slot:12b,id:\"minecraft:cobblestone\",count:64},{Slot:13b,id:\"minecraft:cobblestone\",count:64},{Slot:14b,id:\"minecraft:cobblestone\",count:64},{Slot:15b,id:\"minecraft:cobblestone\",count:64},{Slot:16b,id:\"minecraft:cobblestone\",count:64},{Slot:17b,id:\"minecraft:cobblestone\",count:64},{Slot:18b,id:\"minecraft:cobblestone\",count:64},{Slot:19b,id:\"minecraft:cobblestone\",count:64},{Slot:20b,id:\"minecraft:cobblestone\",count:64},{Slot:21b,id:\"minecraft:cobblestone\",count:64},{Slot:22b,id:\"minecraft:cobblestone\",count:64},{Slot:23b,id:\"minecraft:cobblestone\",count:64},{Slot:24b,id:\"minecraft:cobblestone\",count:64},{Slot:25b,id:\"minecraft:cobblestone\",count:64},{Slot:26b,id:\"minecraft:cobblestone\",count:64}]}"},
+    {"pos": [0, 1, 9], "state": "minecraft:dropper[facing=west,triggered=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:iron_sword\",count:1},{Slot:1b,id:\"minecraft:iron_sword\",count:1},{Slot:2b,id:\"minecraft:iron_sword\",count:1},{Slot:3b,id:\"minecraft:iron_sword\",count:1},{Slot:4b,id:\"minecraft:iron_sword\",count:1}]}"},
+    {"pos": [0, 1, 11], "state": "minecraft:dropper[facing=west,triggered=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:ender_pearl\",count:16},{Slot:1b,id:\"minecraft:ender_pearl\",count:16}]}"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 2], "state": "minecraft:stone"},
+    {"pos": [1, 0, 4], "state": "minecraft:stone"},
+    {"pos": [1, 0, 6], "state": "minecraft:stone"},
+    {"pos": [1, 0, 9], "state": "minecraft:stone"},
+    {"pos": [1, 0, 11], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 2], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 4], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 6], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 9], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [1, 1, 11], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [2, 1, 0], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 2], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 4], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 6], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 9], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 1, 11], "state": "minecraft:redstone_lamp[lit=false]", "flags": 3}
+  ]
+}

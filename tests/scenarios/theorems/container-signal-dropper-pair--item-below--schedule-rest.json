@@ -1,0 +1,16 @@
+{
+  "name": "container-signal-dropper-pair--item-below--schedule-rest",
+  "ticks": 36,
+  "box": {"min": [-2, -1, -1], "max": [2, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:comparator[facing=east,mode=compare,powered=true]", "nbt": "{OutputSignal:1}"},
+    {"pos": [0, 1, 0], "state": "minecraft:dropper[facing=up,triggered=false]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:1}]}"},
+    {"pos": [0, 2, 0], "state": "minecraft:dropper[facing=down,triggered=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [1, 1, 0], "face": "up"},
+    {"tick": 9, "type": "use", "pos": [1, 1, 0], "face": "up"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "piston-structure-sticky-pull--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-16, -13, -15], "max": [16, 17, 15]},
+  "blocks": [
+    {"pos": [-2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
+    {"pos": [1, 1, -1], "state": "minecraft:white_glazed_terracotta[facing=north]"},
+    {"pos": [1, 1, 0], "state": "minecraft:slime_block"},
+    {"pos": [1, 1, 1], "state": "minecraft:stone"},
+    {"pos": [1, 2, 0], "state": "minecraft:slime_block"},
+    {"pos": [1, 3, 0], "state": "minecraft:obsidian"},
+    {"pos": [2, 1, 0], "state": "minecraft:slime_block"},
+    {"pos": [2, 2, 0], "state": "minecraft:slime_block"},
+    {"pos": [2, 3, 0], "state": "minecraft:stone"}
+  ]
+}

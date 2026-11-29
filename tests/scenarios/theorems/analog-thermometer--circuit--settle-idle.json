@@ -1,0 +1,26 @@
+{
+  "name": "analog-thermometer--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-16, -14, -16], "max": [16, 15, 15]},
+  "blocks": [
+    {"pos": [-2, 1, -1], "state": "minecraft:respawn_anchor[charges=1]"},
+    {"pos": [-1, 0, -1], "state": "minecraft:stone"},
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, -1], "state": "minecraft:comparator[facing=west,mode=compare,powered=true]", "nbt": "{OutputSignal:3}"},
+    {"pos": [-1, 1, 0], "state": "minecraft:comparator[facing=east,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [0, 0, -1], "state": "minecraft:stone"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 0, 1], "state": "minecraft:stone"},
+    {"pos": [0, 1, -1], "state": "minecraft:comparator[facing=south,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [0, 1, 0], "state": "minecraft:cake[bites=0]"},
+    {"pos": [0, 1, 1], "state": "minecraft:comparator[facing=north,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [1, 0, -1], "state": "minecraft:stone"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 1], "state": "minecraft:stone"},
+    {"pos": [1, 1, -2], "state": "minecraft:respawn_anchor[charges=2]"},
+    {"pos": [1, 1, -1], "state": "minecraft:comparator[facing=north,mode=compare,powered=true]", "nbt": "{OutputSignal:7}"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=true]", "nbt": "{OutputSignal:14}"},
+    {"pos": [1, 1, 1], "state": "minecraft:comparator[facing=east,mode=compare,powered=true]", "nbt": "{OutputSignal:11}"},
+    {"pos": [2, 1, 1], "state": "minecraft:respawn_anchor[charges=3]"}
+  ]
+}
