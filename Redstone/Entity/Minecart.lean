@@ -38,10 +38,8 @@ longer a faithful image of the game, when it meets one of these:
   obstacle. A projectile or an entity of unknown size within four blocks sets the flag as well;
 * passengers: nothing rides a minecart in the model, and the entity that would be picked up
   sets the flag as above;
-* lava in or next to the minecart's box, or met by the minecart (lava sets a minecart on fire,
-  hurts it and breaks it; water is modelled, see `updateFluidInteraction`);
-* a block next to the minecart's path whose collision shape depends on the entity or on a block
-  entity (scaffolding, powder snow, moving pistons);
+* a block next to the minecart's path whose collision shape depends on the entity (scaffolding,
+  powder snow), or a block that a piston is moving whose own shape is not modelled;
 * a TNT minecart that lands on a turtle egg or on pointed dripstone (what `fallOn` of these
   blocks passes on is not modelled);
 * a movement of a block or more per tick while falling (the game then traces a ray to reset
@@ -64,9 +62,17 @@ tables, the commands the oracle does not know).
 
 Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` and
 `fuzz-minecart-container-*` see `Redstone.Entity.Minecart.Container`; for `tnt-fall-sculk` and
-`tnt-fuse-sculk` see `Redstone.Entity.Tnt.Explosion`. In `tests/pending/scenarios/entity-fluid`:
-`cart-lava-pool` (a minecart in lava) and `fuzz-cart-05` (a TNT minecart explodes among
-water; the fluid ticks of that game tick are the right ones but in another order).
+`tnt-fuse-sculk` see `Redstone.Entity.Tnt.Explosion`. One waits in
+`tests/pending/scenarios/entity-fluid`: in `fuzz-cart-05` a TNT minecart explodes among water,
+the water runs out of the box of the scenario, and the test runner forgets the blocks outside
+the box after every tick, so the fluid ticks at the edge of the box come out differently. The
+same scenario inside a basin, `tests/scenarios/entity-fluid/fuzz-cart-05-basin`, agrees with
+the server.
+
+Fluids are modelled: water slows a minecart and pushes it, lava pushes it, hurts it and breaks
+it (`updateFluidInteraction`, `lavaHurt`). So are pistons: a block that a piston moves pushes
+the minecart (`moveByPiston`, called from `Redstone.Entity.PistonPush`), and a block on its way
+is an obstacle with the shape of its block entity.
 
 A TNT minecart explodes (`explode`, through `Redstone.Entity.Tnt.explode`) when its fuse runs
 out, when it runs into something at speed and when it lands after a fall of three blocks. The
@@ -240,12 +246,14 @@ def intRange (lo hi : ℤ) : List ℤ := (List.range (hi - lo + 1).toNat).map (l
 /-- `BlockCollisions`: the blocks whose collision shape meets `box`, with their shapes, in the
 order of the game's cursor (x fastest, then y, then z). Positions one block outside the box are
 visited as well, for the shapes that reach outside their block; the world border and the
-moving pistons are left out. A full cube meets the box when their interiors do
+blocks that a piston is moving have the shape of their block entity
+(`Level.movingPistonShape`, with its `noClip`). A full cube meets the box when their interiors do
 (`AABB.intersects`); any other shape is joined with the box on a common grid, on which planes
 less than `1.0E-7` apart are one (`Shapes.joinIsNotEmpty`), so a box that reaches into a shape
 by less than that does not meet it. The shape is the one at the position
 (`Block.collisionShapeAt`), shifted for the blocks that stand off the middle of their block. -/
-def blockCollisions (l : Level) (box : AABB) : List (Pos × List AABB) :=
+def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none) :
+    List (Pos × List AABB) :=
   let x0 := floor (box.minX - 1.0E-7) - 1
   let x1 := floor (box.maxX + 1.0E-7) + 1
   let y0 := floor (box.minY - 1.0E-7) - 1
@@ -258,7 +266,16 @@ def blockCollisions (l : Level) (box : AABB) : List (Pos × List AABB) :=
         + (if z == z0 || z == z1 then 1 else 0)
       let p : Pos := ⟨x, y, z⟩
       let b := l.blockAt p
-      if type ≥ 2 || (type == 1 && !hasLargeCollisionShape b) then none
+      if b.id == .moving_piston then
+        -- a block that a piston is moving has no cached shape: it counts as large, and is
+        -- looked at on the edges of the region as well
+        let shape := (l.movingPistonShape p noClip).1
+        let meets :=
+          if shape.isBlock then box.intersects (AABB.ofBlock p)
+          else (PlacedShape.mk shape p).intersectsBox box
+        if type == 3 || shape.isEmpty || !meets then none
+        else some (p, shape.boxes.map (·.atBlock p))
+      else if type ≥ 2 || (type == 1 && !hasLargeCollisionShape b) then none
       else
         let shape := b.collisionShapeAt p
         let meets :=
@@ -321,8 +338,13 @@ def gridTable : Array (Array Float × Array Float × Array Float) :=
 
 /-- The collision shape of the block at `p` (`VoxelShape.move`), shifted first for a block that
 stands off the middle of its block (`Block.shapeOffset?`). -/
-def solidAt (l : Level) (p : Pos) : Solid :=
+def solidAt (l : Level) (p : Pos) (noClip : Option Direction := none) : Solid :=
   let b := l.blockAt p
+  if b.id == .moving_piston then
+    let shape := (l.movingPistonShape p noClip).1
+    { xs := shape.xs.map (· + ofInt p.x), ys := shape.ys.map (· + ofInt p.y)
+      zs := shape.zs.map (· + ofInt p.z), boxes := shape.boxes.map (·.atBlock p) }
+  else
   let index := b.attrs.collision
   let (xs, ys, zs) := gridTable.getD index (#[], #[], #[])
   let (xs, ys, zs) :=
@@ -339,17 +361,18 @@ def solidOfBox (box : AABB) : Solid :=
     boxes := [box] }
 
 /-- The blocks whose collision shape the model does not have: scaffolding and powder snow carry
-some entities and not others, and a moving piston takes its shape from its block entity. -/
+some entities and not others. -/
 def hasDynamicShape (b : Block) : Bool :=
-  b.id == .scaffolding || b.id == .powder_snow || b.id == .moving_piston
+  b.id == .scaffolding || b.id == .powder_snow
 
 /-- One of the blocks that `BlockCollisions` looks at for `box` has a shape that is not
-modelled. -/
+modelled; among them a block that a piston is moving whose own shape is not. -/
 def dynamicShapeNear (l : Level) (box : AABB) : Bool :=
   (intRange (floor (box.minX - 1.0E-7) - 1) (floor (box.maxX + 1.0E-7) + 1)).any fun x =>
     (intRange (floor (box.minY - 1.0E-7) - 1) (floor (box.maxY + 1.0E-7) + 1)).any fun y =>
       (intRange (floor (box.minZ - 1.0E-7) - 1) (floor (box.maxZ + 1.0E-7) + 1)).any fun z =>
-        hasDynamicShape (l.blockAt ⟨x, y, z⟩)
+        let b := l.blockAt ⟨x, y, z⟩
+        hasDynamicShape b || (b.id == .moving_piston && (l.movingPistonShape ⟨x, y, z⟩).2)
 
 /-- `VoxelShape.collide(axis, moving, distance)`: how far `moving` can travel along `axis` before
 it meets the shape, at most `distance`. The game looks at the cells of the shape's grid beyond
@@ -410,9 +433,11 @@ def collideShapes (axis : Axis) (moving : AABB) (shapes : List Solid) (distance 
 boxes `entities` of the entities in its way, which come first, and the blocks. The vertical axis
 is resolved first, then the horizontal axis with the larger movement
 (`Direction.axisStepOrder`). -/
-def collideBoundingBox (l : Level) (entities : List AABB) (aabb : AABB) (movement : Vec3) : Vec3 :=
-  let shapes := entities.map solidOfBox ++ (blockCollisions l (aabb.expandTowards movement)).map
-    fun (p, _) => solidAt l p
+def collideBoundingBox (l : Level) (entities : List AABB) (aabb : AABB) (movement : Vec3)
+    (noClip : Option Direction := none) : Vec3 :=
+  let shapes :=
+    entities.map solidOfBox ++ (blockCollisions l (aabb.expandTowards movement) noClip).map
+      fun (p, _) => solidAt l p noClip
   if shapes.isEmpty then movement
   else
     let order : List Axis :=
@@ -435,7 +460,8 @@ def collideBoundingBox (l : Level) (entities : List AABB) (aabb : AABB) (movemen
 /-- `CollisionGetter.findSupportingBlock(entity, box)`: among the blocks whose collision shape
 meets `box`, the one whose centre is nearest to `pos`; of two equally near, the greater in the
 order of `Vec3i.compareTo` (y, then z, then x). -/
-def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB) : Option Pos :=
+def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
+    (noClip : Option Direction := none) : Option Pos :=
   let dist (p : Pos) : Float :=
     let dx := ofInt p.x + 0.5 - pos.x
     let dy := ofInt p.y + 0.5 - pos.y
@@ -443,7 +469,7 @@ def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB) : Option Pos :=
     dx * dx + dy * dy + dz * dz
   let less (a b : Pos) : Bool :=
     a.y < b.y || (a.y == b.y && (a.z < b.z || (a.z == b.z && a.x < b.x)))
-  ((blockCollisions l box).foldl (init := (none : Option (Pos × Float))) fun best (p, _) =>
+  ((blockCollisions l box noClip).foldl (init := (none : Option (Pos × Float))) fun best (p, _) =>
     let d := dist p
     match best with
     | none => if d < Float.ofBits 0x7FEFFFFFFFFFFFFF then some (p, d) else none
@@ -537,6 +563,10 @@ structure Cart where
   d : Entities.Minecart
   /-- The entity is still in the level. -/
   alive : Bool
+  /-- What moves the minecart, as in `Entities.Physics.sectionEntry`: `index + 1` in its own
+  tick, and the number that follows every entity when a piston pushes it. It is the actor of the
+  items that the minecart drops when it breaks. -/
+  actor : ℕ
 
 /-- The monad of a minecart's tick: the minecart over the level. -/
 abbrev CartM := StateT Cart M
@@ -628,19 +658,20 @@ def getOnPos (l : Level) (c : Cart) (offset : Float32) : Pos :=
 def getOnPosLegacy (l : Level) (c : Cart) : Pos := getOnPos l c 0.2
 
 /-- `Entity.checkSupportingBlock(onGround, movement)`. -/
-def checkSupportingBlock (onGround : Bool) (movement : Option Vec3) : CartM Unit := do
+def checkSupportingBlock (onGround : Bool) (movement : Option Vec3)
+    (noClip : Option Direction := none) : CartM Unit := do
   let c ← getThe Cart
   let l ← level
   if onGround then
     let bb := boundingBox c.pos
     let testArea : AABB := ⟨bb.minX, bb.minY - 1.0E-6, bb.minZ, bb.maxX, bb.minY, bb.maxZ⟩
-    let found := findSupportingBlock l c.pos testArea
+    let found := findSupportingBlock l c.pos testArea noClip
     if found.isSome || c.d.onGroundNoBlocks then
       modifyData fun d => { d with supportingPos := found, onGroundNoBlocks := found.isNone }
     else
       match movement with
       | some m =>
-        let found := findSupportingBlock l c.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩)
+        let found := findSupportingBlock l c.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip
         modifyData fun d => { d with supportingPos := found, onGroundNoBlocks := found.isNone }
       | none => modifyData fun d => { d with onGroundNoBlocks := found.isNone }
   else
@@ -669,6 +700,40 @@ def blockSpeedFactor (l : Level) (c : Cart) : Float32 :=
     let f := speedFactor here
     if f.toFloat == 1.0 then speedFactor (l.blockAt (getOnPos l c 0.500001)) else f
 
+/-- `Entity.lavaHurt()` for the minecart with the given index, which is not immune to fire:
+lava does it 4 points of damage (`VehicleEntity.hurtServer`, which is
+`Redstone.Entity.Tnt.hurtMinecart`, as for the damage of an explosion: a minecart whose damage
+exceeds 40 breaks and drops itself and its load, and a TNT minecart is primed instead, lava
+being a source that ignites TNT). The sound of the burn then takes a number from the minecart's
+own generator. `actor` tells what makes the items that a broken minecart drops, as in
+`Entity.Item.spawnAtLocation`.
+
+The game goes on with the tick of a minecart that broke, and such a minecart still pushes the
+minecarts next to it (`OldMinecartBehavior.pushAndPickupEntities`); the model ends the tick, and
+sets `Level.overflow` when another minecart is within reach of the one that broke. -/
+def lavaHurt (index actor : ℕ) : M Unit := do
+  let some e := (← get).entity? index | return
+  let .minecart kind d := e.data | return
+  Tnt.hurtMinecart e kind d 4.0 actor
+  let l ← get
+  if (l.entity? index).isNone &&
+      !(Push.getEntities l index (Push.hitbox e.base.pos) Push.minecartBox?).isEmpty then
+    Level.setOverflow
+  Level.modifyEntity index fun e =>
+    match e.data with
+    | .minecart kind d =>
+      let r := d.random.getD (Entity.randomAfterUuid e.id)
+      { e with data := .minecart kind { d with random := some r.nextFloat24.2 } }
+    | _ => e
+
+/-- `insideEffectCollector.applyAndClear(entity)` for the minecart with the given index: what
+the fluids it met do to it. Lava hurts it once for every block of lava it met (`lavaHurt`, with
+its `actor`). Lava also sets it on fire and water puts it out; the fire of a minecart does
+nothing, because its tick does not run `Entity.baseTick`, and is not kept. -/
+def fluidEffects (index actor : ℕ) (effects : List Touch.FluidEffect) : M Unit := do
+  for effect in effects do
+    if effect == .lavaHurt then lavaHurt index actor
+
 /-- `AbstractMinecart.applyEffectsFromBlocks()` with the old behaviour, which is
 `Entity.applyEffectsFromBlocks(position, position)`: the block under a minecart on the ground
 is stepped on (`Block.stepOn`), and every block the minecart's box reaches is told that the
@@ -678,7 +743,8 @@ def applyEffectsFromBlocks : CartM Unit := do
   let c ← getThe Cart
   let l ← level
   let effectPos := if c.onGround then some (getOnPosLegacy l c) else none
-  withLevel (Touch.applyEffectsFromBlocks dims c.index effectPos [⟨c.pos, c.pos, none⟩])
+  withLevel (Touch.applyEffectsFromBlocks dims c.index effectPos [⟨c.pos, c.pos, none⟩]
+    (fluidEffects c.index c.actor))
 
 /-! ### Other entities -/
 
@@ -910,9 +976,25 @@ def applyMovementEmission (movement : Vec3) (effectPos : Pos) (effectState : Blo
         { d with nextStep := (Float.ofInt (d.moveDist.toFloat.toInt64.toInt + 1)).toFloat32 }
       withLevel (Level.gameEvent "minecraft:swim" (blockPosOf c.pos))
 
-/-- `AbstractMinecart.move(MoverType.SELF, delta)` with the old behaviour: `Entity.move`
-followed by the effects of the blocks. `onRails` is `AbstractMinecart.isOnRails()`. -/
-def move (delta : Vec3) (onRails : Bool) : CartM Unit := do
+/-- `AbstractMinecart.move(moverType, delta)` with the old behaviour: `Entity.move` followed by
+the effects of the blocks. `onRails` is `AbstractMinecart.isOnRails()`. With `piston` the mover
+is `MoverType.PISTON`: `piston` is the direction in which the piston moves, the blocks that move
+that way are not in the way of the minecart (`Level.movingPistonShape`), and the movement is
+limited to 0.51 a game tick along each axis (`Entity.limitPistonMovement`). -/
+def move (delta : Vec3) (onRails : Bool) (piston : Option Direction := none) : CartM Unit := do
+  let delta ←
+    if piston.isSome then do
+      let c ← getThe Cart
+      let (delta, p) := Entity.limitPistonMovement (← level).gameTime
+        { pistonDeltas := c.d.pistonDeltas, pistonDeltasGameTime := c.d.pistonDeltasGameTime } delta
+      modifyData fun d =>
+        { d with pistonDeltas := p.pistonDeltas, pistonDeltasGameTime := p.pistonDeltasGameTime }
+      pure delta
+    else pure delta
+  if piston.isSome && delta == Vec3.zero then
+    -- `Entity.move` returns; `AbstractMinecart.move` still applies the effects of the blocks
+    applyEffectsFromBlocks
+    return
   let c ← getThe Cart
   let l ← level
   -- Entity.collide
@@ -926,7 +1008,7 @@ def move (delta : Vec3) (onRails : Bool) : CartM Unit := do
   if unknown then unmodelled
   let movement :=
     if lengthSqr delta == 0.0 then delta
-    else collideBoundingBox l entities (boundingBox c.pos) delta
+    else collideBoundingBox l entities (boundingBox c.pos) delta piston
   let movementLength := lengthSqr movement
   if movementLength > 1.0E-7 || lengthSqr delta - movementLength < 1.0E-7 then
     if c.d.fallDistance != 0.0 && movementLength ≥ 1.0 then unmodelled
@@ -940,7 +1022,7 @@ def move (delta : Vec3) (onRails : Bool) : CartM Unit := do
   -- Entity.setOnGroundWithMovement
   modifyThe Cart fun c =>
     { c with onGround := verticalCollisionBelow, d := { c.d with horizontalCollision } }
-  checkSupportingBlock verticalCollisionBelow (some movement)
+  checkSupportingBlock verticalCollisionBelow (some movement) piston
   let c ← getThe Cart
   let effectPos := getOnPosLegacy l c
   let effectState := l.blockAt effectPos
@@ -1131,15 +1213,6 @@ def moveAlongTrack (pos : Pos) (state : Block) (shape : Shape) : CartM Unit := d
 
 /-! ### The tick -/
 
-/-- Whether a block around the minecart passes `test`: the blocks of the cells its box meets
-and of the cells next to them. -/
-def blocksAround (l : Level) (c : Cart) (test : Block → Bool) : Bool :=
-  let bb := boundingBox c.pos
-  let lo := blockPosOf ⟨bb.minX, bb.minY, bb.minZ⟩
-  let hi := blockPosOf ⟨bb.maxX, bb.maxY, bb.maxZ⟩
-  (intRange (lo.x - 1) (hi.x + 1)).any fun x => (intRange (lo.y - 1) (hi.y + 1)).any
-    fun y => (intRange (lo.z - 1) (hi.z + 1)).any fun z => test (l.blockAt ⟨x, y, z⟩)
-
 /-- The entity guard of `checkSurroundings`: an entity that the minecart and it act on each
 other with in a way that is not modelled is in the minecart's reach (`entityInReach` with
 `hitbox`: mobs, boats, entities the model knows too little
@@ -1147,18 +1220,16 @@ about), or an armour stand pushes the minecart (`standPushes`). Other minecarts 
 them: what minecarts do to each other is modelled (`Redstone.Entity.Push`). -/
 def entityGuard (l : Level) (c : Cart) : Bool := entityInReach l c (hitbox c) || standPushes l c
 
-/-- The fluid guard of `checkSurroundings`: lava is in or next to the minecart's box. What lava
-does to a minecart (it sets it on fire, hurts it and, at the second time, breaks it) is not
-modelled. Water is: see `updateFluidInteraction`. -/
-def fluidGuard (l : Level) (c : Cart) : Bool := blocksAround l c (·.fluidState.fluid.isLava)
-
 /-- `Entity.updateFluidInteraction()` for a minecart, which `AbstractMinecart.tick` calls after
 the minecart moved (`Redstone.Entity.Fluid`). In water the fall distance is reset, and a
 minecart that was not in water before makes a splash, a game event, unless this is its first
-tick; then water pushes it along its flow. What the game does next to a minecart in lava is not
-modelled. A minecart in water (`isInWater`) is slower, falls slower and slows down faster: see
-`gravity`, `maxSpeed`, `applyNaturalSlowdown` and `moveAlongTrack`. The numbers that the splash
-draws come from the minecart's own generator, which the model does not keep. -/
+tick; then water and lava push it along their flow. A minecart that is in lava
+(`Entity.isInLava`, never in its first tick) is hurt once more (`AbstractMinecart.tick`:
+`lavaIgnite`, `lavaHurt`) and its fall distance is halved. A minecart in water (`isInWater`)
+is slower, falls slower and slows down faster: see `gravity`, `maxSpeed`,
+`applyNaturalSlowdown` and `moveAlongTrack`. The numbers that the splash draws
+(`Entity.Fluid.splashRandom`) come from the minecart's own generator, the one a TNT minecart
+later draws the power of its explosion from. -/
 def updateFluidInteraction : CartM Unit := do
   let c ← getThe Cart
   let found := Entity.Fluid.update (← level) (boundingBox c.pos)
@@ -1167,8 +1238,14 @@ def updateFluidInteraction : CartM Unit := do
   modifyData fun d => { d with wasTouchingWater := inWater, firstTick := false }
   setMotion (found.push c.motion)
   if inWater && !c.d.wasTouchingWater && !c.d.firstTick then
+    -- `doWaterSplashEffect`: the sound and the particles take numbers from `Entity.random`
+    modifyData fun d =>
+      let r := d.random.getD (Entity.randomAfterUuid (c.index + 2))
+      { d with random := some (Entity.Fluid.splashRandom r 0x3f7ae148) }
     withLevel (Level.gameEvent "minecraft:splash" (blockPosOf c.pos))
-  if found.inLava && !c.d.firstTick then unmodelled
+  if found.inLava && !c.d.firstTick then
+    withLevel (lavaHurt c.index c.actor)
+    modifyData fun d => { d with fallDistance := d.fallDistance * 0.5 }
 
 /-- The container guard of `checkSurroundings`: the minecart is on a detector rail behind which
 a comparator would read something the model cannot tell (`MinecartContainer.detectorUnknown`).
@@ -1180,14 +1257,14 @@ def containerGuard (l : Level) (c : Cart) : Bool :=
   MinecartContainer.detectorUnknown l c.index c.kind c.d c.pos
 
 /-- The model's check for what it leaves out around the minecart: another entity in its reach
-(`entityGuard`), lava in or next to its box (`fluidGuard`), or a load that a detector rail
-cannot be read from (`containerGuard`). It is made before and after the minecart moves, so that
-it also covers what the other entities do to the minecart in their own ticks. -/
+(`entityGuard`), or a load that a detector rail cannot be read from (`containerGuard`). It is
+made before and after the minecart moves, so that it also covers what the other entities do to
+the minecart in their own ticks. Fluids need no guard: water and lava are modelled
+(`updateFluidInteraction`, `lavaHurt`). -/
 def checkSurroundings : CartM Unit := do
   let c ← getThe Cart
   let l ← level
   if entityGuard l c then unmodelled
-  if fluidGuard l c then unmodelled
   if containerGuard l c then unmodelled
 
 /-- `OldMinecartBehavior.tick` on the server. `old` and `yRotO` are the position and the yaw
@@ -1200,6 +1277,7 @@ def behaviorTick (old : Vec3) (yRotO : Float32) : CartM Unit := do
   let l ← level
   let pos := currentBlockPosOrRailBelow l c.pos
   let state := l.blockAt pos
+  modifyData fun d => { d with onRails := (railShape? state).isSome }
   match railShape? state with
   | some shape =>
     moveAlongTrack pos state shape
@@ -1264,11 +1342,41 @@ def cartTick : CartM Unit := do
   kindTick
   store
 
+/-- `PistonMovingBlockEntity.moveEntityByPiston` for the minecart with the given index:
+`AbstractMinecart.move(MoverType.PISTON, delta)` while the blocks that move in `pistonDirection`
+are not in its way, followed by the effects of the blocks between the old position and the new
+one (`Entity.applyEffectsFromBlocks(previousPos, position())`). A minecart that the push takes
+to another entity section enters it after the entities that entered it in their ticks, as
+`Level.moveEntity` has it. -/
+def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
+  let l ← get
+  match l.entity? index with
+  | some ⟨_, base, .minecart kind d⟩ =>
+    let act : CartM Unit := do
+      move delta d.onRails (some pistonDirection)
+      let c ← getThe Cart
+      let now ← level
+      let effectPos := if c.onGround then some (getOnPosLegacy now c) else none
+      withLevel (Touch.applyEffectsFromBlocks dims c.index effectPos [⟨base.pos, c.pos, none⟩]
+        (fluidEffects c.index c.actor))
+      store
+    discard <| act.run
+      ⟨index, kind, base.pos, base.motion, base.onGround, d, true, l.nextEntityIndex + 1⟩
+    Level.modifyEntity index fun e =>
+      match e.data with
+      | .minecart kind d =>
+        if Level.sectionOf base.pos != Level.sectionOf e.base.pos then
+          let entry := (l.gameTime, l.nextEntityIndex + 1)
+          { e with data := .minecart kind { d with sectionEntry := entry } }
+        else e
+      | _ => e
+  | _ => pure ()
+
 /-- `tick()`: what the minecart with the given index does in a game tick. -/
 def tick (index : ℕ) : M Unit := do
   match (← get).entity? index with
   | some ⟨_, base, .minecart kind d⟩ =>
-    discard <| cartTick.run ⟨index, kind, base.pos, base.motion, base.onGround, d, true⟩
+    discard <| cartTick.run ⟨index, kind, base.pos, base.motion, base.onGround, d, true, index + 1⟩
   | _ => pure ()
 
 /-- The behaviour of the entity. -/

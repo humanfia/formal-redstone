@@ -33,10 +33,10 @@ The fluids are read from the block states (`Block.fluidState`). Fluids do not fl
 yet (`Redstone.Mechanics.Fluid`), so what is here is right for water and lava that are at rest.
 
 The scenarios are in `tests/scenarios/entity-fluid` (written by
-`tests/palettes/entity_fluid_gen.py`). Two wait in `tests/pending/scenarios/entity-fluid`:
-`cart-lava-pool`, a minecart in lava, which the minecart unit does not model, and `fuzz-cart-05`,
-in which a TNT minecart explodes. Scenarios in which a fluid would have to flow (a block set
-or broken next to a fluid that is not at rest) cannot pass before fluids flow in the model.
+`tests/palettes/entity_fluid_gen.py`; the `cart-lava-*` ones by
+`tools/gen/gen_lava_scenarios.py`). One waits in `tests/pending/scenarios/entity-fluid`:
+`fuzz-cart-05`, in which the water leaves the box of the scenario (see
+`Redstone.Entity.Minecart`).
 
 ## What is left out
 

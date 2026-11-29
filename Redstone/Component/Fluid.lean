@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.Component.LavaFire
 
 /-!
 # Fluids and the blocks they act on
@@ -17,6 +18,8 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
   (`shouldSpreadLiquid`). A water source over magma or soul sand asks for the block tick that
   starts a bubble column.
 * Bubble columns: `tick` (`updateColumn`), `updateShape`, `canSurvive`.
+* Lava sets fire to what is around it when it gets a random tick (`LiquidBlock.randomTick`,
+  which is `LavaFluid.randomTick`: `Redstone.Component.LavaFire`).
 * Coral: a coral block, coral, coral fan or wall fan without water next to it dies after 60 to
   99 game ticks (`tick`, `onPlace`, `updateShape`, with the draw from the level's random number
   generator); coral and fans break when their support goes.
@@ -26,10 +29,6 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
 
 ## What is left out
 
-* `LavaFluid.randomTick`, through `LiquidBlock.randomTick`: lava sets fire to flammable blocks
-  near it. It needs which blocks lava ignites and the state of a new fire
-  (`BaseFireBlock.getState`), neither of which the model has yet; a random tick of lava sets
-  `Level.overflow`. No block gets a random tick while `Level.randomTickSpeed` is zero.
 * `BubbleColumnBlock.entityInside` (the column pushes or pulls entities), `MagmaBlock.stepOn`
   (damage to mobs), and the extinguishing and burning of entities in water and lava.
 * `WetSpongeBlock.onPlace` dries the sponge only where water evaporates (the Nether); the model
@@ -183,8 +182,8 @@ def liquid (self : Block) : Behaviour :=
       if d = .down && shouldBubbleColumnOccupy self then
         tryScheduleBubbleBlockColumn p self.id neighbour
       return self
-    -- `LavaFluid.randomTick`: not modelled.
-    randomTick := fun _ => do if fluid.fluid.isLava then Level.setOverflow }
+    -- `LiquidBlock.randomTick` passes the tick on to the fluid: `LavaFluid.randomTick`
+    randomTick := fun p => do if fluid.fluid.isLava then LavaFire.randomTick p }
 
 /-! ### Blocks that only hold water -/
 

@@ -104,12 +104,21 @@ structure Minecart where
   a missing key, so a minecart that is loaded from saved data (as `/summon` and the scenarios
   do) is never in its first tick; one that the game constructs is, until its first tick ends.
   It is not compared with the server. -/
-  firstTick : Bool := false
+  firstTick : Bool := true
+  /-- `Entity.pistonDeltas`: how far pistons have moved the entity along each axis in the game
+  tick `pistonDeltasGameTime`. Not saved. -/
+  pistonDeltas : Vec3 := ⟨0, 0, 0⟩
+  /-- `Entity.pistonDeltasGameTime`. Not saved. -/
+  pistonDeltasGameTime : ℕ := 0
+  /-- `AbstractMinecart.isOnRails()`: the minecart was on a rail when it was last ticked. Not
+  saved. -/
+  onRails : Bool := false
   deriving Repr
 
 namespace Minecart
 
-/-- The data of a freshly created minecart. -/
+/-- The data of a freshly created minecart: one that the game constructs is in its first tick
+(`Entity.firstTick`) until that tick ends. -/
 instance : Inhabited Minecart :=
   ⟨{ yRot := 0, xRot := 0, fallDistance := 0, flipped := false, fuse := -1, enabled := true,
      pushX := 0, pushZ := 0, fuel := 0, items := .empty 27, hasLootTable := false,

@@ -3,6 +3,9 @@ module
 public import Redstone.Entity.FallingBlock
 public import Redstone.Entity.Still
 public import Redstone.Entity.Hanging
+public import Redstone.Entity.ExperienceOrb
+public import Redstone.Entity.PrimedTnt
+public import Redstone.Entity.Minecart
 
 /-!
 # Entities moved by pistons
@@ -24,13 +27,15 @@ piston and have not arrived are not in its way (`NOCLIP`, see `Level.movingPisto
 
 ## What is left out
 
-* Only dropped items and falling blocks are moved, the entities whose motion goes through
-  `Level.moveEntity`, and an item frame that a piston moves falls off
-  (`Entity.Hanging.moved`). Primed TNT and minecarts have a motion of their own in the model, which
-  does not know the shape of a moving block, and the other entities are not moved at all: when
-  a piston would move one of these the model sets `Level.overflow`. Entities that pistons
-  ignore (`PushReaction.IGNORE_ENTITY`: markers, marker armour stands, displays, interactions,
-  area effect clouds, ominous item spawners) are left alone, as in the game.
+* The entities that are moved are those whose motion the model has (`mover?`): dropped items,
+  falling blocks and experience orbs, whose motion goes through `Level.moveEntity`; primed TNT
+  (`PrimedTnt.moveByPiston`) and minecarts (`Minecart.moveByPiston`), which have a motion of
+  their own; and an item frame that a piston moves falls off (`Entity.Hanging.moved`). The
+  others are not moved at all: mobs, armour stands, boats, and the projectiles, whose flight
+  (`Redstone.Entity.Projectile`) is not an `Entity.move`. When a piston would move one of
+  these the model sets `Level.overflow`. Entities that pistons ignore
+  (`PushReaction.IGNORE_ENTITY`: markers, marker armour stands, displays, interactions, area
+  effect clouds, ominous item spawners) are left alone, as in the game.
 * An entity of a type the model has no size for is not found.
 * While a piston moves an entity, the game takes the blocks that move the same way out of
   every question about collision shapes (`NOCLIP` is a thread-local). The model does so for
@@ -40,7 +45,14 @@ piston and have not arrived are not in its way (`NOCLIP`, see `Level.movingPisto
 * A moved block whose collision shape is not modelled (`Block.collisionUnmodelled`) sets
   `Level.overflow` if an entity is within two blocks of it.
 * The order in which the entities are pushed is that of the game's entity sections, known for
-  the entities whose motion is modelled (`Entity.Item.sectionKey`).
+  the entities that keep when they entered their section (`Entity.Push.sectionKey`); primed TNT
+  does not, and counts as having been in its section from the start.
+
+## Scenarios
+
+`tests/scenarios/piston/entity-*` and `tests/scenarios/piston-entity`: a piston, a block it
+pushes, slime and honey move primed TNT and minecarts in each direction; TNT is pushed into
+water; and the core of a TNT duper (`tests/scenarios/piston-entity/duper-*`).
 -/
 
 @[expose] public section
@@ -52,12 +64,36 @@ open BlockEntities (Piston)
 /-- `0.01`, the `PUSH_OFFSET`. -/
 def pushOffset : Float := Phys.d 0x3f847ae147ae147b
 
-/-- The kind of an entity that the model can move by a piston. -/
+/-- The kind of an entity whose motion goes through `Level.moveEntity`. -/
 def kind? (e : Entity) : Option Entity.Kind :=
   match e.data with
   | .item _ => some Item.kind
   | .fallingBlock _ => some FallingBlock.kind
+  | .experienceOrb _ => some ExperienceOrb.kind
   | _ => none
+
+/-- How the model moves an entity that a piston pushes. -/
+inductive Mover
+  /-- By `Level.moveEntity`, for an entity of the given kind. -/
+  | generic (k : Entity.Kind)
+  /-- By `PrimedTnt.moveByPiston`. -/
+  | tnt
+  /-- By `Minecart.moveByPiston`. -/
+  | minecart
+
+/-- The way in which the model can move an entity by a piston, if it can. -/
+def mover? (e : Entity) : Option Mover :=
+  match e.data with
+  | .tnt _ => some .tnt
+  | .minecart _ _ => some .minecart
+  | _ => (kind? e).map .generic
+
+/-- `Entity.mainSupportingBlockPos`, for the entities that pistons move. -/
+def supportingPos (e : Entity) : Option Pos :=
+  match e.data with
+  | .tnt d => d.supportingBlock
+  | .minecart _ d => d.supportingPos
+  | _ => e.phys.mainSupportingBlockPos
 
 /-- `Entity.getPistonPushReaction() == PushReaction.IGNORE_ENTITY`. -/
 def ignoresPistons (e : Entity) : Bool :=
@@ -75,6 +111,8 @@ def boundingBox? (e : Entity) : Option AABB :=
   | some k => some (k.dims.box e.base.pos)
   | none =>
     match e.data with
+    | .tnt _ => some (Tnt.entityBox e.base.pos)
+    | .minecart _ _ => some (Minecart.boundingBox e.base.pos)
     | .itemFrame _ d => some (Hanging.boundingBox d)
     | _ => Still.boundingBox? e
 
@@ -83,7 +121,7 @@ a section the search looks at, in the order of the entity sections. -/
 def getEntities (l : Level) (box : AABB) : List Entity :=
   let found := l.entities.filter fun e =>
     Still.inSearchedSections e.base.pos box && (boundingBox? e).any (·.intersects box)
-  found.foldl (fun acc e => Item.insertBySection e acc) []
+  (found.foldl (fun acc e => Push.insertBySection (e, AABB.ofBlock ⟨0, 0, 0⟩) acc) []).map (·.1)
 
 /-- `PistonMath.getMovementArea(aabb, direction, amount)`: the space that the face `direction`
 of the box sweeps when the box moves by `amount`. -/
@@ -157,19 +195,23 @@ motion the model does not have sets `Level.overflow`. -/
 def moveEntityByPiston (pistonDirection : Direction) (i : ℕ) (delta : Float)
     (movement : Direction) : M Unit := do
   let some e ← Level.getEntity i | return
-  let some k := kind? e
-    | Level.setOverflow
   let previousPos := e.base.pos
   let step := movement.stepVec
-  Level.moveEntity k i ⟨delta * step.x, delta * step.y, delta * step.z⟩ (some pistonDirection)
-  -- `applyEffectsFromBlocks(previousPos, position())`
-  if let some e ← Level.getEntity i then
-    if !e.phys.noPhysics then
-      let l ← get
-      let effectPos := if e.base.onGround then some (Entity.getOnPosLegacy l e) else none
-      Touch.applyEffectsFromBlocks k.dims i effectPos [⟨previousPos, e.base.pos, none⟩]
-  Level.modifyEntity i fun e =>
-    e.modifyPhys fun p => { p with movementThisTick := p.movementThisTick.dropLast }
+  let amount : Vec3 := ⟨delta * step.x, delta * step.y, delta * step.z⟩
+  match mover? e with
+  | none => Level.setOverflow
+  | some .tnt => PrimedTnt.moveByPiston i amount pistonDirection
+  | some .minecart => Minecart.moveByPiston i amount pistonDirection
+  | some (.generic k) =>
+    Level.moveEntity k i amount (some pistonDirection)
+    -- `applyEffectsFromBlocks(previousPos, position())`
+    if let some e ← Level.getEntity i then
+      if !e.phys.noPhysics then
+        let l ← get
+        let effectPos := if e.base.onGround then some (Entity.getOnPosLegacy l e) else none
+        Touch.applyEffectsFromBlocks k.dims i effectPos [⟨previousPos, e.base.pos, none⟩]
+    Level.modifyEntity i fun e =>
+      e.modifyPhys fun p => { p with movementThisTick := p.movementThisTick.dropLast }
 
 /-- `PistonMovingBlockEntity.fixEntityWithinPistonBase(pos, entity, direction, deltaProgress)`:
 an entity that the head of a retracting piston pushed into the base at `pos` is moved back out
@@ -220,7 +262,7 @@ def moveCollidedEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Uni
       if !(delta ≤ 0.0) && !d.fixed then Hanging.moved e glow d
       else if causeBounce then Level.setOverflow
       continue
-    if (kind? e).isNone then
+    if (mover? e).isNone then
       -- an entity whose motion the model does not have, and that the game would change
       if causeBounce || !(delta ≤ 0.0) then Level.setOverflow
       continue
@@ -252,7 +294,7 @@ def moveStuckEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Unit :
   -- `matchesStickyCritera(aabb, entity, pos)`
   let stuck := (getEntities l aabb).filter fun e =>
     !ignoresPistons e && e.base.onGround &&
-      ((kind? e).isNone || e.phys.mainSupportingBlockPos == some pos ||
+      ((mover? e).isNone || supportingPos e == some pos ||
         (e.base.pos.x ≥ aabb.minX && e.base.pos.x ≤ aabb.maxX &&
           e.base.pos.z ≥ aabb.minZ && e.base.pos.z ≤ aabb.maxZ))
   for found in stuck do moveEntityByPiston movement found.index deltaProgress movement
