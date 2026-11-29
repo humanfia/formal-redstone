@@ -29,7 +29,8 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 * Items of disabled feature sets (`ItemStack.isItemEnabled`): all items are taken as enabled.
 * What an item entity holds: see `Redstone.ItemDrop`. The containers a dropper pushes items
   into are those of `Redstone.Component.Container`.
-* Menus: using the block opens its menu and changes nothing in the level.
+* Menus: using the block opens its menu, which closes the menu the player had open
+  (`Container.closeContainer`) and changes nothing else in the level.
 * Sounds and particles (`levelEvent`).
 
 ## Tests that wait
@@ -261,7 +262,11 @@ def common (self : Block) (id : BlockId) (triggered : Bool) (withTriggered : Boo
     tick := dispenseFrom
     affectNeighborsAfterRemoval := fun p _ => Level.updateNeighbourForOutputSignal p id
     preRemoveSideEffects := dropContents
-    useWithoutItem := fun _ _ => return true }
+    useWithoutItem := fun p _ => do
+      -- `player.openMenu(dispenser)`, which first closes the menu the player had open.
+      if (← Level.getBlockEntity p) matches some (.dispenser _) | some (.dropper _) then
+        Container.closeContainer
+      return true }
 
 /-- The behaviour of the blocks of this component. -/
 def behaviour (self : Block) : Behaviour :=

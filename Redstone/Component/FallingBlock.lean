@@ -12,9 +12,9 @@ When such a block is placed, or a neighbour changes, it schedules a tick. On tha
 into a falling block entity if the block below is free. Concrete powder turns to concrete when
 a neighbour holds water.
 
-Not modelled: the teleporting of a dragon egg that is clicked (using one sets `Level.overflow`),
-the anvil's menu, and suspicious sand and gravel (`BrushableBlock`), which fall by a mechanism of
-their own.
+Not modelled: the teleporting of a dragon egg that is clicked (using one sets `Level.overflow`)
+and the anvil's menu. Suspicious sand and gravel (`BrushableBlock`), which fall by a mechanism
+of their own, are in `Redstone.Component.FallingStructure`.
 -/
 
 @[expose] public section
