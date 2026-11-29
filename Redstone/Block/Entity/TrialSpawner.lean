@@ -15,7 +15,8 @@ and that is all the model follows (`Redstone.Component.Ground.trialSpawner`). A 
 configuration (`normal_config`, `ominous_config`) or with spawn data that names an entity
 (`spawn_data.entity.id`) wakes up, looks for players and spawns mobs. The first tick of an
 inactive spawner without a mob writes spawn data with an empty entity, which is why the entity
-id is what is looked at.
+id is what is looked at. That write marks the block entity as changed, which the comparators
+around can see, so the model also keeps whether spawn data is there at all.
 -/
 
 @[expose] public section
@@ -26,6 +27,9 @@ namespace Redstone.BlockEntities
 structure TrialSpawner where
   /-- The saved data has a configuration or names an entity to spawn. -/
   hasSpawnData : Bool := false
+  /-- `TrialSpawnerStateData.nextSpawnData` is present (`spawn_data`), with or without an entity
+  to spawn. -/
+  nextSpawnData : Bool := false
   deriving DecidableEq, Repr, Inhabited
 
 namespace TrialSpawner
@@ -34,8 +38,10 @@ namespace TrialSpawner
 ignored. -/
 def ofNbt? (nbt : Nbt) : Option TrialSpawner :=
   let entityId := ((nbt.get? "spawn_data").bind (·.get? "entity")).bind (·.get? "id")
-  some { hasSpawnData :=
-    entityId.isSome || (nbt.get? "normal_config").isSome || (nbt.get? "ominous_config").isSome }
+  some {
+    hasSpawnData :=
+      entityId.isSome || (nbt.get? "normal_config").isSome || (nbt.get? "ominous_config").isSome
+    nextSpawnData := (nbt.get? "spawn_data").isSome }
 
 end TrialSpawner
 

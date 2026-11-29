@@ -4,6 +4,7 @@ public import Redstone.Mechanics.Tick
 public import Redstone.Block.Generated.Tags
 public import Redstone.Entity.Still
 public import Redstone.Component.RandomTicked
+public import Redstone.World.Light
 
 /-!
 # Ground and foliage, and the blocks that stay inert
@@ -31,6 +32,10 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   snow.
 * A block of a huge mushroom closes the face towards a neighbour of its own kind.
 * Farmland dries and gets wet on random ticks (`FarmlandBlock.randomTick`).
+* Grass and mycelium turn to dirt on a random tick when the block above lets no light in or
+  holds a full fluid, and otherwise spread to dirt nearby when the cell above them is bright
+  enough (`SpreadingSnowyBlock.randomTick`); nylium that is covered turns to netherrack
+  (`NyliumBlock.randomTick`).
 
 ## What is not modelled
 
@@ -38,11 +43,8 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   to dirt is lifted by the game. Here that sets `Level.overflow`.
 * `fallOn` (farmland trampled by a mob or a player, hay softening a fall): the model has no
   such hook, and no mobs or players as entities.
-* The random ticks that need the dampening of light between two blocks
-  (`LightEngine.getLightDampeningInto`): grass and mycelium dying and spreading
-  (`SpreadingSnowyBlock.randomTick`) and nylium turning to netherrack (`NyliumBlock.randomTick`)
-  set `Level.overflow`. Rain on farmland (`isRainingAt`): the world of the model has the biome
-  of the test harness, the void, where it never rains.
+* Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
+  the void, where it never rains.
 * Bone meal (`BonemealableBlock`: grass, nylium, rooted dirt, mangrove leaves, moss,
   netherrack) and every other `ItemStack.useOn` (a hoe, a shovel).
 * Placement (`getStateForPlacement`), particles and sounds.
@@ -50,8 +52,9 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   `Level.overflow`.
 * A vault that is not `inactive` and a trial spawner that is not `inactive` or that has been
   given something to spawn: their block entities look for players, spawn mobs and eject loot.
-  `Level.overflow`. An inactive vault and an inactive trial spawner without spawn data do
-  nothing, since no player is in the world, and that is modelled.
+  `Level.overflow`. An inactive vault does nothing, since no player is in the world, and an
+  inactive trial spawner with nothing to spawn only writes empty spawn data on its first
+  tick; that is modelled.
 * Carving a pumpkin with shears (`PumpkinBlock.useItemOn`) drops seeds as an item entity with
   a random motion, from a loot table: `Level.overflow`.
 * The beacon's beam, its pyramid and its effects on players: none of it changes a block or
@@ -66,8 +69,6 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   (`Block.pushEntitiesUp`); the model sets `Level.overflow`.
 * `gateway-loaded-mid-cooldown`: an end gateway loaded with an age just past a multiple of
   2400, which has no cooldown in the game (see `gatewayTick`).
-* `plants-dark-room`: crops and mushrooms in a closed room. It waits for block light
-  (`Redstone.World.Light`, whose stub answers 15); see `Redstone.Component.Supported`.
 
 ## The blocks that stay inert
 
@@ -129,10 +130,11 @@ component:
 * **`TheEndGatewayBlockEntity.portalTick`** counts the age of the gateway and queues the block
   event `(1, 0)` every 2400 ticks of age (`triggerCooldown`), which the block entity accepts.
 * **`AmethystBlock.onProjectileHit`** draws the pitch of the chime from the level's random
-  number generator. `BuddingAmethystBlock` extends `AmethystBlock`, so the block reaches this
-  component by its class chain; its behaviour is that of `Redstone.Component.RandomTicked` with
-  the chime added. `AmethystClusterBlock` extends it too and belongs to
-  `Redstone.Component.Attached`, **which does not have the chime yet**.
+  number generator. The draw is made by `Redstone.Entity.Projectile.onHitBlock`, for the block
+  of amethyst, the budding amethyst and the clusters alike, before it calls the hook of the
+  block, so the hook stays empty here. `BuddingAmethystBlock` extends `AmethystBlock`, so the
+  block reaches this component by its class chain; its behaviour is that of
+  `Redstone.Component.RandomTicked`.
 * **`entityInside`** of `EndPortalBlock` and `EndGatewayBlock` (portal travel, excluded).
 * **`useItemOn`** of `PumpkinBlock` (shears) and of `VaultBlock` (a key in an active vault).
 * **`useWithoutItem`** of the work stations (`CraftingTableBlock`, `SmithingTableBlock`,
@@ -294,12 +296,61 @@ def leaves (self : Block) (distance : IntRange 1 7) (persistent waterlogged : Bo
 
 /-- `SnowyBlock.updateShape`: the block above decides `snowy`. `setSnowy` gives the state with
 that property. -/
-def snowy (self : Block) (setSnowy : Bool → Block) (randomTicks : Bool) : Behaviour :=
+def snowy (self : Block) (setSnowy : Bool → Block) : Behaviour :=
   { Behaviour.inert self with
     updateShape := fun _ d _ neighbour =>
-      return if d = .up then setSnowy (BlockTag.snow neighbour.id) else self
-    -- `SpreadingSnowyBlock.randomTick` needs the dampening of light.
-    randomTick := fun _ => if randomTicks then Level.setOverflow else pure () }
+      return if d = .up then setSnowy (BlockTag.snow neighbour.id) else self }
+
+/-- `LightEngine.getLightDampeningInto(state, aboveState, Direction.UP,
+aboveState.getLightDampening())`: 16 where the face between the block and the block above it is
+closed to light, and what the block above takes from light otherwise. -/
+def lightDampeningIntoAbove (self above : Block) : ℕ :=
+  if Light.shapeOccludes self above .up then 16 else Light.lightDampening above
+
+/-- `SpreadingSnowyBlock.canStayAlive(state, level, pos)`: under a single layer of snow always;
+never under a full fluid; otherwise where light can enter from above. -/
+def canStayAlive (self : Block) (l : Level) (p : Pos) : Bool :=
+  let above := l.blockAt (p.step .up)
+  let singleLayer := match above with
+    | .snowLayer s => s.layers.val == 1
+    | _ => false
+  if singleLayer then true
+  else if above.fluidState.isFull then false
+  else lightDampeningIntoAbove self above < 15
+
+/-- `SpreadingSnowyBlock.canPropagate(state, level, pos)`. -/
+def canPropagate (self : Block) (l : Level) (p : Pos) : Bool :=
+  canStayAlive self l p && !(l.blockAt (p.step .up)).fluidState.fluid.isWater
+
+/-- `SpreadingSnowyBlock.randomTick` of grass and mycelium, whose base block is dirt: a block
+that cannot stay alive becomes dirt; otherwise, where the cell above is bright enough, it tries
+four cells nearby and turns the dirt it finds there into its own kind. `setSnowy` gives the
+state of the block with that property. -/
+def spreadingRandomTick (self : Block) (setSnowy : Bool → Block) (p : Pos) : M Unit := do
+  if !canStayAlive self (← get) p then
+    discard <| Level.setBlock p (.plain .dirt) 3
+  else if 9 ≤ (← get).maxLocalRawBrightness (p.step .up) then
+    (List.range 4).forM fun _ => do
+      let dx ← RandomTicked.nextInt 3
+      let dy ← RandomTicked.nextInt 5
+      let dz ← RandomTicked.nextInt 3
+      let testPos : Pos := ⟨p.x + dx - 1, p.y + dy - 3, p.z + dz - 1⟩
+      let l ← get
+      if (l.blockAt testPos).is .dirt && canPropagate (setSnowy false) l testPos then
+        let snowy := BlockTag.snow (l.blockAt (testPos.step .up)).id
+        discard <| Level.setBlock testPos (setSnowy snowy) 3
+
+/-- The behaviour of grass and of mycelium: snowy ground that dies and spreads. -/
+def spreading (self : Block) (setSnowy : Bool → Block) : Behaviour :=
+  { snowy self setSnowy with randomTick := spreadingRandomTick self setSnowy }
+
+/-- `NyliumBlock.randomTick`: nylium under a block that lets no light in becomes netherrack. -/
+def nylium (self : Block) : Behaviour :=
+  { Behaviour.inert self with
+    randomTick := fun p => do
+      let above := (← get).blockAt (p.step .up)
+      if 15 ≤ lightDampeningIntoAbove self above then
+        discard <| Level.setBlock p (.plain .netherrack) 3 }
 
 /-- `state.setValue(PROPERTY_BY_DIRECTION.get(d), value)` for a block of a huge mushroom. -/
 def setFace (s : Blocks.HugeMushroom) (d : Direction) (value : Bool) : Blocks.HugeMushroom :=
@@ -368,15 +419,22 @@ def endPortal : Behaviour :=
 
 /-- The behaviour of a trial spawner. `TrialSpawner.tickServer`: an inactive spawner that has
 nothing to spawn stays as it is (`TrialSpawnerState.tickAndGetNext`: no display entity can be
-made); every other state looks for players and spawns mobs, which is not modelled. -/
+made); every other state looks for players and spawns mobs, which is not modelled.
+
+Looking for the display entity asks for the next spawn data
+(`TrialSpawnerStateData.getOrCreateNextSpawnData`). A spawner that has none yet, as every
+freshly placed one, gets empty spawn data on its first tick and is marked as changed
+(`TrialSpawnerBlockEntity.markUpdated`, which is `setChanged`): the comparators around are
+told, once. -/
 def trialSpawner (s : Blocks.TrialSpawner) : Behaviour :=
   { Behaviour.inert (.trialSpawner s) with
     ticksBlockEntity := true
     blockEntityTick := fun p => do
-      let idle := match ← Level.peekBlockEntity p with
-        | some (.trialSpawner data) => !data.hasSpawnData
-        | _ => false
-      if s.trial_spawner_state != .inactive || !idle then Level.setOverflow }
+      let some (.trialSpawner data) ← Level.peekBlockEntity p | Level.setOverflow
+      if s.trial_spawner_state != .inactive || data.hasSpawnData then Level.setOverflow
+      else if !data.nextSpawnData then
+        Level.setBlockEntity p (.trialSpawner { data with nextSpawnData := true })
+        Level.updateNeighbourForOutputSignal p .trial_spawner }
 
 /-- The behaviour of a vault. `VaultBlockEntity.Server.tick`: an inactive vault looks for
 players, finds none and stays inactive; the other states end in a change of state, a new
@@ -392,9 +450,6 @@ def vault (s : Blocks.Vault) : Behaviour :=
         Level.setOverflow
         return true
       else return false }
-
-/-- `AmethystBlock.onProjectileHit`: the chime, whose pitch is `level.getRandom().nextFloat()`. -/
-def chime : M Unit := modify fun l => { l with random := l.random.nextFloat24.2 }
 
 /-- The behaviour of a pumpkin: shears carve it (`PumpkinBlock.useItemOn`), which drops seeds
 as an item entity; that is not modelled. -/
@@ -417,9 +472,9 @@ def behaviour (self : Block) : Behaviour :=
   | .tintedParticleLeaves _ s => leaves self s.distance s.persistent s.waterlogged
   | .untintedParticleLeaves _ s => leaves self s.distance s.persistent s.waterlogged
   | .mangroveLeaves s => leaves self s.distance s.persistent s.waterlogged
-  | .grass s => snowy self (fun snowy => .grass { s with snowy }) true
-  | .mycelium s => snowy self (fun snowy => .mycelium { s with snowy }) true
-  | .snowy s => snowy self (fun snowy => .snowy { s with snowy }) false
+  | .grass s => spreading self fun snowy => .grass { s with snowy }
+  | .mycelium s => spreading self fun snowy => .mycelium { s with snowy }
+  | .snowy s => snowy self fun snowy => .snowy { s with snowy }
   | .hugeMushroom id s => hugeMushroom id s
   | .trialSpawner s => trialSpawner s
   | .vault s => vault s
@@ -427,15 +482,11 @@ def behaviour (self : Block) : Behaviour :=
   | .plain id =>
     match id with
     | .dirt_path => path
-    | .warped_nylium | .crimson_nylium =>
-      -- `NyliumBlock.randomTick` needs the dampening of light.
-      { Behaviour.inert self with randomTick := fun _ => Level.setOverflow }
+    | .warped_nylium | .crimson_nylium => nylium self
     | .beacon => beacon
     | .end_gateway => endGateway
     | .end_portal => endPortal
-    | .amethyst_block => { Behaviour.inert self with onProjectileHit := fun _ _ _ _ => chime }
-    | .budding_amethyst =>
-      { RandomTicked.behaviour self with onProjectileHit := fun _ _ _ _ => chime }
+    | .budding_amethyst => RandomTicked.behaviour self
     | .pumpkin => pumpkin
     | .crafting_table | .smithing_table | .cartography_table | .enchanting_table => menu self
     | _ => .inert self

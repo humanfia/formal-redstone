@@ -319,7 +319,8 @@ namespace ShiftInvariant
 /-- The blocks without properties that are allowed: the block of redstone, and those whose
 behaviour is that of `BlockBehaviour` itself (`Behaviour.inert`), which have no block entity
 and leave nothing but their loot when they break. Air, stone and the other full blocks a
-circuit is built of are among them. -/
+circuit is built of are among them. A crafting table, a smithing table, a cartography table
+and a pumpkin are not: they answer a use (`Redstone.Component.Ground`). -/
 def plainOK : Blocks.Plain.Id → Bool
   | .air | .stone | .granite | .polished_granite | .diorite | .polished_diorite | .andesite
   | .polished_andesite | .dirt | .coarse_dirt | .cobblestone | .oak_planks | .spruce_planks
@@ -329,14 +330,14 @@ def plainOK : Blocks.Plain.Id → Bool
   | .white_wool | .orange_wool | .magenta_wool | .light_blue_wool | .yellow_wool | .lime_wool
   | .pink_wool | .gray_wool | .light_gray_wool | .cyan_wool | .purple_wool | .blue_wool
   | .brown_wool | .green_wool | .red_wool | .black_wool | .gold_block | .iron_block | .bricks
-  | .bookshelf | .mossy_cobblestone | .obsidian | .diamond_block | .crafting_table
+  | .bookshelf | .mossy_cobblestone | .obsidian | .diamond_block
   | .snow_block | .clay | .netherrack | .soul_soil | .glowstone | .white_stained_glass
   | .orange_stained_glass | .magenta_stained_glass | .light_blue_stained_glass
   | .yellow_stained_glass | .lime_stained_glass | .pink_stained_glass | .gray_stained_glass
   | .light_gray_stained_glass | .cyan_stained_glass | .purple_stained_glass
   | .blue_stained_glass | .brown_stained_glass | .green_stained_glass | .red_stained_glass
   | .black_stained_glass | .stone_bricks | .mossy_stone_bricks | .cracked_stone_bricks
-  | .chiseled_stone_bricks | .packed_mud | .mud_bricks | .pumpkin | .melon | .resin_block
+  | .chiseled_stone_bricks | .packed_mud | .mud_bricks | .melon | .resin_block
   | .resin_bricks | .chiseled_resin_bricks | .nether_bricks | .end_stone | .emerald_block
   | .redstone_block | .quartz_block | .chiseled_quartz_block | .white_terracotta
   | .orange_terracotta | .magenta_terracotta | .light_blue_terracotta | .yellow_terracotta
@@ -352,7 +353,7 @@ def plainOK : Blocks.Plain.Id → Bool
   | .purple_concrete | .blue_concrete | .brown_concrete | .green_concrete | .red_concrete
   | .black_concrete | .dried_kelp_block | .dead_tube_coral_block | .dead_brain_coral_block
   | .dead_bubble_coral_block | .dead_fire_coral_block | .dead_horn_coral_block | .blue_ice
-  | .void_air | .cave_air | .cartography_table | .fletching_table | .smithing_table
+  | .void_air | .cave_air | .fletching_table
   | .warped_wart_block | .shroomlight | .crimson_planks | .warped_planks | .honeycomb_block
   | .netherite_block | .ancient_debris | .crying_obsidian | .lodestone | .blackstone
   | .polished_blackstone | .polished_blackstone_bricks | .cracked_polished_blackstone_bricks
