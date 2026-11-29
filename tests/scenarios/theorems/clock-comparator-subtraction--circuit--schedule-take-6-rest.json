@@ -1,6 +1,6 @@
 {
-  "name": "clock-comparator-subtraction--circuit--schedule",
-  "ticks": 14,
+  "name": "clock-comparator-subtraction--circuit--schedule-take-6-rest",
+  "ticks": 26,
   "box": {"min": [-2, -1, -1], "max": [2, 2, 2]},
   "blocks": [
     {"pos": [0, 0, 0], "state": "minecraft:stone"},

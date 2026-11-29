@@ -1,6 +1,6 @@
 {
-  "name": "piston-basic-two-piston-clock--circuit--schedule",
-  "ticks": 18,
+  "name": "piston-basic-two-piston-clock--circuit--schedule-take-10-rest",
+  "ticks": 30,
   "box": {"min": [-1, -1, -3], "max": [4, 2, 3]},
   "blocks": [
     {"pos": [0, 0, -2], "state": "minecraft:stone"},

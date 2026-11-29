@@ -1,6 +1,6 @@
 {
-  "name": "observer-clock--circuit--schedule-take-8-cycle6",
-  "ticks": 20,
+  "name": "observer-clock--circuit--schedule-take-8-rest",
+  "ticks": 28,
   "box": {"min": [-1, 0, -1], "max": [2, 2, 1]},
   "blocks": [
     {"pos": [0, 1, 0], "state": "minecraft:observer[facing=east,powered=false]"}
