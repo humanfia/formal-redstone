@@ -5,11 +5,12 @@ public import Redstone.Entity.Data.FallingBlock
 /-!
 # Entity data: projectile
 
-A projectile such as an arrow, a snowball or an egg (`Projectile` and its subclasses). What is
-kept is what the flight of these three and the hit of a block need: of `Entity` the fire and
-the gravity flag, of `Projectile` whether the shot was announced, and of `AbstractArrow`
-whether the arrow is in the ground, the block it hit, how long it has been lying and how long
-it still shakes.
+A projectile such as an arrow, a snowball, an egg, a fireball or a wind charge (`Projectile`
+and its subclasses). What is kept is what the flight of these and the hit of a block need: of
+`Entity` the fire, the gravity flag and whether it was in water, of `Projectile` whether the
+shot was announced, of `AbstractArrow` whether the arrow is in the ground, the block it hit,
+how long it has been lying and how long it still shakes, of `AbstractHurtingProjectile` the
+acceleration, and of `LargeFireball` the power of its explosion.
 
 The owner, the item, the damage, the critical flag and the pierce level are not kept: they
 matter only when a projectile hits an entity, which the model does not follow.
@@ -39,6 +40,15 @@ structure Projectile where
   tickCount : ℕ := 0
   /-- `Entity.firstTick`: `Entity.baseTick` has not run yet. Not saved. -/
   firstTick : Bool := true
+  /-- `Entity.wasTouchingWater` (`isInWater()`): the projectile was in water when it last
+  updated its fluid interaction (`Entity.baseTick`). Not saved. -/
+  wasTouchingWater : Bool := false
+  /-- `AbstractHurtingProjectile.accelerationPower` (`acceleration_power`): what a fireball or
+  a wind charge gains in speed every tick. A projectile that is read from saved data without
+  the key has 0.1, a wind charge too, although the game makes wind charges with none. -/
+  accelerationPower : Float := 0.1
+  /-- `LargeFireball.explosionPower` (`ExplosionPower`). -/
+  explosionPower : ℤ := 1
   /-- `Entity.random`, the entity's own generator, once the model has drawn from it. `none`
   stands for the generator as the constructor of the entity left it. Not saved. -/
   random : Option JavaRandom := none
@@ -48,7 +58,8 @@ structure Projectile where
 instance : BEq Projectile :=
   ⟨fun a b => a.inGround == b.inGround && a.life == b.life && a.shake == b.shake &&
     a.lastState == b.lastState && a.hasBeenShot == b.hasBeenShot && a.fire == b.fire &&
-    a.noGravity == b.noGravity⟩
+    a.noGravity == b.noGravity && a.accelerationPower == b.accelerationPower &&
+    a.explosionPower == b.explosionPower⟩
 
 namespace Projectile
 
@@ -67,7 +78,15 @@ def ofNbt? (nbt : Nbt) : Option Projectile :=
     lastState := lastState
     hasBeenShot := nbt.boolD "HasBeenShot" false
     fire := nbt.intD "Fire" 0
-    noGravity := nbt.boolD "NoGravity" false }
+    noGravity := nbt.boolD "NoGravity" false
+    -- `getDoubleOr`: a number of any type
+    accelerationPower :=
+      match nbt.get? "acceleration_power" with
+      | some (.double bits) => Float.ofBits (UInt64.ofNat bits)
+      | some (.float bits) => (Float32.ofBits (UInt32.ofNat bits)).toFloat
+      | some t => (t.toInt?.map Float.ofInt).getD 0.1
+      | none => 0.1
+    explosionPower := nbt.intD "ExplosionPower" 1 }
 
 end Projectile
 

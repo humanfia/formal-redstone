@@ -7,7 +7,8 @@ public import Redstone.Mechanics.Tick
 
 Java class: `LeverBlock` (with `FaceAttachedHorizontalDirectionalBlock`).
 
-A lever is attached to a block and is switched by players. While it is on it gives a signal of
+A lever is attached to a block and is switched by players and by the burst of a wind charge
+(`onExplosionHit`, for an explosion that triggers blocks). While it is on it gives a signal of
 15 to all its neighbours, and strong power to the block it is attached to.
 -/
 
@@ -53,6 +54,7 @@ def behaviour (self : Block) : Behaviour :=
       useWithoutItem := fun p _ => do
         pull s p
         return true
+      onExplosionHit := fun p => pull s p
       affectNeighborsAfterRemoval := fun p moved => do
         if !moved && s.powered then updateNeighbours s p
       updateShape := fun p d _ _ => do
