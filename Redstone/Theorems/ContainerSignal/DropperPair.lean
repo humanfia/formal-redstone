@@ -39,11 +39,8 @@ What is proved:
 So this circuit is a latch that a pulse sets and nothing resets. A T flip-flop needs the two
 droppers to be triggered in turn, not together.
 
-## Not proved
-
-A working T flip-flop made of droppers and a hopper. The layouts that toggle gate the trigger
-with the comparator's output; no such layout was found whose every state is a state of rest of
-the model, and none is claimed here.
+A layout that does toggle gates the trigger of one dropper with the comparator's output:
+`DropperTFF`.
 
 The levels are loaded raw; with the item in the lower dropper the comparator starts on, with
 output 1, as it is at rest.

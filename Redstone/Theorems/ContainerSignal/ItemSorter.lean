@@ -39,7 +39,7 @@ What is proved (1 redstone tick is 2 game ticks; all times are game ticks):
   game ticks change nothing.
 * `filter_signal`: the signal of the filter hopper is 1 with 18 + 4 items and 2 with 19 + 4.
   (For the other common filter, 41 + 4, it is 2, and 3 with 42 + 4. That filter needs a sorter
-  whose repeater reacts to 3 only; it is not this layout.)
+  whose repeater reacts to 3 only: `ItemSorter41`.)
 * `one_item_sorted`: one piece of redstone in the line. Game tick 1: it is in the filter (23
   items). Game tick 3: the comparator gives 2, the dust has power 2 and 1. Game tick 5: the
   repeater is on. Game tick 7: the torch is out, the lower hopper is unlocked and takes one
@@ -51,9 +51,12 @@ What is proved (1 redstone tick is 2 game ticks; all times are game ticks):
   when the next item unlocks the hopper (`two_items_sorted`).
 * `neighbour_not_triggered`: all the while the neighbouring cell does not react: its dust
   stays at 1 and 0 although it is connected to dust of power 2 and 1, its torch stays lit. This
-  is why the cells can stand side by side, and why the filter must never reach the signal 3:
-  the neighbour's first dust would then have power 2 and its second dust 1, as in a cell that
-  sorts.
+  is why the cells can stand side by side.
+* `backed_up_holds`, `overflow_triggers_neighbour`: why the filter must never reach the signal
+  3. The storage of the cell at `z = 0` is full (chest and lower hopper), so its filter has
+  filled up: with 41 + 4 items it gives 2 and the sorter is at rest. The 46th item gives 3;
+  the neighbour's dust then has power 2 and 1, as in a cell that sorts, its torch goes out,
+  and its lower hopper takes one item of its filter every eight game ticks: 22, 21, 20.
 * `two_items_sorted`: two pieces of redstone, eight game ticks apart. The second one finds the
   lower hopper still unlocked; the lower hopper pushes the first item into the chest and takes
   the second in game tick 15, and the sorter is at rest from game tick 21.
@@ -70,9 +73,9 @@ block next to the filled filter hoppers. The hoppers are ticked cell by cell, th
 
 ## Not proved
 
-* What happens at the signal 3 (46 items in a filter): it is not a state of rest of this
-  layout, since the lower hopper drains the filter from 23 items on, and reaching it needs
-  items to arrive faster than one every 8 game ticks, which one transport line does not do.
+* How the filter at `z = 0` comes to hold 45 items in `overflow_triggers_neighbour`: that
+  level is loaded raw, with the storage full, and `backed_up_holds` shows that it is at rest.
+  Filling a filter one item every 8 game ticks is a run of hundreds of game ticks.
 * Items that arrive as entities (dropped on a hopper, or from a water stream): entity motion is
   `Float`, which the kernel does not evaluate.
 -/
@@ -467,5 +470,164 @@ theorem other_item_passes :
   circuit_decide
 
 assert_standard_axioms other_item_passes
+
+/-- The blocks of the cell at `z = 0` while its filter holds more than 22 items: as
+`cellBlocks 0`, with the repeater on, the torch out and the lower hopper unlocked. -/
+def busyCellBlocks : List (Pos × Block) :=
+  [(transport 0, .hopper ⟨true, .north⟩), (filter 0, .hopper ⟨true, .east⟩),
+    (lower 0, .hopper ⟨true, .west⟩), (chest 0, .chest ⟨.west, .single, false⟩),
+    (⟨1, 1, 0⟩, .plain .stone), (⟨2, 1, 0⟩, .plain .stone), (⟨3, 0, 0⟩, .plain .stone),
+    (⟨2, -1, 0⟩, .plain .stone), (⟨1, 0, 0⟩, .plain .stone),
+    (comparator 0, .comparator ⟨.west, .compare, true⟩),
+    (repeater 0, repeaterBlock true),
+    (torch 0, .redstoneWallTorch ⟨.west, false⟩)]
+
+/-- A container of `slots` slots that is full of redstone. -/
+def fullOf (slots : ℕ) : Inventory := List.replicate slots (.of "minecraft:redstone" 64)
+
+/-- The sorter with the storage of the cell at `z = 0` full: its chest and its lower hopper
+are full of redstone, so nothing leaves its filter, which has filled up to 41 + 4 items. The
+comparator gives 2, the dust has power 2 and 1, the repeater is on, the torch is out and the
+lower hopper is unlocked, but full. The cell at `z = 1` is at rest. `items` are in the
+transport hopper of the cell at `z = 1`. -/
+def backedUpSorter (items : Inventory) : Level :=
+  .ofCells (cellBlocks 1 ++ busyCellBlocks ++ [
+      (dust1 0, .redstoneWire ⟨.side, .none, 2, .side, .side⟩),
+      (dust2 0, .redstoneWire ⟨.none, .none, 1, .side, .up⟩),
+      (dust1 1, .redstoneWire ⟨.side, .side, 1, .none, .side⟩),
+      (dust2 1, .redstoneWire ⟨.none, .side, 0, .none, .up⟩),
+      (⟨0, 3, -1⟩, .plain .stone)])
+    [(filter 0, .hopper { items := filterItems "minecraft:redstone" 41 }),
+      (filter 1, .hopper { items := filterItems "minecraft:iron_ingot" 18 }),
+      (lower 0, .hopper { items := fullOf 5 }),
+      (chest 0, .chest { items := fullOf 27 }),
+      (transport 1, .hopper { items := items }),
+      (comparator 0, .comparator { output := 2 }), (comparator 1, .comparator { output := 1 })]
+
+/-- The backed-up sorter with nothing in the transport hoppers. -/
+def backedUpIdle : Level := backedUpSorter (Inventory.empty 5)
+
+/-- The backed-up sorter with one more piece of redstone in the transport hopper of the cell
+at `z = 1`: the 46th item of the filter at `z = 0`. -/
+def backedUp : Level :=
+  backedUpSorter ((Inventory.empty 5).setItem 0 (.of "minecraft:redstone" 1))
+
+checkpoints full := idleSchedule from backedUpIdle
+checkpoints spill := schedule from backedUp
+
+/-- **The backed-up sorter is at rest with the signal 2.** With 45 items in the filter at
+`z = 0` and its storage full (320 items in the lower hopper, 1728 in the chest), four game
+ticks change nothing: the comparator gives 2, the dust has power 2 and 1, the lower hopper is
+unlocked and stays full; the cell at `z = 1` is not triggered and keeps its 22 items. -/
+theorem backed_up_holds :
+    items (rules.runSchedule (idleSchedule.take 1) backedUpIdle) 0 =
+        (0, 45, 320, 1728) ∧
+      redstone (rules.runSchedule (idleSchedule.take 1) backedUpIdle) 0 =
+        (2, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (idleSchedule.take 1) backedUpIdle) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (idleSchedule.take 1) backedUpIdle) 1 =
+        (1, 1, 0, false, true, false) ∧
+      items (rules.runSchedule (idleSchedule.take 2) backedUpIdle) 0 =
+        (0, 45, 320, 1728) ∧
+      redstone (rules.runSchedule (idleSchedule.take 2) backedUpIdle) 0 =
+        (2, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (idleSchedule.take 2) backedUpIdle) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (idleSchedule.take 2) backedUpIdle) 1 =
+        (1, 1, 0, false, true, false) ∧
+      items (rules.runSchedule (idleSchedule.take 3) backedUpIdle) 0 =
+        (0, 45, 320, 1728) ∧
+      redstone (rules.runSchedule (idleSchedule.take 3) backedUpIdle) 0 =
+        (2, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (idleSchedule.take 3) backedUpIdle) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (idleSchedule.take 3) backedUpIdle) 1 =
+        (1, 1, 0, false, true, false) ∧
+      items (rules.runSchedule (idleSchedule.take 4) backedUpIdle) 0 =
+        (0, 45, 320, 1728) ∧
+      redstone (rules.runSchedule (idleSchedule.take 4) backedUpIdle) 0 =
+        (2, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (idleSchedule.take 4) backedUpIdle) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (idleSchedule.take 4) backedUpIdle) 1 =
+        (1, 1, 0, false, true, false) ∧
+      (rules.runSchedule (idleSchedule.take 4) backedUpIdle).pending = [] ∧
+      (rules.runSchedule (idleSchedule.take 4) backedUpIdle).overflow = false := by
+  rw [full_run_1, full_run_2, full_run_3, full_run_4]
+  circuit_decide
+
+assert_standard_axioms backed_up_holds
+
+/-- **At the signal 3 the neighbouring cell is triggered, and loses its filter items.** The
+46th item is in the filter at `z = 0` after game tick 1. After game tick 3 its comparator
+gives 3 and its dust has power 3 and 2; the dust of the cell at `z = 1`, whose own comparator
+still gives 1, has power 2 and 1. The repeater of that cell is on after game tick 5. After
+game tick 7 its torch is out and its lower hopper, unlocked, has taken an iron ingot out of
+its filter (21 items left); eight game ticks later it takes the next one and puts the first
+into the chest (20 left). The cell at `z = 0` stays at 46 items and the signal 3, so this goes
+on. Each pair of lines is the cell at `z = 1` after one game tick: its items (transport,
+filter, lower hopper, chest) and its redstone (comparator output, first dust, second dust,
+repeater on, torch lit, lower hopper unlocked). -/
+theorem overflow_triggers_neighbour :
+    items (rules.runSchedule (schedule.take 1) backedUp) 0 = (0, 46, 320, 1728) ∧
+      redstone (rules.runSchedule (schedule.take 1) backedUp) 0 =
+        (2, 2, 1, true, false, true) ∧
+      redstone (rules.runSchedule (schedule.take 3) backedUp) 0 =
+        (3, 3, 2, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 1) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 1) backedUp) 1 =
+        (1, 1, 0, false, true, false) ∧
+      items (rules.runSchedule (schedule.take 2) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 2) backedUp) 1 =
+        (1, 1, 0, false, true, false) ∧
+      items (rules.runSchedule (schedule.take 3) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 3) backedUp) 1 =
+        (1, 2, 1, false, true, false) ∧
+      items (rules.runSchedule (schedule.take 4) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 4) backedUp) 1 =
+        (1, 2, 1, false, true, false) ∧
+      items (rules.runSchedule (schedule.take 5) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 5) backedUp) 1 =
+        (1, 2, 1, true, true, false) ∧
+      items (rules.runSchedule (schedule.take 6) backedUp) 1 = (0, 22, 0, 0) ∧
+      redstone (rules.runSchedule (schedule.take 6) backedUp) 1 =
+        (1, 2, 1, true, true, false) ∧
+      items (rules.runSchedule (schedule.take 7) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 7) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 8) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 8) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 9) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 9) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 10) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 10) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 11) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 11) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 12) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 12) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 13) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 13) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 14) backedUp) 1 = (0, 21, 1, 0) ∧
+      redstone (rules.runSchedule (schedule.take 14) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 15) backedUp) 1 = (0, 20, 1, 1) ∧
+      redstone (rules.runSchedule (schedule.take 15) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 16) backedUp) 1 = (0, 20, 1, 1) ∧
+      redstone (rules.runSchedule (schedule.take 16) backedUp) 1 =
+        (1, 2, 1, true, false, true) ∧
+      items (rules.runSchedule (schedule.take 16) backedUp) 0 = (0, 46, 320, 1728) ∧
+      redstone (rules.runSchedule (schedule.take 16) backedUp) 0 =
+        (3, 3, 2, true, false, true) ∧
+      (rules.runSchedule (schedule.take 16) backedUp).overflow = false := by
+  rw [spill_run_1, spill_run_2, spill_run_3, spill_run_4, spill_run_5, spill_run_6,
+    spill_run_7, spill_run_8, spill_run_9, spill_run_10, spill_run_11, spill_run_12,
+    spill_run_13, spill_run_14, spill_run_15, spill_run_16]
+  circuit_decide
+
+assert_standard_axioms overflow_triggers_neighbour
 
 end Redstone.Theorems.ContainerSignal.ItemSorter
