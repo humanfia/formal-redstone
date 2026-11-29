@@ -14,7 +14,8 @@ two game ticks.
   for ever**, so the torch never burns out.
 * `RepeaterLoop`: two repeaters side by side with two pieces of dust at each end, for the
   delays 1-1 and 4-4. The period is 4 and 16 game ticks. Cycle certificate; **proved to run
-  for ever** in `ForeverRepeaterLoop`.
+  for ever** in `ForeverRepeaterLoop`. The loop with delays 1-1 is also started by a pulse of
+  one game tick, with its own cycle certificate.
 * `TorchRing5`: five torch inverters joined by dust. The period is 20 game ticks. Cycle
   certificate; **proved to run for ever** in `ForeverTorchRing5`.
 * `TorchRing3`: three torch inverters joined by dust. The period is 12 game ticks. Cycle
@@ -52,13 +53,6 @@ The generic lemmas about the burn-out of a torch are in `Redstone/Lemmas/TorchBu
 
 ## What is not yet proved
 
-* **The two-repeater loop started by a pulse of one game tick.** The kernel needs more than
-  64 GB for the game tick in which the block of redstone is taken away while the first
-  repeater is still off: two pieces of dust go down in thirteen steps next to a repeater that
-  asks for its tick at every step. The likely reason is that `Level.scheduleTick` uses the
-  level twice. See `RepeaterLoop`, where the block stays until the repeater is on. The same
-  cost limits every circuit in which a line of several pieces of dust loses its source next
-  to a component that keeps asking for a tick.
 * **The comparator fader clock without its repeater, and with other loops.**
   `ComparatorFader` has a repeater between the loop and the block of the torch. With the torch
   on the block under the dust of the loop, the torch is lit for two game ticks only, the first

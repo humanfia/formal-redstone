@@ -29,29 +29,31 @@ What is proved:
   game ticks, with 13 more ticks scheduled;
 * delays 4 and 4 (`slow`): the same after each of 42 game ticks (`slow_alternates`), which is
   the start and two periods; and the cycle certificate (`slow_cycle`): 16 game ticks take the
-  level after game tick 24 to itself, with 13 more ticks scheduled.
+  level after game tick 24 to itself, with 13 more ticks scheduled;
+* delays 1 and 1, **started by a pulse of one game tick** (`pulseSchedule`): the block of
+  redstone is removed before game tick 2, while the first repeater is still off and waits for
+  its tick. The repeater comes on all the same (a repeater that has asked for its tick
+  switches on whatever its input is by then), and the clock runs as before, one game tick
+  earlier (`pulse_alternates`, `pulse_cycle`).
 
 The certificate says that the level repeats once. That it repeats for ever follows only if
 a game tick commutes with the time shift on these levels (`Rules.periodic_of_shiftInvariant`).
 `Redstone/Lemmas/ShiftInvariant.lean` proves that for levels without redstone dust; for dust
 it is not proved.
 
-## What is not yet proved
+## The pulse of one game tick, and what it cost
 
-**The start by a pulse of one game tick** (the block of redstone removed before game tick 2,
-while the first repeater is still off and waits for its tick). The compiled model runs it and
-gives the same clock, but the kernel does not get through that game tick: more than 64 GB.
-The two pieces of dust at the input lose their source and go down from 15 and 14 to zero in
-thirteen steps, each of which tells the repeater; the repeater, off with its input still on,
-calls `Level.scheduleTick` every time. What was measured: the same two pieces of dust alone
-take 3 seconds, and so do they next to a repeater that is on; next to a repeater that is off
-and waits for its tick, 16 GB are not enough. The likely reason is that `Level.scheduleTick`
-uses the level twice (to count and to look for a waiting tick), so that every call doubles
-what the kernel has to evaluate of the level before it. One piece of dust goes to zero in one
-step, which is why the ring of `Redstone.Theorems.Basics.RepeaterClock` can be started that
-way. Here the block stays until the repeater is on (game tick 3 for delay 1, game tick 9 for
-delay 4); a repeater that is on does not ask for a tick while its input is still above
-zero.
+In the game tick in which the block of redstone is taken away, the two pieces of dust at the
+input lose their source and go down from 15 and 14 to zero in thirteen steps, each of which
+tells the repeater; the repeater, off with its input still on, calls `Level.scheduleTick`
+every time. The kernel needed more than 64 GB for that game tick, and the calls of
+`Level.scheduleTick` were suspected. They are not the reason: measured, the game tick does
+not finish as long as the model stores the states of redstone dust as the expressions that
+compute them, whatever is done to the scheduling, and it takes 3.1 s once the states are
+written out before they are stored (`Block.strict` in `Redstone/Mechanics/Update.lean`), with
+the scheduling as it always was. What exactly the kernel was comparing in this game tick was
+not traced; the kind of comparison is described in `docs/proof-feasibility.md` ("Stored
+expressions"). The 3.1 s are the price of 26 changes of dust.
 
 Both levels are loaded raw and are at rest (`circuit_quiescent`, `slow_quiescent`). The
 four-repeater ring with dust at the corners is `Redstone.Theorems.Basics.RepeaterClock`; the
@@ -114,7 +116,15 @@ def look (l : Level) : List Bool × List ℕ :=
       | _ => false,
     wires.map l.dustPower)
 
+/-- A block of redstone is put at `start` before game tick 1 and removed before game tick 2,
+while the first repeater is still off and waits for its tick: a pulse of one game tick. Then
+13 game ticks without input. -/
+def pulseSchedule : Schedule :=
+  [[.set start (.plain .redstone_block)], [.set start .AIR]] ++ Schedule.idle 13
+
 checkpoints state := schedule from circuit
+
+checkpoints pstate := pulseSchedule from circuit
 
 checkpoints sstate := slowSchedule from slow
 
@@ -165,6 +175,44 @@ theorem cycle : rules.Cycle (rules.runSchedule (schedule.take 7) circuit) 4 13 :
     (by circuit_decide)).trans (Level.eq_of_beqBlocks (by circuit_decide))
 
 assert_standard_axioms cycle
+
+/-- **A pulse of one game tick starts the clock.** The block of redstone is there during game
+tick 1 only. After game tick 2 the first repeater is on although its input is gone, and the
+dust at its output has the powers 15 and 14; from then on the two repeaters take turns every
+two game ticks, as in `alternates`, one game tick earlier. Seven half-periods are checked; the
+model reaches no bound. -/
+theorem pulse_alternates :
+    look (rules.runSchedule (pulseSchedule.take 1) circuit) = ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (pulseSchedule.take 2) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 3) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 4) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 5) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 6) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 7) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 8) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 9) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 10) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 11) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 12) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 13) circuit) = ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 14) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 15) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+      (rules.runSchedule (pulseSchedule.take 15) circuit).overflow = false := by
+  rw [pstate_run_1, pstate_run_2, pstate_run_3, pstate_run_4, pstate_run_5, pstate_run_6,
+    pstate_run_7, pstate_run_8, pstate_run_9, pstate_run_10, pstate_run_11, pstate_run_12,
+    pstate_run_13, pstate_run_14, pstate_run_15]
+  circuit_decide
+
+assert_standard_axioms pulse_alternates
+
+/-- **The cycle certificate of the clock started by the pulse.** Four game ticks take the level
+after game tick 7 to itself, moved on in time by 4 game ticks, with 13 more ticks scheduled. -/
+theorem pulse_cycle : rules.Cycle (rules.runSchedule (pulseSchedule.take 7) circuit) 4 13 := by
+  rw [pstate_run_7]
+  exact (Rules.steps_of_runs (k := 7) (m := 4) pstate_run_7 pstate_run_11
+    (by circuit_decide)).trans (Level.eq_of_beqBlocks (by circuit_decide))
+
+assert_standard_axioms pulse_cycle
 
 set_option synthInstance.maxSize 4096 in
 /-- **The two repeaters take turns, delays 4 and 4.** The first repeater comes on after game

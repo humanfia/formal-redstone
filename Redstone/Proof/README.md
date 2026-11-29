@@ -222,7 +222,10 @@ the kernel evaluation of one game tick; the times are per tick.
 The five rows with dust were measured again after the dust was profiled
 (`docs/proof-feasibility.md`, "Redstone dust: where the kernel time went"); they were 1.2 to
 1.7 s, 1.3 to 2.9 s, 17 s and 5.6 GB, 7.1 s, and 34 s and 9.0 GB. The other rows were not
-measured again.
+measured again. After the second round (`docs/proof-feasibility.md`, "Stored expressions")
+the line of 15 dust was measured with a probe file of its own, not with the file of the
+table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
+switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
 **The table is for small levels. The step grows with the level.** The units that proved the
 circuits of `Redstone/Theorems` reported, each for its own files (the numbers are theirs, and
@@ -239,20 +242,24 @@ were not measured again for this table):
 | a rail line of nineteen rails (`RailMisc/PoweredRailBothWays`) | 13 s, 3.0 GB |
 | a piston door (`PistonDoor/Simple2x2` to `Door3x3`) | 2.5 to 3.5 GB each, about 7 GB for the 3×3 door: all in the heavy chain |
 
-Evaluations that did **not** finish, so that the circuit was changed or left out (the reasons
-given are the units' guesses, not confirmed):
+Evaluations that did **not** finish when the units wrote their files, so that the circuit
+was changed or left out. They do now, and all three are theorems:
 
 * a line of several pieces of dust that loses its source next to a repeater that asks for its
-  tick at every step: more than 64 GB (`Redstone/Theorems/Clock/Overview.lean`);
+  tick at every step: more than 64 GB then, 3.2 s now (`Clock/RepeaterLoop`, `pulse_alternates`);
 * dust beside a block of redstone that climbs one block up, in a sticky piston clock: the
-  first game tick did not finish within 15 GB (`Redstone/Theorems/PistonBasic/Overview.lean`);
+  first game tick did not finish within 15 GB then, about 4 s now
+  (`PistonBasic/StickyPistonClock`, `climbing_runs`);
 * a rail junction next to a lever that is *used* (two neighbour updates in one input): 12 to
-  16 GB, while each update alone takes 0.1 s (`Redstone/Theorems/RailMisc/Overview.lean`).
+  16 GB then, 0.3 s now (`RailMisc/RailJunction`, `used_on_north`).
 
-For the first and the third the units suspect the same cause: a reaction runs a second time
-on a level that the first run left as an unevaluated term. When a tick does not finish, look
-for that, and try the circuit with the two reactions in separate game ticks or inputs before
-giving it up.
+The units suspected that a reaction runs a second time on a level that the first run left as
+an unevaluated term. That was close: the model stored the states of redstone dust and of
+rails as the expressions that compute them, and the kernel got stuck *comparing* two of them,
+not evaluating one. The model now writes these states out before it stores them
+(`docs/proof-feasibility.md`, "Stored expressions"; `Block.strict` in
+`Redstone/Mechanics/Update.lean`). What to do when a tick does not finish is under "Do not"
+below.
 
 What this round of the foundation added costs little, measured as above: checking that a
 checkpoint is `QuiescentBE` and reading the statement for ever off it
@@ -272,8 +279,9 @@ for the RS latch, 13.5 s for the clock, and under 2 s for each of the other five
 with dust are now 19 s, 13 s and 6 s.
 
 **Dust is the expensive block, and switching it off is the expensive direction.** Budget a
-file by its dust: about 0.2 s for every time a dust changes its power, and switching a line
-off changes each dust several times (64 changes for 15 dust). Where the time went, what was
+file by its dust: about 0.16 s for every time a dust changes its power, and switching a line
+off changes each dust several times (64 changes for 15 dust; 26 changes, 3 to 4 s, for two
+connected pieces that lose their source). Where the time went, what was
 changed for it and what is left is in `docs/proof-feasibility.md`.
 
 **Memory is per tick, and files build in parallel.** The kernel frees its cache between
@@ -348,6 +356,14 @@ On the cluster, give a build with heavy files `--mem 48G`.
   `Float32` and stuck in the kernel until it was made exact arithmetic; it costs a second now
   (the table above). Time the first tick of a new kind with `checkpoints (timing)` before
   building on it.
+* Do not conclude from a game tick that does not finish that the circuit is too large. If
+  its parts are fast and the whole is stuck (a deterministic timeout after a minute, or tens
+  of gigabytes), the kernel is most likely comparing two block states that were stored as the
+  expressions that compute them. The model writes the states of redstone dust and of rails
+  out before it stores them (`Block.strict` in `Redstone/Mechanics/Update.lean`); a block
+  whose component computes its state from the level and is not handled there can still get
+  stuck this way. `docs/proof-feasibility.md` ("Stored expressions") has the five cases that
+  were found and how the cause was isolated.
 * Do not name a theorem with a Lean keyword (`extends`), and do not write the three words the
   CI check rejects, even in a comment.
 * Do not claim more than was checked: a bounded run is a bounded run, a cycle certificate is

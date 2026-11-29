@@ -236,7 +236,12 @@ def placeShape (l : Level) (p : Pos) (straight hasSignal : Bool) (default : Rail
 
 /-- `place(hasSignal, first, defaultShape)` for the rail `state` at `p`: chooses a shape, puts
 the rail into the level if it is new (`first`) or changed, and lets the rails it then points at
-connect to it. Returns the state chosen. -/
+connect to it. Returns the state chosen.
+
+The shape and the state are written out (`Strict.railShape`, `Block.strict`) before the state
+is compared with the rail that is there: both depend on the level, and a rail that chooses
+twice in one game tick would otherwise compare two such expressions, which the kernel cannot
+do (`Block.strict`). -/
 def place (p : Pos) (state : Block) (hasSignal first : Bool) (default : RailShape) :
     M Block := do
   let l ← get
@@ -244,8 +249,8 @@ def place (p : Pos) (state : Block) (hasSignal first : Bool) (default : RailShap
   let s := hasNeighborRail l p (p.step .south)
   let w := hasNeighborRail l p (p.step .west)
   let e := hasNeighborRail l p (p.step .east)
-  let shape := placeShape l p (isStraight state) hasSignal default n s w e
-  let state := setShape state shape
+  Strict.railShape (placeShape l p (isStraight state) hasSignal default n s w e) fun shape =>
+  (setShape state shape).strict fun state => do
   if first || (← Level.getBlock p) != state then
     discard <| Level.setBlock p state
     (connectionsOf p shape).forM fun c => do
