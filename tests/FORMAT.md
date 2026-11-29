@@ -233,7 +233,12 @@ inventory is generated:
   up, north, south, west, east); `fluid` (the block state string of
   `state.getFluidState().createLegacyBlock()` in the canonical format, e.g.
   `minecraft:water[level=0]`; absent when the fluid state is empty);
-  `collision`, `outline`, `supportShape` (indices into `shapes`). `destroySpeed` is a hex float.
+  `collision`, `outline`, `supportShape` (indices into `shapes`); `lightDampening`
+  (`getLightDampening`); `lightOcclusion` (index into `shapes` of the shape with which the state
+  occludes light at its faces: `getOcclusionShape()` when the state has `canOcclude` and
+  `useShapeForLightOcclusion`, the empty shape otherwise, as `LightEngine.getOcclusionShape`
+  takes it). `destroySpeed` is a hex float. The collision, outline and support shapes of all
+  states are numbered before any occlusion shape.
   Queries that take a position are made at `BlockPos.ZERO` of an empty world
   (`EmptyBlockGetter`); an attribute whose query throws would be left out (none does in 26.3).
 * A shape is a list of boxes `[minX, minY, minZ, maxX, maxY, maxZ]` in hex doubles, in the order
@@ -258,9 +263,9 @@ compares it with their traces after every tick; without arguments it runs everyt
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill`,
   `blocks` or `entities`. From the scenario it uses `ticks`, `box`, `actions` and the
   `settings`. The settings `randomTickSpeed` and `blockDrops` are loaded into the level. With
-  `blockDrops` a destroyed block leaves its loot and its experience (`Level.dropResources`); the
-  model has no random ticks yet, so a scenario that sets `randomTickSpeed` will not agree with
-  its trace.
+  `blockDrops` a destroyed block leaves its loot and its experience (`Level.dropResources`).
+  With a positive `randomTickSpeed` the model gives random ticks to the blocks inside `box`,
+  with the chunks of the harness world in the server's order (`Redstone.Mechanics.RandomTick`).
 * It supports all the actions; they are the inputs of the model
   (`Redstone.Mechanics.Input`). The entity of a `summon` is read from its `type`, its `pos` and
   its `nbt`, as the model reads an entity of a trace; what the game adds to a summoned entity
