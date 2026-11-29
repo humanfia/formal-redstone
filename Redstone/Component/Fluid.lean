@@ -55,8 +55,6 @@ ticks of a scenario are only right once every block in it does. These scenarios 
   `Redstone.Component.Attached`).
 * `fluid/into-campfire`, `fluid/into-campfire-lit-true`: the block entity of a campfire ticks
   (`CampfireBlock`, `Redstone.Component.SpecialBlock`).
-* `extra/adv-sponge-unsupported`: a sponge drains hanging roots, a ladder and a lantern that
-  then lose their support (`canSurvive` of `Redstone.Component.Attached`).
 -/
 
 @[expose] public section

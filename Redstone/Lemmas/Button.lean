@@ -106,21 +106,23 @@ def pressed (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) : M Unit := do
 down and the neighbours have reacted (`pressed`), and let no tick of the button be waiting in
 `l'`. Then `press` leaves `l'` with one more scheduled tick, at `p`, due `ticksToStayPressed`
 game ticks (20 or 30) after the game time of `l'`, with normal priority, and announces the
-game event `block_activate` on that level. -/
-theorem press_schedules (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) (env : Env)
-    (l : Level)
+game event `block_activate` on that level, naming the player when one pressed it (`byPlayer`). -/
+theorem press_schedules (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos)
+    (byPlayer : Bool) (env : Env) (l : Level)
     (hsched : (pressed id s p env l).2.hasScheduledTick p id.toBlockId = false) :
-    press id s p env l =
-      (Level.gameEvent "minecraft:block_activate" p : M Unit) env
+    press id s p byPlayer env l =
+      (Level.gameEvent "minecraft:block_activate" p
+        { sourceEntity := if byPlayer then some .player else none } : M Unit) env
         { (pressed id s p env l).2 with
           subTickCount := (pressed id s p env l).2.subTickCount + 1
           ticks := (pressed id s p env l).2.ticks ++
             [⟨p, id.toBlockId, (pressed id s p env l).2.gameTime + ticksToStayPressed id, .normal,
               (pressed id s p env l).2.subTickCount⟩] } := by
-  have h : press id s p =
+  have h : press id s p byPlayer =
       pressed id s p >>= fun _ =>
         Level.scheduleTick p id.toBlockId (ticksToStayPressed id) >>= fun _ =>
-          Level.gameEvent "minecraft:block_activate" p := by
+          Level.gameEvent "minecraft:block_activate" p
+            { sourceEntity := if byPlayer then some .player else none } := by
     simp only [press, pressed, bind_assoc]
   rw [h, bind_apply, bind_apply, scheduleTick_apply _ _ _ _ _ _ hsched]
 
@@ -130,10 +132,10 @@ theorem use_of_pressed (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) (fa
     (h : s.powered = true) : (button id s).useWithoutItem p face = pure true := by
   simp [button, h]
 
-/-- Using a button that is up presses it. -/
+/-- Using a button that is up presses it, in the name of the player. -/
 theorem use_of_unpressed (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos)
     (face : Direction) (h : s.powered = false) :
-    (button id s).useWithoutItem p face = (do press id s p; return true) := by
+    (button id s).useWithoutItem p face = (do press id s p (byPlayer := true); return true) := by
   simp [button, h]
 
 /-- The scheduled tick of a button that is up does nothing. -/

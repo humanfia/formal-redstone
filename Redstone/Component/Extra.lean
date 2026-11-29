@@ -50,8 +50,8 @@ server-side tickers of `PotentSulfurBlockEntity`), `SlimeBlock`, `HoneyBlock`,
   whose bounding box the model does not know
   (`Entity.Still.info?`) cannot be looked for: both set `Level.overflow`. Passengers and
   flying players, which the geyser spares, do not exist in the model. A minecart above a
-  geyser is pushed like any entity, but it is then a minecart off its rails in the air, which
-  the minecart model does not follow (pending scenarios `extra/geyser-launch-*-minecart`).
+  geyser is pushed like any entity and is then a minecart off its rails in the air, which the
+  minecart model follows (scenarios `extra/geyser-launch-*-minecart`).
 * A ticker bound without `onPlace`. The level remembers the state a sulfur ticker was bound
   with only from `onPlace` (see `potentSulfur`); a block put with the flag that skips `onPlace`
   (`UPDATE_SKIP_ON_PLACE`) while a shape update changes it underneath is not followed. Nothing
