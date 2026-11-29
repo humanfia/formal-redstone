@@ -123,7 +123,7 @@ component's module docstring says what it does not model.
 | `Redstone.Entity.Projectile`, `Redstone.Entity.Clip` | arrows, snowballs and eggs: flight, the hit of a block, an arrow in the ground; the ray that finds the block | defined, tested; hits on entities and the other projectiles are not |
 | `Redstone.Entity.Push` | entities that meet entities: minecarts stop at each other and push each other, the boxes of boats and closed shulkers are obstacles, the order in which the game finds the entities of a region | defined, tested; passengers, mobs and boats that push or are pushed are not |
 | `Redstone.Component.Fluid` | water, lava, bubble columns, coral, and the blocks that only hold water | defined, tested; lava sets nothing on fire yet |
-| `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | stub |
+| `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | defined, tested; a banner that breaks, and fire set beside a candle, set `overflow` |
 | `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support | defined, tested; growth and dripping (random ticks) are not |
 | `Redstone.Component.SpecialBlock` | campfire, powder snow, cobweb, nether portal, carved pumpkin, dried ghast, eggs | stub |
 | `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen and sculk veins | stub |
