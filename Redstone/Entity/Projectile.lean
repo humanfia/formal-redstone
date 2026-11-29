@@ -2,6 +2,7 @@ module
 
 public import Redstone.Entity.Clip
 public import Redstone.Entity.Still
+public import Redstone.Component.Sculk
 
 /-!
 # Projectiles
@@ -57,10 +58,9 @@ whether it hatches.
 * Blocks that light or put out an entity that passes through them do not do so to a projectile:
   when its way meets fire, soul fire or a cauldron of lava, or, while it burns, powder snow or a
   cauldron of water or powder snow, the model sets `Level.overflow` (`meetsFire`).
-* Sculk sensors: a game event of the model has the centre of a block as its origin, where the
-  game has the position of the projectile, and the vibration of the game records the UUID of
-  the projectile, which the model does not have. So when a sculk sensor is near enough to hear
-  the shot or the landing, the model sets `Level.overflow` (`sensorNear`).
+* The owner of a projectile, which the game names as the source of the game event of the shot
+  and writes into a vibration (`projectile_owner`): no projectile of the model has an owner
+  that is in the world, so the shot has no source.
 
 ## Scenarios that wait in `tests/pending/scenarios/projectile`
 
@@ -68,7 +68,6 @@ whether it hatches.
 * `pot-*`: a projectile shatters a decorated pot. The pot does what the game does
   (`Component.AnalogSource.decoratedPot`), but the loot of a pot is not evaluated yet
   (`Level.getDrops`), so the model stops at `Level.overflow`.
-* `sculk-*`: a sculk sensor hears the shot or the landing, see above.
 -/
 
 @[expose] public section
@@ -187,23 +186,6 @@ def meetsFire (l : Level) (box : AABB) (burning : Bool) : Bool :=
         b.is .fire || b.is .soul_fire || b.is .lava_cauldron ||
           (burning && (b.is .powder_snow || b.is .water_cauldron || b.is .powder_snow_cauldron))
 
-/-- A sculk sensor is near enough to `p` to hear a game event there: within 16 blocks, the
-radius of a calibrated sensor, and one more, because the game has the event at the exact
-position of the projectile, which may lie in the block next to `p`. The sensors are found as
-the listeners are (`Component.Sculk.onGameEventAt`), among the ticking block entities. -/
-def sensorNear (l : Level) (p : Pos) : Bool :=
-  (l.blockEntityTickers ++ l.pendingBlockEntityTickers).any fun q =>
-    let b := l.blockAt q
-    (b.is .sculk_sensor || b.is .calibrated_sculk_sensor) &&
-      (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) + (q.z - p.z) * (q.z - p.z) ≤
-        17 * 17
-
-/-- `Level.gameEvent(event, pos, context)` for an event of a projectile. A sculk sensor that
-could hear it would hear it from another point than in the game, so the model gives up. -/
-def gameEvent (event : String) (p : Pos) (context : GameEventContext := {}) : M Unit := do
-  if sensorNear (← get) p then Level.setOverflow
-  Level.gameEvent event p context
-
 /-- The block the entity with index `i` steps on (`getOnPosLegacy`), if it is on the ground. -/
 def effectPos (i : ℕ) : M (Option Pos) := do
   let l ← get
@@ -216,7 +198,8 @@ that fell out of the world is removed. -/
 def baseTick (dims : Dimensions) (i : ℕ) : M Unit := do
   let some (e, _, d) ← get? i | return
   if !d.hasBeenShot then
-    gameEvent "minecraft:projectile_shoot" e.base.pos.blockPos
+    -- `this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner())`, where the projectile is
+    Component.Sculk.onGameEventAt "minecraft:projectile_shoot" e.base.pos {}
     modifyData i fun d => { d with hasBeenShot := true }
   if (← get).touchesFluid (dims.box e.base.pos) then Level.setOverflow
   modifyData i fun d =>
@@ -249,7 +232,7 @@ def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
 
 /-- The end of `Projectile.onHit(hitResult)` for a block: the game event of the landing. -/
 def landed (i : ℕ) (hit : BlockHitResult) : M Unit := do
-  gameEvent "minecraft:projectile_land" hit.blockPos
+  Level.gameEvent "minecraft:projectile_land" hit.blockPos
     { sourceEntity := some (.entity i), affectedState := some (← Level.getBlock hit.blockPos) }
 
 /-! ### Arrows -/

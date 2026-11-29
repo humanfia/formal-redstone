@@ -49,7 +49,10 @@ def diode (s : Blocks.Repeater) : Diode where
 more; a change at a position off its axis (the sides, and above) recomputes `locked`. -/
 def updateShape (s : Blocks.Repeater) (p : Pos) (directionToNeighbour : Direction)
     (neighbourState : Block) : M Block := do
-  if directionToNeighbour = .down && !Diode.canSurviveOn neighbourState then return .AIR
+  if directionToNeighbour = .down then
+    -- below is off the axis of every repeater
+    if !Diode.canSurviveOn (← get) (p.step .down) neighbourState then return .AIR
+    else return .repeater { s with locked := ← isLocked s p }
   else if directionToNeighbour.axis ≠ s.facing.toDirection.axis then
     return .repeater { s with locked := ← isLocked s p }
   else return .repeater s

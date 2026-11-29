@@ -17,18 +17,45 @@ cools down for 10 game ticks. A comparator reads the frequency of the event. A c
 sensor only accepts the frequency given by the signal at its back. A shrieker hears the
 clicking of activated sensors, and shrieks when a player caused it.
 
-`onGameEvent` is the hook that `Level.gameEvent` calls.
+`onGameEvent` is the hook that `Level.gameEvent` calls: an event of a block, heard at the centre
+of the block. An event of an entity happens at the exact position of the entity
+(`Entity.gameEvent(event)`, `Level.gameEvent(event, Vec3, context)`): the entity modules call
+`entityGameEvent` and `onGameEventAt` for those, with the entity as the source of the event
+where the game names one.
+
+## The source of a vibration
+
+A vibration keeps the entity that caused its event, and the game saves it as the UUID of that
+entity. The model's entities have no UUID, but the game draws it from the generator of the
+entity, which the test harness seeds from the id of the entity (`Entity.randomOfId`), so the
+UUID is a function of the index of the entity (`entityUuid`, under the assumption of
+`Entity.id`). `savedData`, which gives a block entity the form in which a trace shows it, puts
+it in.
+
+## Tests
+
+`tests/scenarios/sculk`. The scenarios `entity-*` have an entity make the event (an item, a
+minecart, primed TNT or a falling block lands, a minecart rolls, an item frame falls off, an
+entity presses a plate, an arrow presses a button), with wool in the way of some;
+`calibrated-negative-back*` put a comparator with a stored output below zero behind a
+calibrated sensor; `saved-source-*` start from a saved vibration that names an entity by its
+UUID. Sensors that hear projectiles, explosions, lightning and a suspicious block are in the
+scenarios of those units (`projectile/sculk-*`, `minecart/tnt-*-sculk`, `lightning/sculk-hears`,
+`falling-structure/suspicious-lands-by-sensor`).
 
 ## What is left out
 
-* A game event is heard at the centre of a block (`Level.gameEvent` with a block position).
-  Only `stepOn` uses the exact position of an entity.
-* Of the source entity of an event only the following is used: whether it is a player (for the
-  shrieker), and that it is kept in the vibration. Sneaking, spectators and entities that dampen
-  vibrations (`Entity.dampensVibrations`) are not modelled, nor is the owner of a projectile.
+* Of the source entity of an event the following is used: whether it is a player (for the
+  shrieker), that it is kept in the vibration, and that an item entity of wool, or of a carpet
+  of wool, makes no vibration (`Entity.dampensVibrations`). An entity that is no longer in the
+  world when its event is heard is taken not to dampen. Sneaking and spectators are not
+  modelled, nor is the owner of a projectile (`projectile_owner` of a saved vibration, and the
+  player behind a projectile or a thrown item for the shrieker).
   A vibration read from saved data only has the UUID of its source, which the game looks up
-  when the vibration arrives; no entity is ever found (`GameEventSource.resolve`), not even for
-  the UUID of the tests' player, who is not an entity of the server's world.
+  when the vibration arrives (`resolveSource`); the UUID of the tests' player finds nothing,
+  because that player is not an entity of the server's world.
+* An entity that was given a UUID of its own (`UUID` in the data of a summoned entity): the
+  model takes the UUID the constructor of the entity draws.
 * The shrieker never warns and never summons a warden (`canRespond` is false): the tests run
   with the game rule `spawn_wardens` off, and the warning level of a player is not part of the
   model. With that, `tryRespond` and `preRemoveSideEffects` do nothing.
@@ -309,12 +336,44 @@ def setVibrationData (be : BlockEntity) (v : VibrationData) : BlockEntity :=
   | .sculkShrieker d => .sculkShrieker { d with listener := v }
   | be => be
 
+/-- `Mth.createInsecureUUID(random)` for the generator of the entity with the given index, as
+the four ints of the NBT form of a UUID: the UUID of that entity (`Entity.getUUID`). The
+constructor of `Entity` draws it first of all, as two `nextLong`, from the generator that the
+test harness seeds with the id of the entity times `0x9E3779B97F4A7C15`; the id of the entity
+with index `i` is `i + 2` (`Entity.id` and `Entity.randomOfId`, which are defined above this
+module, with what they assume). -/
+def entityUuid (index : ℕ) : List ℤ :=
+  let r := JavaRandom.ofSeed (((index + 2) * 0x9E3779B97F4A7C15) % 2 ^ 64)
+  -- `nextLong()`: `((long) next(32) << 32) + next(32)`, the second as a signed `int`
+  let nextLong (r : JavaRandom) : ℕ × JavaRandom :=
+    let (upper, r) := r.next 32
+    let (lower, r) := r.next 32
+    ((upper * 2 ^ 32 + lower + (if lower ≥ 2 ^ 31 then 2 ^ 64 - 2 ^ 32 else 0)) % 2 ^ 64, r)
+  let (most, r) := nextLong r
+  let (least, _) := nextLong r
+  let most := (most &&& 0xFFFFFFFFFFFF0FFF) ||| 0x4000
+  let least := (least &&& 0x3FFFFFFFFFFFFFFF) ||| 2 ^ 63
+  let int (n : ℕ) : ℤ := if n ≥ 2 ^ 31 then (n : ℤ) - 2 ^ 32 else n
+  [int (most >>> 32), int (most % 2 ^ 32), int (least >>> 32), int (least % 2 ^ 32)]
+
+/-- A vibration as the game saves it: of the entity that caused it only the UUID is written
+(`VibrationInfo.CODEC`): that of the player (`VibrationInfo.saved`) or of an entity of the
+model (`entityUuid`). -/
+def savedInfo (v : VibrationInfo) : VibrationInfo :=
+  match v.source with
+  | some (.entity i) => { v with source := some (.saved (entityUuid i)) }
+  | _ => v.saved
+
 /-- The block entity as the game saves it, as far as vibrations go: a vibration caused by a
-player is written with the player's UUID (`VibrationData.saved`). A trace shows saved data
-only, so this is what the tests compare with it. -/
+player or by an entity is written with the UUID of its source (`savedInfo`). A trace shows
+saved data only, so this is what the tests compare with it. -/
 def savedData (be : BlockEntity) : BlockEntity :=
   match vibrationData? be with
-  | some d => setVibrationData be d.saved
+  | some d =>
+    setVibrationData be
+      { d with
+        currentVibration := d.currentVibration.map savedInfo
+        selector := d.selector.map fun (v, tick) => (savedInfo v, tick) }
   | none => be
 
 /-- `User.getListenerRadius`. -/
@@ -349,14 +408,30 @@ def nextFloat : M Unit := modify fun l => { l with random := l.random.nextFloat2
 
 /-! ### Hearing a game event -/
 
-/-- `User.isValidVibration(event, context)`: the listener listens to events of this kind, and
-the event is not about a block that dampens vibrations. -/
-def isValidVibration (be : BlockEntity) (event : String) (context : GameEventContext) : Bool :=
+/-- `Entity.dampensVibrations()` for the source of an event: an item entity whose stack is in
+the item tag `minecraft:dampens_vibrations`, which holds the items of the blocks of the block
+tag of that name (`ItemEntity.dampensVibrations`). No other entity of the model dampens. -/
+def sourceDampensVibrations (l : Level) : Option GameEventSource → Bool
+  | some (.entity i) =>
+    match l.entity? i with
+    | some e =>
+      match e.data with
+      | .item d => dampeningNames.contains d.item
+      | _ => false
+    | none => false
+  | _ => false
+
+/-- `User.isValidVibration(event, context)`: the listener listens to events of this kind, the
+entity that caused the event does not dampen vibrations, and the event is not about a block
+that dampens vibrations. -/
+def isValidVibration (l : Level) (be : BlockEntity) (event : String)
+    (context : GameEventContext) : Bool :=
   let listenable :=
     match be with
     | .sculkShrieker _ => shriekerCanListen event
     | _ => isVibration event
-  listenable && !context.affectedState.any dampensVibrations
+  listenable && !sourceDampensVibrations l context.sourceEntity &&
+    !context.affectedState.any dampensVibrations
 
 /-- `SculkSensorBlockEntity.VibrationUser.canReceiveVibration`: the event is not the placing or
 breaking of the sensor itself, it has a frequency, and the sensor is inactive. -/
@@ -366,10 +441,22 @@ def sensorCanReceiveVibration (state : Block) (q src : Pos) (event : String) : B
   else if gameEventFrequency event = 0 then false
   else (sensorState? state).any (·.phase = .inactive)
 
+/-- The signal that the block at `p` gives in the direction `back.opposite` is below zero: it
+is a powered comparator that points its output that way and whose stored output is negative
+(`BlockEntities.Comparator.below`, see `Redstone.Component.Comparator`). `Level.getSignal`
+gives 0 for it. -/
+def signalBelowZero (l : Level) (p : Pos) (back : Direction) : Bool :=
+  match l.blockAt p, l.blockEntities p with
+  | .comparator s, some (.comparator d) =>
+    s.powered && s.facing.toDirection = back && d.below > 0
+  | _, _ => false
+
 /-- `User.canReceiveVibration(level, pos, event, context)` for the listener `be` at `q`, whose
 block state is `state`; `src` is the block of the event. A calibrated sensor that receives a
-signal at its back only accepts the events whose frequency is that signal. A shrieker accepts
-the events caused by a player while it is not shrieking. -/
+signal at its back only accepts the events whose frequency is that signal
+(`CalibratedSculkSensorBlockEntity.getBackSignal`, which takes the signal as it is: a signal
+below zero is the frequency of no event). A shrieker accepts the events caused by a player
+while it is not shrieking. -/
 def canReceiveVibration (be : BlockEntity) (state : Block) (q src : Pos) (event : String)
     (context : GameEventContext) : M Bool := do
   match be with
@@ -377,6 +464,7 @@ def canReceiveVibration (be : BlockEntity) (state : Block) (q src : Pos) (event 
   | .calibratedSculkSensor _ =>
     let some facing := (sensorState? state).bind (·.facing) | return false
     let back := facing.opposite
+    if signalBelowZero (← get) (q.step back) back then return false
     let comparisonType ← Level.getSignal (q.step back) back
     if comparisonType ≠ 0 ∧ gameEventFrequency event ≠ comparisonType then return false
     else return sensorCanReceiveVibration state q src event
@@ -415,7 +503,7 @@ def handleGameEvent (q : Pos) (event : String) (context : GameEventContext) (ori
   let some be ← Level.getBlockEntity q | return
   let some data := vibrationData? be | return
   if data.currentVibration.isSome then return
-  if !isValidVibration be event context then return
+  if !isValidVibration (← get) be event context then return
   let state ← Level.getBlock q
   if !(← canReceiveVibration be state q (blockContaining origin) event context) then return
   if isOccluded (← get) origin (centerOf q) then return
@@ -444,6 +532,13 @@ def onGameEventAt (event : String) (origin : Vec3) (context : GameEventContext) 
 event named `event` at the centre of the block `p`. -/
 def onGameEvent (event : String) (p : Pos) (context : GameEventContext) : M Unit :=
   onGameEventAt event (centerOf p) context
+
+/-- `Entity.gameEvent(event)`, and `Level.gameEvent(event, entity.position(), Context.of(entity,
+state))`: the entity with index `i`, which is at `pos`, announces the event `event` where it
+is, as its own; `affectedState` is the block state the event is about, if any. -/
+def entityGameEvent (event : String) (i : ℕ) (pos : Vec3) (affectedState : Option Block := none) :
+    M Unit :=
+  onGameEventAt event pos { sourceEntity := some (.entity i), affectedState }
 
 /-! ### The sensor -/
 
@@ -520,11 +615,21 @@ def tryShriek (q : Pos) (source : Option GameEventSource) : M Unit := do
 
 /-! ### The vibration ticker -/
 
+/-- `VibrationInfo.getEntity(level)`: the entity behind a vibration when it arrives. A vibration
+made in this run keeps its entity. One read from saved data only has a UUID, which the game
+looks up among the entities of the world (`level.getEntity(uuid)`): it is found if an entity of
+the model has that UUID (`entityUuid`). The player of the tests is not in the world, so the
+UUID of a player finds nothing (`GameEventSource.resolve`). -/
+def resolveSource (l : Level) : Option GameEventSource → Option GameEventSource
+  | some (.saved uuid) =>
+    (l.entities.find? fun e => entityUuid e.index == uuid).map fun e => .entity e.index
+  | s => s
+
 /-- `VibrationSystem.Ticker.receiveVibration`: the vibration arrives at the listener at `q`. -/
 def receiveVibration (q : Pos) (be : BlockEntity) (vibration : VibrationInfo) : M Bool := do
   let origin := blockContaining (posOf vibration)
   -- `currentVibration.getEntity(serverLevel).orElse(null)`
-  let source := GameEventSource.resolve vibration.source
+  let source := resolveSource (← get) vibration.source
   match be with
   | .sculkShrieker _ => tryShriek q source
   | _ => sensorOnReceiveVibration be q origin vibration.gameEvent source

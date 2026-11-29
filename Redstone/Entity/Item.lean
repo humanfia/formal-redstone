@@ -90,7 +90,9 @@ def hurtByFire (i : ℕ) (damage : ℤ) : M Bool := do
   if fireResistant dt.item then return false
   let health := dt.health - damage
   modifyData i fun dt => { dt with health := health }
-  Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
+  -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`: where the item is, and fire
+  -- is no entity
+  Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
   if health ≤ 0 then Level.removeEntity i
   return true
 

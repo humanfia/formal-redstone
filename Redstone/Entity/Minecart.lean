@@ -6,6 +6,7 @@ public import Redstone.Block.Generated.Items
 public import Redstone.Entity.Still
 public import Redstone.Entity.Minecart.Container
 public import Redstone.Entity.Tnt.Explosion
+public import Redstone.Component.Sculk
 
 /-!
 # Minecarts
@@ -63,8 +64,8 @@ do with it, is in `Redstone.Entity.Minecart.Container`, with what is left out th
 tables, the commands the oracle does not know).
 
 Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` and
-`fuzz-minecart-container-*` see `Redstone.Entity.Minecart.Container`; for `tnt-fall-sculk` and
-`tnt-fuse-sculk` see `Redstone.Entity.Tnt.Explosion`. In `tests/pending/scenarios/entity-fluid`:
+`fuzz-minecart-container-*` see `Redstone.Entity.Minecart.Container`. In
+`tests/pending/scenarios/entity-fluid`:
 `cart-lava-pool` (a minecart in lava) and `fuzz-cart-05` (a TNT minecart explodes among
 water; the fluid ticks of that game tick are the right ones but in another order).
 
@@ -827,10 +828,14 @@ def checkFallDamage (ya : Float) (onState : Block) : CartM Unit := do
           if fallDistance ≥ 3.0 then
             let power := fallDistance / 10.0
             explode (power * power)
-      -- the landing is announced even when the minecart has just exploded
-      if (← getThe Cart).alive then
-        withLevel (Level.gameEvent "minecraft:hit_ground" (blockPosOf c.pos))
-      else StateT.lift (Level.gameEvent "minecraft:hit_ground" (blockPosOf c.pos))
+      -- the landing is announced even when the minecart has just exploded, where the minecart
+      -- is and about the block that supports it
+      -- (`Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`)
+      let hitGround : M Unit := do
+        let l ← get
+        Component.Sculk.entityGameEvent "minecraft:hit_ground" c.index c.pos
+          (some ((c.d.supportingPos.map l.blockAt).getD onState))
+      if (← getThe Cart).alive then withLevel hitGround else StateT.lift hitGround
     modifyData fun d => { d with fallDistance := 0.0 }
 
 /-- `Entity.getGravity()`: none with `NoGravity`, else `AbstractMinecart.getDefaultGravity()`,
@@ -867,7 +872,7 @@ def restituteMovementAfterCollisions (effectState : Block) (xCollision zCollisio
       let gravityCompensation := portionWithMovement * gravity
       let effectiveDrag := 1.0 + portionWithMovement * ((0.95 : Float32).toFloat - 1.0)
       setMotion { after with y := (gravityCompensation - current.y) * effectiveDrag * restitution }
-      withLevel (Level.gameEvent "minecraft:bounce" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:bounce" c.index c.pos)
     else setMotion { after with y := (0.0 - current.y) * 1.0 * restitution }
   else setMotion after
 
@@ -897,10 +902,11 @@ def applyMovementEmission (movement : Vec3) (effectPos : Pos) (effectState : Blo
     let mut produced := false
     if mayStep effectState then
       produced := true
-      if onlyEffect then withLevel (Level.gameEvent "minecraft:step" (blockPosOf c.pos))
+      if onlyEffect then
+        withLevel (Component.Sculk.entityGameEvent "minecraft:step" c.index c.pos effectState)
     if !onlyEffect && mayStep supportingState then
       produced := true
-      withLevel (Level.gameEvent "minecraft:step" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:step" c.index c.pos supportingState)
     if produced then
       modifyData fun d =>
         { d with nextStep := (Float.ofInt (d.moveDist.toFloat.toInt64.toInt + 1)).toFloat32 }
@@ -908,7 +914,7 @@ def applyMovementEmission (movement : Vec3) (effectPos : Pos) (effectState : Blo
       -- a minecart in water that made no step swims
       modifyData fun d =>
         { d with nextStep := (Float.ofInt (d.moveDist.toFloat.toInt64.toInt + 1)).toFloat32 }
-      withLevel (Level.gameEvent "minecraft:swim" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:swim" c.index c.pos)
 
 /-- `AbstractMinecart.move(MoverType.SELF, delta)` with the old behaviour: `Entity.move`
 followed by the effects of the blocks. `onRails` is `AbstractMinecart.isOnRails()`. -/
@@ -1167,7 +1173,7 @@ def updateFluidInteraction : CartM Unit := do
   modifyData fun d => { d with wasTouchingWater := inWater, firstTick := false }
   setMotion (found.push c.motion)
   if inWater && !c.d.wasTouchingWater && !c.d.firstTick then
-    withLevel (Level.gameEvent "minecraft:splash" (blockPosOf c.pos))
+    withLevel (Component.Sculk.entityGameEvent "minecraft:splash" c.index c.pos)
   if found.inLava && !c.d.firstTick then unmodelled
 
 /-- The container guard of `checkSurroundings`: the minecart is on a detector rail behind which

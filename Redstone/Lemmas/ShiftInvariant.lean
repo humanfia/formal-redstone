@@ -91,6 +91,8 @@ variable (l : Level) (dt dc : ℕ)
 @[simp] theorem blockEvents_shift : (l.shift dt dc).blockEvents = l.blockEvents := rfl
 @[simp] theorem blockDrops_shift : (l.shift dt dc).blockDrops = l.blockDrops := rfl
 @[simp] theorem supportAttrs_shift : (l.shift dt dc).supportAttrs = l.supportAttrs := rfl
+@[simp] theorem isRedstoneConductor_shift :
+    (l.shift dt dc).isRedstoneConductor = l.isRedstoneConductor := rfl
 @[simp] theorem gameTime_shift : (l.shift dt dc).gameTime = l.gameTime + dt := rfl
 @[simp] theorem ticks_shift : (l.shift dt dc).ticks = l.ticks.map (·.shift dt dc) := rfl
 @[simp] theorem ticksToRun_shift :
@@ -550,7 +552,10 @@ variable {dt dc : ℕ}
 theorem getBlock_inv (p : Pos) : InvM dt dc (fun b => allowed b = true) (getBlock p) :=
   fun _ _ _ hl => ⟨⟨rfl, hl.1 p⟩, rfl, hl⟩
 
-attribute [local irreducible] Level.getBlock
+theorem isRedstoneConductorAt_inv (p : Pos) : InvM dt dc T (isRedstoneConductorAt p) :=
+  fun _ _ _ hl => ⟨⟨rfl, trivial⟩, rfl, hl⟩
+
+attribute [local irreducible] Level.getBlock Level.isRedstoneConductorAt
 
 theorem behaviour_inv {b : Block} (hb : allowed b = true) :
     InvM dt dc (HooksOK dt dc) (behaviour b) :=
@@ -745,7 +750,8 @@ theorem core_updateNeighbourForOutputSignal_inv {kick : M Unit} (hk : InvM dt dc
     InvM dt dc T (Core.updateNeighbourForOutputSignal kick p block) := by
   unfold Core.updateNeighbourForOutputSignal
   refine InvM.forM fun d _ => ?_
-  inv [getBlock_inv _, core_neighborChangedFor_inv hk (by assumption) _ _ _]
+  inv [getBlock_inv _, isRedstoneConductorAt_inv _,
+    core_neighborChangedFor_inv hk (by assumption) _ _ _]
 
 attribute [local irreducible] Level.Core.updateNeighbourForOutputSignal
 
@@ -924,7 +930,7 @@ theorem signalAt_shift {env : Env} (henv : EnvOK dt dc env) {l : Level} (hl : Ca
       (env.block (l.blockAt q)).directSignal l q d :=
     fun q d => (henv.1 _ (hl.1 q)).directSignal l q d
   simp only [Level.signalAt, Level.directSignalTo, Level.directSignalAt, Level.blockAt_shift,
-    key, key']
+    Level.isRedstoneConductor_shift, key, key']
 
 theorem directSignalAt_shift {env : Env} (henv : EnvOK dt dc env) {l : Level} (hl : Calm l)
     (p : Pos) (d : Direction) :
@@ -1114,7 +1120,12 @@ theorem repeater_updateShape_inv (s : Blocks.Repeater) (p : Pos) (d : Direction)
     (neighbourState : Block) :
     InvM dt dc (fun b => allowed b = true) (Repeater.updateShape s p d neighbourState) := by
   unfold Repeater.updateShape
-  inv [repeater_isLocked_inv s p]
+  split
+  · -- from below: whether the block there still carries the repeater is read off the blocks and
+    -- the block entities, which the shift leaves alone
+    refine InvM.get_bind' fun l hl => ⟨rfl, ?_⟩
+    inv [repeater_isLocked_inv s p]
+  · inv [repeater_isLocked_inv s p]
 
 end Repeater
 

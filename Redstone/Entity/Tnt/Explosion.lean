@@ -6,6 +6,7 @@ public import Redstone.Entity.Tnt.HashSet
 public import Redstone.Block.Generated.Items
 public import Redstone.Entity.Still
 public import Redstone.Entity.ItemDrop
+public import Redstone.Component.Sculk
 
 /-!
 # Explosions
@@ -92,9 +93,6 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
   some of the drops survive, by the generator of each loot table. `Level.getExplosionDrops` does
   not evaluate that, so a block that would drop something sets `Level.overflow` there.
 * The overrides of `onExplosionHit` of the beehive and the creaking heart, which act on mobs.
-* Game events (`explode`, `entity_damage`, `entity_die`) are announced at the block the
-  explosion or the entity is in, without the entity that caused them: what a sculk sensor keeps
-  of them differs from the game.
 * Two exploded positions with the same hash in a tree bucket of the hash set, which Java orders
   by identity hash code, set `Level.overflow`; this needs positions 31 blocks apart.
 * The build limits are those of the overworld (y from -64 to 319). The game rules that decide
@@ -110,10 +108,6 @@ In `tests/pending/scenarios`:
   (see Decay above); the draws the game makes for the decay also move the fires that
   `createFire` lights afterwards. What a fire does once it is placed is
   `Redstone.Component.Fire`.
-* `minecart/tnt-fall-sculk` and `minecart/tnt-fuse-sculk`: a sculk sensor hears the explosion
-  and the damage of the entities. The game announces these events at the exact position of the
-  explosion or of the entity and with the entity that exploded, while the model's game events
-  are heard at the centre of a block and these carry no entity (`Redstone.Component.Sculk`).
 -/
 
 @[expose] public section
@@ -346,7 +340,9 @@ def hurtItem (e : Entity) (d : Entities.Item) (damage : Float32) : M Unit := do
   if d.hasComponents then Level.setOverflow
   let health := truncInt (Float32.ofInt d.health - damage)
   Level.modifyEntity e.index fun e => { e with data := .item { d with health := health } }
-  Level.gameEvent "minecraft:entity_damage" (blockPos e.base.pos)
+  -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`: where the item is; the
+  -- damage of an explosion names the one who set it off, whom the model does not have
+  Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
   if health ≤ 0 then Level.removeEntity e.index
 
 /-- `Containers.dropItemStack(level, x, y, z, itemStack)` for a stack that an entity at the
@@ -395,7 +391,8 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
   let d := { d with damage := d.damage + damage * 10.0 }
   let setData (d : Entities.Minecart) : M Unit :=
     Level.modifyEntity e.index fun e => { e with data := .minecart kind d }
-  Level.gameEvent "minecraft:entity_damage" (blockPos pos)
+  -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`, as for an item
+  Component.Sculk.onGameEventAt "minecraft:entity_damage" pos {}
   if kind == .tnt then
     if d.fuse < 0 then
       let r := d.random.getD (Entity.randomAfterUuid e.id)
@@ -409,7 +406,7 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
     for slot in List.range slots do
       dropItemStack (blockPos pos) (d.items.getItem slot) actor
     Level.removeEntity e.index
-    Level.gameEvent "minecraft:entity_die" (blockPos pos)
+    Component.Sculk.entityGameEvent "minecraft:entity_die" e.index pos
     discard <| Item.spawnAtLocation pos (minecartDropItem kind) actor
     for _ in List.range slots do
       dropItemStack (blockPos pos) .empty actor
@@ -488,7 +485,7 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
       else
         -- `ArmorStand.hurtServer`: `brokenByAnything` and `kill`
         Level.removeEntity e.index
-        Level.gameEvent "minecraft:entity_die" (blockPos pos)
+        Component.Sculk.entityGameEvent "minecraft:entity_die" e.index pos
     | _ => Level.setOverflow
 
 /-! ### Blocks -/
@@ -610,7 +607,8 @@ interactionType)` and `ServerExplosion.explode`: an explosion of the given power
 def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : ExplosionInteraction)
     (calculator : DamageCalculator := {}) (source : Option ℕ := none) (actor : ℕ := 0) :
     M Unit := do
-  Level.gameEvent "minecraft:explode" (blockPos center)
+  -- `level.gameEvent(source, GameEvent.EXPLODE, center)`
+  Component.Sculk.onGameEventAt "minecraft:explode" center { sourceEntity := source.map .entity }
   let (toBlow, random, bad) := calculateExplodedPositions (← get) center radius calculator
   modify fun l => { l with random := random }
   if bad then Level.setOverflow

@@ -134,7 +134,10 @@ def suckInItems (p : Pos) : M Bool := do
   | none =>
     let state ← Level.getBlock above
     -- The block tag `minecraft:does_not_block_hoppers` holds the beehives.
-    let blocked := state.isCollisionShapeFullBlock && !(state matches .beehive _ _)
+    -- `isCollisionShapeFullBlock(level, above)`: a block that a piston is moving has the shape
+    -- of its block entity
+    let blocked :=
+      (← get).isCollisionShapeFullBlock above && !(state matches .beehive _ _)
     if !blocked then
       for i in getItemsAtAndAbove (← get) p do
         if ← addItemEntity p i then return true

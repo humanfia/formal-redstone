@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Entity.Tnt.Explosion
+public import Redstone.Component.Sculk
 
 /-!
 # Primed TNT
@@ -134,7 +135,7 @@ given, on the server: collides the movement with the blocks, moves, finds out wh
 entity is on the ground and on which block, counts the fall, and changes the velocity for the
 collision and for the block below. Returns the new common state and data, and the movement made
 if the entity moved (`addMovementThisTick`). -/
-def move (base : Entities.Base) (d : Entities.Tnt) :
+def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) :
     M (Entities.Base × Entities.Tnt × Option Entities.Movement) := do
   let l ← get
   let delta := base.motion
@@ -171,13 +172,15 @@ def move (base : Entities.Base) (d : Entities.Tnt) :
     if fall > 0.0 then
       -- `FarmlandBlock.fallOn` draws a number before it looks at the entity
       if effectState.is .farmland then discard <| drawRandom nextFloat
-      Level.gameEvent "minecraft:hit_ground" (blockPos pos)
+      -- `GameEvent.Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`
+      Component.Sculk.entityGameEvent "minecraft:hit_ground" index pos
+        (some ((support.map (← get).blockAt).getD effectState))
     fall := 0.0
   let mut motion := delta
   if (movedVertically && verticalCollision) || horizontalCollision then
     let (after, bounced) := restituteMovementAfterCollisions effectState xCollision zCollision
       verticalCollision verticalCollisionBelow movement motion
-    if bounced then Level.gameEvent "minecraft:bounce" (blockPos pos)
+    if bounced then Component.Sculk.entityGameEvent "minecraft:bounce" index pos
     motion := after
   let factor := getBlockSpeedFactor (← get) pos support
   motion := vmul motion factor 1.0 factor
@@ -216,7 +219,8 @@ def tick (index : ℕ) : M Unit := do
   let .tnt d := e.data | return
   -- `applyGravity`
   let m := e.base.motion
-  let (base, d, made) ← move { e.base with motion := ⟨m.x + 0.0, m.y + -0.04, m.z + 0.0⟩ } d
+  let (base, d, made) ←
+    move index { e.base with motion := ⟨m.x + 0.0, m.y + -0.04, m.z + 0.0⟩ } d
   Level.modifyEntity index fun e => { e with base := base, data := .tnt d }
   if touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
   -- `applyEffectsFromBlocks`: the block below is stepped on, the blocks on the way are told
@@ -236,7 +240,7 @@ def tick (index : ℕ) : M Unit := do
     Level.removeEntity index
     let pos := e.base.pos
     explode ⟨pos.x, pos.y + wide 0x3f7ae148 * 0.0625, pos.z⟩ (Float32.ofBits d.explosionPower)
-      false .tnt {} none (index + 1)
+      false .tnt {} (some index) (index + 1)
   else
     Level.modifyEntity index fun e =>
       { e with base := { e.base with motion := motion }, data := .tnt { d with fuse := fuse } }

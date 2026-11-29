@@ -86,11 +86,19 @@ def isTrapDoor : Block → Bool
   | .weatheringCopperTrapDoor _ _ => true
   | _ => false
 
-/-- `canSurviveOn(level, pos, state)`: dust can lie on the block `b`. -/
-def canSurviveOn (b : Block) : Bool := b.attrs.isFaceSturdy .up || b.is .hopper
+/-- `canSurviveOn(level, pos, state)`: dust can lie on the block `b`, which is at `q`: its top
+face is sturdy (`state.isFaceSturdy(level, pos, Direction.UP)`), or it is a hopper. The faces of
+a shulker box and of a block that a piston is moving depend on their block entity, so for
+these the level is asked (`Level.supportAttrs`); every other block answers from its state, at
+the cost of one look at which block it is. -/
+def canSurviveOn (l : Level) (q : Pos) (b : Block) : Bool :=
+  match b with
+  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdy .up
+  | _ => b.attrs.isFaceSturdy .up || b.is .hopper
 
 /-- `canSurvive`: dust can lie on the block below `p`. -/
-def canSurvive (l : Level) (p : Pos) : Bool := canSurviveOn (l.blockAt (p.step .down))
+def canSurvive (l : Level) (p : Pos) : Bool :=
+  canSurviveOn l (p.step .down) (l.blockAt (p.step .down))
 
 /-- `BlockState.shouldRedstoneWireConnectTo(level, pos, direction)`: dust connects to the block
 `b` lying in direction `direction` from it; `none` stands for Java's `null`, used for a block
@@ -109,7 +117,7 @@ towards `d`. -/
 def connectingSide (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) : RedstoneSide :=
   let relPos := p.step d
   let rel := l.blockAt relPos
-  if canConnectUp && (isTrapDoor rel || canSurviveOn rel) &&
+  if canConnectUp && (isTrapDoor rel || canSurviveOn l relPos rel) &&
       shouldConnectTo (l.blockAt (relPos.step .up)) none then
     if rel.attrs.isFaceSturdy d.opposite then .up else .side
   else if !shouldConnectTo rel (some d) &&
@@ -154,7 +162,7 @@ def stateForPlacement (l : Level) (p : Pos) : RedstoneWire := connectionState l 
 def updateShape (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) (neighbor : Block) :
     Block :=
   match d with
-  | .down => if !canSurviveOn neighbor then .AIR else .redstoneWire s
+  | .down => if !canSurviveOn l (p.step .down) neighbor then .AIR else .redstoneWire s
   | .up => .redstoneWire (connectionState l s p)
   | _ =>
     let c := connectingSide l p d (canConnectUp l p)
