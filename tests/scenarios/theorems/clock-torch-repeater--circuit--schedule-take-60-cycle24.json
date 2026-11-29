@@ -1,0 +1,31 @@
+{
+  "name": "clock-torch-repeater--circuit--schedule-take-60-cycle24",
+  "ticks": 108,
+  "box": {"min": [-1, -1, -1], "max": [4, 2, 3]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 0, 1], "state": "minecraft:stone"},
+    {"pos": [0, 0, 2], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 1], "state": "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]"},
+    {"pos": [0, 1, 2], "state": "minecraft:stone"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 1], "state": "minecraft:stone"},
+    {"pos": [1, 0, 2], "state": "minecraft:stone"},
+    {"pos": [1, 1, 2], "state": "minecraft:repeater[delay=1,facing=east,locked=false,powered=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 0, 1], "state": "minecraft:stone"},
+    {"pos": [2, 0, 2], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"},
+    {"pos": [2, 1, 2], "state": "minecraft:repeater[delay=1,facing=east,locked=false,powered=false]"},
+    {"pos": [3, 0, 0], "state": "minecraft:stone"},
+    {"pos": [3, 0, 1], "state": "minecraft:stone"},
+    {"pos": [3, 0, 2], "state": "minecraft:stone"},
+    {"pos": [3, 1, 0], "state": "minecraft:stone"},
+    {"pos": [3, 1, 1], "state": "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]"},
+    {"pos": [3, 1, 2], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [1, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]", "flags": 3}
+  ]
+}

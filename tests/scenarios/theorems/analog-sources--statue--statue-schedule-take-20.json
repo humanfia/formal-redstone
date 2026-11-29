@@ -1,0 +1,19 @@
+{
+  "name": "analog-sources--statue--statue-schedule-take-20",
+  "ticks": 20,
+  "box": {"min": [-1, -1, -1], "max": [3, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [0, 1, 0], "state": "minecraft:waxed_copper_golem_statue[copper_golem_pose=standing,facing=north,waterlogged=false]", "flags": 3},
+    {"tick": 5, "type": "use_item", "pos": [0, 1, 0], "face": "up", "item": "minecraft:stick"},
+    {"tick": 9, "type": "use_item", "pos": [0, 1, 0], "face": "up", "item": "minecraft:stick"},
+    {"tick": 13, "type": "use_item", "pos": [0, 1, 0], "face": "up", "item": "minecraft:stick"},
+    {"tick": 17, "type": "use_item", "pos": [0, 1, 0], "face": "up", "item": "minecraft:stick"}
+  ]
+}

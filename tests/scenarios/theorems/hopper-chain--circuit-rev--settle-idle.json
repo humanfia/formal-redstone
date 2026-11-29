@@ -1,0 +1,11 @@
+{
+  "name": "hopper-chain--circuit-rev--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -14, -14], "max": [16, 15, 14]},
+  "blocks": [
+    {"pos": [2, 1, 0], "state": "minecraft:hopper[enabled=true,facing=down]"},
+    {"pos": [1, 1, 0], "state": "minecraft:hopper[enabled=true,facing=east]"},
+    {"pos": [0, 1, 0], "state": "minecraft:hopper[enabled=true,facing=east]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:3}],TransferCooldown:-1}"},
+    {"pos": [2, 0, 0], "state": "minecraft:dropper[facing=up,triggered=false]"}
+  ]
+}

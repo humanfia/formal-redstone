@@ -1,0 +1,15 @@
+{
+  "name": "analog-delay--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -14, -14], "max": [17, 15, 14]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [3, 0, 0], "state": "minecraft:stone"},
+    {"pos": [3, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ]
+}

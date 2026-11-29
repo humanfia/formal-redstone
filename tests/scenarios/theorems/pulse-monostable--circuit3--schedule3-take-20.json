@@ -1,0 +1,24 @@
+{
+  "name": "pulse-monostable--circuit3--schedule3-take-20",
+  "ticks": 20,
+  "box": {"min": [-1, 0, -3], "max": [3, 3, 1]},
+  "blocks": [
+    {"pos": [0, 1, -2], "state": "minecraft:stone"},
+    {"pos": [0, 1, -1], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, -2], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"},
+    {"pos": [0, 2, -1], "state": "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"},
+    {"pos": [0, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 1, -2], "state": "minecraft:stone"},
+    {"pos": [1, 1, -1], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [1, 2, -2], "state": "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"},
+    {"pos": [1, 2, -1], "state": "minecraft:repeater[delay=3,facing=north,locked=false,powered=false]"},
+    {"pos": [1, 2, 0], "state": "minecraft:stone"},
+    {"pos": [2, 2, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 2, 0], "face": "up"},
+    {"tick": 11, "type": "use", "pos": [0, 2, 0], "face": "up"}
+  ]
+}

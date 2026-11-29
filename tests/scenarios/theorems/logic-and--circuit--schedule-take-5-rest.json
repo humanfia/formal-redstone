@@ -1,0 +1,19 @@
+{
+  "name": "logic-and--circuit--schedule-take-5-rest",
+  "ticks": 25,
+  "box": {"min": [-2, 0, -1], "max": [4, 3, 2]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=west,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 1], "state": "minecraft:redstone_wall_torch[facing=south,lit=false]"},
+    {"pos": [1, 2, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]"},
+    {"pos": [2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [2, 2, 0], "state": "minecraft:redstone_torch[lit=true]"},
+    {"pos": [3, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 1, 0], "face": "up"}
+  ]
+}
