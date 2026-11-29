@@ -273,10 +273,25 @@ except for a `moving_piston`, whose shape comes from its block entity
 (`PistonMovingBlockEntity.getCollisionShape`): the faces it supports are those of the moved
 block where it is on its way, together with the extended base for a piston that is retracting
 (`BlockEntities.Piston.supportMasks`). A `moving_piston` without its block entity has no shape
-and supports nothing, as its block state says. -/
+and supports nothing, as its block state says.
+
+A shulker box has the collision shape of its block entity. While that is larger than a block
+(`ShulkerBox.isFullBlock` is false: the lid is up) the box is no conductor
+(`isCollisionShapeFullBlock`). While its lid is not closed (`ShulkerBoxBlockEntity.isClosed`),
+which begins a little earlier and ends a little later, its support shape is the plate under the
+box (`ShulkerBoxBlock.getBlockSupportShape`): only the face opposite to its lid is sturdy. The
+index of the collision shape is left as it is. -/
 def supportAttrs (l : Level) (p : Pos) : Attrs :=
   let b := l.blockAt p
   match b, l.blockEntities p with
+  | .shulkerBox _ s, some (.shulkerBox e) =>
+    if e.isClosed && e.isFullBlock then b.attrs
+    else
+      let a := if e.isFullBlock then b.attrs else { b.attrs with conductor := false }
+      if e.isClosed then a
+      else
+        let face := 2 ^ s.facing.opposite.bit
+        { a with sturdyFull := face, sturdyCenter := face, sturdyRigid := face }
   | .movingPiston _, some (.piston e) =>
     match e.supportMasks with
     | (full, center, rigid) =>

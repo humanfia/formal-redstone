@@ -1042,7 +1042,9 @@ def lectern (s : Blocks.Lectern) : Behaviour :=
             ⟨Float.ofInt p.x + 0.5 + 0.25 * front.x, Float.ofInt p.y + 1,
               Float.ofInt p.z + 0.5 + 0.25 * front.z⟩
             { id := book.id, count := 1, components := book.components }
-    -- With a book the lectern opens its menu; without one it consumes the click.
+    -- With a book the lectern opens its menu; without one it consumes the click. Opening it
+    -- closes the menu the player had open, which this component cannot do: see
+    -- `Level.useWithoutItem`.
     useWithoutItem := fun _ _ => return true
     useItemOn := fun p _ item => do
       if !s.has_book && lecternBooks.contains item then
