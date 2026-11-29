@@ -18,8 +18,8 @@ y = 1   .  .  P→ S  Oe        P← sticky piston facing west; P→ sticky pist
 ```
 
 `X` is a stone block that holds the machine at rest; breaking it is seen by the west observer
-and starts the machine towards the east. (By symmetry, an update at the east observer starts
-it towards the west; that direction is not stated here.)
+and starts the machine towards the east. (An update at the east observer starts it towards the
+west; that direction is `FlyingMachineWest.lean`.)
 
 How one cycle goes, in game ticks counted from the game tick in which the west observer
 switches on (one redstone tick is two game ticks); `cycle_phases` states it:
@@ -54,11 +54,21 @@ What the theorems say:
 * `cycle_phases`: the blocks at game ticks 4, 6 and 8 of the first cycle, and the same,
   translated by one block, at game ticks 14, 16 and 18.
 
+* `glides`: the certificate of a machine that moves (`Rules.Glide`,
+  `Redstone/Proof/Translate.lean`). Ten game ticks take the level after game tick 10 to
+  *itself*, one block east and ten game ticks later, with five more ticks scheduled: not only
+  the blocks, but every block entity, scheduled tick and counter of the level, and all but the
+  state of the random number generator (a piston draws from it for its sound).
+
 Not proved: that the machine flies for ever. The two cycles are checked game tick by game
-tick; a proof for all `k` needs a lemma that a game tick commutes with the translation of a
-level by one block, which the foundation does not have (`Rules.periodic_of_shiftInvariant` is
-about translation in time only). What is not stated either: the machine carrying anything
-(entities are not on moving blocks in the model), and stopping it at an obstacle.
+tick. From `glides`, `Rules.blockAt_glide_for_ever` gives the statement for every cycle
+*if* a game tick commutes with the translation of a level by one block on the levels of one
+cycle, whatever the state of the random number generator. That commutation is not proved for
+any block, and it is not a matter of course for pistons: the model updates the blocks a piston
+moves in the order of the game's `HashMap`, which depends on where they are (see the top of
+`Redstone/Proof/Translate.lean`). What is not stated either: the
+machine carrying anything (entities are not on moving blocks in the model). Stopping it at an
+obstacle is `FlyingMachineStop.lean`.
 -/
 
 set_option Elab.async false
@@ -173,5 +183,23 @@ theorem cycle_phases :
   circuit_decide
 
 assert_standard_axioms cycle_phases
+
+/-- **The certificate of the stroke.** Ten game ticks take the level after game tick 10 to
+itself, moved one block east and ten game ticks on in time, with five more ticks scheduled
+(`Level.glide`), up to the state of the random number generator: the blocks, the scheduled
+tick of the west observer, every counter. So every block of the machine is one block further
+east after ten game ticks (`Rules.Glide.blockAt`).
+
+This is one stroke. That the machine goes on for ever follows from it by
+`Rules.blockAt_glide_for_ever` only under a hypothesis that is not proved: that a game tick
+commutes with the translation on these levels. -/
+theorem glides :
+    rules.Glide (rules.runSchedule (schedule.take 10) circuit) ⟨1, 0, 0⟩ 10 5 := by
+  rw [state_run_10]
+  exact ⟨state_20.random,
+    (Rules.steps_of_runs (k := 10) (m := 10) state_run_10 state_run_20 (by circuit_decide)).trans
+      (Level.eq_of_beqBlocks (by circuit_decide))⟩
+
+assert_standard_axioms glides
 
 end Redstone.Theorems.PistonStructure.FlyingMachine

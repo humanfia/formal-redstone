@@ -1,3 +1,4 @@
+import Redstone.Theorems.ContainerSignal.BarrelFilling
 import Redstone.Theorems.ContainerSignal.DropperHopperPulse
 import Redstone.Theorems.ContainerSignal.DropperPair
 import Redstone.Theorems.ContainerSignal.DropperTFF
@@ -18,6 +19,9 @@ how many items give which signal for hoppers, chests, double chests, droppers an
 * `Fullness`: a comparator behind a chest, a double chest, a barrel, a dropper, a hopper and a
   furnace. The signal for ten contents, equal to the closed form; for ever for the containers
   that are not ticked.
+* `BarrelFilling`: a hopper, a barrel, a comparator. The barrel is followed game tick by game
+  tick from 122 to 125 items; the signal goes from 1 to 2 two game ticks after the 124th item,
+  and stays for ever.
 * `ItemCounter`: hopper, comparator, two pieces of dust, lamp. The lamp lights two game ticks
   after the 23rd item arrives, and not with 22.
 * `ItemSorter`: two cells of the hopper item filter (18 + 4 items, reacts to the signal 2).
@@ -53,9 +57,10 @@ how many items give which signal for hoppers, chests, double chests, droppers an
   advances; the general theorem `Rules.periodic_of_shiftInvariant` asks for an equation of
   whole levels and does not apply. `Level.shift` does not move the times hoppers record;
   `HopperClock.later` is the local extension.
-* **A barrel tick by tick.** The command `checkpoints` cannot write a level with a barrel as a
-  term (its block state has a property `open`, which does not parse back);
-  `Fullness.barrel_reads` is a single evaluation of two game ticks.
+* **A barrel for every number of items.** `BarrelFilling` follows a barrel under a hopper game
+  tick by game tick, through the step of its signal from 1 to 2 at the 124th item, and
+  `Fullness.barrel_reads` reads a full one. The signal as a function of a variable number of
+  items is the formula of `Redstone/Lemmas/ContainerSignal.lean`, not a theorem about a run.
 * **Items that arrive as entities** (dropped into a hopper, water streams, minecarts with
   hoppers or chests): entity motion is `Float`, which the kernel does not evaluate.
 * **The pulse extender** with several items in the dropper, which needs a clock at the

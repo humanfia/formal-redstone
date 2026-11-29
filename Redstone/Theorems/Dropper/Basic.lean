@@ -52,20 +52,22 @@ This file has what the circuits share: the observation of what a container holds
   generator is not known. What holds for every state is the case of one filled slot
   (`Redstone.Component.Dispenser.getRandomSlot_single` in `Redstone/Lemmas/Dropper.lean`), and
   that is the case of the other circuits.
-* **A dropper elevator that clocks itself** (an observer chain, or a clock at the foot of the
-  torch tower). `TorchTowerElevator` is the tower of four droppers with its torch chain, and
-  its pulses come from a button pressed by the schedule. In neither elevator does one pulse
-  lift an item by exactly one level: the droppers of a pulse tick in the order in which the
-  updates reach them, and an item handed to a dropper that ticks later in the same game tick
-  rises again. The theorems state the positions the game produces.
+* **A dropper elevator that switches its own clock off.** `ObserverClockElevator` is the
+  column of three droppers on a clock of two observers: it runs by itself until an observer is
+  broken, and `k` items are in the chest after `k + 1` pulses. The elevators of the catalogues
+  have a comparator at the lowest dropper that stops the clock when it is empty; that, and a
+  clock at the foot of the torch tower (`TorchTowerElevator` takes its pulses from a button
+  pressed by the schedule), are not proved. In none of the elevators does one pulse lift an
+  item by exactly one level: the droppers of a pulse tick in the order in which the updates
+  reach them, and an item handed to a dropper that ticks later in the same game tick rises
+  again. The theorems state the positions the game produces.
 * **Slots of a crafter toggled by a player.** The model changes `disabled` through the menu
   only, which no input of a schedule reaches; `CrafterDisabledSlots` starts with the slots
   disabled.
-* **A barrel as the container.** The circuits use a chest. The block state of a barrel has the
-  property `open`, and the literal of a level is read back from what `Repr` prints
-  (`Redstone.Proof.parseRepr`), where a field of that name is not a term: `checkpoints` fails
-  on any level with a barrel (and `blk%` on a barrel). The model handles barrels; it is the
-  proof foundation that cannot write them down yet.
+* **A barrel as the container.** The circuits use a chest. When they were written,
+  `checkpoints` failed on any level with a barrel (and `blk%` on a barrel): the block state of
+  a barrel has the property `open`, which was not read back from what `Repr` prints. That is
+  repaired (`Redstone/Proof/Literals.lean`); no circuit with a barrel has been added.
 * **Comparator readouts** of the dropper and hopper loop and of a crafter (a comparator
   behind the block) belong to the unit of the hopper circuits. The crafter's own signal, which
   is what a comparator reads, is stated here as `analogSignal`.

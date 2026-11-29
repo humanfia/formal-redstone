@@ -26,10 +26,11 @@ because of the resistance of the fluid: see `Redstone.Entity.Tnt.Explosion`.)
   (cobweb, sweet berry bush, powder snow, bubble column, the portals): when the entity comes
   near one of them the model sets `Level.overflow`.
 * The ray that `Entity.move` casts for an entity that falls fast, where it would meet water.
-* Portals (`handlePortal`), the world border, and collisions with other entities (boats,
-  shulkers).
+* Portals (`handlePortal`) and the world border. The entities that stand in the way of
+  others (boats, shulkers) are obstacles as far as `Redstone.Entity.Push` knows their boxes.
 * Collision shapes that do not depend on the block state alone; see
-  `Redstone.Entity.Tnt.Physics`.
+  `Redstone.Entity.Tnt.Physics`. The shape of a block that a piston is moving is modelled, and
+  pistons move primed TNT (`moveByPiston`, called from `Redstone.Entity.PistonPush`).
 * Of `Block.fallOn` only the draw from the level's random number generator that farmland makes;
   the other overrides do nothing to an entity that takes no fall damage.
 -/
@@ -68,14 +69,22 @@ def getBlockSpeedFactor (l : Level) (pos : Vec3) (support : Option Pos) : Float 
     (speedFactor (l.blockAt (getBlockPosBelowThatAffectsMyMovement l pos support)).id).toFloat
   else factor
 
-/-- `Entity.collide(movement)` without entities and without stepping up: the part of
-`movement` the entity can make, and whether a block shape the model does not have was met. -/
-def collide (l : Level) (pos movement : Vec3) (fall : Float) : Vec3 × Bool :=
+/-- `Entity.collide(movement)` for the primed TNT with the given index, without stepping up:
+the part of `movement` the entity can make. The entities in its way come first
+(`Level.getEntityCollisions`: boats and shulkers, see `Entity.Push.entityColliders`), then the
+blocks. The flag tells that a block or an entity whose shape the model does not have was met.
+`noClip` is the direction of the piston that moves the entity, if one does
+(`Level.movingPistonShape`). -/
+def collide (l : Level) (index : ℕ) (pos movement : Vec3) (fall : Float)
+    (noClip : Option Direction := none) : Vec3 × Bool :=
   if lengthSqr movement == 0.0 then (movement, false)
   else
     let box := entityBox pos
-    let (shapes, unmodelled) := blockCollisions l fall (box.expandTowards movement)
-    (collideWithShapes movement box shapes, unmodelled)
+    let area := box.expandTowards movement
+    let (entities, unknown) := Entity.Push.entityColliders l index false area
+    let (shapes, unmodelled) := blockCollisions l fall area noClip
+    let boxes : List Tnt.Shape := entities.map fun b => ⟨VoxelGrid.ofBox b, ⟨0, 0, 0⟩⟩
+    (collideWithShapes movement box (boxes ++ shapes), unknown || unmodelled)
 
 /-- The ray cast of `Entity.move` that resets the fall distance of a fast entity
 (`ClipContext.Block.FALLDAMAGE_RESETTING`, `ClipContext.Fluid.WATER`): whether a block of the
@@ -91,16 +100,16 @@ def clipFallDamageResetting (l : Level) (a b : Vec3) : Bool × Bool :=
 /-- `Entity.checkSupportingBlock(onGround, movement)` for an entity at `pos`: the new values of
 `mainSupportingBlockPos` and `onGroundNoBlocks`, and whether a block shape the model does not
 have was met. -/
-def checkSupportingBlock (l : Level) (pos movement : Vec3) (d : Entities.Tnt) (onGround : Bool) :
-    Option Pos × Bool × Bool :=
+def checkSupportingBlock (l : Level) (pos movement : Vec3) (d : Entities.Tnt) (onGround : Bool)
+    (noClip : Option Direction := none) : Option Pos × Bool × Bool :=
   if onGround then
     let box := entityBox pos
     let testArea : AABB := ⟨box.minX, box.minY - 1.0e-6, box.minZ, box.maxX, box.minY, box.maxZ⟩
-    let (support, bad) := findSupportingBlock l d.fallDistance pos testArea
+    let (support, bad) := findSupportingBlock l d.fallDistance pos testArea noClip
     if support.isSome || d.onGroundNoBlocks then (support, support.isNone, bad)
     else
       let (support, bad') := findSupportingBlock l d.fallDistance pos
-        (testArea.move ⟨-movement.x, 0.0, -movement.z⟩)
+        (testArea.move ⟨-movement.x, 0.0, -movement.z⟩) noClip
       (support, support.isNone, bad || bad')
   else (none, false, false)
 
@@ -129,17 +138,19 @@ def restituteMovementAfterCollisions (effectState : Block) (xCollision zCollisio
     else (vset after .y ((0.0 - current.y) * 1.0 * restitution), false)
   else (after, false)
 
-/-- `Entity.move(MoverType.SELF, delta)` for a primed TNT with position, velocity and data as
-given, on the server: collides the movement with the blocks, moves, finds out whether the
-entity is on the ground and on which block, counts the fall, and changes the velocity for the
-collision and for the block below. Returns the new common state and data, and the movement made
-if the entity moved (`addMovementThisTick`). -/
-def move (base : Entities.Base) (d : Entities.Tnt) :
+/-- `Entity.move(moverType, delta)` for the primed TNT with the given index, whose position,
+velocity and data are as given, on the server: collides the movement with the entities and the
+blocks, moves, finds out whether the entity is on the ground and on which block, counts the
+fall, and changes the velocity for the collision and for the block below. `delta` is the
+velocity for `MoverType.SELF`; for `MoverType.PISTON` it is what the piston moves the entity by,
+and `noClip` the direction of that piston. Returns the new common state and data, and the
+movement made if the entity moved (`addMovementThisTick`). -/
+def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
+    (noClip : Option Direction := none) :
     M (Entities.Base × Entities.Tnt × Option Entities.Movement) := do
   let l ← get
-  let delta := base.motion
   let pos := base.pos
-  let (movement, unmodelled) := collide l pos delta d.fallDistance
+  let (movement, unmodelled) := collide l index pos delta d.fallDistance noClip
   if unmodelled then Level.setOverflow
   let movementLength := lengthSqr movement
   let moved := movementLength > 1.0e-7 || lengthSqr delta - movementLength < 1.0e-7
@@ -161,7 +172,7 @@ def move (base : Entities.Base) (d : Entities.Tnt) :
   let verticalCollisionBelow := verticalCollision && delta.y < 0.0
   let onGround := verticalCollisionBelow
   let (support, noBlocks, unmodelled) :=
-    checkSupportingBlock l pos movement { d with fallDistance := fall } onGround
+    checkSupportingBlock l pos movement { d with fallDistance := fall } onGround noClip
   if unmodelled then Level.setOverflow
   let effectPos := getOnPosLegacy l pos support
   let effectState := l.blockAt effectPos
@@ -173,7 +184,7 @@ def move (base : Entities.Base) (d : Entities.Tnt) :
       if effectState.is .farmland then discard <| drawRandom nextFloat
       Level.gameEvent "minecraft:hit_ground" (blockPos pos)
     fall := 0.0
-  let mut motion := delta
+  let mut motion := base.motion
   if (movedVertically && verticalCollision) || horizontalCollision then
     let (after, bounced) := restituteMovementAfterCollisions effectState xCollision zCollision
       verticalCollision verticalCollisionBelow movement motion
@@ -197,6 +208,31 @@ def touchesUnmodelled (l : Level) (old new : Vec3) : Bool :=
         [BlockId.cobweb, .sweet_berry_bush, .powder_snow, .bubble_column, .nether_portal,
           .end_portal, .end_gateway].contains block.id
 
+/-- `PistonMovingBlockEntity.moveEntityByPiston` for the primed TNT with the given index:
+`Entity.move(MoverType.PISTON, delta)`, where the movement is limited to 0.51 a game tick along
+each axis (`Entity.limitPistonMovement`) and the blocks that move in `pistonDirection` are not
+in the way, followed by the effects of the blocks between the old position and the new one
+(`Entity.applyEffectsFromBlocks(previousPos, position())`). The movement is not kept for the
+entity's own tick (`removeLatestMovementRecording`). -/
+def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
+  let some e := (← get).entity? index | return
+  let .tnt d := e.data | return
+  let (delta, p) := Entity.limitPistonMovement (← get).gameTime
+    { pistonDeltas := d.pistonDeltas, pistonDeltasGameTime := d.pistonDeltasGameTime } delta
+  let d := { d with pistonDeltas := p.pistonDeltas, pistonDeltasGameTime := p.pistonDeltasGameTime }
+  Level.modifyEntity index fun e => { e with data := .tnt d }
+  if !(delta == Vec3.zero) then
+    let (base, d, _) ← move index e.base d delta (some pistonDirection)
+    Level.modifyEntity index fun e => { e with base := base, data := .tnt d }
+    if touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
+  let some moved := (← get).entity? index | return
+  let .tnt d := moved.data | return
+  let l ← get
+  let effectPos :=
+    if moved.base.onGround then some (getOnPosLegacy l moved.base.pos d.supportingBlock) else none
+  Touch.applyEffectsFromBlocks dims index effectPos [⟨e.base.pos, moved.base.pos, none⟩]
+    (fun _ => pure ())
+
 /-- `Entity.updateFluidInteraction()` for the primed TNT with the given index, at the end of its
 tick. In water the fall distance is reset; then water and lava push the entity. The entity is
 always in its first tick as far as `Entity.firstTick` goes, so it makes no splash. -/
@@ -216,7 +252,8 @@ def tick (index : ℕ) : M Unit := do
   let .tnt d := e.data | return
   -- `applyGravity`
   let m := e.base.motion
-  let (base, d, made) ← move { e.base with motion := ⟨m.x + 0.0, m.y + -0.04, m.z + 0.0⟩ } d
+  let gravity : Vec3 := ⟨m.x + 0.0, m.y + -0.04, m.z + 0.0⟩
+  let (base, d, made) ← move index { e.base with motion := gravity } d gravity
   Level.modifyEntity index fun e => { e with base := base, data := .tnt d }
   if touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
   -- `applyEffectsFromBlocks`: the block below is stepped on, the blocks on the way are told

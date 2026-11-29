@@ -120,12 +120,12 @@ component's module docstring says what it does not model.
 | `Redstone.Component.Supported`, `Connecting` | blocks that react to shape updates: carpets, snow layers, torches, plants and beds, which break without support; fences, bars and panes, walls and stairs, which join their neighbours | defined, tested |
 | `Redstone.Entity.*` | items, falling blocks, primed TNT and explosions, minecarts, entities at rest | defined, tested |
 | `Redstone.Entity.Geometry`, `Redstone.Entity.Touch` | the boxes of entities, and how an entity tells the blocks it steps on and passes through (`Entity.applyEffectsFromBlocks`), shared by all entity units | defined, tested |
-| `Redstone.Entity.Projectile`, `Redstone.Entity.Clip` | arrows, snowballs and eggs: flight, the hit of a block, an arrow in the ground; the ray that finds the block | defined, tested; hits on entities and the other projectiles are not |
+| `Redstone.Entity.Projectile`, `Redstone.Entity.Clip` | arrows, snowballs, eggs, fireballs and wind charges: flight, also through water and lava, the hit of a block, an arrow in the ground, the burst of a wind charge that triggers blocks; the ray that finds the block | defined, tested; hits on entities and the other projectiles are not |
 | `Redstone.Entity.Push` | entities that meet entities: minecarts stop at each other and push each other, the boxes of boats and closed shulkers are obstacles, the order in which the game finds the entities of a region | defined, tested; passengers, mobs and boats that push or are pushed are not |
 | `Redstone.Component.Fluid` | water, lava, bubble columns, coral, and the blocks that only hold water | defined, tested; lava sets nothing on fire yet |
 | `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | defined, tested; a banner that breaks, and fire set beside a candle, set `overflow` |
 | `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support | defined, tested; growth and dripping (random ticks) are not |
-| `Redstone.Component.SpecialBlock` | campfire, powder snow, cobweb, nether portal, carved pumpkin, dried ghast, eggs | stub |
+| `Redstone.Component.SpecialBlock` | campfire (cooking, signal fire, shovel), cobweb and powder snow slowing entities, nether portal losing its frame, carved pumpkin, dried ghast, turtle eggs, frogspawn, sniffer egg | defined, tested; entities in powder snow, TNT and minecarts in cobwebs and whatever makes a mob are not |
 | `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen and sculk veins | stub |
 | `Redstone.Component.Ground` | farmland, paths, leaves, grass, nylium, mushroom blocks, mud | stub |
 | `Redstone.Component.Fire` | fire and soul fire | stub |
@@ -136,7 +136,7 @@ component's module docstring says what it does not model.
 | `Redstone.Entity.Hanging` | item frames: what a comparator reads from them, and when they fall off | defined, tested |
 | `Redstone.Entity.ExperienceOrb` | experience orbs: falling, sliding, merging, expiring; what a broken ore or a removed furnace releases | defined, tested |
 | `Redstone.Proof.Smoke` | four small circuits proved by kernel evaluation: lever and lamp, a lever losing its support, a sticky piston, two hoppers | proved |
-| `Redstone.Contraption.PistonDoor`, `Redstone.Theorems.PistonDoor3x3`, `Redstone.Theorems.PistonDoor.*` | piston doors: what a working door and its volume are; the simple and the flush 2×2, the hidden 1×2 and 2×1, a lever on doors, and a 3×3 of volume 462 | proved for these doors; the least volume of a 3×3 is only bounded from above |
+| `Redstone.Contraption.PistonDoor`, `Redstone.Theorems.PistonDoor3x3`, `Redstone.Theorems.PistonDoor.*` | piston doors: what a working door and its volume are; the simple and the flush 2×2, the hidden 1×2 and 2×1, two 3×3 doors of volume 462 and 200; iron doors, trapdoors and gates on a lever and on a button, a double door, an airlock | proved for these doors; the least volume of a 3×3 is only bounded from above |
 
 A stub is a module that is registered and built but does nothing yet: its blocks are inert and
 its entities are not decoded, exactly as before it existed.

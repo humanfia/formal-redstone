@@ -50,10 +50,11 @@ The levels are loaded raw.
 
 ## Not proved
 
-* The barrel is not followed tick by tick with checkpoints: the command `checkpoints` cannot
-  write a level with a barrel as a term (the block state of a barrel has a property `open`,
-  and what `Repr` prints for it does not parse back). `barrel_reads` is one evaluation of the
-  two game ticks.
+* The barrel is not followed tick by tick here: when this file was written the command
+  `checkpoints` could not write a level with a barrel as a term (the block state of a barrel
+  has a property `open`, and what `Repr` prints for it did not parse back; it does now).
+  `barrel_reads` is one evaluation of the two game ticks; `BarrelFilling.lean` follows a
+  barrel that fills up, with checkpoints.
 * Brewing stand, shulker box, trapped chest, dispenser, crafter and the containers with one
   slot: their signal is the same function of their slots (`Container.redstoneSignalAt`), or,
   for the crafter, a count of slots; they are not evaluated here.

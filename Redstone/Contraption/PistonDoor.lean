@@ -37,11 +37,13 @@ cell that holds a block at some game tick of one opening and closing (`PistonDoo
 
 The doors proved to work are in `Redstone/Theorems/PistonDoor`: the simple 2×2 door with four
 pistons (`Simple2x2.lean`), the flush 2×2 door with twelve (`Jeb2x2.lean`), a 1×2 and a 2×1
-flush door (`Hidden1x2.lean`, `Hidden2x1.lean`), and a 3×3 door (`Door3x3.lean`); doors,
-trapdoors and fence gates that need no piston are in `LeverDoors.lean`, and the lemmas about
-them in `Redstone/Lemmas/Door.lean`. Each of these levels is also a scenario recorded on the
-real server (`tests/scenarios/piston-door`), so `lake test` checks the model on the very
-levels the theorems are about.
+flush door (`Hidden1x2.lean`, `Hidden2x1.lean`), and two 3×3 doors (`Door3x3.lean`, in a box
+of 462 blocks, and `Compact3x3.lean`, in a box of 200); doors, trapdoors and fence gates that
+need no piston are in `LeverDoors.lean` (on a lever), `ButtonDoors.lean` (on a button),
+`DoubleDoor.lean` (two doors on one line) and `Airlock.lean` (two doors that are never open
+together), and the lemmas about them in `Redstone/Lemmas/Door.lean`. Each of these
+levels is also a scenario recorded on the real server (`tests/scenarios/piston-door`), so
+`lake test` checks the model on the very levels the theorems are about.
 
 ## What is not here, and what is not yet proved
 
@@ -57,160 +59,22 @@ levels the theorems are about.
   is known to the model without entities.
 * **Lower bounds, and the least volume of a 3×3 door.** `minVolume` is defined, and bounded
   above by the doors proved in `Redstone/Theorems/PistonDoor`. A lower bound needs an argument
-  about every level, and none is proved. The 3×3 door proved here is far from small: no compact
-  design of the community is proved.
+  about every level, and none is proved. The smaller of the two 3×3 doors proved here
+  (`Compact3x3.lean`, `minVolume 3 3 ≤ 200`) is a design of this repository, built on two
+  sticky sheets and a double piston extender; no published compact design of the community is
+  proved, and the doors built for size are smaller still.
 * **Doors that need an entity**: a door opened by a pressure plate under a player or a mob, a
   door reset by a minecart, a door blown open by TNT. An entity moves in `Float`, which the
   kernel cannot evaluate, so these are out of reach of the method (`Redstone/Proof/README.md`).
-* **Checkpoints for levels with a door, a trapdoor or a fence gate.** The command
-  `checkpoints` and the term `blk%` write a level as the term that `Repr` prints, and what it
-  prints for these three blocks does not parse: their property `open` is a keyword of Lean
-  (`Redstone.Proof.parseRepr`). `LeverDoors.lean` therefore evaluates single game ticks
-  directly, which is enough for blocks that switch at once, but a circuit that needs many
-  game ticks and contains one of them cannot be proved until `parseRepr` is repaired.
+* **Doors behind longer circuits.** `ButtonDoors.lean`, `DoubleDoor.lean` and `Airlock.lean`
+  follow doors, trapdoors and fence gates game tick by game tick behind a button, a line of
+  dust, and a torch with a repeater. A door behind a longer delay line, a combination lock or
+  a T flip-flop is not proved; each is one more level of the same kind.
+
+`Level.occupied` and `Level.SameBlocks` are in `Redstone/Proof/Build.lean`.
 -/
 
 namespace Redstone
-
-/-! ### The cells of a map, and the cells a level occupies -/
-
-namespace Trie
-
-variable {α : Type}
-
-/-- The list of entries of a trie holds exactly its entries. -/
-theorem mem_toList_iff (t : Trie α) (k : ℕ) (v : α) : (k, v) ∈ t.toList ↔ t.get k = some v := by
-  induction t generalizing k with
-  | leaf => simp [toList]
-  | node l x r ihl ihr =>
-    rw [toList, List.mem_append, List.mem_append]
-    cases k with
-    | zero =>
-      rw [get_node_zero]
-      constructor
-      · rintro ((h | h) | h)
-        · cases x with
-          | none => simp at h
-          | some x =>
-            simp only [Option.map_some, Option.toList_some, List.mem_singleton,
-              Prod.mk.injEq, true_and] at h
-            rw [h]
-        · obtain ⟨e, -, he⟩ := List.mem_map.1 h
-          simp at he
-        · obtain ⟨e, -, he⟩ := List.mem_map.1 h
-          simp at he
-      · intro h
-        exact Or.inl (Or.inl (by simp [h]))
-    | succ k =>
-      rw [get_node_succ]
-      constructor
-      · rintro ((h | h) | h)
-        · cases x with
-          | none => simp at h
-          | some x => simp at h
-        · obtain ⟨⟨k', v'⟩, hk', he⟩ := List.mem_map.1 h
-          simp only [Prod.mk.injEq] at he
-          obtain ⟨hk, rfl⟩ := he
-          have h0 : k % 2 = 0 := by omega
-          have h1 : k / 2 = k' := by omega
-          simp only [h0, ↓reduceIte, h1]
-          exact (ihl _).1 hk'
-        · obtain ⟨⟨k', v'⟩, hk', he⟩ := List.mem_map.1 h
-          simp only [Prod.mk.injEq] at he
-          obtain ⟨hk, rfl⟩ := he
-          have h0 : ¬ k % 2 = 0 := by omega
-          have h1 : k / 2 = k' := by omega
-          simp only [h0, ↓reduceIte, h1]
-          exact (ihr _).1 hk'
-      · intro h
-        split at h
-        · next hk =>
-          refine Or.inl (Or.inr (List.mem_map.2 ⟨(k / 2, v), (ihl _).2 h, ?_⟩))
-          simp only [Prod.mk.injEq, and_true]
-          omega
-        · next hk =>
-          refine Or.inr (List.mem_map.2 ⟨(k / 2, v), (ihr _).2 h, ?_⟩)
-          simp only [Prod.mk.injEq, and_true]
-          omega
-
-assert_standard_axioms mem_toList_iff
-
-end Trie
-
-namespace PosMap
-
-variable {α : Type}
-
-/-- The list of entries of a map holds exactly its entries. -/
-theorem mem_toList_iff (m : PosMap α) (p : Pos) (v : α) : (p, v) ∈ m.toList ↔ m p = some v := by
-  constructor
-  · intro h
-    obtain ⟨⟨k, v'⟩, hk, he⟩ := List.mem_map.1 h
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨rfl, rfl⟩ := he
-    change m.tree.get (Pos.ofKey k).key = some v'
-    rw [Pos.key_ofKey]
-    exact (Trie.mem_toList_iff _ _ _).1 hk
-  · intro h
-    exact List.mem_map.2 ⟨(p.key, v), (Trie.mem_toList_iff _ _ _).2 h, by simp⟩
-
-assert_standard_axioms mem_toList_iff
-
-end PosMap
-
-namespace World
-
-/-- The cells of a world are the positions that do not hold air, with their blocks. -/
-theorem mem_toList_iff (w : World) (p : Pos) (b : Block) :
-    (p, b) ∈ w.toList ↔ w.blockAt p = b ∧ b ≠ .AIR := by
-  rw [toList, PosMap.mem_toList_iff]
-  unfold blockAt
-  constructor
-  · intro h
-    exact ⟨by rw [h]; rfl, fun hb => w.noAir p (hb ▸ h)⟩
-  · rintro ⟨h, hb⟩
-    cases hc : w.cells p with
-    | none =>
-      rw [hc] at h
-      exact absurd h.symm hb
-    | some c =>
-      rw [hc] at h
-      exact congrArg some h
-
-assert_standard_axioms mem_toList_iff
-
-end World
-
-namespace Level
-
-/-- The cells of the level that hold a block. -/
-def occupied (l : Level) : List Pos := l.world.toList.map (·.1)
-
-/-- The occupied cells are the cells that do not hold air. -/
-theorem mem_occupied {l : Level} {p : Pos} : p ∈ l.occupied ↔ l.blockAt p ≠ .AIR := by
-  constructor
-  · intro h
-    obtain ⟨⟨q, b⟩, hmem, rfl⟩ := List.mem_map.1 h
-    obtain ⟨hb, hne⟩ := (l.world.mem_toList_iff q b).1 hmem
-    exact fun h' => hne (hb ▸ h')
-  · intro h
-    exact List.mem_map.2 ⟨(p, l.blockAt p), (l.world.mem_toList_iff p _).2 ⟨rfl, h⟩, rfl⟩
-
-assert_standard_axioms mem_occupied
-
-/-- The two levels have the same blocks and the same block entities. -/
-def SameBlocks (a b : Level) : Prop := a.world = b.world ∧ a.blockEntities = b.blockEntities
-
-instance (a b : Level) : Decidable (a.SameBlocks b) := inferInstanceAs (Decidable (_ ∧ _))
-
-theorem SameBlocks.blockAt_eq {a b : Level} (h : a.SameBlocks b) (p : Pos) :
-    a.blockAt p = b.blockAt p := by
-  unfold Level.blockAt
-  rw [h.1]
-
-assert_standard_axioms SameBlocks.blockAt_eq
-
-end Level
 
 namespace Contraption
 

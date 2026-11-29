@@ -17,9 +17,9 @@ the release tick looks for one and, if it finds one, schedules itself again.
 ## What is left out
 
 * `onExplosionHit`: the method presses the button when `explosion.canTriggerBlocks()` holds
-  and then runs `Block.onExplosionHit`. The hook of `Behaviour` does not carry the explosion,
-  so it is not overridden here; `explosionHit` is the button's part of the method, to be called
-  by the model of explosions.
+  and then runs `Block.onExplosionHit`. The hook of `Behaviour` is called only for an explosion
+  that triggers blocks (the burst of a wind charge, `Redstone.Entity.Tnt.onExplosionHit`), so
+  it is the first half alone (`explosionHit`).
 * Sounds.
 * `getStateForPlacement`: there are no block items.
 
@@ -144,6 +144,7 @@ def button (id : Blocks.Button.Id) (s : Blocks.Button) : Behaviour :=
       if s.powered then checkPressed id s p
     entityInside := fun p _ => do
       if canButtonBeActivatedByArrows id && !s.powered then checkPressed id s p
+    onExplosionHit := fun p => explosionHit id s p true
     updateShape := fun p d _ _ => do
       if (connectedDirection s).opposite = d && !canSurvive s (← get) p then return .AIR
       else return self }
