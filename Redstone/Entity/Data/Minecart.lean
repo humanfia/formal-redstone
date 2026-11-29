@@ -2,6 +2,7 @@ module
 
 public import Redstone.Basic.Pos
 public import Redstone.Entity.Data.Base
+public import Redstone.Block.Entity.Inventory
 
 /-!
 # Entity data: minecart
@@ -14,8 +15,15 @@ only; it cannot be read from a trace, so it starts with the values of a freshly 
 and is left out of the comparison. Fields that belong to one kind of minecart keep their
 default value in the others.
 
+The stacks of a minecart with a chest or a hopper are kept as a list of 27 slots, of which a
+hopper minecart uses the first five (`Redstone.Entity.MinecartContainer.size`). The game reads
+only the slots the minecart has, so the data it saves never fills the others; data that does
+(a hopper minecart summoned with a stack in slot 5 or beyond, which the game drops) is not
+represented.
+
 Not kept: the hurt animation (`hurtTime`, `hurtDir`), fire and air, the display block,
-the name, the loot table seed, and the output and bookkeeping of a command block minecart.
+the name, the loot table itself and its seed (only that there is one), and the name and the
+output of a command block minecart (`CustomName`, `TrackOutput`, `LastOutput`).
 -/
 
 @[expose] public section
@@ -41,12 +49,20 @@ structure Minecart where
   pushZ : Float
   /-- `MinecartFurnace.fuel` (`Fuel`). -/
   fuel : ℤ
-  /-- The item stacks of a minecart with a chest or a hopper (`Items`): slot, item, count. -/
-  items : List (ℕ × String × ℕ)
+  /-- The item stacks of a minecart with a chest or a hopper (`Items`): 27 slots, of which a
+  hopper minecart has the first five. -/
+  items : Inventory
   /-- The container still has a loot table (`LootTable`). -/
   hasLootTable : Bool
   /-- The command of a command block minecart (`Command`). -/
   command : String
+  /-- `BaseCommandBlock.successCount` of a command block minecart (`SuccessCount`). -/
+  successCount : ℤ
+  /-- `BaseCommandBlock.lastExecution` (`LastExecution`): the game time of the last execution,
+  or `-1`. -/
+  lastExecution : ℤ
+  /-- `BaseCommandBlock.updateLastExecution` (`UpdateLastExecution`). -/
+  updateLastExecution : Bool
   /-- `Entity.isNoGravity()` (`NoGravity`): gravity does not act on the minecart. -/
   noGravity : Bool
   /-- `MinecartTNT.explosionPowerBase` (`explosion_power`). -/
@@ -67,6 +83,11 @@ structure Minecart where
   /-- `Entity.nextStep`: the value of `moveDist` beyond which the next step event is due. Not
   saved. -/
   nextStep : Float32
+  /-- `Entity.tickCount`: the number of ticks the entity has lived. Not saved. -/
+  tickCount : ℕ
+  /-- `MinecartCommandBlock.lastActivated`: the value of `tickCount` when an activator rail last
+  ran the command. Not saved. -/
+  lastActivated : ℕ
   /-- `VehicleEntity.getDamage()`: the damage the minecart has taken, which wears off by one a
   game tick; a minecart with more than 40 breaks. Not saved. -/
   damage : Float32
@@ -91,10 +112,12 @@ namespace Minecart
 /-- The data of a freshly created minecart. -/
 instance : Inhabited Minecart :=
   ⟨{ yRot := 0, xRot := 0, fallDistance := 0, flipped := false, fuse := -1, enabled := true,
-     pushX := 0, pushZ := 0, fuel := 0, items := [], hasLootTable := false, command := "",
+     pushX := 0, pushZ := 0, fuel := 0, items := .empty 27, hasLootTable := false,
+     command := "", successCount := 0, lastExecution := -1, updateLastExecution := true,
      noGravity := false, explosionPower := 4, explosionSpeedFactor := 1, pushY := 0,
      supportingPos := none, onGroundNoBlocks := false, horizontalCollision := false,
-     moveDist := 0, nextStep := 1, damage := 0, random := none, sectionEntry := (0, 0) }⟩
+     moveDist := 0, nextStep := 1, tickCount := 0, lastActivated := 0, damage := 0,
+     random := none, sectionEntry := (0, 0) }⟩
 
 /-- Two `double` values have the same bits, or are both zero. The game saves `-0.0` as `0.0`
 (`DoubleTag.valueOf` and `FloatTag.valueOf` return a shared zero tag), so the sign of a zero
@@ -113,7 +136,9 @@ instance : BEq Minecart :=
       && a.fuse == b.fuse && a.enabled == b.enabled
       && sameDouble a.pushX b.pushX && sameDouble a.pushZ b.pushZ
       && a.fuel == b.fuel && a.items == b.items && a.hasLootTable == b.hasLootTable
-      && a.command == b.command && a.noGravity == b.noGravity
+      && a.command == b.command && a.successCount == b.successCount
+      && a.lastExecution == b.lastExecution && a.updateLastExecution == b.updateLastExecution
+      && a.noGravity == b.noGravity
       && sameFloat a.explosionPower b.explosionPower
       && sameFloat a.explosionSpeedFactor b.explosionSpeedFactor⟩
 
@@ -131,13 +156,6 @@ def explosionParameter (t : Nbt) (key : String) (d : Float32) : Float32 :=
     let v := Float32.ofBits (UInt32.ofNat bits)
     if v < 0.0 then 0.0 else if v > 128.0 then 128.0 else v
   | _ => d
-
-/-- One entry of `Items`: the slot, the item and the count of a stack. -/
-def itemOfNbt? (t : Nbt) : Option (ℕ × String × ℕ) := do
-  let slot ← (t.get? "Slot").bind Nbt.toInt?
-  let id ← (t.get? "id").bind Nbt.toString?
-  return (slot.toNat, id, (t.intD "count" 1).toNat)
-
 /-- Reads the data from the entity's saved NBT. Fields the model does not keep are ignored. -/
 def ofNbt? (t : Nbt) : Option Minecart := do
   let (yRot, xRot) ←
@@ -146,7 +164,11 @@ def ofNbt? (t : Nbt) : Option Minecart := do
       some (Float32.ofBits (UInt32.ofNat y), Float32.ofBits (UInt32.ofNat x))
     | none => some (0, 0)
     | _ => none
-  let items ← (((t.get? "Items").bind Nbt.toList?).getD []).mapM itemOfNbt?
+  -- `ContainerEntity.readChestVehicleSaveData`: the stacks are read only without a loot table.
+  let hasLootTable := (t.get? "LootTable").isSome
+  let items := if hasLootTable then Inventory.empty 27 else Inventory.ofNbt 27 t
+  -- `BaseCommandBlock.load`
+  let updateLastExecution := t.boolD "UpdateLastExecution" true
   return { (default : Minecart) with
     yRot, xRot
     fallDistance := doubleD t "fall_distance" 0
@@ -157,8 +179,11 @@ def ofNbt? (t : Nbt) : Option Minecart := do
     pushZ := doubleD t "PushZ" 0
     fuel := t.intD "Fuel" 0
     items
-    hasLootTable := (t.get? "LootTable").isSome
+    hasLootTable
     command := ((t.get? "Command").bind Nbt.toString?).getD ""
+    successCount := t.intD "SuccessCount" 0
+    lastExecution := if updateLastExecution then t.intD "LastExecution" (-1) else -1
+    updateLastExecution
     noGravity := t.boolD "NoGravity" false
     explosionPower := explosionParameter t "explosion_power" 4
     explosionSpeedFactor := explosionParameter t "explosion_speed_factor" 1
