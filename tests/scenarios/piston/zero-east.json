@@ -1,0 +1,94 @@
+{
+ "name": "zero-east",
+ "ticks": 14,
+ "box": {
+  "min": [
+   1,
+   4,
+   3
+  ],
+  "max": [
+   15,
+   13,
+   13
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    6,
+    7,
+    8
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    6,
+    8,
+    8
+   ],
+   "state": "minecraft:lever[face=floor,facing=north,powered=false]"
+  },
+  {
+   "pos": [
+    7,
+    7,
+    8
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    7,
+    8,
+    8
+   ],
+   "state": "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"
+  },
+  {
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    8,
+    7,
+    8
+   ],
+   "state": "minecraft:piston[extended=false,facing=up]"
+  },
+  {
+   "pos": [
+    9,
+    8,
+    8
+   ],
+   "state": "minecraft:sticky_piston[extended=false,facing=east]"
+  },
+  {
+   "pos": [
+    10,
+    8,
+    8
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use",
+   "pos": [
+    6,
+    8,
+    8
+   ],
+   "face": "up"
+  }
+ ]
+}

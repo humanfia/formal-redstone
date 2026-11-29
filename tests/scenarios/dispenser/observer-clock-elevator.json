@@ -1,0 +1,82 @@
+{
+ "name": "observer-clock-elevator",
+ "ticks": 38,
+ "box": {
+  "min": [
+   -2,
+   -1,
+   -2
+  ],
+  "max": [
+   4,
+   6,
+   2
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    1,
+    0
+   ],
+   "state": "minecraft:dropper[facing=up,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:3}]}"
+  },
+  {
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "state": "minecraft:dropper[facing=up,triggered=false]"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    0
+   ],
+   "state": "minecraft:dropper[facing=up,triggered=false]"
+  },
+  {
+   "pos": [
+    0,
+    4,
+    0
+   ],
+   "state": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+  },
+  {
+   "pos": [
+    1,
+    2,
+    0
+   ],
+   "state": "minecraft:observer[facing=east,powered=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 1,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    0
+   ],
+   "state": "minecraft:observer[facing=west,powered=false]",
+   "flags": 3
+  },
+  {
+   "tick": 27,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    0
+   ],
+   "drop": false
+  }
+ ]
+}

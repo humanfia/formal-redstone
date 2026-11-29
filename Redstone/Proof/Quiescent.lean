@@ -17,22 +17,54 @@ its lamp is lit.
 
 This is the general theorem only for levels without ticking block entities. A level with a
 hopper is never quiescent in this sense, because the hopper is ticked every game tick and
-records the game time; for it only a bounded run can be stated.
+records the game time; `Redstone/Proof/QuiescentBE.lean` has the notion of rest for levels
+whose hoppers have nothing to do.
 
-**Repetition.** A clock never rests. What can be checked is a *cycle certificate*
-(`Rules.Cycle`): after one period the level is the level it was, except that the game time,
-the due times of the scheduled ticks and the times of the recent torch toggles have moved on
-by the period, and the counter that orders scheduled ticks by a constant (`Level.shift`). The
-certificate is one comparison of two checkpoints.
+**Repetition.** A clock never rests. What can be checked is a *cycle certificate*: after one
+period the level is the level it was, moved on in time. There are three, each weaker than the
+one before it, and each is one comparison of two checkpoints:
 
-A cycle certificate is *not* a proof that the clock runs for ever. That needs the game tick to
-commute with the shift on the levels of one period of the cycle, which is false for rules in
-general (a daylight detector reads the time of day) and is not proved here for any component.
-`Rules.periodic_of_shiftInvariant` is the conditional statement: given that commutation, the
-level after `k` periods is the level shifted `k` times, and the blocks repeat for ever.
+* `Rules.Cycle`: after one period the level is itself with the game time, the due times of
+  the scheduled ticks and the times of the recent torch toggles moved on by the period, and
+  the counter that orders scheduled ticks by a constant (`Level.shift`). For clocks of
+  repeaters, torches, dust, comparators, observers.
+* `Rules.CycleStamped`: the same, and the time stamps inside the block entities moved on by
+  the period too (`Level.shiftStamped`). For clocks with hoppers.
+* `Rules.CycleUpToRandom`: the same as `CycleStamped`, with *some* state of the random number
+  generator. For clocks with pistons, or anything else that draws a random number.
 
-Left out: `Level.shift` does not move times kept inside block entities (the game time a hopper
-was last ticked at), so a cycle certificate cannot hold for a clock made of hoppers.
+A hopper records the game time at which it was last ticked, so a level with a hopper is never
+`Level.shift` of an earlier one: `Level.shiftStamped` moves that stamp too. Most other times
+in a block entity are durations (a cooldown, a burn time) and repeat as they are. Two are
+absolute game times that `shiftStamped` does **not** move: the time a command block last ran
+(`BlockEntities.CommandBlock.lastExecution`) and the time a sculk sensor heard its best
+candidate (`VibrationData.selector`). A clock with one of them has no certificate here. Every
+stroke of a piston draws from the level's
+random number generator, for the pitch of its sound, so a clock with a piston never comes
+back to the same generator: `Rules.CycleUpToRandom` leaves that field out.
+
+**What a certificate says and does not say.** It says that the level repeats *once*: the
+blocks, the block entities, the scheduled ticks with their due times and their order, the
+block events and every counter are what they were one period earlier, moved on in time
+(`CycleUpToRandom.blockAt`, `.world`, `.blockEntities`, `.overflow`). It does not say that the
+clock runs for ever. That needs the game tick to do the same thing to a level and to the level
+moved on in time, on the levels of one period, which is false for rules in general (a
+daylight detector reads the time of day) and is a fact about the blocks of the circuit:
+
+* `Rules.periodic_of_shiftInvariant` is the conditional statement for `Rules.Cycle`. Its
+  hypothesis is proved in `Redstone/Lemmas/ShiftInvariant.lean` for levels of air, stone,
+  blocks of redstone, repeaters and redstone torches, and for no other block.
+* `Rules.periodic_of_commute` is the same for any map of levels (with `Level.shiftStamped` it
+  is the statement for `CycleStamped`), and `Rules.periodic_upToRandom` for `CycleUpToRandom`.
+  The hypothesis of the last one is stronger: the game tick must also do the same thing
+  *whatever the state of the random number generator*, up to that state. It holds when the
+  random numbers are drawn for sounds only; it is false for a dropper, whose choice of slot is
+  a random number. Neither hypothesis is proved for any component with a hopper or a piston.
+
+A level that moves (a flying machine) has the same certificate with the blocks translated:
+`Redstone/Proof/Translate.lean`.
+
+Left out: a general proof that a game tick commutes with any of these shifts.
 -/
 
 namespace Redstone
@@ -115,7 +147,7 @@ theorem step_of_quiescent {l : Level} (h : l.Quiescent) : r.step l = l.advance 1
     blockEvents, entities, nextEntityIndex, gameTime, random, lootSequences, updateStack,
     updatesAdded, updateCount, overflow, recentTorchToggles, dayTime, advanceTime, weather,
     lightWorld, playerMenu, fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops,
-    randomTickBox, randomSourceCount, blockEntityTickerStates⟩ := l
+    randomTickBox, randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩ := l
   simp only [Level.Quiescent, Level.quiescent, Bool.and_eq_true, decide_eq_true_eq,
     List.isEmpty_iff, and_assoc] at h
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := h
@@ -197,7 +229,7 @@ theorem shift_shift (l : Level) (dt dc dt' dc' : ℕ) :
     blockEvents, entities, nextEntityIndex, gameTime, random, lootSequences, updateStack,
     updatesAdded, updateCount, overflow, recentTorchToggles, dayTime, advanceTime, weather,
     lightWorld, playerMenu, fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops,
-    randomTickBox, randomSourceCount, blockEntityTickerStates⟩ := l
+    randomTickBox, randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩ := l
   cases advanceTime <;>
     simp [shift, ScheduledTickOf.shift, Function.comp_def, Nat.add_assoc]
 
@@ -225,7 +257,8 @@ by the period, with `dc` more ticks scheduled. For checkpoints this is one compa
 `Level.eq_of_beqBlocks (by circuit_decide)` on the two literals.
 
 It says that the level repeats once. That it repeats for ever is
-`periodic_of_shiftInvariant`, under a hypothesis that is not proved for any component. -/
+`periodic_of_shiftInvariant`, under a hypothesis that `Redstone/Lemmas/ShiftInvariant.lean`
+proves for levels of air, stone, blocks of redstone, repeaters and redstone torches. -/
 def Cycle (l : Level) (period dc : ℕ) : Prop := r.steps period l = l.shift period dc
 
 /-- If a game tick commutes with the time shift on the first `m` levels of the run from `l`,
@@ -264,6 +297,356 @@ theorem blockAt_periodic {l : Level} {period dc : ℕ} (hc : r.Cycle l period dc
     (p : Pos) : (r.steps (k * period + i) l).blockAt p = (r.steps i l).blockAt p := by
   rw [steps_add, periodic_of_shiftInvariant r hc hinv,
     steps_shift_of_shiftInvariant r (fun i hi => hinv i hi k) i hi, Level.blockAt_shift]
+
+end Rules
+
+/-! ### Cycles of levels with time stamps in block entities, and up to the random generator -/
+
+namespace BlockEntity
+
+/-- The block entity `dt` game ticks later: the game time a hopper was last ticked at
+(`tickedGameTime`) is moved on. Not moved: the game time a command block last ran, and the
+game time a sculk sensor heard its candidate vibration. -/
+def shiftStamp (dt : ℕ) : BlockEntity → BlockEntity
+  | .hopper h => .hopper { h with tickedGameTime := h.tickedGameTime + dt }
+  | be => be
+
+@[simp]
+theorem shiftStamp_zero (be : BlockEntity) : shiftStamp 0 be = be := by
+  cases be <;> rfl
+
+theorem shiftStamp_shiftStamp (dt dt' : ℕ) (be : BlockEntity) :
+    shiftStamp dt' (shiftStamp dt be) = shiftStamp (dt + dt') be := by
+  cases be with
+  | hopper h => simp [shiftStamp, Nat.add_assoc]
+  | _ => rfl
+
+end BlockEntity
+
+namespace Level
+
+/-- The level with another state of the random number generator. -/
+def withRandom (l : Level) (random : JavaRandom) : Level := { l with random := random }
+
+@[simp]
+theorem withRandom_random (l : Level) : l.withRandom l.random = l := rfl
+
+@[simp]
+theorem withRandom_withRandom (l : Level) (g g' : JavaRandom) :
+    (l.withRandom g).withRandom g' = l.withRandom g' := rfl
+
+@[simp]
+theorem blockAt_withRandom (l : Level) (g : JavaRandom) : (l.withRandom g).blockAt = l.blockAt :=
+  rfl
+
+@[simp]
+theorem world_withRandom (l : Level) (g : JavaRandom) : (l.withRandom g).world = l.world := rfl
+
+@[simp]
+theorem blockEntities_withRandom (l : Level) (g : JavaRandom) :
+    (l.withRandom g).blockEntities = l.blockEntities := rfl
+
+@[simp]
+theorem overflow_withRandom (l : Level) (g : JavaRandom) :
+    (l.withRandom g).overflow = l.overflow := rfl
+
+/-- `Level.shift`, and the time stamps inside the block entities moved on by `dt` as well
+(`BlockEntity.shiftStamp`): the same level `dt` game ticks later, after `dc` more ticks have
+been scheduled, for a level with hoppers. Without a hopper it is `Level.shift`
+(`shiftStamped_eq_shift`). -/
+def shiftStamped (l : Level) (dt dc : ℕ) : Level :=
+  { l.shift dt dc with blockEntities := l.blockEntities.map (BlockEntity.shiftStamp dt) }
+
+theorem map_shiftStamp_zero (m : PosMap BlockEntity) : m.map (BlockEntity.shiftStamp 0) = m := by
+  ext q
+  rw [PosMap.map_apply]
+  cases m q <;> simp
+
+theorem map_shiftStamp_shiftStamp (dt dt' : ℕ) (m : PosMap BlockEntity) :
+    (m.map (BlockEntity.shiftStamp dt)).map (BlockEntity.shiftStamp dt') =
+      m.map (BlockEntity.shiftStamp (dt + dt')) := by
+  ext q
+  rw [PosMap.map_apply, PosMap.map_apply, PosMap.map_apply]
+  cases m q <;> simp [BlockEntity.shiftStamp_shiftStamp]
+
+@[simp]
+theorem shift_zero (l : Level) : l.shift 0 0 = l := by
+  cases l
+  simp [shift, ScheduledTickOf.shift]
+
+@[simp]
+theorem shiftStamped_zero (l : Level) : l.shiftStamped 0 0 = l := by
+  cases l
+  simp [shiftStamped, shift, ScheduledTickOf.shift, map_shiftStamp_zero]
+
+theorem shiftStamped_shiftStamped (l : Level) (dt dc dt' dc' : ℕ) :
+    (l.shiftStamped dt dc).shiftStamped dt' dc' = l.shiftStamped (dt + dt') (dc + dc') := by
+  obtain ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers,
+    tickingBlockEntities, handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount,
+    blockEvents, entities, nextEntityIndex, gameTime, random, lootSequences, updateStack,
+    updatesAdded, updateCount, overflow, recentTorchToggles, dayTime, advanceTime, weather,
+    lightWorld, playerMenu, fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops,
+    randomTickBox, randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩ := l
+  cases advanceTime <;>
+    simp [shiftStamped, shift, ScheduledTickOf.shift, Function.comp_def, Nat.add_assoc,
+      map_shiftStamp_shiftStamp]
+
+theorem shiftStamped_withRandom (l : Level) (g : JavaRandom) (dt dc : ℕ) :
+    (l.withRandom g).shiftStamped dt dc = (l.shiftStamped dt dc).withRandom g := rfl
+
+@[simp]
+theorem blockAt_shiftStamped (l : Level) (dt dc : ℕ) : (l.shiftStamped dt dc).blockAt = l.blockAt :=
+  rfl
+
+@[simp]
+theorem world_shiftStamped (l : Level) (dt dc : ℕ) : (l.shiftStamped dt dc).world = l.world := rfl
+
+@[simp]
+theorem overflow_shiftStamped (l : Level) (dt dc : ℕ) :
+    (l.shiftStamped dt dc).overflow = l.overflow := rfl
+
+@[simp]
+theorem gameTime_shiftStamped (l : Level) (dt dc : ℕ) :
+    (l.shiftStamped dt dc).gameTime = l.gameTime + dt := rfl
+
+@[simp]
+theorem blockEntities_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
+    (l.shiftStamped dt dc).blockEntities p =
+      (l.blockEntities p).map (BlockEntity.shiftStamp dt) :=
+  PosMap.map_apply _ _ _
+
+/-- The number of items in a hopper does not change with its time stamp. -/
+@[simp]
+theorem itemCount_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
+    (l.shiftStamped dt dc).itemCount p = l.itemCount p := by
+  unfold itemCount
+  rw [blockEntities_shiftStamped]
+  cases l.blockEntities p with
+  | none => rfl
+  | some be => cases be <;> rfl
+
+/-- No block entity of the level is a hopper: the level has no time stamp to move. -/
+def noStamps (l : Level) : Bool :=
+  l.blockEntities.toList.all fun e =>
+    match e.2 with
+    | .hopper _ => false
+    | _ => true
+
+/-- Without a hopper the two shifts are the same. -/
+theorem shiftStamped_eq_shift {l : Level} (h : l.noStamps = true) (dt dc : ℕ) :
+    l.shiftStamped dt dc = l.shift dt dc := by
+  have hm : l.blockEntities.map (BlockEntity.shiftStamp dt) = l.blockEntities := by
+    ext q
+    rw [PosMap.map_apply]
+    cases hq : l.blockEntities q with
+    | none => rfl
+    | some be =>
+      have hbe := List.all_eq_true.1 h (q, be) ((PosMap.mem_toList_iff _ _ _).2 hq)
+      cases be with
+      | hopper d => exact absurd hbe (by simp)
+      | _ => rfl
+  unfold shiftStamped
+  rw [hm]
+  rfl
+
+end Level
+
+namespace Rules
+
+variable (r : Rules)
+
+theorem steps_succ (n : ℕ) (l : Level) : r.steps (n + 1) l = r.step (r.steps n l) := by
+  rw [steps_add, steps, Function.iterate_one]
+
+/-- A relation between two levels that a game tick keeps, along the first `m` levels of the run
+from the first of them, holds between the two runs: after `i` game ticks, for `i` up to `m`.
+This is how a statement about one period is carried to a later period. -/
+theorem steps_rel (R : Level → Level → Prop) {l l' : Level} {m : ℕ} (h : R l l')
+    (hstep : ∀ i < m, ∀ a, R (r.steps i l) a → R (r.step (r.steps i l)) (r.step a))
+    (i : ℕ) (hi : i ≤ m) : R (r.steps i l) (r.steps i l') := by
+  induction i with
+  | zero => exact h
+  | succ i ih =>
+    rw [steps_succ, steps_succ]
+    exact hstep i hi _ (ih (Nat.le_of_succ_le hi))
+
+/-- If a game tick commutes with a map `σ` of levels on the first `m` levels of the run from
+`l`, then so do `i` game ticks, for `i` up to `m`. -/
+theorem steps_commute (σ : Level → Level) {l : Level} {m : ℕ}
+    (hinv : ∀ i < m, r.step (σ (r.steps i l)) = σ (r.step (r.steps i l))) (i : ℕ) (hi : i ≤ m) :
+    r.steps i (σ l) = σ (r.steps i l) :=
+  r.steps_rel (fun a b => b = σ a) rfl (fun i hi a ha => by rw [ha, hinv i hi]) i hi
+
+/-- From a cycle certificate to periodicity for ever, for any map `σ` of levels: **if** a game
+tick commutes with every iterate of `σ` on the levels of one period, then the level after `k`
+periods is the level with `σ` applied `k` times. With `σ := (·.shiftStamped period dc)` and a
+`CycleStamped` this is the statement for a clock of hoppers. -/
+theorem periodic_of_commute (σ : Level → Level) {l : Level} {period : ℕ}
+    (hc : r.steps period l = σ l)
+    (hinv : ∀ k, ∀ i < period, r.step (σ^[k] (r.steps i l)) = σ^[k] (r.step (r.steps i l)))
+    (k : ℕ) : r.steps (k * period) l = σ^[k] l := by
+  induction k with
+  | zero =>
+    rw [Nat.zero_mul, steps, Function.iterate_zero, Function.iterate_zero]
+  | succ k ih =>
+    rw [Nat.succ_mul, steps_add, ih, steps_commute r (σ^[k]) (hinv k) period le_rfl, hc,
+      ← Function.iterate_succ_apply]
+
+/-- A **cycle certificate with time stamps**: `period` game ticks take the level `l` to itself,
+shifted in time by the period, the time stamps of its hoppers included (`Level.shiftStamped`),
+with `dc` more ticks scheduled. For checkpoints this is one comparison:
+`Level.eq_of_beqBlocks (by circuit_decide)`.
+
+It says that the level repeats once; `periodic_of_commute` is the conditional statement about
+all later periods. -/
+def CycleStamped (l : Level) (period dc : ℕ) : Prop :=
+  r.steps period l = l.shiftStamped period dc
+
+/-- A **cycle certificate up to the random number generator**: `period` game ticks take the
+level `l` to itself, shifted in time by the period (`Level.shiftStamped`) with `dc` more ticks
+scheduled, except for the state of the random number generator. Every other field is compared:
+blocks, block entities, scheduled ticks with their due times and their order, block events,
+counters.
+
+It says that the level repeats once. It does *not* say that it repeats for ever, and it says
+nothing about what the circuit would do had the generator been in another state:
+`periodic_upToRandom` is the conditional statement, and its hypothesis asks for both. -/
+def CycleUpToRandom (l : Level) (period dc : ℕ) : Prop :=
+  ∃ random, r.steps period l = (l.shiftStamped period dc).withRandom random
+
+variable {r}
+
+/-- A certificate of the foundation is a certificate with time stamps, for a level without
+hoppers. -/
+theorem Cycle.stamped {l : Level} {period dc : ℕ} (h : r.Cycle l period dc)
+    (hs : l.noStamps = true) : r.CycleStamped l period dc := by
+  rw [CycleStamped, Level.shiftStamped_eq_shift hs]
+  exact h
+
+/-- An exact certificate is a certificate up to the random number generator. -/
+theorem CycleStamped.upToRandom {l : Level} {period dc : ℕ} (h : r.CycleStamped l period dc) :
+    r.CycleUpToRandom l period dc :=
+  ⟨(l.shiftStamped period dc).random, h⟩
+
+/-- After one period the blocks are where they were. -/
+theorem CycleUpToRandom.blockAt {l : Level} {period dc : ℕ} (h : r.CycleUpToRandom l period dc)
+    (p : Pos) : (r.steps period l).blockAt p = l.blockAt p := by
+  obtain ⟨random, h⟩ := h
+  rw [h]
+  rfl
+
+/-- After one period the blocks are the same. -/
+theorem CycleUpToRandom.world {l : Level} {period dc : ℕ} (h : r.CycleUpToRandom l period dc) :
+    (r.steps period l).world = l.world := by
+  obtain ⟨random, h⟩ := h
+  rw [h]
+  rfl
+
+/-- After one period the block entities are the same, but for the time stamps of the hoppers. -/
+theorem CycleUpToRandom.blockEntities {l : Level} {period dc : ℕ}
+    (h : r.CycleUpToRandom l period dc) (p : Pos) :
+    (r.steps period l).blockEntities p =
+      (l.blockEntities p).map (BlockEntity.shiftStamp period) := by
+  obtain ⟨random, h⟩ := h
+  rw [h]
+  exact Level.blockEntities_shiftStamped l period dc p
+
+/-- After one period the model has reached a bound only if it had before. -/
+theorem CycleUpToRandom.overflow {l : Level} {period dc : ℕ}
+    (h : r.CycleUpToRandom l period dc) : (r.steps period l).overflow = l.overflow := by
+  obtain ⟨random, h⟩ := h
+  rw [h]
+  rfl
+
+variable (r)
+
+/-- From a certificate up to the random number generator to all later periods, for any map `τ`
+of levels that leaves the generator alone (a time shift, or a time shift after a translation):
+**if** a game tick does to `τ^[k]` of a level of the first period, with any state of the
+generator, what it does to the level itself, up to the state of the generator, then `i` game
+ticks into the period after `k` periods the level is `τ^[k]` of the level `i` game ticks into
+the first, up to the state of the generator. -/
+theorem steps_upToRandom_of_map (τ : Level → Level)
+    (hτ : ∀ a g, τ (a.withRandom g) = (τ a).withRandom g) {l : Level} {period : ℕ}
+    (hc : ∃ g, r.steps period l = (τ l).withRandom g)
+    (hinv : ∀ k, ∀ i < period, ∀ g, ∃ g',
+      r.step ((τ^[k] (r.steps i l)).withRandom g) =
+        (τ^[k] (r.step (r.steps i l))).withRandom g')
+    (k i : ℕ) (hi : i ≤ period) :
+    ∃ g, r.steps (k * period + i) l = (τ^[k] (r.steps i l)).withRandom g := by
+  have hτk : ∀ k a g, τ^[k] (a.withRandom g) = (τ^[k] a).withRandom g := by
+    intro k
+    induction k with
+    | zero => intro a g; rfl
+    | succ k ih =>
+      intro a g
+      rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hτ, ih]
+  have run : ∀ k, (∃ g, r.steps (k * period) l = (τ^[k] l).withRandom g) → ∀ i ≤ period,
+      ∃ g, r.steps (k * period + i) l = (τ^[k] (r.steps i l)).withRandom g := by
+    intro k hk i hi
+    have key := r.steps_rel (fun a b => ∃ g, b = (τ^[k] a).withRandom g) (l := l)
+      (l' := r.steps (k * period) l) (m := period) hk
+      (fun i hi a ha => by
+        obtain ⟨g, rfl⟩ := ha
+        exact hinv k i hi g) i hi
+    rw [steps_add]
+    exact key
+  have whole : ∀ k, ∃ g, r.steps (k * period) l = (τ^[k] l).withRandom g := by
+    intro k
+    induction k with
+    | zero => exact ⟨l.random, by rw [Nat.zero_mul]; rfl⟩
+    | succ k ih =>
+      obtain ⟨g, hg⟩ := run k ih period le_rfl
+      obtain ⟨g₁, h₁⟩ := hc
+      refine ⟨g, ?_⟩
+      rw [Nat.succ_mul, hg, h₁, hτk, Level.withRandom_withRandom, ← Function.iterate_succ_apply]
+  exact run k (whole k) i hi
+
+/-- `k` time shifts by one period are one time shift by `k` periods. -/
+theorem iterate_shiftStamped (period dc k : ℕ) (l : Level) :
+    (fun a : Level => a.shiftStamped period dc)^[k] l =
+      l.shiftStamped (k * period) (k * dc) := by
+  induction k generalizing l with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply, ih, Level.shiftStamped_shiftStamped, Nat.succ_mul,
+      Nat.succ_mul, Nat.add_comm period, Nat.add_comm dc]
+
+/-- From a cycle certificate up to the random number generator to periodicity for ever, **if**
+a game tick commutes with the time shift on the levels of one period whatever the state of the
+random number generator, up to that state. Then `i` game ticks after `k` periods the level is
+the level `i` game ticks into the first period, shifted `k` times, up to the state of the
+generator.
+
+The hypothesis is not proved for any component. It holds for a circuit whose random numbers
+are drawn for sounds only (pistons); it is false for one whose random numbers decide what
+happens (a dropper with several filled slots). -/
+theorem periodic_upToRandom {l : Level} {period dc : ℕ} (hc : r.CycleUpToRandom l period dc)
+    (hinv : ∀ k, ∀ i < period, ∀ g, ∃ g',
+      r.step (((r.steps i l).shiftStamped (k * period) (k * dc)).withRandom g) =
+        ((r.step (r.steps i l)).shiftStamped (k * period) (k * dc)).withRandom g')
+    (k i : ℕ) (hi : i ≤ period) :
+    ∃ g, r.steps (k * period + i) l =
+      ((r.steps i l).shiftStamped (k * period) (k * dc)).withRandom g := by
+  have h := r.steps_upToRandom_of_map (fun a => a.shiftStamped period dc)
+    (fun a g => Level.shiftStamped_withRandom a g period dc) hc
+    (fun k i hi g => by
+      rw [iterate_shiftStamped, iterate_shiftStamped]
+      exact hinv k i hi g) k i hi
+  rw [iterate_shiftStamped] at h
+  exact h
+
+/-- Under the hypothesis of `periodic_upToRandom` the blocks repeat for ever. -/
+theorem blockAt_periodic_upToRandom {l : Level} {period dc : ℕ}
+    (hc : r.CycleUpToRandom l period dc)
+    (hinv : ∀ k, ∀ i < period, ∀ g, ∃ g',
+      r.step (((r.steps i l).shiftStamped (k * period) (k * dc)).withRandom g) =
+        ((r.step (r.steps i l)).shiftStamped (k * period) (k * dc)).withRandom g')
+    (k i : ℕ) (hi : i ≤ period) (p : Pos) :
+    (r.steps (k * period + i) l).blockAt p = (r.steps i l).blockAt p := by
+  obtain ⟨g, h⟩ := r.periodic_upToRandom hc hinv k i hi
+  rw [h]
+  rfl
 
 end Rules
 
