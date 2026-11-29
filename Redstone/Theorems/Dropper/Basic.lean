@@ -17,6 +17,10 @@ of redstone power and act four game ticks later (`DispenserBlock`, `DropperBlock
 * `Elevator`: a button on the middle one of three droppers facing up, a chest on top. Every
   press triggers the three droppers together; two items reach the chest in three presses;
   items are conserved.
+* `TorchTowerElevator`: four droppers facing up with a torch tower beside them and a button
+  at its foot, a chest on top. The pulse climbs the tower two game ticks per torch; every
+  dropper ticks once per pulse; where the two items are after each of four pulses; items are
+  conserved.
 * `SeveralSlots`: a dropper with three kinds of item. The order in which the slots are chosen,
   for the generator of the model's empty level.
 * `HopperLoop`: a dropper facing up into a hopper facing down, a lever on the dropper. The item
@@ -48,10 +52,12 @@ This file has what the circuits share: the observation of what a container holds
   generator is not known. What holds for every state is the case of one filled slot
   (`Redstone.Component.Dispenser.getRandomSlot_single` in `Redstone/Lemmas/Dropper.lean`), and
   that is the case of the other circuits.
-* **A dropper elevator of four droppers with its own clock** (the observer or torch chain of
-  the community designs). `Elevator` has three droppers, which one button on the middle
-  dropper triggers together without any dust; a taller column needs a wire or a torch tower
-  beside it, and the pulses then reach the droppers at different game ticks.
+* **A dropper elevator that clocks itself** (an observer chain, or a clock at the foot of the
+  torch tower). `TorchTowerElevator` is the tower of four droppers with its torch chain, and
+  its pulses come from a button pressed by the schedule. In neither elevator does one pulse
+  lift an item by exactly one level: the droppers of a pulse tick in the order in which the
+  updates reach them, and an item handed to a dropper that ticks later in the same game tick
+  rises again. The theorems state the positions the game produces.
 * **Slots of a crafter toggled by a player.** The model changes `disabled` through the menu
   only, which no input of a schedule reaches; `CrafterDisabledSlots` starts with the slots
   disabled.
