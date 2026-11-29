@@ -233,9 +233,17 @@ given are the units' guesses, not confirmed):
 * a rail junction next to a lever that is *used* (two neighbour updates in one input): 12 to
   16 GB, while each update alone takes 0.1 s (`Redstone/Theorems/RailMisc/Overview.lean`).
 
-All three have the same shape: a reaction runs a second time on a level that the first run
-left as an unevaluated term. When a tick does not finish, look for that, and try the circuit
-with the two reactions in separate game ticks or inputs before giving it up.
+For the first and the third the units suspect the same cause: a reaction runs a second time
+on a level that the first run left as an unevaluated term. When a tick does not finish, look
+for that, and try the circuit with the two reactions in separate game ticks or inputs before
+giving it up.
+
+What this round of the foundation added costs little, measured as above: checking that a
+checkpoint is `QuiescentBE` and reading the statement for ever off it
+(`Hopper/ChestPipe.lean`, 1.3 GB for the file), the certificate of the flying machine with
+its translated level (`PistonStructure/FlyingMachine.lean`, 1.4 GB), three runs with doors
+through `checkpoints` (`RailMisc/Openables.lean`, 2.2 GB), and the round trip of every block
+through the literal machinery (`Proof/Literals.lean`, 1.3 GB, a few seconds).
 
 Besides the step: the literal of a checkpoint takes 10 to 60 ms to elaborate, and **joining
 costs 2 to 5 ms per game tick, whatever the size of the level and the length of the run** (18
