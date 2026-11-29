@@ -88,29 +88,32 @@ which compares due times with the game time and orders with each other),
 
 ## What is left out, and what is in the way
 
-* **Hoppers.** Not proved, and for a level with a hopper `step_shift` is false as it stands:
-  the ticker of a hopper writes the game time into its block entity at every game tick
-  (`Component.Hopper.pushItemsTick`, the field `tickedGameTime`), and `Level.shift` leaves
-  block entities alone, so the two sides differ in that field. The shift that fits is
-  `Level.shiftStamped`, which moves the stamps too. To prove the commutation for it, the
-  relation of `Basic.lean` between the two levels has to compare block entities up to
-  `BlockEntity.shiftStamp` (today they are equal, and every lemma that reads a block entity
-  uses that), and the lemmas about the hopper have to be two-sided: the two runs handle
-  hopper records that differ in their stamp, where `InvM` and the tactic `inv` are about one
-  reaction that returns the same value on both levels. Then the item transfer needs its
-  lemmas: `Component.Hopper` and the some 1300 lines of `Component.Container` it runs on
-  (container references, slots, `addItem`, which compares two stamps to decide the
-  cooldown). The clocks with hoppers
-  (`Hopper/Bounce.lean`, `ContainerSignal/HopperClock.lean`) therefore keep their certificates
-  of one period.
-* **Droppers, dispensers and the other containers.** Not proved, for the same code of
-  `Component.Container`. Besides, a dropper or dispenser with more than one filled slot chooses
-  the slot by a random number (`DispenserBlockEntity.getRandomSlot`): what it does depends on
-  the state of the generator, so for it only the exact statement can hold, and a clock that
-  has such a dropper *and* a piston has neither.
+* **Hoppers and containers, in a level of this class.** For a level with a hopper
+  `step_shift` is false as it stands: the ticker of a hopper writes the game time into its
+  block entity at every game tick (`Component.Hopper.pushItemsTick`, the field
+  `tickedGameTime`), and `Level.shift` leaves block entities alone. The shift that fits is
+  `Level.shiftStamped`, which moves the stamps too, and the commutation with it **is proved
+  for levels of hoppers, chests, barrels, droppers and dispensers** among blocks that do
+  nothing (`ShiftInvariant.Depot`, in `Redstone/Lemmas/ShiftInvariant/Hopper.lean`, on the
+  two-sided framework of `Redstone/Lemmas/ShiftInvariant/Container.lean`): a clock of
+  hoppers runs for ever (`Hopper/ForeverBounce.lean`, `Hopper/ForeverRing.lean`). It is
+  **not** proved for a level in which a block of the class of this file reacts while there
+  are containers (a scheduled tick of a repeater, a comparator that is told of an item).
+  The reason is not the two-sided comparison but the invariant: the class would have
+  to protect the cells of the containers (a container that is overwritten drops its
+  contents as entities), and at the bound of the nesting depth `Behaviour.exhausted`
+  replaces a block by a copy of its neighbour, so no such class is kept at depth zero. The
+  top of `Hopper.lean` has the argument in full. `ContainerSignal/HopperClock.lean` (hoppers,
+  comparators, pistons) and the item sorter therefore keep their bounded statements.
+* **Droppers and dispensers that fire.** Not proved, for the same reason. Besides, a dropper
+  or dispenser with more than one filled slot chooses the slot by a random number
+  (`DispenserBlockEntity.getRandomSlot`): what it does depends on the state of the
+  generator, so for it only the exact statement can hold, and a clock that has such a
+  dropper *and* a piston has neither.
 * **A comparator that measures a container.** The comparator is covered; the container it
   reads is not an allowed block. What it reads from an allowed block with a measure (a copper
-  bulb) is covered.
+  bulb) is covered, and that the signal of a container does not depend on the time stamps is
+  `redstoneSignalAt_shiftStamped` in `Hopper.lean`; the level with both is not covered.
 * **A piston that moves an entity**, and every level with an entity: a calm level has none.
   So no dropped items either: the game rule `block_drops` has to be off, or a block that
   breaks would add an item entity.
