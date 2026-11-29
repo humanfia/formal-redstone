@@ -304,6 +304,15 @@ theorem release_together_again :
 
 assert_standard_axioms release_together_again
 
+/-- **The whole run of 300 game ticks stays inside the model**: nothing the model cannot
+represent happened while the latch oscillated, burnt out and restarted. -/
+theorem release_together_overflow :
+    (rules.runSchedule bothSchedule circuit).overflow = false := by
+  rw [both_run]
+  circuit_decide
+
+assert_standard_axioms release_together_overflow
+
 /-- **A set pulse of four game ticks starts the oscillation.** The set lever is switched on
 before game tick 1 and off before game tick 5, when the torch `Q` is not yet lit. The two
 torches after each of the game ticks 1 to 70: from game tick 62 on `Q` is lit alone. -/
