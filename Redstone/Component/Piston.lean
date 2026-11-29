@@ -27,10 +27,9 @@ that a circuit of blocks alone never computes with `double`s.
 
 ## What is left out
 
-* Entities other than dropped items and falling blocks: a piston that would move primed TNT, a
-  minecart or any other entity sets `Level.overflow` (see `Redstone.Entity.PistonPush`). The
-  scenarios `entity-tnt-*`, `entity-cart-*`, `entity-honey-tnt-*`, `entity-slime-tnt-up` and
-  `entity-slime-cart-up` wait in `tests/pending/scenarios/piston` for that.
+* Entities whose motion the model does not have: a piston that would move a mob, a boat or a
+  projectile sets `Level.overflow` (see `Redstone.Entity.PistonPush`, which moves dropped items,
+  falling blocks, experience orbs, primed TNT and minecarts).
 * Players: `setPlacedBy`, `PistonHeadBlock.playerWillDestroy` and `MovingPistonBlock.destroy`
   are only called when a player places or breaks a block.
 * Components that ask for support through a block state alone (dust, repeater, comparator,

@@ -21,7 +21,7 @@ only the slots the minecart has, so the data it saves never fills the others; da
 (a hopper minecart summoned with a stack in slot 5 or beyond, which the game drops) is not
 represented.
 
-Not kept: the hurt animation (`hurtTime`, `hurtDir`), fire and air, the display block,
+Not kept: the hurt animation (`hurtTime`, `hurtDir`), air, the display block,
 the name, the loot table itself and its seed (only that there is one), and the name and the
 output of a command block minecart (`CustomName`, `TrackOutput`, `LastOutput`).
 -/
@@ -104,12 +104,25 @@ structure Minecart where
   a missing key, so a minecart that is loaded from saved data (as `/summon` and the scenarios
   do) is never in its first tick; one that the game constructs is, until its first tick ends.
   It is not compared with the server. -/
-  firstTick : Bool := false
+  firstTick : Bool := true
+  /-- `Entity.pistonDeltas`: how far pistons have moved the entity along each axis in the game
+  tick `pistonDeltasGameTime`. Not saved. -/
+  pistonDeltas : Vec3 := ⟨0, 0, 0⟩
+  /-- `Entity.pistonDeltasGameTime`. Not saved. -/
+  pistonDeltasGameTime : ℕ := 0
+  /-- `AbstractMinecart.isOnRails()`: the minecart was on a rail when it was last ticked. Not
+  saved. -/
+  onRails : Bool := false
+  /-- `Entity.remainingFireTicks` (`Fire`): the ticks the minecart still burns. Lava sets it to
+  300 and water to 0; nothing counts it down, because the tick of a minecart does not run
+  `Entity.baseTick`. It is saved, and compared with the server. -/
+  remainingFireTicks : ℤ := 0
   deriving Repr
 
 namespace Minecart
 
-/-- The data of a freshly created minecart. -/
+/-- The data of a freshly created minecart: one that the game constructs is in its first tick
+(`Entity.firstTick`) until that tick ends. -/
 instance : Inhabited Minecart :=
   ⟨{ yRot := 0, xRot := 0, fallDistance := 0, flipped := false, fuse := -1, enabled := true,
      pushX := 0, pushZ := 0, fuel := 0, items := .empty 27, hasLootTable := false,
@@ -140,7 +153,8 @@ instance : BEq Minecart :=
       && a.lastExecution == b.lastExecution && a.updateLastExecution == b.updateLastExecution
       && a.noGravity == b.noGravity
       && sameFloat a.explosionPower b.explosionPower
-      && sameFloat a.explosionSpeedFactor b.explosionSpeedFactor⟩
+      && sameFloat a.explosionSpeedFactor b.explosionSpeedFactor
+      && a.remainingFireTicks == b.remainingFireTicks⟩
 
 /-- The `double` at `key`, or `d` when the key is absent. -/
 def doubleD (t : Nbt) (key : String) (d : Float) : Float :=
@@ -187,7 +201,8 @@ def ofNbt? (t : Nbt) : Option Minecart := do
     noGravity := t.boolD "NoGravity" false
     explosionPower := explosionParameter t "explosion_power" 4
     explosionSpeedFactor := explosionParameter t "explosion_speed_factor" 1
-    firstTick := t.boolD "HasTicked" false }
+    firstTick := t.boolD "HasTicked" false
+    remainingFireTicks := t.intD "Fire" 0 }
 
 end Minecart
 

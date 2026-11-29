@@ -56,9 +56,10 @@ and whose behaviour defines none sets `Level.overflow` (`Behaviour.inert`).
 
 * Precipitation does nothing: the biome of the harness world, `the_void`, has none and never
   freezes. Only the draws are made.
-* The random tick of a fluid (`LavaFluid.randomTick`, lava setting fire to what is around it)
-  is not modelled: when lava gets one, `Level.overflow` is set
-  (`tests/pending/scenarios/random-tick/lava-pit.json`).
+* The random tick of a fluid is that of its block: the only fluid that gets one is lava
+  (`LavaFluid.randomTick`, lava setting fire to what is around it), the only block that holds
+  lava is the lava block, and `LiquidBlock.randomTick` is the random tick of its fluid
+  (`Redstone.Component.LavaFire`). So a lava block gets it twice, as in the game.
 * Thunder and mob spawning, which the game does in the same pass, need a player nearby
   (`collectSpawningChunks`); there is none.
 -/
@@ -295,8 +296,12 @@ def randomTickBlock (state : Block) (p : Pos) : M Unit := do
   if (Block.Weathering.age? state.id).isSome then Component.Weathering.randomTick state p
   else (← Level.behaviour state).randomTick p
 
-/-- The random tick of a fluid (`FluidState.randomTick`). Not modelled: `Level.overflow`. -/
-def randomTickFluid (_state : FluidState) (_p : Pos) : M Unit := Level.setOverflow
+/-- The random tick of the fluid of the block `state` at `p` (`FluidState.randomTick`). The
+fluid is lava, so the block is a lava block, whose own random tick does nothing but pass the
+tick on to its fluid (`LiquidBlock.randomTick`): the random tick of the fluid is the random tick
+of the behaviour of the block. -/
+def randomTickFluid (state : Block) (p : Pos) : M Unit := do
+  (← Level.behaviour state).randomTick p
 
 /-- `p` lies in the box. -/
 def inBox (box : Pos × Pos) (p : Pos) : Bool :=
@@ -314,7 +319,7 @@ def randomTickIn (box : Pos × Pos) (minX minY minZ : ℤ) : M Unit := do
     if state.attrs.randomlyTicks || fluidIsRandomlyTicking fluidState then Level.setOverflow
   else
     if state.attrs.randomlyTicks then randomTickBlock state p
-    if fluidIsRandomlyTicking fluidState then randomTickFluid fluidState p
+    if fluidIsRandomlyTicking fluidState then randomTickFluid state p
 
 /-- The section indices of a chunk of the overworld, from the bottom: section `i` begins at
 y = `16 * i - 64`. -/
