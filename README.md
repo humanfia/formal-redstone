@@ -136,7 +136,7 @@ component's module docstring says what it does not model.
 | `Redstone.Entity.Hanging` | item frames: what a comparator reads from them, and when they fall off | defined, tested |
 | `Redstone.Entity.ExperienceOrb` | experience orbs: falling, sliding, merging, expiring; what a broken ore or a removed furnace releases | defined, tested |
 | `Redstone.Proof.Smoke` | four small circuits proved by kernel evaluation: lever and lamp, a lever losing its support, a sticky piston, two hoppers | proved |
-| `Redstone.Contraption.PistonDoor`, `Redstone.Theorems.PistonDoor3x3` | piston doors | placeholder |
+| `Redstone.Contraption.PistonDoor`, `Redstone.Theorems.PistonDoor3x3`, `Redstone.Theorems.PistonDoor.*` | piston doors: what a working door and its volume are; the simple and the flush 2×2, the hidden 1×2 and 2×1, a lever on doors, and a 3×3 of volume 462 | proved for these doors; the least volume of a 3×3 is only bounded from above |
 
 A stub is a module that is registered and built but does nothing yet: its blocks are inert and
 its entities are not decoded, exactly as before it existed.
