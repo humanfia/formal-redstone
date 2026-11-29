@@ -47,8 +47,11 @@ meets lava.
   powder snow, powder snow) sets `Level.overflow`.
 * Bubble columns, which push every entity inside them (`BubbleColumnBlock.entityInside`): an
   entity that meets one sets `Level.overflow`.
-* The shapes of filled cauldrons and of powder snow. No reaction of these blocks is modelled,
-  so they are taken as full cubes, which changes nothing.
+* The shapes of filled cauldrons and of powder snow, which are taken as full cubes. No reaction
+  of a cauldron is modelled, so this changes nothing there. Powder snow slows an entity down
+  (`Redstone.Component.SpecialBlock`), and the full cube is its shape only as long as its
+  collision shape for the entity is empty; `Redstone.Entity.Physics` sets `Level.overflow` when
+  a moving entity comes near powder snow, so the difference cannot be seen yet.
 -/
 
 @[expose] public section

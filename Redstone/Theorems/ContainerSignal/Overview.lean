@@ -53,9 +53,10 @@ how many items give which signal for hoppers, chests, double chests, droppers an
   advances; the general theorem `Rules.periodic_of_shiftInvariant` asks for an equation of
   whole levels and does not apply. `Level.shift` does not move the times hoppers record;
   `HopperClock.later` is the local extension.
-* **A barrel tick by tick.** The command `checkpoints` cannot write a level with a barrel as a
-  term (its block state has a property `open`, which does not parse back);
-  `Fullness.barrel_reads` is a single evaluation of two game ticks.
+* **A barrel tick by tick.** The command `checkpoints` could not write a level with a barrel
+  as a term when `Fullness` was written (its block state has a property `open`, which did not
+  parse back; it does now); `Fullness.barrel_reads` is a single evaluation of two game
+  ticks.
 * **Items that arrive as entities** (dropped into a hopper, water streams, minecarts with
   hoppers or chests): entity motion is `Float`, which the kernel does not evaluate.
 * **The pulse extender** with several items in the dropper, which needs a clock at the
