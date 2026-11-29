@@ -154,7 +154,10 @@ the kernel evaluation of one game tick; the times are per tick.
 The five rows with dust were measured again after the dust was profiled
 (`docs/proof-feasibility.md`, "Redstone dust: where the kernel time went"); they were 1.2 to
 1.7 s, 1.3 to 2.9 s, 17 s and 5.6 GB, 7.1 s, and 34 s and 9.0 GB. The other rows were not
-measured again.
+measured again. After the second round (`docs/proof-feasibility.md`, "Stored expressions")
+the line of 15 dust was measured with a probe file of its own, not with the file of the
+table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
+switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
 Besides the step: the literal of a checkpoint takes 10 to 60 ms to elaborate, and **joining
 costs 2 to 5 ms per game tick, whatever the size of the level and the length of the run** (18
@@ -167,8 +170,9 @@ for the RS latch, 13.5 s for the clock, and under 2 s for each of the other five
 with dust are now 19 s, 13 s and 6 s.
 
 **Dust is the expensive block, and switching it off is the expensive direction.** Budget a
-file by its dust: about 0.2 s for every time a dust changes its power, and switching a line
-off changes each dust several times (64 changes for 15 dust). Where the time went, what was
+file by its dust: about 0.16 s for every time a dust changes its power, and switching a line
+off changes each dust several times (64 changes for 15 dust; 26 changes, 3 to 4 s, for two
+connected pieces that lose their source). Where the time went, what was
 changed for it and what is left is in `docs/proof-feasibility.md`.
 
 **Memory is per tick, and files build in parallel.** The kernel frees its cache between
@@ -231,6 +235,14 @@ On the cluster, give a build with heavy files `--mem 48G`.
   `Float32` and stuck in the kernel until it was made exact arithmetic; it costs a second now
   (the table above). Time the first tick of a new kind with `checkpoints (timing)` before
   building on it.
+* Do not conclude from a game tick that does not finish that the circuit is too large. If
+  its parts are fast and the whole is stuck (a deterministic timeout after a minute, or tens
+  of gigabytes), the kernel is most likely comparing two block states that were stored as the
+  expressions that compute them. The model writes the states of redstone dust and of rails
+  out before it stores them (`Block.strict` in `Redstone/Mechanics/Update.lean`); a block
+  whose component computes its state from the level and is not handled there can still get
+  stuck this way. `docs/proof-feasibility.md` ("Stored expressions") has the five cases that
+  were found and how the cause was isolated.
 * Do not name a theorem with a Lean keyword (`extends`), and do not write the three words the
   CI check rejects, even in a comment.
 * Do not claim more than was checked: a bounded run is a bounded run, a cycle certificate is

@@ -19,7 +19,8 @@ ticks.
 * `PoweredRailSlope`: lever, five powered rails up a slope of two blocks. Proved: all five on and
   off with the lever.
 * `RailJunction`: plain rail with rails on three sides and a lever on the fourth. Proved:
-  `south_east` without a signal, `north_east` with one; the arms never change.
+  `south_east` without a signal, `north_east` with one; the arms never change; the lever set
+  as a block state and the lever used by a player give the same levels.
 * `IdleSensors`: detector rail with comparator and lamp, four pressure plates, lightning rod,
   target, tripwire hook. Proved: with no entity all stay off for ever; no signal; comparator reads
   0.
@@ -54,24 +55,6 @@ sense of `Redstone/Proof/README.md`, so none is in the chain of heavy imports.
 
 ## Not yet proved
 
-* **The rail junction switched by a *used* lever.** `RailJunction` switches the lever with
-  `Input.set`. With `Input.use` the lever updates its neighbours twice (`Level.setBlock`, then
-  `LeverBlock.updateNeighbours`), so the junction runs `RailBlock.updateState` twice in one
-  input. Measured: `(rules.input (.use lever .up) circuit).blockAt lever = …` by kernel
-  evaluation exhausts 12 GB (16 GB for the junction alone, measured again after the rails
-  got their `updateShape`), and so does `Level.setBlock lever …` followed by
-  `Level.updateNeighborsAt lever .lever`; each of the two alone takes 0.1 s, and so does the
-  second update on a level that is written out (junction already `north_east`). So the cost
-  is in the second `RailState.place`, evaluated on the level the first one produced. The
-  likely cause, not confirmed: the first run stores the junction as the unevaluated term
-  `setShape state (placeShape l …)`, and the second run mentions that block, the four answers
-  of `hasNeighborRail` and the shape chosen so far many times (they are bound with `let`),
-  so the kernel evaluates the first run again at each mention. Compiled code gives the same
-  levels for both inputs (the `#guard`s at the end of `RailJunction`). Nothing is wrong with
-  what the model computes; what is missing is a
-  `RailState.place` (or `placeShape`) that the kernel can evaluate on a level that is not a
-  literal. The same obstacle is to be expected for a junction switched by a button, by dust or
-  by a torch next to it, and for rails placed next to each other in one input.
 * **Longer runs with a door, a trapdoor or a fence gate.** `checkpoints` reads back what
   `Repr` prints for a level, and `Repr` prints the property `open` of these blocks as
   `open := true`, which Lean does not parse (the field is `«open»`): the command stops with

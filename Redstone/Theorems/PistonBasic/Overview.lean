@@ -45,7 +45,8 @@ it queues, the guards of that event, the progress of a moving block) are in
 * `DoubleExtender.lean`: two sticky pistons in a row. Extending two cells takes 6 game ticks;
   retracting takes three steps; the inputs are given.
 * `StickyPistonClock.lean`: one sticky piston and a block of redstone, a clock with a period
-  of 6 game ticks, with a cycle certificate up to the random number generator.
+  of 6 game ticks, with a cycle certificate up to the random number generator; the same for
+  the variant in which the dust is beside the block of redstone and climbs a block.
 * `TwoPistonClock.lean`: two pistons that pass a block of redstone to each other through
   repeaters, a clock with a period of 8 game ticks, with a cycle certificate up to the random
   number generator.
@@ -59,11 +60,6 @@ it queues, the guards of that event, the progress of a moving block) are in
   generator, so `Rules.Cycle` itself is false for a piston clock. Periodicity for ever would
   need a time shift that also forgets the generator, and a proof that a game tick commutes
   with it.
-* **The sticky piston clock with climbing dust.** The variant of `StickyPistonClock.lean` in
-  which the dust is beside the block of redstone and climbs one block up to a second dust
-  (the layout is in the docstring of that file): the kernel evaluation of its first game tick
-  did not finish within 15 GB of memory. The clock that is proved has its dust under the
-  block of redstone instead.
 * **The wiring of the double piston extender.** `DoubleExtender.lean` proves the sequence of
   the two pistons with the inputs given by the schedule; the circuit of repeaters and dust
   that produces this sequence from one lever is not part of it.

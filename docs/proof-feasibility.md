@@ -515,7 +515,7 @@ theorem says so. `lake test` is unchanged: 9826 of 9826 scenarios.
 |---|---|---|
 | (before) | | 30.1 s |
 | `attrRecord` cut into definitions of three levels of the binary search each | `tools/gen/gen_blocks.py`, `Block/Generated/Attrs.lean` | 22.6 s |
-| `Level.pinWorld` (`pinWorld_eq : l.pinWorld = l`) once per step of the neighbour updater, which cuts the chain of fact 2; dust asks `isWire b` (`isWire_eq_is`), a match on the constructor, instead of `b.is .redstone_wire`; `Block.AIR` written as `.plain .air` (`AIR_eq_default`); the comparisons of `attrRecord` are `Nat.blt`, one unfolding away from `Nat.ble`, which the kernel computes natively | `Mechanics/Update.lean`, `Component/Dust.lean`, `Block/Basic.lean`, generator | 18.1 s |
+| `Level.pinWorld` (`pinWorld_eq : l.pinWorld = l`) once per step of the neighbour updater, which cuts the chain of fact 2 (replaced since by `Level.mapUpdater`, which cuts the chain of every field: see "Stored expressions" below); dust asks `isWire b` (`isWire_eq_is`), a match on the constructor, instead of `b.is .redstone_wire`; `Block.AIR` written as `.plain .air` (`AIR_eq_default`); the comparisons of `attrRecord` are `Nat.blt`, one unfolding away from `Nat.ble`, which the kernel computes natively | `Mechanics/Update.lean`, `Component/Dust.lean`, `Block/Basic.lean`, generator | 18.1 s |
 | `Rules.env` looks up the behaviour through `Block.pinned` (`pinned_eq : b.pinned f = f b`): for a block without properties, `f` is applied to the block written out, so the table is evaluated once for air and once for stone (fact 3) | `Block/Basic.lean`, `Mechanics/Behaviour.lean` | 15.7 s |
 | `Block.isConductor` through `Block.pinned` | `Block/Basic.lean` | 13.0 s |
 
@@ -600,10 +600,187 @@ definition stands out any more; the kernel unfolds 3.7 million definitions in th
   the branches closed.
 * Compare blocks by constructor (`match b with | .hopper _ => …`), not by `b.is .hopper`,
   on any path that runs for every neighbour.
-* A loop that changes the level many times without changing the world should go through
-  `Level.pinWorld`, as the neighbour updater does.
+* A loop that changes the level many times should not do it with `{ l with … }`: take the
+  level apart and put it together again from its parts, as `Level.mapUpdater` does for the
+  neighbour updater, so that the fields the loop does not touch stay the terms they were.
+* A state that is computed from the level must be written out before it is compared or
+  stored (`Block.strict` and `Strict` in `Redstone/Mechanics/Update.lean`; "Stored
+  expressions" below). `Level.setBlock` and the shape updates do it for redstone dust and for
+  rails. A new kind of block whose state is computed from its surroundings needs a case in
+  `Block.strict`.
 * Apply an expensive function of a block through `Block.pinned` if it is asked of every cell.
 * A `decide +kernel` that the kernel rejects does not fail quickly: Lean then evaluates the
   statement in the elaborator to explain the failure. Seen here with a statement about a
   definition that had an elaboration error: for a tick of 15 dust the build ran out of 48 GB.
   Check that the file has no other error, and the expected values with `#eval`, first.
+
+## Stored expressions: the game ticks the kernel could not check
+
+Measured on the model at `24757c86` and on the same model with the changes described here.
+`lake test` is unchanged: 12237 of 12237 scenarios.
+
+The theorem units met five game ticks that the kernel did not get through at all, in circuits
+whose compiled evaluation takes no time, and each of whose parts the kernel evaluates in
+milliseconds. All five get through with the same change, and what stopped them is not the
+cost of evaluation.
+
+### What was stuck
+
+One probe file per case, `checkpoints (timing)`, on a compute node; the probe is stopped when
+the resident memory of `lean` passes 12 GB. "Step" is the kernel evaluation of the game tick.
+
+| Game tick | Before | After |
+|---|---|---|
+| a stone block is set above the lower dust of a diagonal step, lever on (`Wire/DiagonalCut`) | deterministic timeout, 4.6 GB | 0.43 s, file 1.5 GB |
+| a dust dot is clicked into a cross with four lamps next to it (`Wire/DotCross`) | deterministic timeout, 6.6 GB | 0.28 s, file 2.3 GB |
+| the two-repeater dust loop, the block of redstone removed after one game tick (`Clock/RepeaterLoop`) | stopped at 12 GB (the unit reported more than 64 GB) | 3.2 s, file 3.1 GB |
+| a rail T-junction, the lever used by a player (`RailMisc/RailJunction`) | stopped at 12 GB | 0.29 s, file 1.4 GB |
+| the sticky piston clock with climbing dust, first game tick (`PistonBasic/StickyPistonClock`) | stopped at 12 GB | 3.6 to 4.4 s, file 3.3 GB |
+
+The two that still take seconds are honest work: in each, two connected pieces of dust lose
+their source and go down in thirteen steps, 26 changes of dust.
+
+### The cause
+
+The kernel evaluates lazily and stores a term as it is. `Level.setBlock p b` puts the
+*expression* `b` into the world. For most blocks that expression is short
+(`.redstoneLamp ⟨true⟩`). For redstone dust and for rails it was the computation of the state:
+`.redstoneWire (Dust.connectionState l s p)`, `Rail.setShape state (placeShape l …)`, with
+the whole level `l` inside.
+
+Reading such a block is cheap: the kernel remembers what an expression evaluates to. What is
+not cheap is comparing it with another expression of the same kind, and the model compares
+blocks all the time (`Level.setBlock` does nothing if the block is already there, a shape
+update is dropped if the state does not change, a rail keeps its shape if it chooses the same
+one). In three of the five game ticks (the diagonal step, the click, the junction) the model
+shows what happens: a state computed from the level is computed a second time in the same
+game tick, from the level that holds the first result, and the two are compared. For the
+loop and the piston clock the comparison that got stuck was not traced; they get through, or
+not, with the same switch (see below).
+
+This was isolated in a probe with the dust of `DotCross`: `a` is
+`Dust.connectionState l (crossState 15) p`, stored raw in the level; `b` is what
+`Dust.updateShape` then answers to a shape update from a lamp. Each line is one
+`decide +kernel`:
+
+| Statement | Kernel |
+|---|---|
+| the four sides and the power of `b`, read one by one | 0.17 s |
+| `b = cross`, the value written out | 0.17 s |
+| `b = l.blockAt p`, the stored expression | stopped at 6 GB |
+| the same after `b.strict` (below) | 0.17 s |
+| two such expressions computed from two unrelated levels | 0.14 s |
+
+So evaluation is not the problem, and an expression against a written-out value is not
+either. The likely reason for the third line is in how the equality test of a structure is
+derived. `deriving DecidableEq` writes, for `RedstoneWire` as for every structure,
+
+```lean
+if h : a.east = b.east then h ▸ (if h : a.north = b.north then h ▸ … ) else isFalse …
+```
+
+and `h ▸ e` is `Eq.ndrec`: the kernel reduces it only when the proof `h` is, definitionally,
+`rfl`, which it checks by testing whether the two field *expressions* are definitionally
+equal. That test is not evaluation: it does not use the table of evaluated terms in the same
+way, and for two applications of the same function it first compares the arguments. Here the
+arguments are levels, one of them the result of a long computation on the other.
+
+### What was changed
+
+Every change leaves the functions equal to what they were, and a theorem says so for each.
+
+* **`Strict` and `Block.strict`** (`Redstone/Mechanics/Update.lean`). `Strict.nat n k`,
+  `Strict.pos p k`, `Strict.wire s k`, …, `Block.strict b k` are `k` applied to the first
+  argument (`Strict.nat_eq`, …, `Block.strict_eq`), written so that the kernel hands `k` the
+  value in constructors: each is a `match` on the value that rebuilds it. A number is the one
+  exception: `k` gets the literal before it plus one (`14 + 1`), a closed term that the kernel
+  evaluates in one step, which is not the literal `15` of a level that is written by hand or
+  by `checkpoints`. So a state has two forms, and what the kernel remembers for one it does
+  not know for the other; this costs a little time and nothing else. `Block.strict` takes
+  redstone dust and the rails apart field by field and passes every other block on as it is.
+* **`Level.setBlock` writes its block out** before anything else, and **a shape update
+  writes out the state the block answers with** before it is compared (`Core.setBlock`,
+  `Core.executeShapeUpdate`). The world then holds dust and rails written out, and every
+  comparison has a written-out value on one side. Dust (a click) and the rails
+  (`RailState.place`) also write the state out themselves before their own comparison.
+  This is what unblocks the game ticks: with `Block.strict` and `Strict.wire` made the
+  identity and everything else in place, the four that were tried again (the diagonal step,
+  the loop, the junction, the piston clock) are stuck as before.
+* **`Level.setBlock` and the neighbour updater write out their positions**: the position of
+  `setBlock`, of every update the updater accepts (`NeighborUpdate.strict` in
+  `enqueueUpdate`) and of every neighbour it tells (`runNext`). The reactions of the blocks
+  then compute with positions that are three numbers, not with the walk that led there. This
+  is not needed to get the game ticks through; it is for the cost of dust (below).
+
+**`Level.scheduleTick` is as it was.** The clock unit suspected it: the repeater of the loop
+asks for its tick at each of the thirteen steps, and the function reads the level twice.
+Storing the tick written out (position, due time, priority, counter) was implemented and
+measured: the game tick of the loop takes 3.2 s with it and 3.1 s without, the line of 15
+dust 10.7 s with it and 11.0 s without, which is within what two runs of one file differ by.
+So it was taken out again, and the lemmas about scheduling stand as they were.
+
+Not done: a case of `Block.strict` for every block. A block whose component stores a state
+computed from the level without a case there is passed on as an expression, as before. Fences,
+walls, panes, stairs and tripwire compute their state from their neighbours; none of them was
+in a circuit that got stuck, and none was measured. Doing it for all blocks means generating
+the function with the block states (`tools/gen/gen_blocks.py`).
+
+### Redstone dust, round two
+
+The line of 15 dust, the lever used before game ticks 1 and 3, `checkpoints (timing)`. The
+model of `origin/main` and the model with the changes were built and measured in one job on
+one compute node, three runs each, one after the other:
+
+| | On | Off | Peak memory of the file |
+|---|---|---|---|
+| before | 3.10, 3.18, 3.34 s | 13.6, 13.7, 14.5 s | 5.5 GB |
+| after | 2.71, 2.81, 2.98 s | 10.3, 10.4, 10.9 s | 5.1 GB |
+
+That is 0.16 s for every time a piece of dust changes its power, where it was 0.21 s, and
+0.4 GB less. The times are those of the command and depend on what else runs on the node:
+the same file took 10.7, 11.0 and 11.9 s to switch off in three other jobs, and once 20 s on
+a busy node. So the steps in between, which were measured in separate jobs, are only
+indications: 13.8 s with block states and positions written out and the updater as it was;
+14.4 s with everything but the written-out positions (in a job in which switching on took
+3.0 s, so the node was not busy). They suggest that the two steps need each other: the
+written-out positions gain little alone, and `Level.mapUpdater` and `Block.pinned` gain
+little without them.
+
+* **`Level.mapUpdater`.** The counts of the kernel (`set_option diagnostics true`) showed
+  19 of the 35 fields of `Level` unfolded 11,054 times each in the game tick that switches
+  the line off, and six more two or three times as often: 354,000 unfoldings of field
+  projections. That is fact 2 of "Redstone dust: where the kernel time
+  went": the updater changes the level about four times for each of the 2752 updates it
+  delivers, each time with `{ l with … }`, which leaves every other field as the projection
+  of the level before. After 11,054 such changes a field that none of them touched is 11,054
+  projections away from its value, and the comparison of the level at the end of the game
+  tick walks that way once for each field. `Level.pinWorld` cut this chain for the world
+  only. `Level.mapUpdater` takes the level apart and builds it again from its parts with the
+  three fields of the updater replaced (`mapUpdater_eq`), so the other fields stay the very
+  terms they were; `enqueueUpdate` and the loop of the updater use it (`enqueueUpdate_eq`,
+  `runUpdatesLoop_succ` are the functions as they were), and `pinWorld` is gone.
+* **`Block.pinned` passes redstone dust on as its constructor applied to the state found.**
+  With the world written out, that is the dust written out, so the table of behaviours is
+  looked up once for each state of a piece of dust and not once for every read
+  (`Redstone/Block/Basic.lean`).
+
+Where the 10.3 s go was not timed step by step again. By the counts, no definition of the
+model stands out: 2.5 million unfoldings, the largest groups being the decisions
+(`ite`, `dite`, `decide`, `Bool.casesOn`: 490,000), the monads (`bind`, `pure` and the
+plumbing of `ReaderT` over `StateT`: 350,000) and the trie (`Trie.get`: 85,000 steps for
+13,551 reads). The memory was not looked into: the peak is the same 5.1 GB with a quarter
+fewer unfoldings, so it is not proportional to them.
+
+### What the theorem units get
+
+* The five game ticks are theorems now: `set_cuts`, `set_cuts_powered` and `restored_near`
+  (`Wire/DiagonalCut`), `direct_lamps` (`Wire/DotCross`), `pulse_alternates` and `pulse_cycle`
+  (`Clock/RepeaterLoop`), `used_on_north`, `used_off_again` and `use_eq_set`
+  (`RailMisc/RailJunction`), `climbing_runs`, `climbing_dust` and `climbing_cycle`
+  (`PistonBasic/StickyPistonClock`).
+* The budget for dust in `Redstone/Proof/README.md` holds with 0.16 s in place of 0.2 s for
+  every change of power.
+* A game tick that does not finish although its parts are fast is most likely a comparison of
+  two stored expressions. Look for a state that a component computes from the level and
+  passes to `Level.setBlock` or returns from `updateShape`, and give its block a case in
+  `Block.strict`.

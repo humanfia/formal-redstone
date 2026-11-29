@@ -13,7 +13,8 @@ two game ticks.
   without dust. The period is twice the delay round the loop: 24 game ticks. **Proved to run
   for ever**, so the torch never burns out.
 * `RepeaterLoop`: two repeaters side by side with two pieces of dust at each end, for the
-  delays 1-1 and 4-4. The period is 4 and 16 game ticks. Cycle certificate.
+  delays 1-1 and 4-4. The period is 4 and 16 game ticks. Cycle certificate. The loop with
+  delays 1-1 is also started by a pulse of one game tick, with its own cycle certificate.
 * `TorchRing5`: five torch inverters joined by dust. The period is 20 game ticks. Cycle
   certificate.
 * `TorchRing3`: three torch inverters joined by dust. The period is 12 game ticks. Cycle
@@ -41,17 +42,14 @@ The generic lemmas about the burn-out of a torch are in `Redstone/Lemmas/TorchBu
   `TorchRing5`, `TorchRing3`, `ComparatorSubtraction`). The obstacle is not in the circuits:
   `ShiftInvariant.step_shift` has to be extended to the behaviour of redstone dust and of the
   comparator (a `BehOK` for each, see that file). Neither reads the game time.
-* **The two-repeater loop started by a pulse of one game tick.** The kernel needs more than
-  64 GB for the game tick in which the block of redstone is taken away while the first
-  repeater is still off: two pieces of dust go down in thirteen steps next to a repeater that
-  asks for its tick at every step. The likely reason is that `Level.scheduleTick` uses the
-  level twice. See `RepeaterLoop`, where the block stays until the repeater is on. The same
-  cost limits every circuit in which a line of several pieces of dust loses its source next
-  to a component that keeps asking for a tick.
 * **The comparator fader clock** (a comparator loop whose signal fades by one for every piece
   of dust, recharged by a torch when it has faded out). Not attempted: its loop needs at
   least five pieces of dust that change on every lap, in steps, next to a comparator and a
-  torch, which is the expensive case just described.
+  torch. Until the model wrote out what it stores (`Block.strict`,
+  `docs/proof-feasibility.md`) the kernel could not check such a game tick at all; that is
+  how the two-repeater loop started by a pulse of one game tick was stuck, which
+  `RepeaterLoop` now proves. What is left is the ordinary price of dust, a fraction of a
+  second for every time a piece of dust changes its power.
 * **A torch whose restart tick fires.** When a torch burns out it asks for a tick 160 game
   ticks later (`RESTART_DELAY`). In `RapidClock` that tick is never scheduled, because the
   torch already has one waiting. A clock that feeds the switch-off back only in a later game

@@ -28,15 +28,20 @@ choice depends on whether it receives a signal (`RailState.place`):
 The junction turns in the game tick in which the lever switches; the six rails around it
 never change.
 
-**How the lever is switched here.** The lever is switched by setting its block state
-(`Input.set`, as `/setblock` does), not by a player using it (`Input.use`). The junction sees
-the same thing in both cases, a neighbour update from a signal source, but a used lever sends
-it twice (once from `Level.setBlock`, once from `LeverBlock.updateNeighbours`), and the kernel
-cannot evaluate the second `RailState.place`, which runs on the level the first one produced:
-that evaluation ran out of 16 GB. Compiled code gives the same levels for the used lever: the
-two `#guard`s at the end of this file compare the runs with `Level.beqBlocks`. They are tests
-by compiled code, not theorems. The obstacle is described in `Overview`, under what is not yet
-proved.
+**How the lever is switched.** Two ways, with the same result. `schedule` switches the lever
+by setting its block state (`Input.set`, as `/setblock` does); `useSchedule` has a player use
+it (`Input.use`). The junction sees the same thing in both cases, a neighbour update from a
+signal source, but a used lever sends it twice (once from `Level.setBlock`, once from
+`LeverBlock.updateNeighbours`), so the junction chooses its shape twice in one input, the
+second time on the level the first choice produced. The runs agree level for level
+(`use_eq_set`).
+
+The used lever could not be checked until the model wrote its block states out before
+storing them: the first `RailState.place` stored the junction as the expression
+`setShape state (placeShape l …)`, the second one compared its own choice, another such
+expression, with it, and the kernel ran out of 16 GB comparing the two. With
+`Block.strict` (`Redstone/Mechanics/Update.lean`, `docs/proof-feasibility.md`) the input
+takes 0.3 s.
 
 The level is loaded raw with the lever off and the junction `south_east`, which is the shape
 the model gives a rail placed last into this layout; `circuit_quiescent` shows that it is a
@@ -79,7 +84,13 @@ its block state (see the module documentation); four game ticks in all. -/
 def schedule : Schedule :=
   .first [.set lever (leverState true)] 2 ++ .first [.set lever (leverState false)] 2
 
+/-- The lever is used by a player before game tick 1 and again before game tick 3; four game
+ticks in all. -/
+def useSchedule : Schedule := .first [.use lever .up] 2 ++ .first [.use lever .up] 2
+
 checkpoints state := schedule from circuit
+
+checkpoints used := useSchedule from circuit
 
 /-- With the lever off and the junction turned to the south the level is at rest. -/
 theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
@@ -135,16 +146,48 @@ theorem off_again (n : ℕ) :
 
 assert_standard_axioms off_again
 
-/-! ### The used lever, by compiled code only
+/-! ### The used lever -/
 
-Not theorems: compiled code plays the same experiment with a player using the lever
-(`Input.use`) and finds the same levels as the runs above, after the lever is switched on and
-after it is switched off again. -/
+/-- **A player uses the lever: the junction joins east and north** in the game tick of the
+click, although it chooses its shape twice in that input; the rails around it are as they
+were. -/
+theorem used_on_north :
+    (rules.runSchedule (useSchedule.take 1) circuit).blockAt lever = leverState true ∧
+      (rules.runSchedule (useSchedule.take 1) circuit).blockAt junction = rail .north_east ∧
+      (rules.runSchedule (useSchedule.take 1) circuit).blocksAt (arms.map (·.1)) =
+        arms.map (·.2) ∧
+      (rules.runSchedule (useSchedule.take 1) circuit).overflow = false := by
+  rw [used_run_1]
+  circuit_decide
 
-#guard (rules.runSchedule [[.use lever .up]] circuit).beqBlocks
-  (rules.runSchedule (schedule.take 1) circuit)
+assert_standard_axioms used_on_north
 
-#guard (rules.runSchedule [[.use lever .up], [], [.use lever .up]] circuit).beqBlocks
-  (rules.runSchedule (schedule.take 3) circuit)
+/-- **The lever is used again: the junction turns back to the south in the same game tick**;
+the blocks are those the level started with, and the junction stays so for ever. -/
+theorem used_off_again (n : ℕ) :
+    (rules.runSchedule (useSchedule.take 3) circuit).blockAt lever = leverState false ∧
+      (rules.runSchedule (useSchedule.take 3) circuit).blockAt junction = rail .south_east ∧
+      (rules.runSchedule (useSchedule.take 3) circuit).world = circuit.world ∧
+      (rules.steps n (rules.runSchedule (useSchedule.take 3) circuit)).blockAt junction =
+        rail .south_east ∧
+      (rules.steps n (rules.runSchedule (useSchedule.take 3) circuit)).overflow = false := by
+  rw [used_run_3, rules.blockAt_steps_of_quiescent (by circuit_decide),
+    rules.overflow_steps_of_quiescent (by circuit_decide)]
+  circuit_decide
+
+assert_standard_axioms used_off_again
+
+/-- **Using the lever and setting it are the same to the level.** After the lever is switched
+on, and after it is switched off again, the run in which a player uses the lever and the run
+in which its block state is set have reached the same level: every block, every counter,
+everything that is scheduled. -/
+theorem use_eq_set :
+    rules.runSchedule (useSchedule.take 1) circuit = rules.runSchedule (schedule.take 1) circuit ∧
+      rules.runSchedule (useSchedule.take 3) circuit =
+        rules.runSchedule (schedule.take 3) circuit := by
+  rw [used_run_1, used_run_3, state_run_1, state_run_3]
+  exact ⟨Level.eq_of_beqBlocks (by circuit_decide), Level.eq_of_beqBlocks (by circuit_decide)⟩
+
+assert_standard_axioms use_eq_set
 
 end Redstone.Theorems.RailMisc.RailJunction

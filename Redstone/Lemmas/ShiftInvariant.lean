@@ -656,6 +656,7 @@ attribute [local irreducible] Level.dropResources
 
 theorem enqueueUpdate_inv {u : NeighborUpdate} (hu : UpdOK u) :
     InvM dt dc T (enqueueUpdate u) := by
+  rw [enqueueUpdate_eq]
   refine InvM.modifyGet fun l hl => ?_
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hl
   have hc : (l.shift dt dc).updateCount = l.updateCount := rfl
@@ -787,6 +788,7 @@ theorem core_setBlock_inv {kick : M Unit} (hk : InvM dt dc T kick)
     (p : Pos) {state : Block} (hs : allowed state = true)
     (flags limit : ℕ) : InvM dt dc T (Core.setBlock kick p state flags limit) := by
   unfold Core.setBlock
+  rw [Strict.pos_eq, Block.strict_eq]
   inv [core_setBlockInChunk_inv p hs flags, getBlock_inv _, core_updateNeighborsAt_inv hk _ _,
     core_updateNeighbourForOutputSignal_inv hk _ _, behaviour_inv (by assumption),
     behaviour_inv hs, core_updateNeighbourShapes_inv hk hs _ _ _]
@@ -823,6 +825,7 @@ theorem core_executeShapeUpdate_inv {kick : M Unit} (hk : InvM dt dc T kick)
     (hs : allowed neighborState = true) (flags limit : ℕ) :
     InvM dt dc T (Core.executeShapeUpdate kick dir p q neighborState flags limit) := by
   unfold Core.executeShapeUpdate
+  simp only [Block.strict_eq]
   inv [getBlock_inv _, behaviour_inv (by assumption),
     core_updateOrDestroy_inv hk _ (by assumption) _ _ _]
 
@@ -844,7 +847,7 @@ theorem core_runNext_inv {kick : M Unit} (hk : InvM dt dc T kick)
     simp only [Core.runNext]
     inv [behaviour_inv hs]
   | multi source block skip idx =>
-    simp only [Core.runNext]
+    simp only [Core.runNext, Strict.pos_eq, Strict.nat_eq]
     inv [getBlock_inv _, behaviour_inv (by assumption)]
 
 attribute [local irreducible] Level.Core.runNext
@@ -856,7 +859,7 @@ theorem runUpdatesLoop_inv (fuel : ℕ) : InvM dt dc T (runUpdatesLoop fuel) := 
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, -, -⟩ := hl
     exact ⟨h1, h2, h3, h4, h5, h6, h7, updOK_nil, updOK_nil⟩
   | succ fuel ih =>
-    unfold runUpdatesLoop
+    rw [runUpdatesLoop_succ]
     refine InvM.get_bind fun l hl => ?_
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hl
     have hall : ∀ u ∈ l.updatesAdded ++ l.updateStack, UpdOK u := fun u hu =>
