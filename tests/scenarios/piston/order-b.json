@@ -1,0 +1,62 @@
+{
+ "name": "order-b",
+ "ticks": 10,
+ "box": {
+  "min": [
+   1,
+   4,
+   3
+  ],
+  "max": [
+   15,
+   13,
+   13
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    6,
+    7,
+    8
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    6,
+    8,
+    8
+   ],
+   "state": "minecraft:lever[face=floor,facing=north,powered=false]"
+  },
+  {
+   "pos": [
+    6,
+    8,
+    7
+   ],
+   "state": "minecraft:piston[extended=false,facing=west]"
+  },
+  {
+   "pos": [
+    5,
+    8,
+    8
+   ],
+   "state": "minecraft:piston[extended=false,facing=north]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "use",
+   "pos": [
+    6,
+    8,
+    8
+   ],
+   "face": "up"
+  }
+ ]
+}
