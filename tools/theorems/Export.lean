@@ -155,38 +155,57 @@ def unfoldProofDef (env : Environment) (e : Expr) : Option Expr :=
     | _, _ => none
   | _ => none
 
-/-- Collects the runs of `e`. A run is not searched for runs inside it. -/
-partial def visit (env : Environment) (thm : Name) (e : Expr) (binders : List Expr)
-    (acc : Array Found) (fuel : ℕ := 4) : Array Found :=
+/-- What `visit` has seen and found. -/
+structure Visited where
+  seen : Std.HashSet (Expr × List Expr × ℕ) := {}
+  found : Array Found := #[]
+
+/-- Collects the runs of `e`. A run is not searched for runs inside it. A term is looked at once
+for the same binders and fuel: a long list literal is elaborated with shared pieces, and without
+this the search through one took minutes. -/
+partial def visitM (env : Environment) (thm : Name) (e : Expr) (binders : List Expr)
+    (fuel : ℕ) : StateM Visited Unit := do
   match e with
-  | .mdata _ b => visit env thm b binders acc fuel
-  | .forallE _ t b _ | .lam _ t b _ =>
-    visit env thm b (t :: binders) (visit env thm t binders acc fuel) fuel
-  | .letE _ t v b _ =>
-    visit env thm (b.instantiate1 v) binders
-      (visit env thm v binders (visit env thm t binders acc fuel) fuel) fuel
-  | .proj _ _ b => visit env thm b binders acc fuel
-  | .const .. =>
-    match fuel, unfoldProofDef env e with
-    | fuel + 1, some v => visit env thm v binders acc fuel
-    | _, _ => acc
-  | .app .. =>
-    match e.getAppFn, e.getAppArgs with
-    | .const ``Rules.Cycle _, #[_, l, period, _] =>
-      let r : RawRun :=
-        match compile env l with
-        | some r => { r with segs := r.segs.push (.cycle period) }
-        | none => ⟨l, #[.cycle period]⟩
-      acc.push ⟨r, binders, thm⟩
-    | f, args =>
-      match compile env e with
-      | some r => acc.push ⟨r, binders, thm⟩
-      | none =>
-        let acc := args.foldl (fun acc a => visit env thm a binders acc fuel) acc
-        match fuel, unfoldProofDef env e with
-        | fuel + 1, some v => visit env thm v binders acc fuel
-        | _, _ => visit env thm f binders acc 0
-  | _ => acc
+  | .mdata _ b => visitM env thm b binders fuel
+  | .bvar .. | .fvar .. | .mvar .. | .sort .. | .lit .. => pure ()
+  | _ =>
+    let key := (e, binders, fuel)
+    if (← get).seen.contains key then return
+    modify fun v => { v with seen := v.seen.insert key }
+    match e with
+    | .forallE _ t b _ | .lam _ t b _ =>
+      visitM env thm t binders fuel
+      visitM env thm b (t :: binders) fuel
+    | .letE _ t v b _ =>
+      visitM env thm t binders fuel
+      visitM env thm v binders fuel
+      visitM env thm (b.instantiate1 v) binders fuel
+    | .proj _ _ b => visitM env thm b binders fuel
+    | .const .. =>
+      match fuel, unfoldProofDef env e with
+      | fuel + 1, some v => visitM env thm v binders fuel
+      | _, _ => pure ()
+    | .app .. =>
+      match e.getAppFn, e.getAppArgs with
+      | .const ``Rules.Cycle _, #[_, l, period, _] =>
+        let r : RawRun :=
+          match compile env l with
+          | some r => { r with segs := r.segs.push (.cycle period) }
+          | none => ⟨l, #[.cycle period]⟩
+        modify fun v => { v with found := v.found.push ⟨r, binders, thm⟩ }
+      | f, args =>
+        match compile env e with
+        | some r => modify fun v => { v with found := v.found.push ⟨r, binders, thm⟩ }
+        | none =>
+          for a in args do visitM env thm a binders fuel
+          match fuel, unfoldProofDef env e with
+          | fuel + 1, some v => visitM env thm v binders fuel
+          | _, _ => visitM env thm f binders 0
+    | _ => pure ()
+
+/-- The runs of the statement `e`, in the order in which they are met. -/
+def visit (env : Environment) (thm : Name) (e : Expr) : Array Found :=
+  ((visitM env thm e [] 4).run {}).2.found
 
 /-- The name ends in `_step_<k>` or `_run_<k>`: a lemma of `checkpoints` about one game tick or
 about a prefix of the run, which the lemma `_run` covers. -/
@@ -620,7 +639,7 @@ unsafe def exportAll : CommandElabM Unit := do
     | _, _ => pure ()
   IO.println s!"checkpoint levels: {checkpointIndex.fold (fun n _ a => n + a.size) 0}"
   for (thm, m, type) in thms do
-    let found := visit env thm type [] #[]
+    let found := visit env thm type
     for f in found do
       let exprs := f.run.base :: f.run.segs.toList.filterMap fun
         | .idle n => if n.hasLooseBVars then none else some n

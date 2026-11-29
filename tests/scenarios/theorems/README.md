@@ -50,29 +50,29 @@ A scenario on which the model and the server disagree is moved by hand, with its
 
 ## Result
 
-* 1006 scenarios: 516 runs of theorems and 490 settle scenarios for 245 initial levels.
-* 1006 agree with the server tick by tick; 0 do not.
-* Frame 0 is the theorem's level in 1006 of 1006 traces.
-* 231 of 245 initial levels are at rest for block updates on the server; 14 react to the poke.
+* 1084 scenarios: 568 runs of theorems and 516 settle scenarios for 258 initial levels.
+* 1084 agree with the server tick by tick; 0 do not.
+* Frame 0 is the theorem's level in 1084 of 1084 traces.
+* 244 of 258 initial levels are at rest for block updates on the server; 14 react to the poke.
 
 By directory of `Redstone/Theorems`:
 
 | directory | runs | agree | initial levels | at rest |
 |---|---|---|---|---|
-| Analog | 33 | 33 | 23 | 22 |
-| Arithmetic | 55 | 55 | 5 | 5 |
+| Analog | 35 | 35 | 25 | 24 |
+| Arithmetic | 58 | 58 | 5 | 5 |
 | Basics | 18 | 18 | 10 | 10 |
-| Clock | 11 | 11 | 10 | 10 |
+| Clock | 12 | 12 | 11 | 11 |
 | ContainerSignal | 26 | 26 | 22 | 19 |
 | Dropper | 16 | 16 | 11 | 10 |
 | Hopper | 16 | 16 | 14 | 14 |
-| Logic | 89 | 89 | 13 | 13 |
-| Memory | 64 | 64 | 25 | 25 |
+| Logic | 113 | 113 | 16 | 16 |
+| Memory | 74 | 74 | 28 | 28 |
 | Observer | 27 | 27 | 16 | 10 |
 | PistonBasic | 29 | 29 | 21 | 21 |
 | PistonDoor | 21 | 21 | 11 | 11 |
 | PistonStructure | 16 | 16 | 15 | 12 |
-| Pulse | 34 | 34 | 21 | 21 |
+| Pulse | 46 | 46 | 25 | 25 |
 | RailMisc | 35 | 35 | 15 | 15 |
 | Wire | 26 | 26 | 13 | 13 |
 
@@ -221,6 +221,14 @@ server's poked run equals its idle run.
 | `circuit` | `analog-inverter--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `analog-inverter--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Analog.Max
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `analog-max--circuit--schedule` | 56 | `Analog.Max.state_run`, `Analog.Max.table`, `Analog.Max.dust_trace` and 1 more | agrees |
+| `circuit` | `analog-max--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `analog-max--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Analog.MemoryCell
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -281,6 +289,14 @@ server's poked run equals its idle run.
 | `circuit` | `analog-subtraction-chain--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `analog-subtraction-chain--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Analog.Thermometer
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `analog-thermometer--circuit--schedule` | 28 | `Analog.Thermometer.state_run`, `Analog.Thermometer.table`, `Analog.Thermometer.lights_trace` | agrees |
+| `circuit` | `analog-thermometer--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `analog-thermometer--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Analog.ThroughBlock
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -305,10 +321,13 @@ server's poked run equals its idle run.
 | circuit (initial level) | scenario | ticks | theorems | server |
 |---|---|---|---|---|
 | `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-0-0-f` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.case_0_0_0`, `Arithmetic.FourBitAdder.run_0_0_0_run` | agrees |
+| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-0-0-t` | 51 (a bound number as 20) | `Arithmetic.FourBitAdderMore.case_0_0_1`, `Arithmetic.FourBitAdderMore.run_0_0_1_run` | agrees |
 | `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-15-0-t` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.case_15_0_1`, `Arithmetic.FourBitAdder.run_15_0_1_run`, `Arithmetic.FourBitAdder.carry_ripples` | agrees |
-| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-20-20-f` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.adds` | agrees |
-| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-20-20-t` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.adds` | agrees |
+| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-15-15-t` | 51 (a bound number as 20) | `Arithmetic.FourBitAdderMore.case_15_15_1`, `Arithmetic.FourBitAdderMore.run_15_15_1_run` | agrees |
+| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-20-20-f` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.adds`, `Arithmetic.FourBitAdderMore.adds`, `Arithmetic.FourBitAdderMore.six_inputs` | agrees |
+| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-20-20-t` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.adds`, `Arithmetic.FourBitAdderMore.adds`, `Arithmetic.FourBitAdderMore.six_inputs` | agrees |
 | `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-5-10-f` | 51 (a bound number as 20) | `Arithmetic.FourBitAdder.case_5_10_0`, `Arithmetic.FourBitAdder.run_5_10_0_run` | agrees |
+| `circuit` | `arithmetic-four-bit-adder--circuit--schedule-first-inputs-8-8-f` | 51 (a bound number as 20) | `Arithmetic.FourBitAdderMore.case_8_8_0`, `Arithmetic.FourBitAdderMore.run_8_8_0_run` | agrees |
 | `circuit` | `arithmetic-four-bit-adder--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `arithmetic-four-bit-adder--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
@@ -505,6 +524,14 @@ server's poked run equals its idle run.
 | `slow` | `clock-repeater-ring--slow--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `slow` | `clock-repeater-ring--slow--settle-poke` | 30 (rest check) |  | agrees; at rest |
 | `slow` | `clock-repeater-ring--slow--slow-schedule` | 74 (cycle of period 32) | `Clock.RepeaterRing.sstate_run`, `Clock.RepeaterRing.slow_pulse_goes_round`, `Clock.RepeaterRing.slow_cycle` and 1 more | agrees |
+
+### Clock.TorchBurnout
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `clock-torch-burnout--circuit--schedule-take-1-cycle220` | 441 (cycle of period 220) | `Clock.TorchBurnout.cycle`, `Clock.TorchBurnout.restarts`, `Clock.TorchBurnout.state_run` and 4 more | agrees |
+| `circuit` | `clock-torch-burnout--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `clock-torch-burnout--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Clock.TorchRepeater
 
@@ -843,9 +870,9 @@ server's poked run equals its idle run.
 |---|---|---|---|---|
 | `circuit` | `logic-and--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.And.row_00`, `Logic.And.truth_table` | agrees |
 | `circuit` | `logic-and--circuit--reverse` | 20 | `Logic.And.back_run`, `Logic.And.a_off_from_10`, `Logic.And.reverse_agrees` and 3 more | agrees |
-| `circuit` | `logic-and--circuit--schedule-take-10-rest` | 30 (for ever as 20 ticks) | `Logic.And.truth_table`, `Logic.And.row_11` | agrees |
+| `circuit` | `logic-and--circuit--schedule-take-10-rest` | 30 (for ever as 20 ticks) | `Logic.And.row_11`, `Logic.And.truth_table` | agrees |
 | `circuit` | `logic-and--circuit--schedule-take-15-rest` | 35 (for ever as 20 ticks) | `Logic.And.row_01`, `Logic.And.truth_table`, `Logic.And.a_off_from_11` and 5 more | agrees |
-| `circuit` | `logic-and--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.And.row_10`, `Logic.And.truth_table` | agrees |
+| `circuit` | `logic-and--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.And.truth_table`, `Logic.And.row_10` | agrees |
 | `circuit` | `logic-and--circuit--schedule` | 20 | `Logic.And.back_to_start`, `Logic.And.state_run`, `Logic.And.b_off_from_01` | agrees |
 | `circuit` | `logic-and--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-and--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
@@ -859,8 +886,8 @@ server's poked run equals its idle run.
 | `circuit` | `logic-and3--circuit--schedule-take-10-rest` | 30 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_110` | agrees |
 | `circuit` | `logic-and3--circuit--schedule-take-15-rest` | 35 (for ever as 20 ticks) | `Logic.And3.row_010`, `Logic.And3.truth_table` | agrees |
 | `circuit` | `logic-and3--circuit--schedule-take-20-rest` | 40 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_011` | agrees |
-| `circuit` | `logic-and3--circuit--schedule-take-25-rest` | 45 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_111` | agrees |
-| `circuit` | `logic-and3--circuit--schedule-take-30-rest` | 50 (for ever as 20 ticks) | `Logic.And3.row_101`, `Logic.And3.truth_table` | agrees |
+| `circuit` | `logic-and3--circuit--schedule-take-25-rest` | 45 (for ever as 20 ticks) | `Logic.And3.row_111`, `Logic.And3.truth_table` | agrees |
+| `circuit` | `logic-and3--circuit--schedule-take-30-rest` | 50 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_101` | agrees |
 | `circuit` | `logic-and3--circuit--schedule-take-35-rest` | 55 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_001`, `Logic.And3.a_off_from_101` and 13 more | agrees |
 | `circuit` | `logic-and3--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.And3.truth_table`, `Logic.And3.row_100` | agrees |
 | `circuit` | `logic-and3--circuit--schedule` | 40 | `Logic.And3.back_to_start`, `Logic.And3.state_run`, `Logic.And3.c_off_from_001` | agrees |
@@ -874,11 +901,27 @@ server's poked run equals its idle run.
 | `circuit` | `logic-implies--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Implies.row_00`, `Logic.Implies.truth_table` | agrees |
 | `circuit` | `logic-implies--circuit--reverse` | 12 | `Logic.Implies.back_run`, `Logic.Implies.a_off_from_10`, `Logic.Implies.reverse_agrees` and 3 more | agrees |
 | `circuit` | `logic-implies--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Implies.truth_table`, `Logic.Implies.row_10` | agrees |
-| `circuit` | `logic-implies--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Implies.row_11`, `Logic.Implies.truth_table` | agrees |
+| `circuit` | `logic-implies--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Implies.truth_table`, `Logic.Implies.row_11` | agrees |
 | `circuit` | `logic-implies--circuit--schedule-take-9-rest` | 29 (for ever as 20 ticks) | `Logic.Implies.truth_table`, `Logic.Implies.row_01`, `Logic.Implies.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-implies--circuit--schedule` | 12 | `Logic.Implies.back_to_start`, `Logic.Implies.state_run`, `Logic.Implies.b_off_from_01` | agrees |
 | `circuit` | `logic-implies--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-implies--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Logic.Majority3
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `logic-majority3--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Majority3.row_000`, `Logic.Majority3.truth_table` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-12-rest` | 32 (for ever as 20 ticks) | `Logic.Majority3.row_110`, `Logic.Majority3.truth_table` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-18-rest` | 38 (for ever as 20 ticks) | `Logic.Majority3.row_010`, `Logic.Majority3.truth_table` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-24-rest` | 44 (for ever as 20 ticks) | `Logic.Majority3.row_011`, `Logic.Majority3.truth_table` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-30-rest` | 50 (for ever as 20 ticks) | `Logic.Majority3.truth_table`, `Logic.Majority3.row_111` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-36-rest` | 56 (for ever as 20 ticks) | `Logic.Majority3.truth_table`, `Logic.Majority3.row_101` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-42-rest` | 62 (for ever as 20 ticks) | `Logic.Majority3.row_001`, `Logic.Majority3.truth_table`, `Logic.Majority3.row_101` and 6 more | agrees |
+| `circuit` | `logic-majority3--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Majority3.row_100`, `Logic.Majority3.truth_table` | agrees |
+| `circuit` | `logic-majority3--circuit--schedule` | 48 | `Logic.Majority3.back_to_start`, `Logic.Majority3.state_run`, `Logic.Majority3.trace` | agrees |
+| `circuit` | `logic-majority3--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `logic-majority3--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Logic.Mux
 
@@ -887,12 +930,12 @@ server's poked run equals its idle run.
 | `circuit` | `logic-mux--circuit--others` | 80 | `Logic.Mux.rest_run`, `Logic.Mux.a_off_from_100`, `Logic.Mux.others_agrees` and 15 more | agrees |
 | `circuit` | `logic-mux--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Mux.row_000`, `Logic.Mux.truth_table` | agrees |
 | `circuit` | `logic-mux--circuit--schedule-take-10-rest` | 30 (for ever as 20 ticks) | `Logic.Mux.row_110`, `Logic.Mux.truth_table` | agrees |
-| `circuit` | `logic-mux--circuit--schedule-take-15-rest` | 35 (for ever as 20 ticks) | `Logic.Mux.truth_table`, `Logic.Mux.row_010` | agrees |
+| `circuit` | `logic-mux--circuit--schedule-take-15-rest` | 35 (for ever as 20 ticks) | `Logic.Mux.row_010`, `Logic.Mux.truth_table` | agrees |
 | `circuit` | `logic-mux--circuit--schedule-take-20-rest` | 40 (for ever as 20 ticks) | `Logic.Mux.row_011`, `Logic.Mux.truth_table` | agrees |
-| `circuit` | `logic-mux--circuit--schedule-take-25-rest` | 45 (for ever as 20 ticks) | `Logic.Mux.truth_table`, `Logic.Mux.row_111` | agrees |
-| `circuit` | `logic-mux--circuit--schedule-take-30-rest` | 50 (for ever as 20 ticks) | `Logic.Mux.truth_table`, `Logic.Mux.row_101` | agrees |
+| `circuit` | `logic-mux--circuit--schedule-take-25-rest` | 45 (for ever as 20 ticks) | `Logic.Mux.row_111`, `Logic.Mux.truth_table` | agrees |
+| `circuit` | `logic-mux--circuit--schedule-take-30-rest` | 50 (for ever as 20 ticks) | `Logic.Mux.row_101`, `Logic.Mux.truth_table` | agrees |
 | `circuit` | `logic-mux--circuit--schedule-take-35-rest` | 55 (for ever as 20 ticks) | `Logic.Mux.row_001`, `Logic.Mux.truth_table`, `Logic.Mux.a_off_from_101` and 13 more | agrees |
-| `circuit` | `logic-mux--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.Mux.row_100`, `Logic.Mux.truth_table` | agrees |
+| `circuit` | `logic-mux--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.Mux.truth_table`, `Logic.Mux.row_100` | agrees |
 | `circuit` | `logic-mux--circuit--schedule` | 40 | `Logic.Mux.back_to_start`, `Logic.Mux.state_run`, `Logic.Mux.s_off_from_001` | agrees |
 | `circuit` | `logic-mux--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-mux--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
@@ -903,8 +946,8 @@ server's poked run equals its idle run.
 |---|---|---|---|---|
 | `circuit` | `logic-nand--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Nand.row_00`, `Logic.Nand.truth_table` | agrees |
 | `circuit` | `logic-nand--circuit--reverse` | 12 | `Logic.Nand.back_run`, `Logic.Nand.a_off_from_10`, `Logic.Nand.reverse_agrees` and 3 more | agrees |
-| `circuit` | `logic-nand--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Nand.row_10`, `Logic.Nand.truth_table` | agrees |
-| `circuit` | `logic-nand--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Nand.truth_table`, `Logic.Nand.row_11` | agrees |
+| `circuit` | `logic-nand--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Nand.truth_table`, `Logic.Nand.row_10` | agrees |
+| `circuit` | `logic-nand--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Nand.row_11`, `Logic.Nand.truth_table` | agrees |
 | `circuit` | `logic-nand--circuit--schedule-take-9-rest` | 29 (for ever as 20 ticks) | `Logic.Nand.truth_table`, `Logic.Nand.row_01`, `Logic.Nand.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-nand--circuit--schedule` | 12 | `Logic.Nand.back_to_start`, `Logic.Nand.state_run`, `Logic.Nand.b_off_from_01` | agrees |
 | `circuit` | `logic-nand--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
@@ -917,7 +960,7 @@ server's poked run equals its idle run.
 | `circuit` | `logic-nor--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Nor.row_00`, `Logic.Nor.truth_table` | agrees |
 | `circuit` | `logic-nor--circuit--reverse-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Nor.truth_table`, `Logic.Nor.a_on_from_01`, `Logic.Nor.reverse_agrees` and 1 more | agrees |
 | `circuit` | `logic-nor--circuit--reverse` | 12 | `Logic.Nor.back_run`, `Logic.Nor.a_off_from_10`, `Logic.Nor.reverse_agrees` and 1 more | agrees |
-| `circuit` | `logic-nor--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Nor.row_10`, `Logic.Nor.truth_table` | agrees |
+| `circuit` | `logic-nor--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Nor.truth_table`, `Logic.Nor.row_10` | agrees |
 | `circuit` | `logic-nor--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Nor.row_11` | agrees |
 | `circuit` | `logic-nor--circuit--schedule-take-9-rest` | 29 (for ever as 20 ticks) | `Logic.Nor.truth_table`, `Logic.Nor.row_01`, `Logic.Nor.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-nor--circuit--schedule` | 12 | `Logic.Nor.back_to_start`, `Logic.Nor.state_run`, `Logic.Nor.b_off_from_01` | agrees |
@@ -929,7 +972,7 @@ server's poked run equals its idle run.
 | circuit (initial level) | scenario | ticks | theorems | server |
 |---|---|---|---|---|
 | `circuit` | `logic-not-side--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.NotSide.row_0`, `Logic.NotSide.truth_table` | agrees |
-| `circuit` | `logic-not-side--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.NotSide.truth_table`, `Logic.NotSide.row_1`, `Logic.NotSide.a_on_from_0` | agrees |
+| `circuit` | `logic-not-side--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.NotSide.row_1`, `Logic.NotSide.truth_table`, `Logic.NotSide.a_on_from_0` | agrees |
 | `circuit` | `logic-not-side--circuit--schedule` | 6 | `Logic.NotSide.back_to_start`, `Logic.NotSide.state_run`, `Logic.NotSide.a_off_from_1` | agrees |
 | `circuit` | `logic-not-side--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-not-side--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
@@ -939,7 +982,7 @@ server's poked run equals its idle run.
 | circuit (initial level) | scenario | ticks | theorems | server |
 |---|---|---|---|---|
 | `circuit` | `logic-not-top--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.NotTop.row_0`, `Logic.NotTop.truth_table` | agrees |
-| `circuit` | `logic-not-top--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.NotTop.row_1`, `Logic.NotTop.truth_table`, `Logic.NotTop.a_on_from_0` | agrees |
+| `circuit` | `logic-not-top--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.NotTop.truth_table`, `Logic.NotTop.row_1`, `Logic.NotTop.a_on_from_0` | agrees |
 | `circuit` | `logic-not-top--circuit--schedule` | 6 | `Logic.NotTop.back_to_start`, `Logic.NotTop.state_run`, `Logic.NotTop.a_off_from_1` | agrees |
 | `circuit` | `logic-not-top--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-not-top--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
@@ -951,7 +994,7 @@ server's poked run equals its idle run.
 | `circuit` | `logic-or--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Or.row_00`, `Logic.Or.truth_table` | agrees |
 | `circuit` | `logic-or--circuit--reverse-take-2-rest` | 22 (for ever as 20 ticks) | `Logic.Or.truth_table`, `Logic.Or.a_on_from_01`, `Logic.Or.reverse_agrees` and 1 more | agrees |
 | `circuit` | `logic-or--circuit--reverse` | 4 | `Logic.Or.back_run`, `Logic.Or.a_off_from_10`, `Logic.Or.reverse_agrees` and 1 more | agrees |
-| `circuit` | `logic-or--circuit--schedule-take-1-rest` | 21 (for ever as 20 ticks) | `Logic.Or.truth_table`, `Logic.Or.row_10` | agrees |
+| `circuit` | `logic-or--circuit--schedule-take-1-rest` | 21 (for ever as 20 ticks) | `Logic.Or.row_10`, `Logic.Or.truth_table` | agrees |
 | `circuit` | `logic-or--circuit--schedule-take-2-rest` | 22 (for ever as 20 ticks) | `Logic.Or.row_11` | agrees |
 | `circuit` | `logic-or--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Or.row_01`, `Logic.Or.truth_table`, `Logic.Or.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-or--circuit--schedule` | 4 | `Logic.Or.back_to_start`, `Logic.Or.state_run`, `Logic.Or.b_off_from_01` | agrees |
@@ -967,15 +1010,44 @@ server's poked run equals its idle run.
 | `circuit` | `logic-or3--circuit--others` | 16 | `Logic.Or3.rest_run`, `Logic.Or3.a_off_from_100`, `Logic.Or3.others_agrees` and 9 more | agrees |
 | `circuit` | `logic-or3--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Or3.row_000`, `Logic.Or3.truth_table` | agrees |
 | `circuit` | `logic-or3--circuit--schedule-take-1-rest` | 21 (for ever as 20 ticks) | `Logic.Or3.row_100`, `Logic.Or3.truth_table` | agrees |
-| `circuit` | `logic-or3--circuit--schedule-take-2-rest` | 22 (for ever as 20 ticks) | `Logic.Or3.row_110`, `Logic.Or3.truth_table` | agrees |
-| `circuit` | `logic-or3--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Or3.truth_table`, `Logic.Or3.row_010` | agrees |
+| `circuit` | `logic-or3--circuit--schedule-take-2-rest` | 22 (for ever as 20 ticks) | `Logic.Or3.truth_table`, `Logic.Or3.row_110` | agrees |
+| `circuit` | `logic-or3--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.Or3.row_010`, `Logic.Or3.truth_table` | agrees |
 | `circuit` | `logic-or3--circuit--schedule-take-4-rest` | 24 (for ever as 20 ticks) | `Logic.Or3.row_011` | agrees |
-| `circuit` | `logic-or3--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.Or3.row_111`, `Logic.Or3.truth_table` | agrees |
+| `circuit` | `logic-or3--circuit--schedule-take-5-rest` | 25 (for ever as 20 ticks) | `Logic.Or3.truth_table`, `Logic.Or3.row_111` | agrees |
 | `circuit` | `logic-or3--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.Or3.row_101` | agrees |
 | `circuit` | `logic-or3--circuit--schedule-take-7-rest` | 27 (for ever as 20 ticks) | `Logic.Or3.row_001`, `Logic.Or3.truth_table`, `Logic.Or3.a_off_from_101` and 13 more | agrees |
 | `circuit` | `logic-or3--circuit--schedule` | 8 | `Logic.Or3.back_to_start`, `Logic.Or3.state_run`, `Logic.Or3.c_off_from_001` | agrees |
 | `circuit` | `logic-or3--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-or3--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Logic.PistonAnd
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `logic-piston-and--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.PistonAnd.row_00`, `Logic.PistonAnd.truth_table` | agrees |
+| `circuit` | `logic-piston-and--circuit--reverse-take-16-rest` | 36 (for ever as 20 ticks) | `Logic.PistonAnd.truth_table`, `Logic.PistonAnd.reverse_agrees` | agrees |
+| `circuit` | `logic-piston-and--circuit--reverse` | 32 | `Logic.PistonAnd.back_run`, `Logic.PistonAnd.reverse_round`, `Logic.PistonAnd.reverse_agrees` | agrees |
+| `circuit` | `logic-piston-and--circuit--schedule-take-16-rest` | 36 (for ever as 20 ticks) | `Logic.PistonAnd.row_11` | agrees |
+| `circuit` | `logic-piston-and--circuit--schedule-take-24-rest` | 44 (for ever as 20 ticks) | `Logic.PistonAnd.row_01`, `Logic.PistonAnd.truth_table`, `Logic.PistonAnd.reverse_agrees` and 3 more | agrees |
+| `circuit` | `logic-piston-and--circuit--schedule-take-8-rest` | 28 (for ever as 20 ticks) | `Logic.PistonAnd.row_10`, `Logic.PistonAnd.truth_table` | agrees |
+| `circuit` | `logic-piston-and--circuit--schedule` | 32 | `Logic.PistonAnd.back_to_start`, `Logic.PistonAnd.round`, `Logic.PistonAnd.state_run` | agrees |
+| `circuit` | `logic-piston-and--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `logic-piston-and--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Logic.SimultaneousAnd
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `logic-simultaneous-and--circuit--schedule-ba` | 48 | `Logic.SimultaneousAnd.order_irrelevant`, `Logic.SimultaneousAnd.other_run` | agrees |
+| `circuit` | `logic-simultaneous-and--circuit--schedule` | 48 | `Logic.SimultaneousAnd.order_irrelevant`, `Logic.SimultaneousAnd.state_run`, `Logic.SimultaneousAnd.trace` and 1 more | agrees |
+
+### Logic.SimultaneousXor
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `logic-simultaneous-xor--circuit--schedule` | 60 | `Logic.SimultaneousXor.state_run`, `Logic.SimultaneousXor.trace`, `Logic.SimultaneousXor.settles` | agrees |
+| `circuit` | `logic-simultaneous-xor--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `logic-simultaneous-xor--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Logic.Xnor
 
@@ -990,18 +1062,28 @@ server's poked run equals its idle run.
 | `circuit` | `logic-xnor--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-xnor--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Logic.XnorInverter
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `logic-xnor-inverter--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.XnorInverter.row_00`, `Logic.XnorInverter.truth_table` | agrees |
+| `circuit` | `logic-xnor-inverter--circuit--schedule-take-12-rest` | 32 (for ever as 20 ticks) | `Logic.XnorInverter.row_10`, `Logic.XnorInverter.truth_table` | agrees |
+| `circuit` | `logic-xnor-inverter--circuit--schedule-take-24-rest` | 44 (for ever as 20 ticks) | `Logic.XnorInverter.truth_table`, `Logic.XnorInverter.row_11` | agrees |
+| `circuit` | `logic-xnor-inverter--circuit--schedule-take-36-rest` | 56 (for ever as 20 ticks) | `Logic.XnorInverter.row_01`, `Logic.XnorInverter.truth_table`, `Logic.XnorInverter.row_11` and 2 more | agrees |
+| `circuit` | `logic-xnor-inverter--circuit--schedule` | 48 | `Logic.XnorInverter.back_to_start`, `Logic.XnorInverter.round`, `Logic.XnorInverter.state_run` | agrees |
+| `circuit` | `logic-xnor-inverter--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `logic-xnor-inverter--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Logic.Xor
 
 | circuit (initial level) | scenario | ticks | theorems | server |
 |---|---|---|---|---|
 | `circuit` | `logic-xor--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.Xor.row_00`, `Logic.Xor.truth_table` | agrees |
 | `circuit` | `logic-xor--circuit--reverse` | 28 | `Logic.Xor.back_run`, `Logic.Xor.a_off_from_10`, `Logic.Xor.reverse_agrees` and 3 more | agrees |
-| `circuit` | `logic-xor--circuit--schedule-take-14-rest` | 34 (for ever as 20 ticks) | `Logic.Xor.row_11`, `Logic.Xor.truth_table` | agrees |
-| `circuit` | `logic-xor--circuit--schedule-take-21-rest` | 41 (for ever as 20 ticks) | `Logic.Xor.row_01`, `Logic.Xor.truth_table`, `Logic.Xor.a_off_from_11` and 5 more | agrees |
+| `circuit` | `logic-xor--circuit--schedule-take-14-rest` | 34 (for ever as 20 ticks) | `Logic.Xor.truth_table`, `Logic.Xor.row_11` | agrees |
+| `circuit` | `logic-xor--circuit--schedule-take-21-rest` | 41 (for ever as 20 ticks) | `Logic.Xor.truth_table`, `Logic.Xor.row_01`, `Logic.Xor.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-xor--circuit--schedule-take-7-rest` | 27 (for ever as 20 ticks) | `Logic.Xor.row_10`, `Logic.Xor.truth_table` | agrees |
 | `circuit` | `logic-xor--circuit--schedule` | 28 | `Logic.Xor.back_to_start`, `Logic.Xor.state_run`, `Logic.Xor.b_off_from_01` | agrees |
-| `circuit` | `logic-xor--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
-| `circuit` | `logic-xor--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Logic.XorComparator
 
@@ -1010,9 +1092,9 @@ server's poked run equals its idle run.
 | `circuit` | `logic-xor-comparator--circuit--rest` | 20 (for ever as 20 ticks) | `Logic.XorComparator.row_00`, `Logic.XorComparator.truth_table` | agrees |
 | `circuit` | `logic-xor-comparator--circuit--reverse-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.XorComparator.truth_table`, `Logic.XorComparator.a_on_from_01`, `Logic.XorComparator.reverse_agrees` and 1 more | agrees |
 | `circuit` | `logic-xor-comparator--circuit--reverse` | 12 | `Logic.XorComparator.back_run`, `Logic.XorComparator.a_off_from_10`, `Logic.XorComparator.reverse_agrees` and 1 more | agrees |
-| `circuit` | `logic-xor-comparator--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.XorComparator.truth_table`, `Logic.XorComparator.row_10` | agrees |
+| `circuit` | `logic-xor-comparator--circuit--schedule-take-3-rest` | 23 (for ever as 20 ticks) | `Logic.XorComparator.row_10`, `Logic.XorComparator.truth_table` | agrees |
 | `circuit` | `logic-xor-comparator--circuit--schedule-take-6-rest` | 26 (for ever as 20 ticks) | `Logic.XorComparator.row_11` | agrees |
-| `circuit` | `logic-xor-comparator--circuit--schedule-take-9-rest` | 29 (for ever as 20 ticks) | `Logic.XorComparator.row_01`, `Logic.XorComparator.truth_table`, `Logic.XorComparator.a_off_from_11` and 5 more | agrees |
+| `circuit` | `logic-xor-comparator--circuit--schedule-take-9-rest` | 29 (for ever as 20 ticks) | `Logic.XorComparator.truth_table`, `Logic.XorComparator.row_01`, `Logic.XorComparator.a_off_from_11` and 5 more | agrees |
 | `circuit` | `logic-xor-comparator--circuit--schedule` | 12 | `Logic.XorComparator.back_to_start`, `Logic.XorComparator.state_run`, `Logic.XorComparator.b_off_from_01` | agrees |
 | `circuit` | `logic-xor-comparator--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `logic-xor-comparator--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
@@ -1087,6 +1169,15 @@ server's poked run equals its idle run.
 | `cell-9` | `memory-analog-memory--cell-9--settle-poke` | 30 (rest check) |  | agrees; at rest |
 | `empty` | `memory-analog-memory--empty--write-schedule` | 12 | `Memory.AnalogMemory.write_run`, `Memory.AnalogMemory.write_stores_15` | agrees |
 
+### Memory.AnalogMemoryWrite
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `memory-analog-memory-write--circuit--schedule-take-68-rest` | 88 (for ever as 20 ticks) | `Memory.AnalogMemoryWrite.holds_eight` | agrees |
+| `circuit` | `memory-analog-memory-write--circuit--schedule` | 94 | `Memory.AnalogMemoryWrite.state_run`, `Memory.AnalogMemoryWrite.table`, `Memory.AnalogMemoryWrite.write_trace` | agrees |
+| `circuit` | `memory-analog-memory-write--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `memory-analog-memory-write--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Memory.CopperBulbTFF
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -1095,6 +1186,15 @@ server's poked run equals its idle run.
 | `circuit` | `memory-copper-bulb-tff--circuit--schedule` | 56 | `Memory.CopperBulbTFF.back_to_start`, `Memory.CopperBulbTFF.state_run`, `Memory.CopperBulbTFF.release_keeps_dark` and 3 more | agrees |
 | `circuit` | `memory-copper-bulb-tff--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `memory-copper-bulb-tff--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Memory.Counter3
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `memory-counter3--circuit--schedule-take-110-rest` | 130 (for ever as 20 ticks) | `Memory.Counter3.holds_five` | agrees |
+| `circuit` | `memory-counter3--circuit--schedule` | 176 | `Memory.Counter3.back_to_start`, `Memory.Counter3.counts`, `Memory.Counter3.state_run` and 2 more | agrees |
+| `circuit` | `memory-counter3--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `memory-counter3--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Memory.DFlipFlop
 
@@ -1136,6 +1236,19 @@ server's poked run equals its idle run.
 | `circuit` | `memory-piston-tff--circuit--schedule` | 48 | `Memory.PistonTFF.back_to_start`, `Memory.PistonTFF.state_run`, `Memory.PistonTFF.toggles` and 3 more | agrees |
 | `circuit` | `memory-piston-tff--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `memory-piston-tff--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Memory.RSNorCompact
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `memory-rsnor-compact--circuit--both-schedule` | 300 | `Memory.RSNorCompact.both_run`, `Memory.RSNorCompact.release_together_overflow`, `Memory.RSNorCompact.release_together_again` and 3 more | agrees |
+| `circuit` | `memory-rsnor-compact--circuit--reset-first-schedule` | 30 | `Memory.RSNorCompact.release_reset_first`, `Memory.RSNorCompact.resetFirst_run` | agrees |
+| `circuit` | `memory-rsnor-compact--circuit--schedule-rest` | 100 (for ever as 20 ticks) | `Memory.RSNorCompact.holds_zero`, `Memory.RSNorCompact.state_run`, `Memory.RSNorCompact.transitions` and 4 more | agrees |
+| `circuit` | `memory-rsnor-compact--circuit--schedule-take-40-rest` | 60 (for ever as 20 ticks) | `Memory.RSNorCompact.holds_one` | agrees |
+| `circuit` | `memory-rsnor-compact--circuit--set-first-schedule` | 30 | `Memory.RSNorCompact.release_set_first`, `Memory.RSNorCompact.setFirst_run` | agrees |
+| `circuit` | `memory-rsnor-compact--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `memory-rsnor-compact--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `memory-rsnor-compact--circuit--short-schedule-rest` | 240 (for ever as 20 ticks) | `Memory.RSNorCompact.short_pulse_settles`, `Memory.RSNorCompact.short_run`, `Memory.RSNorCompact.short_pulse_oscillates` | agrees |
 
 ### Memory.RepeaterLatch
 
@@ -1589,6 +1702,15 @@ server's poked run equals its idle run.
 | `circuit-south` | `piston-structure-zero-tick--circuit-south--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit-south` | `piston-structure-zero-tick--circuit-south--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Pulse.BlockDualEdge
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `pulse-block-dual-edge--circuit--schedule-take-12-rest` | 32 (for ever as 20 ticks) | `Pulse.BlockDualEdge.rests_on` | agrees |
+| `circuit` | `pulse-block-dual-edge--circuit--schedule` | 24 | `Pulse.BlockDualEdge.both_edges`, `Pulse.BlockDualEdge.state_run` | agrees |
+| `circuit` | `pulse-block-dual-edge--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `pulse-block-dual-edge--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Pulse.ButtonPulse
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -1662,6 +1784,21 @@ server's poked run equals its idle run.
 | `circuit` | `pulse-lock-limiter--circuit--six-schedule` | 18 (a bound number as 20) | `Pulse.LockLimiter.six`, `Pulse.LockLimiter.six_run` | agrees |
 | `circuit` | `pulse-lock-limiter--circuit--two-schedule` | 10 (a bound number as 20) | `Pulse.LockLimiter.two`, `Pulse.LockLimiter.two_run` | agrees |
 
+### Pulse.LockLimiterDelays
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `slow-delay` | `pulse-lock-limiter-delays--slow-delay--four-rest` | 34 (for ever as 20 ticks) | `Pulse.LockLimiterDelays.delay_jammed_for_ever`, `Pulse.LockLimiterDelays.dFour_run`, `Pulse.LockLimiterDelays.delay_four_jams` | agrees |
+| `slow-delay` | `pulse-lock-limiter-delays--slow-delay--long` | 24 | `Pulse.LockLimiterDelays.dLong_run`, `Pulse.LockLimiterDelays.delay_long` | agrees |
+| `slow-delay` | `pulse-lock-limiter-delays--slow-delay--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `slow-delay` | `pulse-lock-limiter-delays--slow-delay--settle-poke` | 30 (rest check) |  | agrees; at rest |
+| `slow-delay` | `pulse-lock-limiter-delays--slow-delay--six` | 18 (a bound number as 20) | `Pulse.LockLimiterDelays.dSix_run`, `Pulse.LockLimiterDelays.delay_six` | agrees |
+| `slow-output` | `pulse-lock-limiter-delays--slow-output--four` | 14 (a bound number as 20) | `Pulse.LockLimiterDelays.oFour_run`, `Pulse.LockLimiterDelays.output_four` | agrees |
+| `slow-output` | `pulse-lock-limiter-delays--slow-output--longer` | 28 | `Pulse.LockLimiterDelays.oLong_run`, `Pulse.LockLimiterDelays.output_long` | agrees |
+| `slow-output` | `pulse-lock-limiter-delays--slow-output--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `slow-output` | `pulse-lock-limiter-delays--slow-output--settle-poke` | 30 (rest check) |  | agrees; at rest |
+| `slow-output` | `pulse-lock-limiter-delays--slow-output--six-rest` | 38 (for ever as 20 ticks) | `Pulse.LockLimiterDelays.output_jammed_for_ever`, `Pulse.LockLimiterDelays.oSix_run`, `Pulse.LockLimiterDelays.output_six_jams` | agrees |
+
 ### Pulse.Monostable
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -1679,6 +1816,17 @@ server's poked run equals its idle run.
 | `circuit4` | `pulse-monostable--circuit4--schedule4` | 24 | `Pulse.Monostable.four_run`, `Pulse.Monostable.release_four`, `Pulse.Monostable.pulse_four` | agrees |
 | `circuit4` | `pulse-monostable--circuit4--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit4` | `pulse-monostable--circuit4--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Pulse.PistonLimiter
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `pulse-piston-limiter--circuit--four-schedule` | 18 (a bound number as 20) | `Pulse.PistonLimiter.four`, `Pulse.PistonLimiter.four_run` | agrees |
+| `circuit` | `pulse-piston-limiter--circuit--schedule-take-14-rest` | 34 (for ever as 20 ticks) | `Pulse.PistonLimiter.spent_for_ever`, `Pulse.PistonLimiter.rising` | agrees |
+| `circuit` | `pulse-piston-limiter--circuit--schedule` | 28 | `Pulse.PistonLimiter.falling`, `Pulse.PistonLimiter.long_run`, `Pulse.PistonLimiter.rising` | agrees |
+| `circuit` | `pulse-piston-limiter--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `pulse-piston-limiter--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `pulse-piston-limiter--circuit--two-schedule-rest` | 36 (for ever as 20 ticks) | `Pulse.PistonLimiter.broken_for_ever`, `Pulse.PistonLimiter.two_breaks`, `Pulse.PistonLimiter.two_run` | agrees |
 
 ### Pulse.RepeaterExtender
 
