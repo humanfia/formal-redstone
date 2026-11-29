@@ -16,13 +16,20 @@ is in the way). It gives its power to the block below it and to the blocks its s
 Only the default evaluator is formalized; the experimental one (`ExperimentalRedstoneWireEvaluator`)
 is behind a feature flag that is off.
 
-The kernel evaluates a change of one dust in about 0.2 s (it was 0.45 s): the game sends 42
-neighbour updates for it, about ten of them reach dust, and each of those computes the power
-again from some twenty blocks. What was measured, what was changed for it here and in the
-definitions this file uses, and what is left, is in `docs/proof-feasibility.md` ("Redstone
-dust: where the kernel time went"). Nothing more is to be gained in this file: computing the
-maxima strictly, sorting the hash set by insertion and testing for a hopper by constructor
-each change the 13 s of the 15-dust line by less than 0.3 s.
+The kernel evaluates a change of one dust in about 0.16 s (it was 0.45 s, then 0.2 s): the
+game sends 42 neighbour updates for it, about ten of them reach dust, and each of those
+computes the power again from some twenty blocks. What was measured, what was changed for it
+here and in the definitions this file uses, and what is left, is in
+`docs/proof-feasibility.md` ("Redstone dust: where the kernel time went" and "Stored
+expressions"). Nothing more is to be gained in this file: computing the maxima strictly,
+sorting the hash set by insertion and testing for a hopper by constructor each change the
+time of the 15-dust line by less than 0.3 s.
+
+The shape of dust is computed from the level (`connectionState`), and the functions here
+return it as that computation. It is written out, field by field, before it is compared with
+another state or stored: by `Level.setBlock` and by the shape update for every block
+(`Block.strict`), and here by `useWithoutItem` for its own comparison. Without that the
+kernel cannot check a game tick in which a piece of dust is given its shape twice.
 
 Not formalized: `getStateForPlacement` is defined (`stateForPlacement`) but nothing uses it,
 since placing items is not part of the model; the shapes, particles, `rotate` and `mirror`.
@@ -300,16 +307,19 @@ def updatesOnShapeChange (p : Pos) (old new : RedstoneWire) : M Unit :=
       Level.updateNeighborsAtExceptFromFacing relPos .redstone_wire (some d.opposite)
 
 /-- `useWithoutItem`: a click turns a cross into a dot and a dot into a cross, when the
-surroundings allow it. The player may build. -/
+surroundings allow it. The player may build. The new shape is written out (`Strict.wire`)
+before it is compared with the old one. -/
 def useWithoutItem (s : RedstoneWire) (p : Pos) : M Bool := do
   if isCross s || isDot s then
     let new := if isCross s then dotState s.power else crossState s.power
-    let new := connectionState (← get) new p
-    if new ≠ s then
-      discard <| Level.setBlock p (.redstoneWire new) 3
-      updatesOnShapeChange p s new
-      return true
-  return false
+    let l ← get
+    Strict.wire (connectionState l new p) fun new => do
+      if new ≠ s then
+        discard <| Level.setBlock p (.redstoneWire new) 3
+        updatesOnShapeChange p s new
+        return true
+      else return false
+  else return false
 
 /-- The behaviour of the blocks of this component. -/
 def behaviour (self : Block) : Behaviour :=

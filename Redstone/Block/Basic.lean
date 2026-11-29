@@ -45,10 +45,17 @@ This is for the Lean kernel, which evaluates lazily and remembers results by the
 came from. A function of a block that is expensive to evaluate (the table of behaviours, which
 is a match over every kind of block) is evaluated again for every expression that stands for
 the block; applied to the written-out block it is evaluated once for air, once for stone, and
-so on. Most cells around a circuit are air or a plain solid block. -/
+so on. Most cells around a circuit are air or a plain solid block.
+
+Redstone dust is passed on as its constructor applied to the state that was found. In a
+world whose dust is written out (`Block.strict`) this is the dust written out as well, so `f`
+is evaluated once for every state in which a piece of dust is stored and not once for every
+time the dust is read; a neighbour update of dust reads the dust around it some twenty
+times. -/
 def pinned.{u} {α : Sort u} (b : Block) (f : Block → α) : α :=
   match b with
   | .plain i => f (.plain i)
+  | .redstoneWire s => f (.redstoneWire s)
   | _ => f b
 
 theorem pinned_eq.{u} {α : Sort u} (b : Block) (f : Block → α) : b.pinned f = f b := by
