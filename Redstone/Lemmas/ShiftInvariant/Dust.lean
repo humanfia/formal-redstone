@@ -143,6 +143,7 @@ theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) :
     InvM m dt dc T (Dust.useWithoutItem s p) := by
   unfold Dust.useWithoutItem
   dsimp only
+  simp only [Strict.wire_eq]
   refine InvM.ite (fun _ => InvM.get_bind' fun l g hl =>
     ⟨by rw [dust_connectionState_congr (Level.blockAt_shiftR l dt dc g)], ?_⟩)
     fun _ => InvM.pure trivial

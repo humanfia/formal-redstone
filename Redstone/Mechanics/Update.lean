@@ -98,6 +98,183 @@ end UpdateFlag
 updater are dropped. -/
 def maxChainedNeighborUpdates : ℕ := 1000000
 
+/-! ### Values written out, for the kernel
+
+Each function here is `k` applied to its first argument (`Strict.nat_eq`, ..., `Block.strict_eq`),
+so nothing changes in what the model computes. What changes is the *term* `k` gets when the
+Lean kernel evaluates: the value written out in constructors, and not the expression that
+computes it. (A number is handed on as the literal before it plus one, `14 + 1`: a closed
+term that takes the kernel one step, though not the literal `15` itself.)
+
+The kernel evaluates lazily, and it stores a term as it is. A block that is put into the world
+as `.redstoneWire (Dust.connectionState l s p)` stays that expression, and with it the whole
+level `l` it was computed from. Reading it is not the problem: the kernel remembers what an
+expression evaluates to. Comparing it can be. The equality test that `deriving DecidableEq`
+writes for a structure goes from one field to the next by rewriting along the proof that the
+fields before are equal (`Eq.ndrec`), and the kernel reduces such a step only after it has
+checked that the two field expressions are definitionally equal, which is a test of its own
+and not an evaluation. Against a value that is written out the test costs no more than the
+evaluation. Between two expressions over two levels, one of which is the result of a
+computation on the other, it did not come to an end: this is a state that is computed a
+second time in the same game tick and compared with the first, which is what a shape update
+of redstone dust and a second choice of a rail junction do (`docs/proof-feasibility.md`,
+"Stored expressions", has the measurements: more than 6 GB for a comparison that takes 0.17 s
+once one side is written out).
+
+So a block state goes through these functions before it is compared or stored: the block of
+`setBlock` and the answer to a shape update. The positions of `setBlock` and of the neighbour
+updates go through them as well, for another reason: a position that is written out is
+cheaper to compute with than the walk that led to it. -/
+
+namespace Strict
+
+universe u
+
+variable {α : Sort u}
+
+/-- `k n`, with `n` evaluated first. For the kernel a number that is evaluated is a literal, and
+`k` gets the literal before it plus one. -/
+def nat (n : ℕ) (k : ℕ → α) : α :=
+  match n with
+  | 0 => k 0
+  | m + 1 => k (m + 1)
+
+@[simp]
+theorem nat_eq (n : ℕ) (k : ℕ → α) : nat n k = k n := by cases n <;> rfl
+
+/-- `k z`, with `z` evaluated first. -/
+def int (z : ℤ) (k : ℤ → α) : α :=
+  match z with
+  | .ofNat n => nat n fun n => k (.ofNat n)
+  | .negSucc n => nat n fun n => k (.negSucc n)
+
+@[simp]
+theorem int_eq (z : ℤ) (k : ℤ → α) : int z k = k z := by cases z <;> simp [int]
+
+/-- `k b`, with `b` evaluated first. -/
+def bool (b : Bool) (k : Bool → α) : α :=
+  match b with
+  | true => k true
+  | false => k false
+
+@[simp]
+theorem bool_eq (b : Bool) (k : Bool → α) : bool b k = k b := by cases b <;> rfl
+
+/-- `k p`, with the three coordinates of `p` evaluated first. A position that is reached by a
+walk (`(p.step d).step e`) is a chain of record updates, which the kernel walks through again
+on every read. -/
+def pos (p : Pos) (k : Pos → α) : α :=
+  int p.x fun x => int p.y fun y => int p.z fun z => k ⟨x, y, z⟩
+
+@[simp]
+theorem pos_eq (p : Pos) (k : Pos → α) : pos p k = k p := by simp [pos]
+
+/-- `k s`, with the side of a piece of redstone dust evaluated first. -/
+def side (s : RedstoneSide) (k : RedstoneSide → α) : α :=
+  match s with
+  | .up => k .up
+  | .side => k .side
+  | .none => k .none
+
+@[simp]
+theorem side_eq (s : RedstoneSide) (k : RedstoneSide → α) : side s k = k s := by cases s <;> rfl
+
+/-- `k s`, with the four sides and the power of the redstone dust `s` evaluated first. -/
+def wire (s : Blocks.RedstoneWire) (k : Blocks.RedstoneWire → α) : α :=
+  side s.east fun east => side s.north fun north => nat s.power.val fun power =>
+    side s.south fun south => side s.west fun west =>
+      k ⟨east, north, Fin.ofNat 16 power, south, west⟩
+
+@[simp]
+theorem wire_eq (s : Blocks.RedstoneWire) (k : Blocks.RedstoneWire → α) : wire s k = k s := by
+  obtain ⟨east, north, power, south, west⟩ := s
+  simp [wire]
+
+/-- `k shape`, with the shape of a rail evaluated first. -/
+def railShape (shape : RailShape) (k : RailShape → α) : α :=
+  match shape with
+  | .north_south => k .north_south
+  | .east_west => k .east_west
+  | .ascending_east => k .ascending_east
+  | .ascending_west => k .ascending_west
+  | .ascending_north => k .ascending_north
+  | .ascending_south => k .ascending_south
+  | .south_east => k .south_east
+  | .south_west => k .south_west
+  | .north_west => k .north_west
+  | .north_east => k .north_east
+
+@[simp]
+theorem railShape_eq (s : RailShape) (k : RailShape → α) : railShape s k = k s := by
+  cases s <;> rfl
+
+/-- `k shape`, with the shape of a straight rail evaluated first. -/
+def straightShape
+    (shape : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth)
+    (k : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → α) :
+    α :=
+  match shape with
+  | .north_south => k .north_south
+  | .east_west => k .east_west
+  | .ascending_east => k .ascending_east
+  | .ascending_west => k .ascending_west
+  | .ascending_north => k .ascending_north
+  | .ascending_south => k .ascending_south
+
+@[simp]
+theorem straightShape_eq
+    (s : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth)
+    (k : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → α) :
+    straightShape s k = k s := by
+  cases s <;> rfl
+
+end Strict
+
+/-- `k b` (`strict_eq`), with `b` written out first, for the kernel: see the section above.
+
+Only the states that the model computes from the level are taken apart: redstone dust, whose
+shape and power depend on the blocks around it, and the rails, which choose their shape from
+the rails around them. Every other block is passed on as the expression it is. For a block
+whose state is written by its component (`.redstoneLamp ⟨true⟩`, or a record update of a state
+read from the world) that expression is short and closed. A component that computes a state
+from the level and stores it without evaluating it will be slow to compare, or stuck, as dust
+was; its block then belongs here. -/
+def Block.strict.{u} {α : Sort u} (b : Block) (k : Block → α) : α :=
+  match b with
+  | .redstoneWire s => Strict.wire s fun s => k (.redstoneWire s)
+  | .rail s =>
+    Strict.railShape s.shape fun shape => Strict.bool s.waterlogged fun waterlogged =>
+      k (.rail ⟨shape, waterlogged⟩)
+  | .poweredRail id s =>
+    Strict.bool s.powered fun powered => Strict.straightShape s.shape fun shape =>
+      Strict.bool s.waterlogged fun waterlogged => k (.poweredRail id ⟨powered, shape, waterlogged⟩)
+  | .detectorRail s =>
+    Strict.bool s.powered fun powered => Strict.straightShape s.shape fun shape =>
+      Strict.bool s.waterlogged fun waterlogged => k (.detectorRail ⟨powered, shape, waterlogged⟩)
+  | _ => k b
+
+@[simp]
+theorem Block.strict_eq.{u} {α : Sort u} (b : Block) (k : Block → α) : b.strict k = k b := by
+  unfold Block.strict
+  split <;> simp
+
+/-- `k u` (`strict_eq`), with the position the update is for written out. The positions of
+the updates are where the reactions of the blocks take their positions from. -/
+def NeighborUpdate.strict.{u} {α : Sort u} (update : NeighborUpdate) (k : NeighborUpdate → α) :
+    α :=
+  match update with
+  | .shape dir neighborState pos neighborPos flags limit =>
+    Strict.pos pos fun pos => k (.shape dir neighborState pos neighborPos flags limit)
+  | .simple pos block => Strict.pos pos fun pos => k (.simple pos block)
+  | .full state pos block movedByPiston =>
+    Strict.pos pos fun pos => k (.full state pos block movedByPiston)
+  | .multi source block skip idx => Strict.pos source fun source => k (.multi source block skip idx)
+
+@[simp]
+theorem NeighborUpdate.strict_eq.{u} {α : Sort u} (update : NeighborUpdate)
+    (k : NeighborUpdate → α) : update.strict k = k update := by
+  cases update <;> simp [NeighborUpdate.strict]
+
 namespace Level
 
 /-! ### Reading -/
@@ -158,7 +335,13 @@ def removeBlockEntity (p : Pos) : M Unit := do
 /-! ### Scheduled ticks and block events -/
 
 /-- `scheduleTick(pos, block, delay, priority)`. Nothing is scheduled if a tick of the same
-block at the same position is already waiting. -/
+block at the same position is already waiting.
+
+The tick is stored as the expressions it is made of, and the counter as `l.subTickCount + 1`.
+Writing them out (`Strict`) was tried, because a game tick in which a repeater asks for its
+tick thirteen times did not finish in the kernel; it made no difference there or in the line
+of 15 pieces of dust (`docs/proof-feasibility.md`, "Stored expressions"), so the function is
+as it was. -/
 def scheduleTick (p : Pos) (block : BlockId) (delay : ℕ) (priority : TickPriority := .normal) :
     M Unit :=
   modify fun l =>
@@ -660,15 +843,74 @@ def getExplosionDrops (state : Block) (p : Pos) (be : Option BlockEntity := none
 
 /-! ### Operations that request updates -/
 
+/-- The level with the three fields of the neighbour updater replaced by what `f` makes of
+them: `{ l with updateStack := _, updatesAdded := _, updateCount := _ }` (`mapUpdater_eq`).
+
+This is for the Lean kernel, which evaluates lazily. A record update `{ l with a := v }` is
+the constructor applied to `v` and to the *projections* of the expression `l`, so after `n`
+updates a field that none of them touched is `n` projections away from its value, and the
+kernel walks that way again from every new level (`docs/proof-feasibility.md`). The updater
+changes the level several times for each update it delivers: in the game tick that switches
+15 pieces of redstone dust off that made 11,054 layers, which the comparison of the level at
+the end of the tick walked through once for each of its fields. Here the level is taken apart
+and put together again from its parts, so the other fields stay the terms they were. -/
+def mapUpdater (l : Level)
+    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
+      List NeighborUpdate × List NeighborUpdate × ℕ) : Level :=
+  match l with
+  | ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers, tickingBlockEntities,
+      handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount, blockEvents, entities,
+      nextEntityIndex, gameTime, random, lootSequences, updateStack, updatesAdded, updateCount,
+      overflow, recentTorchToggles, dayTime, advanceTime, weather, lightWorld, playerMenu,
+      fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops, randomTickBox,
+      randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩ =>
+    match f updateStack updatesAdded updateCount with
+    | (stack, added, count) =>
+      ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers, tickingBlockEntities,
+        handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount, blockEvents, entities,
+        nextEntityIndex, gameTime, random, lootSequences, stack, added, count,
+        overflow, recentTorchToggles, dayTime, advanceTime, weather, lightWorld, playerMenu,
+        fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops, randomTickBox,
+        randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩
+
+theorem mapUpdater_eq (l : Level)
+    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
+      List NeighborUpdate × List NeighborUpdate × ℕ) :
+    l.mapUpdater f =
+      { l with
+        updateStack := (f l.updateStack l.updatesAdded l.updateCount).1
+        updatesAdded := (f l.updateStack l.updatesAdded l.updateCount).2.1
+        updateCount := (f l.updateStack l.updatesAdded l.updateCount).2.2 } := by
+  cases l
+  rfl
+
 /-- Adds an update to the neighbour updater (the first half of `addAndRun`). Returns whether
-the updater was idle, in which case the caller has to run it. -/
+the updater was idle, in which case the caller has to run it. The position of the update is
+written out first (`NeighborUpdate.strict`), and the level is changed through
+`Level.mapUpdater`. -/
 def enqueueUpdate (u : NeighborUpdate) : M Bool :=
   modifyGet fun l =>
-    let idle := l.updateCount == 0
-    let l' := { l with updateCount := l.updateCount + 1 }
-    if l.updateCount ≥ maxChainedNeighborUpdates then (idle, l')
-    else if idle then (idle, { l' with updateStack := u :: l'.updateStack })
-    else (idle, { l' with updatesAdded := l'.updatesAdded ++ [u] })
+    u.strict fun u => Strict.bool (l.updateCount == 0) fun idle =>
+      (idle, l.mapUpdater fun stack added count =>
+        if count ≥ maxChainedNeighborUpdates then (stack, added, count + 1)
+        else if idle then (u :: stack, added, count + 1)
+        else (stack, added ++ [u], count + 1))
+
+/-- `enqueueUpdate` without the order of evaluation: what it is as a function. -/
+theorem enqueueUpdate_eq (u : NeighborUpdate) :
+    enqueueUpdate u = modifyGet fun l =>
+      let idle := l.updateCount == 0
+      let l' := { l with updateCount := l.updateCount + 1 }
+      if l.updateCount ≥ maxChainedNeighborUpdates then (idle, l')
+      else if idle then (idle, { l' with updateStack := u :: l'.updateStack })
+      else (idle, { l' with updatesAdded := l'.updatesAdded ++ [u] }) := by
+  unfold enqueueUpdate
+  congr 1
+  funext l
+  simp only [NeighborUpdate.strict_eq, Strict.bool_eq, mapUpdater_eq]
+  split
+  · rfl
+  · split <;> rfl
 
 namespace Core
 
@@ -753,9 +995,14 @@ def setBlockInChunk (p : Pos) (state : Block) (flags : ℕ) : M (Option Block) :
         if newB.ticksBlockEntity then addBlockEntityTicker p
   return some old
 
-/-- `Level.setBlock(pos, state, flags, limit)`. Returns whether the block was changed. -/
+/-- `Level.setBlock(pos, state, flags, limit)`. Returns whether the block was changed.
+
+The position and the state are written out first (`Strict.pos`, `Block.strict`): the state is
+compared with the block that is there, stored, and compared again by whatever reads it
+later. -/
 def setBlock (p : Pos) (state : Block) (flags : ℕ := UpdateFlag.all) (limit : ℕ := 512) :
-    M Bool := do
+    M Bool :=
+  Strict.pos p fun p => state.strict fun state => do
   let some old ← setBlockInChunk p state flags | return false
   if (← getBlock p) = state then
     if flags.testBit UpdateFlag.neighbors then
@@ -794,16 +1041,18 @@ def updateOrDestroy (state newState : Block) (p : Pos) (flags limit : ℕ) : M U
       -- `flags & ~UPDATE_SUPPRESS_DROPS`
       discard <| setBlock kick p newState (flags &&& 0x3df) limit
 
-/-- `NeighborUpdater.executeShapeUpdate`: delivers a shape update. -/
+/-- `NeighborUpdater.executeShapeUpdate`: delivers a shape update. The state the block answers
+with is written out (`Block.strict`) before it is compared with the state that is there. -/
 def executeShapeUpdate (dir : Direction) (p neighborPos : Pos) (neighborState : Block)
     (flags limit : ℕ) : M Unit := do
   let cur ← getBlock p
   if flags.testBit UpdateFlag.skipShapeUpdateOnWire && cur.is .redstone_wire then return
   let new ← (← behaviour cur).updateShape p dir neighborPos neighborState
-  updateOrDestroy kick cur new p flags limit
+  new.strict fun new => updateOrDestroy kick cur new p flags limit
 
 /-- `NeighborUpdates.runNext`: runs the next step of an update. Returns the update with which
-to continue, or `none` when it is finished. -/
+to continue, or `none` when it is finished. The position that is told and the index to go on
+with are written out (`Strict`): the reactions of the blocks compute with that position. -/
 def runNext : NeighborUpdate → M (Option NeighborUpdate)
   | .shape dir neighborState p neighborPos flags limit => do
     executeShapeUpdate kick dir p neighborPos neighborState flags limit
@@ -816,34 +1065,24 @@ def runNext : NeighborUpdate → M (Option NeighborUpdate)
     return none
   | .multi source block skip idx => do
     let some d := Direction.updateOrder[idx]? | return none
-    let q := source.step d
+    Strict.pos (source.step d) fun q => do
     (← behaviour (← getBlock q)).neighborChanged q block false
     let idx := idx + 1
     let idx := if skip.isSome && Direction.updateOrder[idx]? = skip then idx + 1 else idx
-    if idx < Direction.updateOrder.length then return some (.multi source block skip idx)
-    else return none
+    Strict.nat idx fun idx =>
+      if idx < Direction.updateOrder.length then pure (some (.multi source block skip idx))
+      else pure none
 
 end Core
 
 /-! ### The updater's loop -/
 
-/-- The level itself (`pinWorld_eq`), with its world evaluated as far as its constructor.
-
-This is for the Lean kernel, which evaluates lazily: a change to another field of the level,
-`{ l with updateCount := _ }`, leaves the world as the unevaluated `l.world`, and after `n` such
-changes a read of a block goes back through all `n` of them, every time. The updater's loop
-changes the level several times for each update it delivers, so without this the cost of a
-run of updates that changes no block grows with the square of its length (12000 updates in
-empty air: no end within a minute; see `docs/proof-feasibility.md`). -/
-def pinWorld (l : Level) : Level :=
-  match l.world with
-  | ⟨cells, noAir⟩ => { l with world := ⟨cells, noAir⟩ }
-
-theorem pinWorld_eq (l : Level) : l.pinWorld = l := rfl
-
 /-- The loop of `CollectingNeighborUpdater.runUpdates`, bounded by `fuel` steps. Each step
 moves the updates added meanwhile to the top of the stack, first added on top, and runs the
-next step of the update that is then on top. -/
+next step of the update that is then on top.
+
+The level is changed through `Level.mapUpdater`, which leaves the other fields the terms they
+were: the loop runs several thousand times in a game tick in which redstone dust switches. -/
 def runUpdatesLoop : ℕ → M Unit
   | 0 =>
     modify fun l =>
@@ -851,12 +1090,26 @@ def runUpdatesLoop : ℕ → M Unit
   | fuel + 1 => do
     let l ← get
     match l.updatesAdded ++ l.updateStack with
-    | [] => set { l with updateStack := [], updatesAdded := [], updateCount := 0 }
+    | [] => set (l.mapUpdater fun _ _ _ => ([], [], 0))
     | u :: rest =>
-      set { l.pinWorld with updateStack := u :: rest, updatesAdded := [] }
+      set (l.mapUpdater fun _ _ count => (u :: rest, [], count))
       let next ← Core.runNext setOverflow u
-      modify fun l => { l with updateStack := next.toList ++ rest }
+      modify fun l => l.mapUpdater fun _ added count => (next.toList ++ rest, added, count)
       runUpdatesLoop fuel
+
+/-- One step of `runUpdatesLoop` without `Level.mapUpdater`: what it is as a function. -/
+theorem runUpdatesLoop_succ (fuel : ℕ) :
+    runUpdatesLoop (fuel + 1) = (do
+      let l ← get
+      match l.updatesAdded ++ l.updateStack with
+      | [] => set { l with updateStack := [], updatesAdded := [], updateCount := 0 }
+      | u :: rest =>
+        set { l with updateStack := u :: rest, updatesAdded := [] }
+        let next ← Core.runNext setOverflow u
+        modify fun l => { l with updateStack := next.toList ++ rest }
+        runUpdatesLoop fuel) := by
+  rw [runUpdatesLoop]
+  simp only [mapUpdater_eq]
 
 /-- Runs the neighbour updater until nothing is left. Every update takes at most six steps and
 at most `maxChainedNeighborUpdates` updates are accepted, so the bound is never reached. -/
