@@ -778,8 +778,15 @@ unsafe def exportAll : CommandElabM Unit := do
         catch ex =>
           IO.println s!"SKIP {thm}: {← ex.toMessageData.toString}"
   IO.println s!"runs found: {runs.size}"
-  -- A run that is a prefix of another is covered by it; equal runs are joined.
-  let sorted := runs.qsort fun a b => a.ticks > b.ticks
+  -- A run that is a prefix of another is covered by it; equal runs are joined. Among equal runs
+  -- the one with the shortest name is kept, and then the first by name: the order is total, so
+  -- the names of the scenarios do not change when theorems are added elsewhere.
+  let runOrder (r : Run) : String :=
+    s!"{r.levelNs}.{r.levelLabel}|{r.scheduleLabel}|{hash r.blocks}|{hash r.actions}"
+  let sorted := runs.qsort fun a b =>
+    a.ticks > b.ticks || (a.ticks == b.ticks &&
+      (a.scheduleLabel.length < b.scheduleLabel.length ||
+        (a.scheduleLabel.length == b.scheduleLabel.length && runOrder a < runOrder b)))
   let mut kept : Array Run := #[]
   for r in sorted do
     match kept.findIdx? (r.isPrefixOf ·) with

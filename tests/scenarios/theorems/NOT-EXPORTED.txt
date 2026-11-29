@@ -7,6 +7,7 @@ NO RUN in Redstone.Theorems.ContainerSignal.Overview
 NO RUN in Redstone.Theorems.Dropper.Basic
 NO RUN in Redstone.Theorems.Hopper.Common
 NO RUN in Redstone.Theorems.Hopper.CycleStamps
+NO RUN in Redstone.Theorems.Hopper.TraceTicks
 NO RUN in Redstone.Theorems.Logic.Overview
 NO RUN in Redstone.Theorems.Memory.Index
 NO RUN in Redstone.Theorems.Memory.Observe
