@@ -37,11 +37,13 @@ cell that holds a block at some game tick of one opening and closing (`PistonDoo
 
 The doors proved to work are in `Redstone/Theorems/PistonDoor`: the simple 2×2 door with four
 pistons (`Simple2x2.lean`), the flush 2×2 door with twelve (`Jeb2x2.lean`), a 1×2 and a 2×1
-flush door (`Hidden1x2.lean`, `Hidden2x1.lean`), and a 3×3 door (`Door3x3.lean`); doors,
-trapdoors and fence gates that need no piston are in `LeverDoors.lean`, and the lemmas about
-them in `Redstone/Lemmas/Door.lean`. Each of these levels is also a scenario recorded on the
-real server (`tests/scenarios/piston-door`), so `lake test` checks the model on the very
-levels the theorems are about.
+flush door (`Hidden1x2.lean`, `Hidden2x1.lean`), and two 3×3 doors (`Door3x3.lean`, in a box
+of 462 blocks, and `Compact3x3.lean`, in a box of 200); doors, trapdoors and fence gates that
+need no piston are in `LeverDoors.lean` (on a lever), `ButtonDoors.lean` (on a button),
+`DoubleDoor.lean` (two doors on one line) and `Airlock.lean` (two doors that are never open
+together), and the lemmas about them in `Redstone/Lemmas/Door.lean`. Each of these
+levels is also a scenario recorded on the real server (`tests/scenarios/piston-door`), so
+`lake test` checks the model on the very levels the theorems are about.
 
 ## What is not here, and what is not yet proved
 
@@ -57,16 +59,17 @@ levels the theorems are about.
   is known to the model without entities.
 * **Lower bounds, and the least volume of a 3×3 door.** `minVolume` is defined, and bounded
   above by the doors proved in `Redstone/Theorems/PistonDoor`. A lower bound needs an argument
-  about every level, and none is proved. The 3×3 door proved here is far from small: no compact
-  design of the community is proved.
+  about every level, and none is proved. The smaller of the two 3×3 doors proved here
+  (`Compact3x3.lean`, `minVolume 3 3 ≤ 200`) is a design of this repository, built on two
+  sticky sheets and a double piston extender; no published compact design of the community is
+  proved, and the doors built for size are smaller still.
 * **Doors that need an entity**: a door opened by a pressure plate under a player or a mob, a
   door reset by a minecart, a door blown open by TNT. An entity moves in `Float`, which the
   kernel cannot evaluate, so these are out of reach of the method (`Redstone/Proof/README.md`).
-* **Long runs with a door, a trapdoor or a fence gate.** `LeverDoors.lean` evaluates single
-  game ticks directly, which is enough for blocks that switch at once. It was written when the
-  command `checkpoints` could not write out a level with one of these blocks (their property
-  `open` is a keyword of Lean); the command can now, so a circuit that needs many game ticks
-  and contains one of them is within reach, and none is proved here.
+* **Doors behind longer circuits.** `ButtonDoors.lean`, `DoubleDoor.lean` and `Airlock.lean`
+  follow doors, trapdoors and fence gates game tick by game tick behind a button, a line of
+  dust, and a torch with a repeater. A door behind a longer delay line, a combination lock or
+  a T flip-flop is not proved; each is one more level of the same kind.
 
 `Level.occupied` and `Level.SameBlocks` are in `Redstone/Proof/Build.lean`.
 -/
