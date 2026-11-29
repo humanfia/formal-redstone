@@ -24,9 +24,10 @@ to the theorems about concrete circuits in `Redstone/Theorems/PistonBasic`.
 * **The guards of `triggerEvent`.** An extending event that finds no signal is dropped and
   leaves the level alone (`triggerEvent_extend_of_unpowered`); a retracting event that finds a
   signal only writes the extended base back (`triggerEvent_retract_of_powered`).
-* **The moving block.** A tick of a moving block that is not yet there adds half a block to
-  its progress and changes nothing else (`tick_of_moving`). Its progress goes 0, 1/2, 1 in the
-  first two ticks (`progress_steps`); the third tick finds 1 and puts the block down.
+* **The moving block.** In a level without entities, a tick of a moving block that is not
+  yet there adds half a block to its progress and changes nothing else (`tick_of_moving`).
+  Its progress goes 0, 1/2, 1 in the first two ticks (`progress_steps`); the third tick finds
+  1 and puts the block down.
 
 Left out: what `moveBlocks` does to an arbitrary level (the positions that
 `PistonMotion.resolve` gives belong to `Redstone/Lemmas/PistonMotion.lean`), the branches of
@@ -270,16 +271,19 @@ theorem triggerEvent_retract_of_powered (id : Blocks.PistonBase.Id) (s : Blocks.
 /-! ### The moving block -/
 
 /-- **A moving block that is not yet there moves on by half a block.** If the block entity `d`
-of the moving block at `p` has progress less than 1, its tick records the old progress, adds
-1/2 (never going beyond 1), and changes nothing else in the level. -/
+of the moving block at `p` has progress less than 1 and the level has no entity (a moving
+block pushes the entities in its way, which is `Entity.PistonPush.moveEntities` and not part
+of this lemma), its tick records the old progress, adds 1/2 (never going beyond 1), and
+changes nothing else in the level. -/
 theorem tick_of_moving (p : Pos) (env : Env) (l : Level) (d : BlockEntities.Piston)
-    (hbe : l.blockEntities p = some (.piston d)) (hp : d.progress < 1) :
+    (hbe : l.blockEntities p = some (.piston d)) (hp : d.progress < 1)
+    (hent : l.entities = []) :
     tick p env l =
       ((), { l with
         blockEntities := l.blockEntities.insert p (.piston
           { d with progressO := d.progress, progress := min (d.progress + 1 / 2) 1 }) }) := by
   simp [tick, movingBlockEntity?, Level.getBlockEntity, Level.peekBlockEntity,
-    Level.setBlockEntity, hbe, not_le.mpr hp, bind, ReaderT.bind, StateT.bind, pure,
+    Level.setBlockEntity, hbe, hent, not_le.mpr hp, bind, ReaderT.bind, StateT.bind, pure,
     ReaderT.pure, StateT.pure, get, getThe, MonadStateOf.get, StateT.get, liftM, monadLift,
     MonadLift.monadLift, modify, modifyGet, MonadStateOf.modifyGet, StateT.modifyGet]
 

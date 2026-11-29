@@ -19,9 +19,10 @@ tick 1 the torch is gone and the head is on its way through the cell where it st
 after it stays empty all the time, so the torch was not moved. After game tick 3 the head is
 in front of the piston, and the level is at rest after game tick 4.
 
-Left out, as in the model (`Redstone/Component/Piston.lean`): the item that the torch drops.
-A dropped item is an entity, and a level with an entity is out of reach of this method; the
-theorem is about the blocks only.
+Left out: the item that the torch drops. The level has `blockDrops = false` (the default of
+`Level.ofCells`), so the model drops nothing here. With drops on, the item would be an entity,
+and a level with an entity is out of reach of this method; the theorem is about the blocks
+only.
 
 The level is loaded raw and is at rest (`circuit_quiescent`).
 -/

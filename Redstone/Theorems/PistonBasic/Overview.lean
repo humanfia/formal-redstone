@@ -11,6 +11,7 @@ import Redstone.Theorems.PistonBasic.RedstoneBlockLamp
 import Redstone.Theorems.PistonBasic.StickyPistonClock
 import Redstone.Theorems.PistonBasic.TwoPistonClock
 import Redstone.Theorems.PistonBasic.UpdateOrder
+import Redstone.Theorems.PistonBasic.Upward
 
 /-!
 # Piston mechanics: what is proved, and what is not
@@ -66,8 +67,8 @@ it queues, the guards of that event, the progress of a moving block) are in
 * **The wiring of the double piston extender.** `DoubleExtender.lean` proves the sequence of
   the two pistons with the inputs given by the schedule; the circuit of repeaters and dust
   that produces this sequence from one lever is not part of it.
-* **What a destroyed block drops.** `BreaksWhenPushed.lean` is about the blocks. The model of
-  the piston drops nothing (`Redstone/Component/Piston.lean`), and a dropped item would be an
+* **What a destroyed block drops.** `BreaksWhenPushed.lean` is about the blocks, in a level
+  with `blockDrops = false`, where nothing is dropped. With drops on, the item would be an
   entity.
 * **Pistons and entities.** A piston that pushes or launches an entity (an item, a minecart, a
   falling block) needs entity motion, which is floating point and out of reach of kernel
