@@ -33,11 +33,11 @@ The generic lemmas about the observer and the note block over an arbitrary level
 
 * **Runs with a door longer than five game ticks.** `Doorbell.lean` is proved by evaluating
   up to five game ticks at once from the level as built, because the command `checkpoints`
-  cannot write the literal of a level that holds a door: `Redstone.Proof.parseRepr` parses
-  what `Repr` prints, and the door's property is printed as the field name `open`, a keyword.
-  The same holds for the other blocks with an `open` property (trapdoor, fence gate, barrel).
-  The foundation needs to quote that field name; until then the opening and the closing of
-  the door are two runs, each from a level as built.
+  could not write the literal of a level that holds a door when the file was written:
+  `Redstone.Proof.parseRepr` parses what `Repr` prints, and the door's property was printed as
+  the field name `open`, a keyword (so for the trapdoor, the fence gate and the barrel). The
+  command quotes that field name now; `Doorbell.lean` has not been rewritten, and the opening
+  and the closing of the door are still two runs, each from a level as built.
 * **The observer clock for ever.** `Clock.cycle` is a cycle certificate: the level repeats
   once. Periodicity for ever needs a game tick to commute with the time shift on the levels
   of the clock (`Rules.periodic_of_shiftInvariant`), which is not proved for the observer.

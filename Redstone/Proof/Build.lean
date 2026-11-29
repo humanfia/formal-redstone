@@ -1,5 +1,6 @@
 import Redstone.Mechanics.Dispatch
 import Redstone.Mechanics.Input
+import Redstone.Proof.Axioms
 
 /-!
 # Building the level of a circuit, and what to observe in it
@@ -15,6 +16,9 @@ position (`Level.blockAt`, `Level.blocksAt`), the signal a position receives (`L
 `Level.signalTo`, `Level.emits`), the scheduled ticks relative to the game time
 (`Level.pending`), the block entity (`l.blockEntities p`, `Level.itemCount`), and that the
 model did not hit one of its bounds (`l.overflow = false`, which every theorem should state).
+Two observations are about the whole level: the cells that hold a block (`Level.occupied`), and
+that two levels have the same blocks and block entities (`Level.SameBlocks`, decidable), which
+is how "the contraption is back where it started" is said when the clocks have moved on.
 
 Write block states with their constructors (`.lever ⟨.floor, .north, false⟩`) or with
 `blk% "minecraft:lever[...]"` (`Redstone.Proof.Tactic`), never with `Block.parse?`: parsing is
@@ -87,6 +91,39 @@ def itemCount (l : Level) (p : Pos) : ℕ :=
   | some (.hopper d) => (d.items.map (·.count)).sum
   | _ => 0
 
+/-- The cells of the level that hold a block. -/
+def occupied (l : Level) : List Pos := l.world.toList.map (·.1)
+
+/-- The occupied cells are the cells that do not hold air. -/
+theorem mem_occupied {l : Level} {p : Pos} : p ∈ l.occupied ↔ l.blockAt p ≠ .AIR := by
+  constructor
+  · intro h
+    obtain ⟨⟨q, b⟩, hmem, rfl⟩ := List.mem_map.1 h
+    obtain ⟨hb, hne⟩ := (l.world.mem_toList_iff q b).1 hmem
+    exact fun h' => hne (hb ▸ h')
+  · intro h
+    exact List.mem_map.2 ⟨(p, l.blockAt p), (l.world.mem_toList_iff p _).2 ⟨rfl, h⟩, rfl⟩
+
+assert_standard_axioms mem_occupied
+
+/-- The two levels have the same blocks and the same block entities. -/
+def SameBlocks (a b : Level) : Prop := a.world = b.world ∧ a.blockEntities = b.blockEntities
+
+instance (a b : Level) : Decidable (a.SameBlocks b) := inferInstanceAs (Decidable (_ ∧ _))
+
+theorem SameBlocks.blockAt_eq {a b : Level} (h : a.SameBlocks b) (p : Pos) :
+    a.blockAt p = b.blockAt p := by
+  unfold Level.blockAt
+  rw [h.1]
+
+assert_standard_axioms SameBlocks.blockAt_eq
+
 end Level
+
+-- The lemmas about the entries of a map that `mem_occupied` rests on are in
+-- `Redstone/Basic/PosMap.lean` and `Redstone/World/Basic.lean`, which do not have the guard.
+assert_standard_axioms Trie.mem_toList_iff
+assert_standard_axioms PosMap.mem_toList_iff
+assert_standard_axioms World.mem_toList_iff
 
 end Redstone
