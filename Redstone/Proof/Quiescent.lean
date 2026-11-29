@@ -52,14 +52,19 @@ moved on in time, on the levels of one period, which is false for rules in gener
 daylight detector reads the time of day) and is a fact about the blocks of the circuit:
 
 * `Rules.periodic_of_shiftInvariant` is the conditional statement for `Rules.Cycle`. Its
-  hypothesis is proved in `Redstone/Lemmas/ShiftInvariant.lean` for levels of air, stone,
-  blocks of redstone, repeaters and redstone torches, and for no other block.
+  hypothesis is proved in `Redstone/Lemmas/ShiftInvariant.lean` for the levels of class
+  `ShiftInvariant.Calm` (plain blocks, dust, repeaters, torches, comparators, observers, lamps,
+  levers, buttons, pistons, copper bulbs, note blocks; the list is at the top of that file).
 * `Rules.periodic_of_commute` is the same for any map of levels (with `Level.shiftStamped` it
   is the statement for `CycleStamped`), and `Rules.periodic_upToRandom` for `CycleUpToRandom`.
   The hypothesis of the last one is stronger: the game tick must also do the same thing
   *whatever the state of the random number generator*, up to that state. It holds when the
   random numbers are drawn for sounds only; it is false for a dropper, whose choice of slot is
-  a random number. Neither hypothesis is proved for any component with a hopper or a piston.
+  a random number. It is proved for class `Calm`, pistons included. For hoppers the
+  hypothesis of `Rules.periodic_of_commute` with `Level.shiftStamped` is proved for the levels
+  of class `ShiftInvariant.Depot` (`Redstone/Lemmas/ShiftInvariant/Hopper.lean`): hoppers,
+  chests, barrels, droppers and dispensers as containers among blocks that do not react. A
+  level where redstone reacts next to a container is in neither class.
 
 A level that moves (a flying machine) has the same certificate with the blocks translated:
 `Redstone/Proof/Translate.lean`.
