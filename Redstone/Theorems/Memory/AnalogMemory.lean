@@ -89,7 +89,7 @@ def cell (s : Fin 16) : Level :=
     (rearB, .redstoneWire ⟨.side, .none, s, .none, .side⟩),
     (comparatorB, .comparator ⟨.east, .compare, decide (0 < s.val)⟩),
     (⟨-1, 1, 1⟩, .plain .stone)])
-    [(comparatorA, .comparator ⟨s.val⟩), (comparatorB, .comparator ⟨s.val⟩)]
+    [(comparatorA, .comparator { output := s.val }), (comparatorB, .comparator { output := s.val })]
 
 /-- The output a comparator at `p` has stored, and whether it is lit. -/
 def outputAt? (l : Level) (p : Pos) : Option (ℕ × Bool) :=

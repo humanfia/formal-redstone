@@ -81,7 +81,7 @@ theorem press_lights :
       flipFlop (rules.runSchedule (schedule.take 2) circuit) =
         (some true, some (true, true), some true) ∧
       (rules.runSchedule (schedule.take 2) circuit).blockEntities comparator =
-        some (.comparator ⟨15⟩) ∧
+        some (.comparator { output := 15 }) ∧
       lampAt? (rules.runSchedule (schedule.take 2) circuit) lamp = some true ∧
       (rules.runSchedule (schedule.take 2) circuit).overflow = false := by
   rw [state_run_1, state_run_2]
@@ -108,7 +108,7 @@ theorem lit_for_ever (n : ℕ) :
     flipFlop (rules.steps n (rules.runSchedule (schedule.take 21) circuit)) =
         (some false, some (true, false), some true) ∧
       (rules.steps n (rules.runSchedule (schedule.take 21) circuit)).blockEntities comparator =
-        some (.comparator ⟨15⟩) ∧
+        some (.comparator { output := 15 }) ∧
       lampAt? (rules.steps n (rules.runSchedule (schedule.take 21) circuit)) lamp = some true ∧
       (rules.steps n (rules.runSchedule (schedule.take 21) circuit)).overflow = false := by
   rw [state_run_21, rules.steps_of_quiescent (by circuit_decide)]
@@ -129,7 +129,7 @@ theorem press_darkens :
       flipFlop (rules.runSchedule (schedule.take 30) circuit) =
         (some true, some (false, true), some false) ∧
       (rules.runSchedule (schedule.take 30) circuit).blockEntities comparator =
-        some (.comparator ⟨0⟩) ∧
+        some (.comparator { output := 0 }) ∧
       lampAt? (rules.runSchedule (schedule.take 33) circuit) lamp = some true ∧
       lampAt? (rules.runSchedule (schedule.take 34) circuit) lamp = some false ∧
       (rules.runSchedule (schedule.take 34) circuit).overflow = false := by
