@@ -37,14 +37,11 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 
 In `tests/pending/scenarios/dispenser`, with what they wait for:
 
-* `shoot-experience_bottle-*`: the flight of this projectile, which
-  `Redstone.Entity.Projectile` does not have. The projectile is created by the model.
 * `shoot-fire_charge-down`: the second fireball flies through the fire that the first one lit,
   which sets it on fire for longer; fire does not do that to a projectile in the model
   (`Redstone.Entity.Projectile.meetsFire`).
 * `shoot-egg-down`: the egg hatches, and the chicken is a mob.
-* `dispenser-special-bone_meal`: bone meal. `dispenser-special-pig_spawn_egg`: mobs.
-* `crafter-*`: recipes of the crafter (`Redstone.Component.Crafter`), not of this module.
+* `dispenser-special-pig_spawn_egg`: the pig is a mob.
 -/
 
 @[expose] public section
@@ -105,6 +102,8 @@ inductive DispenseMethod
   | glowstone
   /-- The behaviour of `Items.POTION`. -/
   | potion
+  /-- The behaviour of `Items.BONE_MEAL`. -/
+  | boneMeal
   /-- The behaviours of `Blocks.CARVED_PUMPKIN` and `Items.WITHER_SKELETON_SKULL`, with the
   blocks the mob they complete is built of. -/
   | head (material : List String)
@@ -137,7 +136,8 @@ def registry (item : String) : Option DispenseMethod :=
                         uncertainty := 6.6666665, power := 1.0, drawsDirection := true })
   | "minecraft:splash_potion" | "minecraft:lingering_potion" | "minecraft:firework_rocket" =>
     some .unmodelled
-  | "minecraft:armor_stand" | "minecraft:bone_meal" => some .unmodelled
+  | "minecraft:armor_stand" => some .unmodelled
+  | "minecraft:bone_meal" => some .boneMeal
   | "minecraft:salmon_bucket" | "minecraft:cod_bucket" | "minecraft:pufferfish_bucket"
   | "minecraft:tropical_fish_bucket" | "minecraft:axolotl_bucket" | "minecraft:sulfur_cube_bucket"
   | "minecraft:tadpole_bucket" => some .unmodelled
@@ -199,6 +199,7 @@ def DispenseMethod.dispense (method : DispenseMethod) (p : Pos) (facing : Direct
   | .glowstone => dispenseGlowstone p facing stack
   | .potion => dispensePotion p facing slot stack
   | .head material => dispenseHead material p facing stack
+  | .boneMeal => dispenseBoneMeal p facing stack
   | .mobOnly thrown =>
     unlessMobs stack (if thrown then dispenseDefault p facing stack else pure stack)
   | .unmodelled => do

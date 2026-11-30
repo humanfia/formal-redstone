@@ -38,10 +38,6 @@ A waterlogged scaffolding or speleothem schedules the tick of its water on every
 * What a stalagmite does to an entity that falls on it (`PointedDripstoneBlock.fallOn`) and
   what a falling stalactite does to the living entities it lands on: `Redstone.Entity.Physics`
   and `Redstone.Entity.FallingBlock` set `Level.overflow` there.
-* A suspicious block that breaks on landing announces it (`BrushableBlock.onBrokenAfterFall`,
-  in `Redstone.Entity.FallingBlock`). `Redstone.Component.Sculk` hears a game event at the
-  centre of a block and without the UUID of its entity, where the game takes the centre of the
-  falling block: `suspicious-lands-by-sensor` waits in `tests/pending` for that.
 * Brushing. The brush is an item used by a player, so the block entity of a suspicious block
   never counts a brush, and `BrushableBlockEntity.checkReset`, which the tick of the block
   calls first, has nothing to take back. The loot of the block entity is not kept.

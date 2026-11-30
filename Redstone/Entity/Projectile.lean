@@ -2,6 +2,8 @@ module
 
 public import Redstone.Entity.Clip
 public import Redstone.Entity.Still
+public import Redstone.Entity.ExperienceOrb
+public import Redstone.Component.Sculk
 public import Redstone.Component.Fire
 
 /-!
@@ -10,12 +12,14 @@ public import Redstone.Component.Fire
 Java classes: `Projectile` (`tick`, `hitTargetOrDeflectSelf`, `onHit`, `onHitBlock`),
 `AbstractArrow` (`tick`, `stepMoveAndHit`, `onHitBlock`, `shouldFall`, `startFalling`,
 `tickDespawn`), `Arrow`, `SpectralArrow`, `ThrownTrident`, `ThrowableProjectile` (`tick`),
-`Snowball`, `ThrownEgg`, `AbstractHurtingProjectile` (`tick`, `applyInertia`), `Fireball`,
-`SmallFireball`, `LargeFireball`, `AbstractWindCharge`, `WindCharge`, `BreezeWindCharge`,
+`Snowball`, `ThrownEgg`, `ThrownExperienceBottle`, `AbstractHurtingProjectile` (`tick`,
+`applyInertia`), `Fireball`, `SmallFireball`, `LargeFireball`, `AbstractWindCharge`,
+`WindCharge`, `BreezeWindCharge`,
 `ProjectileUtil` (`getHitResultOnMoveVector`), `Entity` (`baseTick`, `updateFluidInteraction`).
 
-Arrows, spectral arrows, tridents, snowballs, eggs, fireballs and wind charges fly. In every
-game tick a projectile follows the segment of its velocity through the blocks (`Level.clip`, `Redstone.Entity.Clip`),
+Arrows, spectral arrows, tridents, snowballs, eggs, bottles o' enchanting, fireballs and wind
+charges fly. In every game tick a projectile follows the segment of its velocity through the
+blocks (`Level.clip`, `Redstone.Entity.Clip`),
 tells the blocks on its way that it is inside them (`Redstone.Entity.Touch`, which is how a
 flying arrow presses a wooden button, a wooden pressure plate or a tripwire), slows down by the
 drag of the air and speeds up by gravity. When the segment meets the collision shape of a block,
@@ -23,7 +27,10 @@ the block is told where and on which face it was hit (`Behaviour.onProjectileHit
 event `projectile_land` is sent. An arrow then stays in the block: it is put a twentieth of a
 block back from the point of the hit, stops, and from then on grows older until it disappears
 after 1200 ticks. When the block that holds it is gone (`shouldFall`), the arrow starts to fall
-again (`startFalling`). A snowball or an egg disappears when it hits.
+again (`startFalling`). A snowball or an egg disappears when it hits. So does a bottle o'
+enchanting, which is heavier (its gravity is 0.07) and leaves three to eleven points of
+experience as orbs a quarter of a block in front of the face it hit
+(`ExperienceOrb.awardWithDirection`).
 
 A fireball or a wind charge (`AbstractHurtingProjectile`) has no weight: every tick it gains
 its acceleration along its way and loses a part of its speed. A small fireball burns and, where
@@ -62,8 +69,13 @@ whether it hatches.
   fireballs), the model sets `Level.overflow`. A wind charge does not hit another wind charge.
 * A trident is an arrow here: its owner (loyalty) and its enchantments (channeling, which calls
   lightning on a rod) are not modelled.
-* Every other projectile: ender pearls, potions, experience bottles and fireworks set
-  `Level.overflow`: they have a life of their own. Dragon fireballs and wither skulls are not
+* Every other projectile: ender pearls, potions and fireworks set `Level.overflow`: they have
+  a life of their own.
+* An orb of a bottle o' enchanting that appears inside the collision shape of a block: the game
+  looks for the nearest free place within a quarter of a block
+  (`ExperienceOrb.unstuckIfPossible`). Under a full block that the bottle hit from below there
+  is none, and the orb stays where it is; that is modelled. In every other case the model sets
+  `Level.overflow`. Dragon fireballs and wither skulls are not
   projectiles of the model at all (`projectileTypes`).
 * The box of a wind charge lies 0.15 below its position (`AbstractWindCharge.makeBoundingBox`).
   The flight, the fluids and the blocks it touches use that box. The blocks are found along the
@@ -89,16 +101,13 @@ whether it hatches.
 * Blocks that light or put out an entity that passes through them do not do so to a projectile:
   when its way meets fire, soul fire or a cauldron of lava, or, while it burns, powder snow or a
   cauldron of water or powder snow, the model sets `Level.overflow` (`meetsFire`).
-* Sculk sensors: a game event of the model has the centre of a block as its origin, where the
-  game has the position of the projectile, and the vibration of the game records the UUID of
-  the projectile, which the model does not have. So when a sculk sensor is near enough to hear
-  the shot, the splash, the landing or the burst, the model sets `Level.overflow`
-  (`sensorNear`).
+* The owner of a projectile, which the game names as the source of the game event of the shot
+  and writes into a vibration (`projectile_owner`): no projectile of the model has an owner
+  that is in the world, so the shot has no source.
 
 ## Scenarios that wait in `tests/pending/scenarios/projectile`
 
 * `egg-hatches-*`: the egg hatches, and the chicken is a mob.
-* `sculk-*`: a sculk sensor hears the shot or the landing, see above.
 
 The scenarios of the fireballs and the wind charges in `tests/scenarios/projectile` are written
 by `tests/palettes/wind_charge_gen.py`.
@@ -115,7 +124,8 @@ def arrowTypes : List String :=
 
 /-- The entity types whose tick is that of `ThrowableProjectile` and that disappear on a hit
 without doing more to blocks. -/
-def throwableTypes : List String := ["minecraft:snowball", "minecraft:egg"]
+def throwableTypes : List String :=
+  ["minecraft:snowball", "minecraft:egg", "minecraft:experience_bottle"]
 
 /-- The entity types whose tick is that of `AbstractHurtingProjectile` and that the model
 follows: the fireballs and the wind charges (`Redstone.Entity.Tnt.windChargeTypes`). -/
@@ -235,23 +245,6 @@ def meetsFire (l : Level) (box : AABB) (burning : Bool) : Bool :=
         b.is .fire || b.is .soul_fire || b.is .lava_cauldron ||
           (burning && (b.is .powder_snow || b.is .water_cauldron || b.is .powder_snow_cauldron))
 
-/-- A sculk sensor is near enough to `p` to hear a game event there: within 16 blocks, the
-radius of a calibrated sensor, and one more, because the game has the event at the exact
-position of the projectile, which may lie in the block next to `p`. The sensors are found as
-the listeners are (`Component.Sculk.onGameEventAt`), among the ticking block entities. -/
-def sensorNear (l : Level) (p : Pos) : Bool :=
-  (l.blockEntityTickers ++ l.pendingBlockEntityTickers).any fun q =>
-    let b := l.blockAt q
-    (b.is .sculk_sensor || b.is .calibrated_sculk_sensor) &&
-      (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) + (q.z - p.z) * (q.z - p.z) ≤
-        17 * 17
-
-/-- `Level.gameEvent(event, pos, context)` for an event of a projectile. A sculk sensor that
-could hear it would hear it from another point than in the game, so the model gives up. -/
-def gameEvent (event : String) (p : Pos) (context : GameEventContext := {}) : M Unit := do
-  if sensorNear (← get) p then Level.setOverflow
-  Level.gameEvent event p context
-
 /-- The block the entity with index `i` steps on (`getOnPosLegacy`), if it is on the ground. -/
 def effectPos (i : ℕ) : M (Option Pos) := do
   let l ← get
@@ -312,7 +305,8 @@ def updateFluidInteraction (dims : Dimensions) (width : UInt32) (pushed : Bool) 
   if inWater && !d.wasTouchingWater && !d.firstTick then
     modifyData i fun d =>
       { d with random := some (Entity.Fluid.splashRandom (random e d) width) }
-    gameEvent "minecraft:splash" e.base.pos.blockPos
+    -- `this.gameEvent(GameEvent.SPLASH)`, where the projectile is
+    Component.Sculk.entityGameEvent "minecraft:splash" i e.base.pos
   modifyData i fun d => { d with wasTouchingWater := inWater }
   if pushed then setMotion i (found.push e.base.motion)
 
@@ -324,7 +318,8 @@ the world is removed. `width` is the width of the entity type as the bits of a `
 def baseTick (dims : Dimensions) (i : ℕ) (width : UInt32) (pushed : Bool := true) : M Unit := do
   let some (e, _, d) ← get? i | return
   if !d.hasBeenShot then
-    gameEvent "minecraft:projectile_shoot" e.base.pos.blockPos
+    -- `this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner())`, where the projectile is
+    Component.Sculk.onGameEventAt "minecraft:projectile_shoot" e.base.pos {}
     modifyData i fun d => { d with hasBeenShot := true }
   updateFluidInteraction dims width pushed i
   modifyData i fun d =>
@@ -355,7 +350,7 @@ def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
 
 /-- The end of `Projectile.onHit(hitResult)` for a block: the game event of the landing. -/
 def landed (i : ℕ) (hit : BlockHitResult) : M Unit := do
-  gameEvent "minecraft:projectile_land" hit.blockPos
+  Level.gameEvent "minecraft:projectile_land" hit.blockPos
     { sourceEntity := some (.entity i), affectedState := some (← Level.getBlock hit.blockPos) }
 
 /-! ### Arrows -/
@@ -478,10 +473,64 @@ def arrowTick (i : ℕ) : M Unit := do
     Touch.applyEffectsFromBlocks arrowDims i (← effectPos i) [⟨pos, pos, none⟩] (fluidEffects i)
   else arrowFly i
 
-/-! ### Snowballs and eggs -/
+/-! ### Snowballs, eggs and bottles o' enchanting -/
 
-/-- `ThrowableProjectile.tick` for the entity with index `i`, with `Snowball.onHit` and
-`ThrownEgg.onHit`. -/
+/-- `new ExperienceOrb(level, pos, roughly, value)` and `addFreshEntity`, for `roughly` the
+normal of the face `face`: an orb worth `value` half its size in front of `pos`, with a random
+velocity that does not point against the normal, drawn like its rotation from its own
+generator.
+
+An orb that appears inside the collision shape of a block looks for the nearest place where it
+fits, among the centres within a quarter of a block of its own (`unstuckIfPossible`,
+`CollisionGetter.findFreePosition`): the cube of those centres, which is the box of the orb,
+less every colliding box grown by a quarter of a block. When a full block grown so holds the
+whole cube, nothing is left and the orb stays; otherwise `Level.overflow` is set. -/
+def addExperienceOrb (pos : Vec3) (face : Direction) (value : ℕ) : M Unit := do
+  let r ← Level.newEntityRandom
+  let (yaw, r) := r.nextFloat24
+  let (dx, r) := r.nextDouble53
+  let (dy, r) := r.nextDouble53
+  let (dz, r) := r.nextDouble53
+  let toDouble (n : ℕ) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
+  let scale := Float.ofBits 0x3fc999999999999a
+  let shift := Float.ofBits 0x3fb999999999999a
+  let motion : Vec3 :=
+    ⟨(toDouble dx * scale - shift) * 2.0, toDouble dy * scale * 2.0,
+      (toDouble dz * scale - shift) * 2.0⟩
+  let n : Pos := (⟨0, 0, 0⟩ : Pos).step face
+  let roughly : Vec3 := ⟨Float.ofInt n.x, Float.ofInt n.y, Float.ofInt n.z⟩
+  -- `roughly.dot(randomMovement) < 0.0`
+  let motion :=
+    if roughly.x * motion.x + roughly.y * motion.y + roughly.z * motion.z < 0.0 then
+      motion.mul (-1.0) (-1.0) (-1.0)
+    else motion
+  -- `pos.add(roughly.normalize().scale(size * 0.5))`: the size of an orb is 0.5
+  let pos := pos.add ⟨roughly.x * 0.25, roughly.y * 0.25, roughly.z * 0.25⟩
+  let l ← get
+  let box := ExperienceOrb.kind.dims.box pos
+  let (shapes, unmodelled) := l.blockCollisions box
+  let holds (s : PlacedShape) : Bool :=
+    s.shape.isBlock && [Axis.x, Axis.y, Axis.z].all fun ax =>
+      s.pos.coord ax - 0.25 ≤ box.min ax && box.max ax ≤ s.pos.coord ax + 1.25
+  if unmodelled || (!shapes.isEmpty && !shapes.any holds) then Level.setOverflow
+  let data : Entities.ExperienceOrb :=
+    { value := value
+      yRot := ((Float32.ofNat yaw / 16777216) * 360).toBits.toNat
+      phys := { random := some r, sectionEntry := (l.gameTime, 0) } }
+  discard <| Level.addEntity ⟨pos, motion, false⟩ (.experienceOrb data)
+
+/-- The loop of `ExperienceOrb.awardWithDirection(level, pos, roughly, amount)` for the normal
+of the face `face`. `fuel` bounds the number of orbs; the amount is enough. -/
+def awardExperience (pos : Vec3) (face : Direction) : ℕ → ℕ → M Unit
+  | 0, _ => pure ()
+  | fuel + 1, amount => do
+    if amount = 0 then return
+    let value := Level.experienceValue amount
+    if !(← Level.tryMergeToExistingOrbAt pos value) then addExperienceOrb pos face value
+    awardExperience pos face fuel (amount - value)
+
+/-- `ThrowableProjectile.tick` for the entity with index `i`, with `Snowball.onHit`,
+`ThrownEgg.onHit` and `ThrownExperienceBottle.onHit`. -/
 def throwableTick (i : ℕ) : M Unit := do
   let some (e, type, d) ← get? i | return
   let l ← get
@@ -490,7 +539,8 @@ def throwableTick (i : ℕ) : M Unit := do
   if d.firstTick && meetsBubbleColumn l (throwableDims.box start) then Level.setOverflow
   if d.fire > 0 && l.weather != .clear then Level.setOverflow
   -- `applyGravity`, `applyInertia`: `0.8F` in water
-  let movement := if d.noGravity then e.base.motion else e.base.motion.add ⟨0.0, -0.03, 0.0⟩
+  let gravity : Float := if type == "minecraft:experience_bottle" then 0.07 else 0.03
+  let movement := if d.noGravity then e.base.motion else e.base.motion.add ⟨0.0, -gravity, 0.0⟩
   let inertia := if d.wasTouchingWater then Phys.f 0x3f4ccccd else airDrag
   let movement := movement.mul inertia inertia inertia
   setMotion i movement
@@ -517,15 +567,19 @@ def throwableTick (i : ℕ) : M Unit := do
   if type == "minecraft:egg" then
     -- one egg in eight hatches
     if ((random e d).nextInt 8).1 == 0 then Level.setOverflow
+  if type == "minecraft:experience_bottle" then
+    -- `3 + this.random.nextInt(5) + this.random.nextInt(5)`
+    let (a, r) := (random e d).nextInt 5
+    let (b, _) := r.nextInt 5
+    awardExperience hit.location hit.direction (3 + a + b) (3 + a + b)
   Level.removeEntity i
 
 /-! ### Fireballs and wind charges -/
 
-/-- `ServerLevel.explode` for a projectile: `Redstone.Entity.Tnt.explode`, after a look for a
-sculk sensor that would hear the explosion from the exact place of its centre. -/
+/-- `ServerLevel.explode` for a projectile: `Redstone.Entity.Tnt.explode` with the projectile
+as the source of the explosion. -/
 def explode (i : ℕ) (center : Vec3) (radius : Float32) (fire : Bool)
     (interaction : Tnt.ExplosionInteraction) (calculator : Tnt.DamageCalculator) : M Unit := do
-  if sensorNear (← get) center.blockPos then Level.setOverflow
   Tnt.explode center radius fire interaction calculator (some i) (i + 1)
 
 /-- `WindCharge.explode(position)` and `BreezeWindCharge.explode(position)`: an explosion that

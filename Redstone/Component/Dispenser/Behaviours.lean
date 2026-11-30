@@ -49,10 +49,8 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
 
 Where the game would do one of these, the model sets `Level.overflow`.
 
-* The flight of the projectiles is that of `Redstone.Entity.Projectile`, which flies arrows,
-  eggs and snowballs; a bottle o' enchanting, a fire charge and a wind charge are created and
-  then reach its bounds. The data of a projectile is kept as far as that module keeps it (not
-  the item of an arrow, the potion of a tipped arrow, or the rotation). Potions, fireworks and
+* The flight of the projectiles is that of `Redstone.Entity.Projectile`, with its bounds. The
+  data of a projectile is kept as far as that module keeps it (not the item of an arrow, the potion of a tipped arrow, or the rotation). Potions, fireworks and
   their entities are not created at all.
 * A lit candle or campfire that takes water (`extinguish`, `douse`), and a dried ghast.
 * Mobs: spawn eggs, armour stands, buckets of fish, axolotls, tadpoles and sulfur cubes, and
@@ -61,7 +59,8 @@ Where the game would do one of these, the model sets `Level.overflow`.
   other than items, falling blocks, TNT, minecarts and projectiles (`mobs`), or, where only a
   sulfur cube matters, a sulfur cube. A full hive that holds bees, and a carved pumpkin or a
   wither skull dispensed near blocks a golem or a wither is built of, are left out as well.
-* Boats and rafts (`BoatDispenseItemBehavior`), and bone meal.
+* Boats and rafts (`BoatDispenseItemBehavior`), and bone meal in front of anything but air
+  (`dispenseBoneMeal`).
 * Item components. A stack with components is dispensed as its item, except that a shulker
   box, a minecart or a tool with components the behaviour would read (the contents of the box,
   `entity_data` and `custom_name`, `max_damage`, `unbreakable`, `enchantments`) is left out.
@@ -553,6 +552,14 @@ def dispenseGlowstone (p : Pos) (facing : Direction) (stack : ItemStack) : M Ite
       return shrink stack
     else return stack
   | _ => dispenseDefault p facing stack
+
+/-- The behaviour of `Items.BONE_MEAL`, in front of air: air is no `BonemealableBlock`
+(`BoneMealItem.growCrop`) and no water (`growWaterPlant`), so the behaviour fails and the stack
+stays. In front of any other block the model sets `Level.overflow`: what bone meal grows is not
+modelled. -/
+def dispenseBoneMeal (p : Pos) (facing : Direction) (stack : ItemStack) : M ItemStack := do
+  if !(← Level.getBlock (p.step facing)).isAir then Level.setOverflow
+  return stack
 
 /-- What the model can tell of the potion of a bottle (`PotionContents.is(Potions.WATER)`):
 `some true` for the component as the game writes it for a water bottle, `some false` for a

@@ -27,6 +27,14 @@ have neither never look into them.
 
 The weather cycle, the world border, raids and mob spawning are left out.
 
+Assumed: the loaded chunks are those of the world of the tests. Phase 6 ticks an entity only
+while it is in a chunk whose entities are ticked (`inEntityTickingRange`), and the model takes
+these to be the chunks whose x and z are from -8 to 15, so the blocks whose x and z are from
+-128 to 255, whatever the level holds. An entity outside them is kept and never ticked, without
+`Level.overflow`, while the blocks around it go on ticking as if their chunks were loaded. A
+statement about entities must therefore keep them inside this square, and it is not invariant
+under a shift that moves them across its border; a level without entities never looks at it.
+
 Actions of players reach the server between two ticks, so a tick is the unit of time at which
 the world can be observed.
 -/

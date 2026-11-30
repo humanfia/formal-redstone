@@ -295,18 +295,18 @@ theorem signalAt_muted_wire (env : Env) (l : Level) (q : Pos) (d : Direction)
     rfl
   | _ => rw [hb] at h; exact absurd h (by simp [isWire])
 
-/-- **A block powered only by dust does not power dust.** Let the block at `q` be a conductor
-without a signal of its own (stone, a lamp), and let each of its six neighbours be dust or
-give it no direct signal. Then, while dust computes its power, `q` gives no signal: dust that
-runs into the block does not make dust on its other sides glow. (The block does give a signal
-to everything else: `Level.signalAt_of_conductor` with the direct signal of the dust.) -/
+/-- **A block powered only by dust does not power dust.** Let the block at `q` have no signal of
+its own (a conductor such as stone or a lamp is the case that matters: a block that does not
+conduct passes nothing on anyway), and let each of its six neighbours be dust or give it no
+direct signal. Then, while dust computes its power, `q` gives no signal: dust that runs into
+the block does not make dust on its other sides glow. (A conductor does give a signal to
+everything else: `Level.signalAt_of_conductor` with the direct signal of the dust.) -/
 theorem signalAt_muted_of_fed_by_dust (env : Env) (l : Level) (q : Pos) (d : Direction)
-    (hc : (l.blockAt q).isConductor = true)
     (hs : ((muted env).block (l.blockAt q)).signal l q d = 0)
     (hn : ∀ e, isWire (l.blockAt (q.step e)) = true ∨
       l.directSignalAt (muted env) (q.step e) e = 0) :
     l.signalAt (muted env) q d = 0 :=
-  Level.signalAt_conductor_eq_zero _ l q d hc hs fun e =>
+  Level.signalAt_conductor_eq_zero _ l q d hs fun e =>
     (hn e).elim (directSignalAt_muted_wire env l _ e) id
 
 /-- The signal from blocks other than dust is zero exactly when, with dust silent, no

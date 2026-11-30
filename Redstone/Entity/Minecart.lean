@@ -6,6 +6,7 @@ public import Redstone.Block.Generated.Items
 public import Redstone.Entity.Still
 public import Redstone.Entity.Minecart.Container
 public import Redstone.Entity.Tnt.Explosion
+public import Redstone.Component.Sculk
 
 /-!
 # Minecarts
@@ -64,8 +65,7 @@ do with it, is in `Redstone.Entity.Minecart.Container`, with what is left out th
 tables, the commands the oracle does not know).
 
 Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` see
-`Redstone.Entity.Minecart.Container`; for `tnt-fall-sculk` and
-`tnt-fuse-sculk` see `Redstone.Entity.Tnt.Explosion`. Two wait in
+`Redstone.Entity.Minecart.Container`. Two wait in
 `tests/pending/scenarios/entity-leftovers-fuzz` (`fuzzents-entity-leftovers-fire-s11-021` and
 `-028`): fire breaks a minecart whose box meets that of another minecart, and the game goes on
 with the tick of the broken one, which still pushes the other (see `hurtByBlock`); the model
@@ -760,11 +760,12 @@ def hurtByBlock (index actor : ℕ) (damage : Float32) (fire : Bool) : M Unit :=
   let .minecart kind d := e.data | return
   if kind == .tnt && !fire then
     let d := { d with damage := d.damage + damage * 10.0 }
-    Level.gameEvent "minecraft:entity_damage" (blockPosOf e.base.pos)
+    -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`, where the minecart is
+    Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
     if d.damage > 40.0 then
       if !(hdistSqr e.base.motion ≥ (0.01 : Float32).toFloat) then
         Level.removeEntity index
-        Level.gameEvent "minecraft:entity_die" (blockPosOf e.base.pos)
+        Component.Sculk.entityGameEvent "minecraft:entity_die" index e.base.pos
         discard <| Item.spawnAtLocation e.base.pos (Tnt.minecartDropItem kind) actor
       else if d.fuse < 0 then
         let r := d.random.getD (Entity.randomAfterUuid e.id)
@@ -1009,10 +1010,14 @@ def checkFallDamage (ya : Float) (onState : Block) : CartM Unit := do
           if fallDistance ≥ 3.0 then
             let power := fallDistance / 10.0
             explode (power * power)
-      -- the landing is announced even when the minecart has just exploded
-      if (← getThe Cart).alive then
-        withLevel (Level.gameEvent "minecraft:hit_ground" (blockPosOf c.pos))
-      else StateT.lift (Level.gameEvent "minecraft:hit_ground" (blockPosOf c.pos))
+      -- the landing is announced even when the minecart has just exploded, where the minecart
+      -- is and about the block that supports it
+      -- (`Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`)
+      let hitGround : M Unit := do
+        let l ← get
+        Component.Sculk.entityGameEvent "minecraft:hit_ground" c.index c.pos
+          (some ((c.d.supportingPos.map l.blockAt).getD onState))
+      if (← getThe Cart).alive then withLevel hitGround else StateT.lift hitGround
     modifyData fun d => { d with fallDistance := 0.0 }
 
 /-- `Entity.getGravity()`: none with `NoGravity`, else `AbstractMinecart.getDefaultGravity()`,
@@ -1049,7 +1054,7 @@ def restituteMovementAfterCollisions (effectState : Block) (xCollision zCollisio
       let gravityCompensation := portionWithMovement * gravity
       let effectiveDrag := 1.0 + portionWithMovement * ((0.95 : Float32).toFloat - 1.0)
       setMotion { after with y := (gravityCompensation - current.y) * effectiveDrag * restitution }
-      withLevel (Level.gameEvent "minecraft:bounce" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:bounce" c.index c.pos)
     else setMotion { after with y := (0.0 - current.y) * 1.0 * restitution }
   else setMotion after
 
@@ -1079,10 +1084,11 @@ def applyMovementEmission (movement : Vec3) (effectPos : Pos) (effectState : Blo
     let mut produced := false
     if mayStep effectState then
       produced := true
-      if onlyEffect then withLevel (Level.gameEvent "minecraft:step" (blockPosOf c.pos))
+      if onlyEffect then
+        withLevel (Component.Sculk.entityGameEvent "minecraft:step" c.index c.pos effectState)
     if !onlyEffect && mayStep supportingState then
       produced := true
-      withLevel (Level.gameEvent "minecraft:step" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:step" c.index c.pos supportingState)
     if produced then
       modifyData fun d =>
         { d with nextStep := (Float.ofInt (d.moveDist.toFloat.toInt64.toInt + 1)).toFloat32 }
@@ -1090,7 +1096,7 @@ def applyMovementEmission (movement : Vec3) (effectPos : Pos) (effectState : Blo
       -- a minecart in water that made no step swims
       modifyData fun d =>
         { d with nextStep := (Float.ofInt (d.moveDist.toFloat.toInt64.toInt + 1)).toFloat32 }
-      withLevel (Level.gameEvent "minecraft:swim" (blockPosOf c.pos))
+      withLevel (Component.Sculk.entityGameEvent "minecraft:swim" c.index c.pos)
 
 /-- `AbstractMinecart.move(moverType, delta)` with the old behaviour: `Entity.move` followed by
 the effects of the blocks. `onRails` is `AbstractMinecart.isOnRails()`. With `piston` the mover
@@ -1369,7 +1375,7 @@ def updateFluidInteraction : CartM Unit := do
     modifyData fun d =>
       let r := d.random.getD (Entity.randomAfterUuid (c.index + 2))
       { d with random := some (Entity.Fluid.splashRandom r 0x3f7ae148) }
-    withLevel (Level.gameEvent "minecraft:splash" (blockPosOf c.pos))
+    withLevel (Component.Sculk.entityGameEvent "minecraft:splash" c.index c.pos)
   if found.inLava && !c.d.firstTick then
     withLevel (do lavaIgnite c.index; lavaHurt c.index c.actor)
     modifyData fun d => { d with fallDistance := d.fallDistance * 0.5 }

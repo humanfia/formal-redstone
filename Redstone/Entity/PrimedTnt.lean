@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Entity.Tnt.Explosion
+public import Redstone.Component.Sculk
 
 /-!
 # Primed TNT
@@ -192,13 +193,15 @@ def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
     if fall > 0.0 then
       -- `FarmlandBlock.fallOn` draws a number before it looks at the entity
       if effectState.is .farmland then discard <| drawRandom nextFloat
-      Level.gameEvent "minecraft:hit_ground" (blockPos pos)
+      -- `GameEvent.Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`
+      Component.Sculk.entityGameEvent "minecraft:hit_ground" index pos
+        (some ((support.map (← get).blockAt).getD effectState))
     fall := 0.0
   let mut motion := base.motion
   if (movedVertically && verticalCollision) || horizontalCollision then
     let (after, bounced) := restituteMovementAfterCollisions effectState xCollision zCollision
       verticalCollision verticalCollisionBelow movement motion
-    if bounced then Level.gameEvent "minecraft:bounce" (blockPos pos)
+    if bounced then Component.Sculk.entityGameEvent "minecraft:bounce" index pos
     motion := after
   let factor := getBlockSpeedFactor (← get) pos support
   motion := vmul motion factor 1.0 factor
@@ -282,7 +285,7 @@ def tick (index : ℕ) : M Unit := do
     Level.removeEntity index
     let pos := e.base.pos
     explode ⟨pos.x, pos.y + wide 0x3f7ae148 * 0.0625, pos.z⟩ (Float32.ofBits d.explosionPower)
-      false .tnt {} none (index + 1)
+      false .tnt {} (some index) (index + 1)
   else
     Level.modifyEntity index fun e =>
       { e with base := { e.base with motion := motion }, data := .tnt { d with fuse := fuse } }

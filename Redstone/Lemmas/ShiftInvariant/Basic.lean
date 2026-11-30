@@ -74,6 +74,8 @@ variable (l : Level) (dt dc : ℕ)
 @[simp] theorem blockEvents_shift : (l.shift dt dc).blockEvents = l.blockEvents := rfl
 @[simp] theorem blockDrops_shift : (l.shift dt dc).blockDrops = l.blockDrops := rfl
 @[simp] theorem supportAttrs_shift : (l.shift dt dc).supportAttrs = l.supportAttrs := rfl
+@[simp] theorem isRedstoneConductor_shift :
+    (l.shift dt dc).isRedstoneConductor = l.isRedstoneConductor := rfl
 @[simp] theorem gameTime_shift : (l.shift dt dc).gameTime = l.gameTime + dt := rfl
 @[simp] theorem ticks_shift : (l.shift dt dc).ticks = l.ticks.map (·.shift dt dc) := rfl
 @[simp] theorem ticksToRun_shift :
@@ -112,6 +114,8 @@ theorem shiftR_withRandom (g' : JavaRandom) :
 @[simp] theorem blockEvents_shiftR : (l.shiftR dt dc g).blockEvents = l.blockEvents := rfl
 @[simp] theorem blockDrops_shiftR : (l.shiftR dt dc g).blockDrops = l.blockDrops := rfl
 @[simp] theorem supportAttrs_shiftR : (l.shiftR dt dc g).supportAttrs = l.supportAttrs := rfl
+@[simp] theorem isRedstoneConductor_shiftR :
+    (l.shiftR dt dc g).isRedstoneConductor = l.isRedstoneConductor := rfl
 @[simp] theorem gameTime_shiftR : (l.shiftR dt dc g).gameTime = l.gameTime + dt := rfl
 @[simp] theorem ticks_shiftR : (l.shiftR dt dc g).ticks = l.ticks.map (·.shift dt dc) := rfl
 @[simp] theorem ticksToRun_shiftR :
@@ -805,7 +809,8 @@ macro_rules
 `Redstone/Lemmas/ShiftInvariant/Basic.lean` irreducible in the rest of the file, so that `inv`
 fails fast where a lemma is missing. -/
 macro "shift_invariant_opaque" : command =>
-  `(attribute [local irreducible] Level.getBlock Level.behaviour Level.setOverflow
+  `(attribute [local irreducible] Level.getBlock Level.isRedstoneConductorAt Level.behaviour
+    Level.setOverflow
     Level.peekBlockEntity Level.setBlockEntity Level.removeBlockEntityTicker
     Level.addBlockEntityTicker Level.getBlockEntity Level.removeBlockEntity Level.scheduleTick
     Level.blockEvent Level.gameEvent Level.nextRandomInt Level.getDrops Level.popExperience
@@ -832,7 +837,10 @@ variable {m : Bool} {dt dc : ℕ}
 theorem getBlock_inv (p : Pos) : InvM m dt dc (fun b => allowed b = true) (getBlock p) :=
   fun _ _ _ g hl hg => ⟨⟨rfl, hl.blocks p⟩, ⟨g, hg, rfl⟩, hl⟩
 
-attribute [local irreducible] Level.getBlock
+theorem isRedstoneConductorAt_inv (p : Pos) : InvM m dt dc T (isRedstoneConductorAt p) :=
+  fun _ _ _ g hl hg => ⟨⟨rfl, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
+
+attribute [local irreducible] Level.getBlock Level.isRedstoneConductorAt
 
 theorem behaviour_inv {b : Block} (hb : allowed b = true) :
     InvM m dt dc (HooksOK m dt dc) (behaviour b) :=
@@ -1116,7 +1124,8 @@ theorem core_updateNeighbourForOutputSignal_inv {kick : M Unit} (hk : InvM m dt 
     InvM m dt dc T (Core.updateNeighbourForOutputSignal kick p block) := by
   unfold Core.updateNeighbourForOutputSignal
   refine InvM.forM fun d _ => ?_
-  inv [getBlock_inv _, core_neighborChangedFor_inv hk (by assumption) _ _ _]
+  inv [getBlock_inv _, isRedstoneConductorAt_inv _,
+    core_neighborChangedFor_inv hk (by assumption) _ _ _]
 
 attribute [local irreducible] Level.Core.updateNeighbourForOutputSignal
 
@@ -1333,7 +1342,7 @@ theorem signalAt_shiftR {env : Env} (henv : SigOK dt dc env) {l : Level} (hl : C
       (env.block (l.blockAt q)).directSignal l q d :=
     fun q d => (henv _ (hl.blocks q)).2 l g q d
   simp only [Level.signalAt, Level.directSignalTo, Level.directSignalAt, Level.blockAt_shiftR,
-    key, key']
+    Level.isRedstoneConductor_shiftR, key, key']
 
 theorem directSignalAt_shiftR {env : Env} (henv : SigOK dt dc env) {l : Level} (hl : Calm l)
     (g : JavaRandom) (p : Pos) (d : Direction) :

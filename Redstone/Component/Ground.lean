@@ -61,14 +61,6 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   a random motion, from a loot table: `Level.overflow`.
 * The beacon's beam, its pyramid and its effects on players: none of it changes a block or
   draws from the level's random number generator, and the block entity's data is not kept.
-* The cooldown counter of an end gateway, which is not saved: see `gatewayTick`.
-
-## Scenarios still pending
-
-`tests/pending/scenarios/ground` holds what the server does and the model does not yet:
-
-* `gateway-loaded-mid-cooldown`: an end gateway loaded with an age just past a multiple of
-  2400, which has no cooldown in the game (see `gatewayTick`).
 
 ## The blocks that stay inert
 
@@ -391,22 +383,33 @@ are told. -/
 def gatewaySetChanged (p : Pos) : M Unit := Level.updateNeighbourForOutputSignal p .end_gateway
 
 /-- `TheEndGatewayBlockEntity.portalTick`: the gateway grows older, and every 2400 ticks of age
-it starts its cooldown, which queues a block event (`triggerCooldown`). The block entity is
-marked as changed (`setChanged`) when the beam of its first 200 ticks ends, when the cooldown
-starts (once by `triggerCooldown` and once by the tick) and when it ends 40 ticks later.
+it starts its cooldown of 40 ticks, which queues a block event (`triggerCooldown`). The block
+entity is marked as changed (`setChanged`) when the beam of its first 200 ticks ends, when the
+cooldown starts (once by `triggerCooldown` and once by the tick) and when it ends.
 
-The cooldown counter is not saved and not kept here: it is taken to run from the last multiple
-of 2400 the age passed. That is so for a gateway the model has ticked through that age; a
-gateway that is loaded with an age just past such a multiple has no cooldown in the game. -/
+The cooldown counter is not saved: a gateway that is loaded with an age just past a multiple of
+2400 has no cooldown (the scenario `ground/gateway-loaded-mid-cooldown`). -/
 def gatewayTick (p : Pos) : M Unit := do
   let some (.endGateway data) ← Level.peekBlockEntity p | return
+  let spawning : Bool := data.age < 200
+  let coolingDown : Bool := data.teleportCooldown > 0
   let age := data.age + 1
-  Level.setBlockEntity p (.endGateway { data with age })
-  if age % 2400 == 0 then
+  let start : Bool := !coolingDown && age % 2400 == 0
+  let teleportCooldown := if start then 40 else data.teleportCooldown - 1
+  Level.setBlockEntity p (.endGateway { data with age, teleportCooldown })
+  if start then
+    -- `triggerCooldown`
     Level.blockEvent p .end_gateway 1 0
     gatewaySetChanged p
+  if spawning != decide (age < 200) || coolingDown != decide (teleportCooldown > 0) then
     gatewaySetChanged p
-  else if age == 200 || (age % 2400 == 40 && 2400 ≤ age) then gatewaySetChanged p
+
+/-- The data of the block entity that the game saves: the cooldown of an end gateway is not
+saved. The test runner compares this with a trace. -/
+def savedData (be : BlockEntity) : BlockEntity :=
+  match be with
+  | .endGateway data => .endGateway { data with teleportCooldown := 0 }
+  | _ => be
 
 /-- The behaviour of an end gateway. -/
 def endGateway : Behaviour :=
@@ -414,7 +417,13 @@ def endGateway : Behaviour :=
     ticksBlockEntity := true
     blockEntityTick := gatewayTick
     -- `TheEndGatewayBlockEntity.triggerEvent`: the event 1 starts the cooldown.
-    triggerEvent := fun p a _ => return (← Level.getBlockEntity p).isSome && a == 1
+    triggerEvent := fun p a _ => do
+      match ← Level.getBlockEntity p with
+      | some (.endGateway data) =>
+        if a == 1 then Level.setBlockEntity p (.endGateway { data with teleportCooldown := 40 })
+        return a == 1
+      | some _ => return a == 1
+      | none => return false
     -- `setAsInsidePortal`: travel to another place, not modelled.
     entityInside := fun _ _ => Level.setOverflow }
 

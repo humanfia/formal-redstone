@@ -69,8 +69,9 @@ the sign is among the ticking block entities.
 
 * `Level.overflow` is set (the level is then no longer a faithful image of the game) by:
   * flint and steel or a fire charge used on a candle that cannot be lit: the item would then
-    try to set fire to the block next to it (`BaseFireBlock.canBePlacedAt`,
-    `tests/pending/scenarios/attached/candle-fire-beside`);
+    try to set fire to the block next to it (`ItemStack.useOn`: `FlintAndSteelItem.useOn`,
+    `FireChargeItem.useOn`; the model has no use of an item on a block beyond `useItemOn` of
+    the block, so `tests/pending/scenarios/attached/candle-fire-beside` stays there);
   * a dye, an ink sac, a glow ink sac or honeycomb used on a sign: what it does depends on, and
     changes, the text of the sign, which the model does not keep;
   * the random tick of a potted eyeblossom (it opens and closes with the time of day) and of a
