@@ -28,8 +28,10 @@ given by their bits.
 * The world border. The entities that stand in the way of others (boats, shulkers) are obstacles
   as far as `Redstone.Entity.Push` knows their boxes; see there for what sets `Level.overflow`.
 * Stepping up (`Entity.maxUpStep`), which is zero for the entities modelled here.
-* Collision shapes that come from a block entity (shulker boxes). Meeting one of these sets
-  `Level.overflow`. The shapes that depend on the entity (powder snow, scaffolding) are modelled
+* The collision shape of a shulker box comes from its block entity, with the lid
+  (`Level.shulkerBoxShape`), in `blockCollisions`; the other callers of `collisionUnmodelled`
+  still count a shulker box as a shape the model does not have. The shapes that depend on the
+  entity (powder snow, scaffolding) are modelled
   for the entity that asks (`Block.collisionShapeFor`, with the `CollisionContext` of the
   entity, or the empty one where the game asks without an entity). The shapes that are shifted
   by the position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
@@ -464,14 +466,39 @@ def movingPistonShape (l : Level) (p : Pos) (noClip : Option Direction := none) 
           blockState.collisionUnmodelled)
   | _ => (Shape.ofBoxes [], false)
 
+/-- `ShulkerBoxBlock.getShape`, which is the collision shape of a shulker box at `p` whose lid
+opens to `facing`: `Shapes.create(blockEntity.getBoundingBox(state))`, the block grown by
+`0.5F * getProgress(1.0F)` on the side of the lid (`Shulker.getProgressAabb`). It is
+`Shapes.block()` while the box is within `1.0E-7` of the block (`ShulkerBox.isFullBlock`) and
+without a block entity; otherwise the box reaches out of the unit cube, and `Shapes.create`
+gives it one cell between its faces. -/
+def shulkerBoxShape (l : Level) (p : Pos) (facing : Direction) : Shape :=
+  match l.blockEntities p with
+  | some (.shulkerBox d) =>
+    if d.isFullBlock then Shape.block
+    else
+      let progress := Phys.ofRat (d.getProgress / 2)
+      let step := facing.stepVec
+      -- `new AABB(-0.5, 0, -0.5, 0.5, 1, 0.5).expandTowards(step * progress)`, moved by
+      -- `(0.5, 0, 0.5)`
+      let b : AABB := AABB.expandTowards ⟨-0.5, 0.0, -0.5, 0.5, 1.0, 0.5⟩
+        ⟨step.x * progress * 1.0, step.y * progress * 1.0, step.z * progress * 1.0⟩
+      Shape.ofBoxes [b.move ⟨0.5, 0.0, 0.5⟩]
+  | _ => Shape.block
+
 /-- `BlockState.isCollisionShapeFullBlock(level, pos)` for the block at `p`. A `moving_piston`
-is asked for the shape of its block entity (it has no cached shape). -/
+is asked for the shape of its block entity (it has no cached shape), and so is a shulker box,
+which is a full block unless its lid is up (`shulkerBoxShape`). -/
 def isCollisionShapeFullBlock (l : Level) (p : Pos) : Bool :=
   let state := l.blockAt p
   if state.is .moving_piston then
     match l.blockEntities p with
     | some (.piston e) => e.collisionFaceShape.isFullBlock
     | _ => false
+  else if state matches .shulkerBox .. then
+    match l.blockEntities p with
+    | some (.shulkerBox d) => d.isFullBlock
+    | _ => true
   else state.isCollisionShapeFullBlock
 
 /-- `BlockCollisions`: the blocks whose collision shape overlaps `box`, in the order in which
@@ -515,9 +542,13 @@ def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
           if shape.isBlock then
             if box.intersects (AABB.ofBlock p) then out := placed :: out
           else if placed.intersectsBox box then out := placed :: out
-      else if state.collisionByEntity then
-        -- a block with a dynamic shape has no cached shape either
-        let shape := state.collisionShapeFor ctx p
+      else if state.collisionByEntity || state matches .shulkerBox .. then
+        -- a block with a dynamic shape has no cached shape either; a shulker box has the
+        -- shape of its block entity
+        let shape :=
+          match state with
+          | .shulkerBox _ s => l.shulkerBoxShape p s.facing
+          | _ => state.collisionShapeFor ctx p
         if type ≤ 1 && !shape.isEmpty then
           let placed : PlacedShape := ⟨shape, p⟩
           if shape.isBlock then

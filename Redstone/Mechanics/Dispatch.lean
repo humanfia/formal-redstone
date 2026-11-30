@@ -20,6 +20,7 @@ public import Redstone.Component.Door
 public import Redstone.Component.Dispenser
 public import Redstone.Component.Crafter
 public import Redstone.Component.Hopper
+public import Redstone.Component.ShulkerBox.Lid
 public import Redstone.Component.Container
 public import Redstone.Component.AnalogSource
 public import Redstone.Component.Rail
@@ -198,7 +199,7 @@ def blockBehaviour (b : Block) : Behaviour :=
   | .beetroot _ => Component.Supported.behaviour b
   | .frostedIce _ => Component.Extra.behaviour b
   | .observer _ => Component.Observer.behaviour b
-  | .shulkerBox _ _ => Component.Container.behaviour b
+  | .shulkerBox _ _ => Component.ShulkerBox.Lid.behaviour b
   | .glazedTerracotta _ _ => .inert b
   | .kelp _ => Component.Vine.behaviour b
   | .turtleEgg _ => Component.SpecialBlock.behaviour b
