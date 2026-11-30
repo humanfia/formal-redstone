@@ -62,10 +62,10 @@ def full : List (ℕ × String × ℕ) :=
 
 /-- The circuit as built is at rest; the target has room for one piece of redstone. -/
 theorem start :
-    circuit.Quiescent ∧ contents circuit dropper = [(0, "minecraft:redstone", 2)] ∧
+    circuit.Quiescent ∧ contents circuit dropper = some [(0, "minecraft:redstone", 2)] ∧
       contents circuit target =
-        (List.range 8).map (fun i => (i, "minecraft:cobblestone", 64)) ++
-          [(8, "minecraft:redstone", 63)] := by
+        some ((List.range 8).map (fun i => (i, "minecraft:cobblestone", 64)) ++
+          [(8, "minecraft:redstone", 63)]) := by
   circuit_decide
 
 assert_standard_axioms start
@@ -74,10 +74,10 @@ assert_standard_axioms start
 redstone has gone into the target, which is now full. The target itself is not triggered. -/
 theorem first_edge :
     contents (rules.runSchedule (schedule.take 3) circuit) dropper =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       contents (rules.runSchedule (schedule.take 4) circuit) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
-      contents (rules.runSchedule (schedule.take 4) circuit) target = full ∧
+        some [(0, "minecraft:redstone", 1)] ∧
+      contents (rules.runSchedule (schedule.take 4) circuit) target = some full ∧
       (rules.runSchedule (schedule.take 4) circuit).blocksAt [dropper, target] =
         [.dropper ⟨.east, true⟩, .dropper ⟨.up, false⟩] ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
@@ -108,8 +108,8 @@ theorem nothing_moves (n : ℕ) :
       (rules.runSchedule (schedule.take 12) circuit).blocksAt [dropper, target] =
         [.dropper ⟨.east, true⟩, .dropper ⟨.up, false⟩] ∧
       contents (rules.steps n (rules.runSchedule (schedule.take 12) circuit)) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
-      contents (rules.steps n (rules.runSchedule (schedule.take 12) circuit)) target = full ∧
+        some [(0, "minecraft:redstone", 1)] ∧
+      contents (rules.steps n (rules.runSchedule (schedule.take 12) circuit)) target = some full ∧
       (rules.steps n (rules.runSchedule (schedule.take 12) circuit)).overflow = false := by
   rw [state_run_12, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.overflow_advance, contents_advance]
@@ -123,8 +123,8 @@ theorem final (n : ℕ) :
     (rules.steps n (rules.runSchedule schedule circuit)).blocksAt [lever, dropper, target] =
         [.lever ⟨.floor, .north, false⟩, .dropper ⟨.east, false⟩, .dropper ⟨.up, false⟩] ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
-      contents (rules.steps n (rules.runSchedule schedule circuit)) target = full ∧
+        some [(0, "minecraft:redstone", 1)] ∧
+      contents (rules.steps n (rules.runSchedule schedule circuit)) target = some full ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blocksAt_advance, Level.overflow_advance, contents_advance]

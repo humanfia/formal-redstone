@@ -20,6 +20,12 @@ Two observations are about the whole level: the cells that hold a block (`Level.
 that two levels have the same blocks and block entities (`Level.SameBlocks`, decidable), which
 is how "the contraption is back where it started" is said when the clocks have moved on.
 
+A reader of one block's state is `Option`-valued: `Level.dustPower` and `Level.itemCount` are
+`none` when the dust or the hopper is not there. So a statement that something is off or empty
+(`some 0`) cannot hold of a level from which the block has gone, and no theorem has to say in
+addition that the block is in its place. The readers the theorem files define follow the same
+rule.
+
 Write block states with their constructors (`.lever ⟨.floor, .north, false⟩`) or with
 `blk% "minecraft:lever[...]"` (`Redstone.Proof.Tactic`), never with `Block.parse?`: parsing is
 string processing, which the kernel does slowly.
@@ -72,11 +78,12 @@ def signalTo (l : Level) (p : Pos) : ℕ := l.bestNeighborSignalAt (rules.env ma
 to its neighbour in the direction opposite to `d`. -/
 def emits (l : Level) (p : Pos) (d : Direction) : ℕ := l.signalAt (rules.env maxDepth) p d
 
-/-- The power of the redstone dust at `p`; zero if there is no dust. -/
-def dustPower (l : Level) (p : Pos) : ℕ :=
+/-- The power of the redstone dust at `p`; `none` if there is no dust, so that a statement
+that the dust is off (`some 0`) also says that it is there. -/
+def dustPower (l : Level) (p : Pos) : Option ℕ :=
   match l.blockAt p with
-  | .redstoneWire w => w.power.val
-  | _ => 0
+  | .redstoneWire w => some w.power.val
+  | _ => none
 
 /-- The scheduled block ticks in the order in which they will run, with the number of game
 ticks until each is due instead of its absolute time. A tick with delay `d` runs in the `d`-th
@@ -85,11 +92,12 @@ def pending (l : Level) : List (Pos × BlockId × ℕ × TickPriority) :=
   (ScheduledTickOf.sortTicks l.ticks).map fun t =>
     (t.pos, t.block, t.trigger - l.gameTime, t.priority)
 
-/-- The number of items in the hopper at `p`; zero if there is no hopper. -/
-def itemCount (l : Level) (p : Pos) : ℕ :=
+/-- The number of items in the hopper at `p`; `none` if there is no hopper block entity, so
+that a statement that the hopper is empty (`some 0`) also says that it is there. -/
+def itemCount (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.hopper d) => (d.items.map (·.count)).sum
-  | _ => 0
+  | some (.hopper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
 /-- The cells of the level that hold a block. -/
 def occupied (l : Level) : List Pos := l.world.toList.map (·.1)

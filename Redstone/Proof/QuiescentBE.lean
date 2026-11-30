@@ -387,10 +387,11 @@ theorem HoppersLocked.quiescentBE {l : Level} (h : l.HoppersLocked) : l.Quiescen
   exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂,
     fun p hp => hopperRests_of_lockedHopperAt (h₁₃ p hp)⟩
 
-/-- The number of items in a block entity, if it is a hopper (`Level.itemCount`). -/
-def hopperCount : Option BlockEntity → ℕ
-  | some (.hopper d) => (d.items.map (·.count)).sum
-  | _ => 0
+/-- The number of items in a block entity, if it is a hopper, and `none` if it is not
+(`Level.itemCount`). -/
+def hopperCount : Option BlockEntity → Option ℕ
+  | some (.hopper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
 theorem itemCount_eq_hopperCount (l : Level) (p : Pos) :
     l.itemCount p = hopperCount (l.blockEntities p) := by

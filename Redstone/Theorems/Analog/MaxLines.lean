@@ -96,8 +96,8 @@ def circuit : Level :=
 
 /-- What is observed: the strengths `a` and `b` of the two comparators, and the powers of the
 dust at `join` and at `out`. -/
-def observe (l : Level) : ℕ × ℕ × ℕ × ℕ :=
-  (emitted l cmpA, emitted l cmpB, l.dustPower join, l.dustPower out)
+def observe (l : Level) : Option (ℕ × ℕ × ℕ × ℕ) := do
+  return (← emitted l cmpA, ← emitted l cmpB, ← l.dustPower join, ← l.dustPower out)
 
 /-- Is the level at rest? -/
 def atRest (l : Level) : Bool := decide l.Quiescent
@@ -115,7 +115,7 @@ checkpoints state := schedule from circuit
 
 /-- The level as built is at rest: both strengths are 14, the dust where the lines meet has 13
 and the output 11. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (14, 14, 13, 11) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (14, 14, 13, 11) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -128,7 +128,7 @@ def rows : List (ℕ × ℕ × ℕ × ℕ) :=
 /-- **The table.** The two strengths and the powers of the dust at `join` and at `out`, four
 game ticks after each of the eight bites; the level is at rest each time. -/
 theorem table :
-    after observe schedule circuit [4, 8, 12, 16, 20, 24, 28, 32] = rows ∧
+    after observe schedule circuit [4, 8, 12, 16, 20, 24, 28, 32] = rows.map some ∧
       after atRest schedule circuit [4, 8, 12, 16, 20, 24, 28, 32] = List.replicate 8 true ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -154,8 +154,8 @@ assert_standard_axioms is_max
 the piece of dust next to the weaker comparator has 11: one less than the dust where the lines
 meet, not the 10 of its own comparator. -/
 theorem fed_back :
-    observe (rules.runSchedule (schedule.take 8) circuit) = (14, 10, 12, 10) ∧
-      (rules.runSchedule (schedule.take 8) circuit).dustPower b1 = 11 := by
+    observe (rules.runSchedule (schedule.take 8) circuit) = some (14, 10, 12, 10) ∧
+      (rules.runSchedule (schedule.take 8) circuit).dustPower b1 = some 11 := by
   rw [state_run_8]
   circuit_decide
 

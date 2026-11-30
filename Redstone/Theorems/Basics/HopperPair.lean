@@ -42,18 +42,19 @@ def schedule : Schedule := .idle 10
 
 checkpoints state := schedule from circuit
 
-/-- The transfer cooldown of the hopper at `p`; zero if there is no hopper. -/
-def cooldown (l : Level) (p : Pos) : ℤ :=
+/-- The transfer cooldown of the hopper at `p`; `none` if there is no hopper. -/
+def cooldown (l : Level) (p : Pos) : Option ℤ :=
   match l.blockEntities p with
-  | some (.hopper d) => d.cooldownTime
-  | _ => 0
+  | some (.hopper d) => some d.cooldownTime
+  | _ => none
 
 /-- The number of items in the upper and in the lower hopper. -/
-def counts (l : Level) : ℕ × ℕ := (l.itemCount upper, l.itemCount lower)
+def counts (l : Level) : Option (ℕ × ℕ) := do
+  return (← l.itemCount upper, ← l.itemCount lower)
 
 /-- At the start both items are in the upper hopper, and both hoppers are ticked, the upper
 one first. -/
-theorem start : counts circuit = (2, 0) ∧ circuit.blockEntityTickers = [upper, lower] := by
+theorem start : counts circuit = some (2, 0) ∧ circuit.blockEntityTickers = [upper, lower] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -62,9 +63,9 @@ assert_standard_axioms start
 game tick the upper one has 8 game ticks left; the lower one, which got its 8 before it was
 ticked in the same game tick, has 7. -/
 theorem first_item :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (1, 1) ∧
-      cooldown (rules.runSchedule (schedule.take 1) circuit) upper = 8 ∧
-      cooldown (rules.runSchedule (schedule.take 1) circuit) lower = 7 ∧
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (1, 1) ∧
+      cooldown (rules.runSchedule (schedule.take 1) circuit) upper = some 8 ∧
+      cooldown (rules.runSchedule (schedule.take 1) circuit) lower = some 7 ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -74,14 +75,14 @@ assert_standard_axioms first_item
 /-- **Nothing moves while the hoppers are on cooldown**: after each of the game ticks 2 to 7
 there is still one item in each hopper. -/
 theorem cooldown_holds :
-    counts (rules.runSchedule (schedule.take 2) circuit) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 3) circuit) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 4) circuit) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 5) circuit) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 6) circuit) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 7) circuit) = (1, 1) ∧
-      cooldown (rules.runSchedule (schedule.take 7) circuit) upper = 2 ∧
-      cooldown (rules.runSchedule (schedule.take 7) circuit) lower = 1 := by
+    counts (rules.runSchedule (schedule.take 2) circuit) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 3) circuit) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 4) circuit) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 5) circuit) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 6) circuit) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 7) circuit) = some (1, 1) ∧
+      cooldown (rules.runSchedule (schedule.take 7) circuit) upper = some 2 ∧
+      cooldown (rules.runSchedule (schedule.take 7) circuit) lower = some 1 := by
   rw [state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7]
   circuit_decide
 
@@ -91,9 +92,9 @@ assert_standard_axioms cooldown_holds
 pulls the item from the hopper above, which is still on cooldown itself. The lower hopper is
 then on cooldown for 8 game ticks. -/
 theorem second_item :
-    counts (rules.runSchedule (schedule.take 8) circuit) = (0, 2) ∧
-      cooldown (rules.runSchedule (schedule.take 8) circuit) upper = 1 ∧
-      cooldown (rules.runSchedule (schedule.take 8) circuit) lower = 8 ∧
+    counts (rules.runSchedule (schedule.take 8) circuit) = some (0, 2) ∧
+      cooldown (rules.runSchedule (schedule.take 8) circuit) upper = some 1 ∧
+      cooldown (rules.runSchedule (schedule.take 8) circuit) lower = some 8 ∧
       (rules.runSchedule (schedule.take 8) circuit).overflow = false := by
   rw [state_run_8]
   circuit_decide
@@ -103,7 +104,7 @@ assert_standard_axioms second_item
 /-- After ten game ticks both items are in the lower hopper, in one stack, and the model has
 not reached a bound. -/
 theorem all_moved :
-    counts (rules.runSchedule schedule circuit) = (0, 2) ∧
+    counts (rules.runSchedule schedule circuit) = some (0, 2) ∧
       (rules.runSchedule schedule circuit).blockEntities lower =
         some (.hopper { items := (Inventory.empty 5).setItem 0 (.of "minecraft:redstone" 2)
                         cooldownTime := 6, tickedGameTime := 10 }) ∧

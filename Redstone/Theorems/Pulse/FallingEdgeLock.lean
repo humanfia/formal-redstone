@@ -93,32 +93,39 @@ checkpoints short := shortSchedule from circuit1
 
 /-- What is observed: is the lever on, is the delaying repeater on, is the locking repeater
 on, is the output repeater locked, is the output repeater on. -/
-def observe (l : Level) : Bool × Bool × Bool × Bool × Bool :=
-  (leverOn l lever, repeaterOn l delayer, repeaterOn l lock, repeaterLocked l out,
-    repeaterOn l out)
+def observe (l : Level) : Option (Bool × Bool × Bool × Bool × Bool) := do
+  return (← leverOn l lever, ← repeaterOn l delayer, ← repeaterOn l lock,
+    ← repeaterLocked l out, ← repeaterOn l out)
 
 /-- Everything is off. -/
-def off : Bool × Bool × Bool × Bool × Bool := (false, false, false, false, false)
+def off : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (false, false, false, false, false)
 
 /-- The lever is on and nothing has followed yet: the first game tick. -/
-def started : Bool × Bool × Bool × Bool × Bool := (true, false, false, false, false)
+def started : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (true, false, false, false, false)
 
 /-- The lever and the locking repeater are on, the delaying repeater not yet: the output
 repeater is locked, off. -/
-def locking : Bool × Bool × Bool × Bool × Bool := (true, false, true, true, false)
+def locking : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (true, false, true, true, false)
 
 /-- The lever and both repeaters are on, the output repeater is locked, off: the state in
 which the detector waits while the input is on. -/
-def armed : Bool × Bool × Bool × Bool × Bool := (true, true, true, true, false)
+def armed : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (true, true, true, true, false)
 
 /-- The lever is off and the repeaters have not followed yet. -/
-def releasing : Bool × Bool × Bool × Bool × Bool := (false, true, true, true, false)
+def releasing : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (false, true, true, true, false)
 
 /-- The lock is released and the delaying repeater is still on (delay 2). -/
-def released : Bool × Bool × Bool × Bool × Bool := (false, true, false, false, false)
+def released : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (false, true, false, false, false)
 
 /-- The output repeater is on, alone: the pulse. -/
-def pulse : Bool × Bool × Bool × Bool × Bool := (false, false, false, false, true)
+def pulse : Option (Bool × Bool × Bool × Bool × Bool) :=
+  some (false, false, false, false, true)
 
 /-- Before the lever is used, both circuits are at rest, with everything off. -/
 theorem circuit_quiescent :

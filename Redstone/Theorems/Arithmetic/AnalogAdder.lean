@@ -142,7 +142,8 @@ checkpoints state := schedule from circuit
 
 /-- What is read off a level: what `Sa` and `Sb` emit (the inputs `a` and `b`) and what `C3`
 emits (the sum). -/
-def reading (l : Level) : ℕ × ℕ × ℕ := (emitted l sa, emitted l sb, emitted l c3)
+def reading (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← emitted l sa, ← emitted l sb, ← emitted l c3)
 
 /-- The five comparators are in their places. -/
 def inPlace (l : Level) : Bool :=
@@ -172,11 +173,11 @@ def times : List ℕ :=
     1550, 1556, 1562]
 
 /-- The sum the adder should show. -/
-def expected (p : ℕ × ℕ) : ℕ × ℕ × ℕ := (p.1, p.2, min (p.1 + p.2) 15)
+def expected (p : ℕ × ℕ) : Option (ℕ × ℕ × ℕ) := some (p.1, p.2, min (p.1 + p.2) 15)
 
 /-- The level as built is at rest and shows `0 + 0 = 0`. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ reading circuit = (0, 0, 0) ∧ inPlace circuit = true := by
+    circuit.Quiescent ∧ reading circuit = some (0, 0, 0) ∧ inPlace circuit = true := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -239,7 +240,7 @@ assert_standard_axioms adds
 
 /-- **For ever.** The level after the walk, `15 + 0`, stays at rest with the output 15. -/
 theorem saturated_for_ever (n : ℕ) :
-    reading (rules.steps n (rules.runSchedule schedule circuit)) = (15, 0, 15) ∧
+    reading (rules.steps n (rules.runSchedule schedule circuit)) = some (15, 0, 15) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [reading, Redstone.Theorems.Analog.emitted_advance, Level.overflow_advance]

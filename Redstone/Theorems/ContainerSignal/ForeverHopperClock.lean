@@ -100,11 +100,15 @@ checkpoints one := schedule from clockOne
 checkpoints two := scheduleMany from clockTwo
 checkpoints three := scheduleMany from clockThree
 
-/-- The lamp is lit. -/
-def lit (l : Level) : Bool := l.blockAt lamp == .redstoneLamp ⟨true⟩
+/-- Is the lamp lit? `none` if the lamp is not there, so that a dark lamp is never read off a
+missing one. -/
+def lit (l : Level) : Option Bool :=
+  match l.blockAt lamp with
+  | .redstoneLamp s => some s.lit
+  | _ => none
 
-/-- The numbers of items in the left and in the right hopper. -/
-def counts (l : Level) : ℕ × ℕ := (l.itemCount left, l.itemCount right)
+/-- The numbers of items in the left and in the right hopper; `none` unless both are there. -/
+def counts (l : Level) : Option (ℕ × ℕ) := do return (← l.itemCount left, ← l.itemCount right)
 
 theorem lit_shiftStamped (l : Level) (dt dc : ℕ) : lit (l.shiftStamped dt dc) = lit l := rfl
 
@@ -119,8 +123,8 @@ assert_standard_axioms counts_shiftStamped
 
 /-- At the start nothing is scheduled and the level has not reached a bound of the model. -/
 theorem start :
-    clockOne.pending = [] ∧ counts clockOne = (1, 0) ∧ lit clockOne = false ∧
-      counts clockTwo = (2, 0) ∧ counts clockThree = (3, 0) := by
+    clockOne.pending = [] ∧ counts clockOne = some (1, 0) ∧ lit clockOne = some false ∧
+      counts clockTwo = some (2, 0) ∧ counts clockThree = some (3, 0) := by
   circuit_decide
 
 assert_standard_axioms start
@@ -165,9 +169,9 @@ assert_standard_axioms level_for_ever_one
 /-- One period, game tick by game tick: the lamp, where the items are, and that no bound of
 the model is reached, after the game ticks 3 to 16. -/
 theorem period_one (i : ℕ) (hi : i < 14) :
-    lit (rules.runSchedule (schedule.take (3 + i)) clockOne) = (decide (i < 11)) ∧
+    lit (rules.runSchedule (schedule.take (3 + i)) clockOne) = some (decide (i < 11)) ∧
       counts (rules.runSchedule (schedule.take (3 + i)) clockOne) =
-        (if i < 5 then (0, 1) else if i < 12 then (1, 0) else (0, 1)) ∧
+        some (if i < 5 then (0, 1) else if i < 12 then (1, 0) else (0, 1)) ∧
       (rules.runSchedule (schedule.take (3 + i)) clockOne).overflow = false := by
   interval_cases i
   · change lit (rules.runSchedule (schedule.take 3) clockOne) = _ ∧
@@ -247,7 +251,7 @@ assert_standard_axioms period_one
 and dark otherwise: lit for 11 game ticks, dark for 3, with a period of 14 game ticks. -/
 theorem lamp_for_ever_one (n : ℕ) :
     lit (rules.steps n (rules.runSchedule (schedule.take 3) clockOne)) =
-      (decide (n % 14 < 11)) := by
+      some (decide (n % 14 < 11)) := by
   rw [level_for_ever_one, lit_shiftStamped]
   exact (period_one (n % 14) (Nat.mod_lt n (by decide))).1
 
@@ -258,7 +262,7 @@ assert_standard_axioms lamp_for_ever_one
 last two game ticks of the period. -/
 theorem counts_for_ever_one (n : ℕ) :
     counts (rules.steps n (rules.runSchedule (schedule.take 3) clockOne)) =
-      (if n % 14 < 5 then (0, 1) else if n % 14 < 12 then (1, 0) else (0, 1)) := by
+      some (if n % 14 < 5 then (0, 1) else if n % 14 < 12 then (1, 0) else (0, 1)) := by
   rw [level_for_ever_one, counts_shiftStamped]
   exact (period_one (n % 14) (Nat.mod_lt n (by decide))).2.1
 
@@ -312,9 +316,9 @@ assert_standard_axioms level_for_ever_two
 /-- One period, game tick by game tick: the lamp, where the items are, and that no bound of
 the model is reached, after the game ticks 10 to 17. -/
 theorem period_two (i : ℕ) (hi : i < 8) :
-    lit (rules.runSchedule (scheduleMany.take (10 + i)) clockTwo) = (true) ∧
+    lit (rules.runSchedule (scheduleMany.take (10 + i)) clockTwo) = some true ∧
       counts (rules.runSchedule (scheduleMany.take (10 + i)) clockTwo) =
-        (if i = 6 then (2, 0) else (1, 1)) ∧
+        some (if i = 6 then (2, 0) else (1, 1)) ∧
       (rules.runSchedule (scheduleMany.take (10 + i)) clockTwo).overflow = false := by
   interval_cases i
   · change lit (rules.runSchedule (scheduleMany.take 10) clockTwo) = _ ∧
@@ -363,7 +367,7 @@ assert_standard_axioms period_two
 /-- **With two items the lamp is lit for ever**, from game tick 10 on. -/
 theorem lamp_for_ever_two (n : ℕ) :
     lit (rules.steps n (rules.runSchedule (scheduleMany.take 10) clockTwo)) =
-      (true) := by
+      some true := by
   rw [level_for_ever_two, lit_shiftStamped]
   exact (period_two (n % 8) (Nat.mod_lt n (by decide))).1
 
@@ -373,7 +377,7 @@ assert_standard_axioms lamp_for_ever_two
 eight, in which both are in the left hopper. -/
 theorem counts_for_ever_two (n : ℕ) :
     counts (rules.steps n (rules.runSchedule (scheduleMany.take 10) clockTwo)) =
-      (if n % 8 = 6 then (2, 0) else (1, 1)) := by
+      some (if n % 8 = 6 then (2, 0) else (1, 1)) := by
   rw [level_for_ever_two, counts_shiftStamped]
   exact (period_two (n % 8) (Nat.mod_lt n (by decide))).2.1
 
@@ -427,9 +431,9 @@ assert_standard_axioms level_for_ever_three
 /-- One period, game tick by game tick: the lamp, where the items are, and that no bound of
 the model is reached, after the game ticks 10 to 17. -/
 theorem period_three (i : ℕ) (hi : i < 8) :
-    lit (rules.runSchedule (scheduleMany.take (10 + i)) clockThree) = (true) ∧
+    lit (rules.runSchedule (scheduleMany.take (10 + i)) clockThree) = some true ∧
       counts (rules.runSchedule (scheduleMany.take (10 + i)) clockThree) =
-        (if i = 6 then (3, 0) else (2, 1)) ∧
+        some (if i = 6 then (3, 0) else (2, 1)) ∧
       (rules.runSchedule (scheduleMany.take (10 + i)) clockThree).overflow = false := by
   interval_cases i
   · change lit (rules.runSchedule (scheduleMany.take 10) clockThree) = _ ∧
@@ -478,7 +482,7 @@ assert_standard_axioms period_three
 /-- **With three items the lamp is lit for ever**, from game tick 10 on. -/
 theorem lamp_for_ever_three (n : ℕ) :
     lit (rules.steps n (rules.runSchedule (scheduleMany.take 10) clockThree)) =
-      (true) := by
+      some true := by
   rw [level_for_ever_three, lit_shiftStamped]
   exact (period_three (n % 8) (Nat.mod_lt n (by decide))).1
 
@@ -488,7 +492,7 @@ assert_standard_axioms lamp_for_ever_three
 one game tick of every eight, in which all three are in the left hopper. -/
 theorem counts_for_ever_three (n : ℕ) :
     counts (rules.steps n (rules.runSchedule (scheduleMany.take 10) clockThree)) =
-      (if n % 8 = 6 then (3, 0) else (2, 1)) := by
+      some (if n % 8 = 6 then (3, 0) else (2, 1)) := by
   rw [level_for_ever_three, counts_shiftStamped]
   exact (period_three (n % 8) (Nat.mod_lt n (by decide))).2.1
 

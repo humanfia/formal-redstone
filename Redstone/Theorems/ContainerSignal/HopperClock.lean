@@ -137,9 +137,9 @@ def schedule3 : Schedule := .idle 80
 /-- What is observed: is the block of redstone over the left hopper, is it over the right
 hopper (it is over neither while the pistons move it), and the numbers of items in the left
 and in the right hopper. -/
-def observe (l : Level) : Bool × Bool × ℕ × ℕ :=
-  (l.blockAt overLeft == .plain .redstone_block, l.blockAt overRight == .plain .redstone_block,
-    l.itemCount left, l.itemCount right)
+def observe (l : Level) : Option (Bool × Bool × ℕ × ℕ) := do
+  return (l.blockAt overLeft == .plain .redstone_block,
+    l.blockAt overRight == .plain .redstone_block, ← l.itemCount left, ← l.itemCount right)
 
 checkpoints one := schedule1 from circuit1
 checkpoints two := schedule2 from circuit2
@@ -149,8 +149,8 @@ checkpoints three := schedule3 from circuit3
 one; the left hopper is ticked first. The right comparator, which reads the items, is on with
 output 1, and its piston is extended. -/
 theorem start :
-    observe circuit1 = (true, false, 0, 1) ∧ observe circuit2 = (true, false, 0, 2) ∧
-      observe circuit3 = (true, false, 0, 3) ∧ circuit1.blockEntityTickers = [left, right] ∧
+    observe circuit1 = some (true, false, 0, 1) ∧ observe circuit2 = some (true, false, 0, 2) ∧
+      observe circuit3 = some (true, false, 0, 3) ∧ circuit1.blockEntityTickers = [left, right] ∧
       circuit1.blocksAt [⟨2, 1, 0⟩, ⟨2, 2, 0⟩, overRight] =
         [.comparator ⟨.west, .compare, true⟩, .pistonBase .sticky_piston ⟨true, .west⟩,
           .pistonHead ⟨.west, false, .sticky⟩] ∧
@@ -168,39 +168,39 @@ from game tick 12; the item goes left in game tick 15, and the block is over the
 again from game tick 19, as it was 14 game ticks before. The second period, game ticks 19 to
 33, is the same line for line. -/
 theorem ticks_one :
-    observe (rules.runSchedule (schedule1.take 1) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 2) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 3) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 4) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 5) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 6) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 7) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 8) circuit1) = (false, true, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 9) circuit1) = (false, true, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 10) circuit1) = (false, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 11) circuit1) = (false, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 12) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 13) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 14) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 15) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 16) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 17) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 18) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 19) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 20) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 21) circuit1) = (false, true, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 22) circuit1) = (false, true, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 23) circuit1) = (false, true, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 24) circuit1) = (false, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 25) circuit1) = (false, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 26) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 27) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 28) circuit1) = (true, false, 0, 1) ∧
-      observe (rules.runSchedule (schedule1.take 29) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 30) circuit1) = (true, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 31) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 32) circuit1) = (false, false, 1, 0) ∧
-      observe (rules.runSchedule (schedule1.take 33) circuit1) = (false, true, 1, 0) ∧
+    observe (rules.runSchedule (schedule1.take 1) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 2) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 3) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 4) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 5) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 6) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 7) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 8) circuit1) = some (false, true, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 9) circuit1) = some (false, true, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 10) circuit1) = some (false, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 11) circuit1) = some (false, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 12) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 13) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 14) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 15) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 16) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 17) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 18) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 19) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 20) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 21) circuit1) = some (false, true, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 22) circuit1) = some (false, true, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 23) circuit1) = some (false, true, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 24) circuit1) = some (false, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 25) circuit1) = some (false, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 26) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 27) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 28) circuit1) = some (true, false, 0, 1) ∧
+      observe (rules.runSchedule (schedule1.take 29) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 30) circuit1) = some (true, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 31) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 32) circuit1) = some (false, false, 1, 0) ∧
+      observe (rules.runSchedule (schedule1.take 33) circuit1) = some (false, true, 1, 0) ∧
       (rules.runSchedule (schedule1.take 33) circuit1).overflow = false := by
   rw [one_run_1, one_run_2, one_run_3, one_run_4, one_run_5, one_run_6, one_run_7, one_run_8,
     one_run_9, one_run_10, one_run_11, one_run_12, one_run_13, one_run_14, one_run_15, one_run_16,
@@ -218,54 +218,54 @@ hopper after game ticks 13 to 20, moves in game ticks 21 and 22, is over the lef
 game ticks 23 to 30, and so on: eight game ticks on each side and two on the way. The lines
 after game ticks 21 to 48 repeat those after game ticks 1 to 28. -/
 theorem ticks_two :
-    observe (rules.runSchedule (schedule2.take 1) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 2) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 3) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 4) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 5) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 6) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 7) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 8) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 9) circuit2) = (true, false, 2, 0) ∧
-      observe (rules.runSchedule (schedule2.take 10) circuit2) = (true, false, 2, 0) ∧
-      observe (rules.runSchedule (schedule2.take 11) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 12) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 13) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 14) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 15) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 16) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 17) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 18) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 19) circuit2) = (false, true, 0, 2) ∧
-      observe (rules.runSchedule (schedule2.take 20) circuit2) = (false, true, 0, 2) ∧
-      observe (rules.runSchedule (schedule2.take 21) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 22) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 23) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 24) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 25) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 26) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 27) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 28) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 29) circuit2) = (true, false, 2, 0) ∧
-      observe (rules.runSchedule (schedule2.take 30) circuit2) = (true, false, 2, 0) ∧
-      observe (rules.runSchedule (schedule2.take 31) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 32) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 33) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 34) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 35) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 36) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 37) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 38) circuit2) = (false, true, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 39) circuit2) = (false, true, 0, 2) ∧
-      observe (rules.runSchedule (schedule2.take 40) circuit2) = (false, true, 0, 2) ∧
-      observe (rules.runSchedule (schedule2.take 41) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 42) circuit2) = (false, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 43) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 44) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 45) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 46) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 47) circuit2) = (true, false, 1, 1) ∧
-      observe (rules.runSchedule (schedule2.take 48) circuit2) = (true, false, 1, 1) ∧
+    observe (rules.runSchedule (schedule2.take 1) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 2) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 3) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 4) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 5) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 6) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 7) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 8) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 9) circuit2) = some (true, false, 2, 0) ∧
+      observe (rules.runSchedule (schedule2.take 10) circuit2) = some (true, false, 2, 0) ∧
+      observe (rules.runSchedule (schedule2.take 11) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 12) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 13) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 14) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 15) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 16) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 17) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 18) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 19) circuit2) = some (false, true, 0, 2) ∧
+      observe (rules.runSchedule (schedule2.take 20) circuit2) = some (false, true, 0, 2) ∧
+      observe (rules.runSchedule (schedule2.take 21) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 22) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 23) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 24) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 25) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 26) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 27) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 28) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 29) circuit2) = some (true, false, 2, 0) ∧
+      observe (rules.runSchedule (schedule2.take 30) circuit2) = some (true, false, 2, 0) ∧
+      observe (rules.runSchedule (schedule2.take 31) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 32) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 33) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 34) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 35) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 36) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 37) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 38) circuit2) = some (false, true, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 39) circuit2) = some (false, true, 0, 2) ∧
+      observe (rules.runSchedule (schedule2.take 40) circuit2) = some (false, true, 0, 2) ∧
+      observe (rules.runSchedule (schedule2.take 41) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 42) circuit2) = some (false, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 43) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 44) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 45) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 46) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 47) circuit2) = some (true, false, 1, 1) ∧
+      observe (rules.runSchedule (schedule2.take 48) circuit2) = some (true, false, 1, 1) ∧
       (rules.runSchedule (schedule2.take 48) circuit2).overflow = false := by
   rw [two_run_1, two_run_2, two_run_3, two_run_4, two_run_5, two_run_6, two_run_7, two_run_8,
     two_run_9, two_run_10, two_run_11, two_run_12, two_run_13, two_run_14, two_run_15, two_run_16,
@@ -283,86 +283,86 @@ The block of redstone is over the left hopper until game tick 18, moves in game 
 over the left hopper after game ticks 39 to 54: sixteen game ticks on each side and two on the
 way. The lines after game ticks 37 to 80 repeat those after game ticks 1 to 44. -/
 theorem ticks_three :
-    observe (rules.runSchedule (schedule3.take 1) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 2) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 3) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 4) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 5) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 6) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 7) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 8) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 9) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 10) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 11) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 12) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 13) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 14) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 15) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 16) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 17) circuit3) = (true, false, 3, 0) ∧
-      observe (rules.runSchedule (schedule3.take 18) circuit3) = (true, false, 3, 0) ∧
-      observe (rules.runSchedule (schedule3.take 19) circuit3) = (false, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 20) circuit3) = (false, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 21) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 22) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 23) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 24) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 25) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 26) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 27) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 28) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 29) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 30) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 31) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 32) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 33) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 34) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 35) circuit3) = (false, true, 0, 3) ∧
-      observe (rules.runSchedule (schedule3.take 36) circuit3) = (false, true, 0, 3) ∧
-      observe (rules.runSchedule (schedule3.take 37) circuit3) = (false, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 38) circuit3) = (false, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 39) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 40) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 41) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 42) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 43) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 44) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 45) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 46) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 47) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 48) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 49) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 50) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 51) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 52) circuit3) = (true, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 53) circuit3) = (true, false, 3, 0) ∧
-      observe (rules.runSchedule (schedule3.take 54) circuit3) = (true, false, 3, 0) ∧
-      observe (rules.runSchedule (schedule3.take 55) circuit3) = (false, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 56) circuit3) = (false, false, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 57) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 58) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 59) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 60) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 61) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 62) circuit3) = (false, true, 2, 1) ∧
-      observe (rules.runSchedule (schedule3.take 63) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 64) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 65) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 66) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 67) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 68) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 69) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 70) circuit3) = (false, true, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 71) circuit3) = (false, true, 0, 3) ∧
-      observe (rules.runSchedule (schedule3.take 72) circuit3) = (false, true, 0, 3) ∧
-      observe (rules.runSchedule (schedule3.take 73) circuit3) = (false, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 74) circuit3) = (false, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 75) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 76) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 77) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 78) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 79) circuit3) = (true, false, 1, 2) ∧
-      observe (rules.runSchedule (schedule3.take 80) circuit3) = (true, false, 1, 2) ∧
+    observe (rules.runSchedule (schedule3.take 1) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 2) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 3) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 4) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 5) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 6) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 7) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 8) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 9) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 10) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 11) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 12) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 13) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 14) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 15) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 16) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 17) circuit3) = some (true, false, 3, 0) ∧
+      observe (rules.runSchedule (schedule3.take 18) circuit3) = some (true, false, 3, 0) ∧
+      observe (rules.runSchedule (schedule3.take 19) circuit3) = some (false, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 20) circuit3) = some (false, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 21) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 22) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 23) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 24) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 25) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 26) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 27) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 28) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 29) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 30) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 31) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 32) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 33) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 34) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 35) circuit3) = some (false, true, 0, 3) ∧
+      observe (rules.runSchedule (schedule3.take 36) circuit3) = some (false, true, 0, 3) ∧
+      observe (rules.runSchedule (schedule3.take 37) circuit3) = some (false, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 38) circuit3) = some (false, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 39) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 40) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 41) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 42) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 43) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 44) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 45) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 46) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 47) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 48) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 49) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 50) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 51) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 52) circuit3) = some (true, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 53) circuit3) = some (true, false, 3, 0) ∧
+      observe (rules.runSchedule (schedule3.take 54) circuit3) = some (true, false, 3, 0) ∧
+      observe (rules.runSchedule (schedule3.take 55) circuit3) = some (false, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 56) circuit3) = some (false, false, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 57) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 58) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 59) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 60) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 61) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 62) circuit3) = some (false, true, 2, 1) ∧
+      observe (rules.runSchedule (schedule3.take 63) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 64) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 65) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 66) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 67) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 68) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 69) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 70) circuit3) = some (false, true, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 71) circuit3) = some (false, true, 0, 3) ∧
+      observe (rules.runSchedule (schedule3.take 72) circuit3) = some (false, true, 0, 3) ∧
+      observe (rules.runSchedule (schedule3.take 73) circuit3) = some (false, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 74) circuit3) = some (false, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 75) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 76) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 77) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 78) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 79) circuit3) = some (true, false, 1, 2) ∧
+      observe (rules.runSchedule (schedule3.take 80) circuit3) = some (true, false, 1, 2) ∧
       (rules.runSchedule (schedule3.take 80) circuit3).overflow = false := by
   rw [three_run_1, three_run_2, three_run_3, three_run_4, three_run_5, three_run_6, three_run_7,
     three_run_8, three_run_9, three_run_10, three_run_11, three_run_12, three_run_13, three_run_14,

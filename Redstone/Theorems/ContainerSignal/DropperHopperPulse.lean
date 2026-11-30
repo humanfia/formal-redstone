@@ -80,25 +80,25 @@ def shortPulse : Schedule :=
 def longPulse : Schedule :=
   .first [.set input (.plain .redstone_block)] 30 ++ .first [.set input .AIR] 4
 
-/-- The number of items in the dropper. -/
-def dropperCount (l : Level) : ℕ :=
+/-- The number of items in the dropper; `none` if there is no dropper. -/
+def dropperCount (l : Level) : Option ℕ :=
   match l.blockEntities dropper with
-  | some (.dropper d) => (d.items.map (·.count)).sum
-  | _ => 0
+  | some (.dropper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
 /-- What is observed: the numbers of items in the dropper and in the hopper, the output of the
 comparator, and whether the lamp is lit; `none` unless the dropper, the hopper, the comparator
 and the lamp are in their places. -/
 def observe (l : Level) : Option (ℕ × ℕ × ℕ × Bool) :=
   match l.blockAt dropper, l.blockAt hopper, l.blockAt comparator, l.blockAt lamp with
-  | .dropper _, .hopper _, .comparator _, .redstoneLamp s =>
-    some (dropperCount l, l.itemCount hopper, output l, s.lit)
+  | .dropper _, .hopper _, .comparator _, .redstoneLamp s => do
+    return (← dropperCount l, ← l.itemCount hopper, ← output l, s.lit)
   | _, _, _, _ => none
 
 checkpoints short := shortPulse from circuit

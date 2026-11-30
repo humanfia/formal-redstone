@@ -64,8 +64,8 @@ def reader (source : Block) (blockEntity : List (Pos × BlockEntity) := []) : Le
 
 /-- What is observed: the source block, the comparator, and the power of the dust at the
 output. -/
-def observe (l : Level) : Block × (Bool × ℕ) × ℕ :=
-  (l.blockAt src, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (Block × (Bool × ℕ) × ℕ) := do
+  return (l.blockAt src, ← comparator l cmp, ← l.dustPower out)
 
 /-! ### Chiseled bookshelf -/
 
@@ -83,27 +83,27 @@ def bookshelfSchedule : Schedule :=
 
 checkpoints bs := bookshelfSchedule from bookshelf
 
-/-- The slot of the shelf that was used last. -/
-def lastSlot (l : Level) : ℤ :=
+/-- The slot of the shelf that was used last; `none` if there is no shelf. -/
+def lastSlot (l : Level) : Option ℤ :=
   match l.blockEntities src with
-  | some (.chiseledBookshelf d) => d.lastInteractedSlot
-  | _ => -1
+  | some (.chiseledBookshelf d) => some d.lastInteractedSlot
+  | _ => none
 
 /-- **A chiseled bookshelf gives the number of the slot used last, counted from one**, also
 after the book has been taken out again. -/
 theorem bookshelf_table :
-    observe bookshelf = (shelfBlock false, (false, 0), 0) ∧
-      lastSlot bookshelf = -1 ∧
+    observe bookshelf = some (shelfBlock false, (false, 0), 0) ∧
+      lastSlot bookshelf = some (-1) ∧
       observe (rules.runSchedule (bookshelfSchedule.take 1) bookshelf) =
-        (shelfBlock true, (false, 0), 0) ∧
+        some (shelfBlock true, (false, 0), 0) ∧
       observe (rules.runSchedule (bookshelfSchedule.take 2) bookshelf) =
-        (shelfBlock true, (true, 5), 5) ∧
+        some (shelfBlock true, (true, 5), 5) ∧
       observe (rules.runSchedule (bookshelfSchedule.take 4) bookshelf) =
-        (shelfBlock true, (true, 5), 5) ∧
-      lastSlot (rules.runSchedule (bookshelfSchedule.take 4) bookshelf) = 4 ∧
+        some (shelfBlock true, (true, 5), 5) ∧
+      lastSlot (rules.runSchedule (bookshelfSchedule.take 4) bookshelf) = some 4 ∧
       observe (rules.runSchedule bookshelfSchedule bookshelf) =
-        (shelfBlock false, (true, 5), 5) ∧
-      lastSlot (rules.runSchedule bookshelfSchedule bookshelf) = 4 ∧
+        some (shelfBlock false, (true, 5), 5) ∧
+      lastSlot (rules.runSchedule bookshelfSchedule bookshelf) = some 4 ∧
       (rules.runSchedule (bookshelfSchedule.take 4) bookshelf).Quiescent ∧
       (rules.runSchedule bookshelfSchedule bookshelf).Quiescent ∧
       (rules.runSchedule bookshelfSchedule bookshelf).overflow = false := by
@@ -126,13 +126,13 @@ checkpoints jb := jukeboxSchedule from jukebox
 /-- **A jukebox gives the number of its record**: 13 for "Pigstep", from the second game tick
 after the record was put in. -/
 theorem jukebox_plays :
-    observe jukebox = (.jukebox ⟨false⟩, (false, 0), 0) ∧
+    observe jukebox = some (.jukebox ⟨false⟩, (false, 0), 0) ∧
       observe (rules.runSchedule (jukeboxSchedule.take 1) jukebox) =
-        (.jukebox ⟨true⟩, (false, 0), 0) ∧
+        some (.jukebox ⟨true⟩, (false, 0), 0) ∧
       observe (rules.runSchedule (jukeboxSchedule.take 2) jukebox) =
-        (.jukebox ⟨true⟩, (true, 13), 13) ∧
+        some (.jukebox ⟨true⟩, (true, 13), 13) ∧
       observe (rules.runSchedule jukeboxSchedule jukebox) =
-        (.jukebox ⟨true⟩, (true, 13), 13) ∧
+        some (.jukebox ⟨true⟩, (true, 13), 13) ∧
       (rules.runSchedule jukeboxSchedule jukebox).overflow = false := by
   rw [jb_run_1, jb_run_2, jb_run]
   circuit_decide
@@ -154,13 +154,13 @@ checkpoints lb := lecternSchedule from lectern
 
 /-- **A lectern with a book without pages gives 15.** -/
 theorem lectern_book :
-    observe lectern = (lecternBlock false, (false, 0), 0) ∧
+    observe lectern = some (lecternBlock false, (false, 0), 0) ∧
       observe (rules.runSchedule (lecternSchedule.take 1) lectern) =
-        (lecternBlock true, (false, 0), 0) ∧
+        some (lecternBlock true, (false, 0), 0) ∧
       observe (rules.runSchedule (lecternSchedule.take 2) lectern) =
-        (lecternBlock true, (true, 15), 15) ∧
+        some (lecternBlock true, (true, 15), 15) ∧
       observe (rules.runSchedule lecternSchedule lectern) =
-        (lecternBlock true, (true, 15), 15) ∧
+        some (lecternBlock true, (true, 15), 15) ∧
       (rules.runSchedule lecternSchedule lectern).Quiescent ∧
       (rules.runSchedule lecternSchedule lectern).overflow = false := by
   rw [lb_run_1, lb_run_2, lb_run]
@@ -185,12 +185,12 @@ checkpoints pg := pagedSchedule from paged
 /-- **Page 7 of fifteen gives 8.** The comparator emits 8 from the second game tick after it
 got a neighbour update, and the level is then at rest. -/
 theorem lectern_page :
-    observe paged = (lecternBlock true, (false, 0), 0) ∧
+    observe paged = some (lecternBlock true, (false, 0), 0) ∧
       observe (rules.runSchedule (pagedSchedule.take 1) paged) =
-        (lecternBlock true, (false, 0), 0) ∧
+        some (lecternBlock true, (false, 0), 0) ∧
       observe (rules.runSchedule (pagedSchedule.take 2) paged) =
-        (lecternBlock true, (true, 8), 8) ∧
-      observe (rules.runSchedule pagedSchedule paged) = (lecternBlock true, (true, 8), 8) ∧
+        some (lecternBlock true, (true, 8), 8) ∧
+      observe (rules.runSchedule pagedSchedule paged) = some (lecternBlock true, (true, 8), 8) ∧
       (rules.runSchedule pagedSchedule paged).Quiescent ∧
       (rules.runSchedule pagedSchedule paged).overflow = false := by
   rw [pg_run_1, pg_run_2, pg_run]

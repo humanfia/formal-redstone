@@ -65,23 +65,23 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the level of the composter, the comparator, and the power of the dust at
 the output. -/
-def observe (l : Level) : ℕ × (Bool × ℕ) × ℕ :=
-  (match l.blockAt composter with
-    | .composter s => s.level.val
-    | _ => 0,
-   comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (ℕ × (Bool × ℕ) × ℕ) := do
+  let level ← match l.blockAt composter with
+    | .composter s => some s.level.val
+    | _ => none
+  return (level, ← comparator l cmp, ← l.dustPower out)
 
 /-- **A composter of level `k` gives strength `k`.** Three game ticks after the `k`-th pumpkin
 pie, the composter has level `k` and the comparator emits `k`, for `k` from 1 to 7. -/
 theorem fills :
-    observe circuit = (0, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 3) circuit) = (1, (true, 1), 1) ∧
-      observe (rules.runSchedule (schedule.take 6) circuit) = (2, (true, 2), 2) ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = (3, (true, 3), 3) ∧
-      observe (rules.runSchedule (schedule.take 12) circuit) = (4, (true, 4), 4) ∧
-      observe (rules.runSchedule (schedule.take 15) circuit) = (5, (true, 5), 5) ∧
-      observe (rules.runSchedule (schedule.take 18) circuit) = (6, (true, 6), 6) ∧
-      observe (rules.runSchedule (schedule.take 21) circuit) = (7, (true, 7), 7) ∧
+    observe circuit = some (0, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 3) circuit) = some (1, (true, 1), 1) ∧
+      observe (rules.runSchedule (schedule.take 6) circuit) = some (2, (true, 2), 2) ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some (3, (true, 3), 3) ∧
+      observe (rules.runSchedule (schedule.take 12) circuit) = some (4, (true, 4), 4) ∧
+      observe (rules.runSchedule (schedule.take 15) circuit) = some (5, (true, 5), 5) ∧
+      observe (rules.runSchedule (schedule.take 18) circuit) = some (6, (true, 6), 6) ∧
+      observe (rules.runSchedule (schedule.take 21) circuit) = some (7, (true, 7), 7) ∧
       (rules.runSchedule (schedule.take 21) circuit).overflow = false := by
   rw [state_run_3, state_run_6, state_run_9, state_run_12, state_run_15, state_run_18,
     state_run_21]
@@ -93,9 +93,9 @@ assert_standard_axioms fills
 tick 10: after game tick 10 the composter has level 4 and the comparator still emits 3; after
 game tick 11 it emits 4. -/
 theorem delay :
-    observe (rules.runSchedule (schedule.take 9) circuit) = (3, (true, 3), 3) ∧
-      observe (rules.runSchedule (schedule.take 10) circuit) = (4, (true, 3), 3) ∧
-      observe (rules.runSchedule (schedule.take 11) circuit) = (4, (true, 4), 4) := by
+    observe (rules.runSchedule (schedule.take 9) circuit) = some (3, (true, 3), 3) ∧
+      observe (rules.runSchedule (schedule.take 10) circuit) = some (4, (true, 3), 3) ∧
+      observe (rules.runSchedule (schedule.take 11) circuit) = some (4, (true, 4), 4) := by
   rw [state_run_9, state_run_10, state_run_11]
   circuit_decide
 
@@ -106,12 +106,12 @@ game tick 19. After game tick 37 the composter still has level 7; after game tic
 level 8 and the comparator still emits 7; after game tick 40 the comparator emits 8, and the
 level is at rest at the end of the run. -/
 theorem ripens :
-    observe (rules.runSchedule (schedule.take 19) circuit) = (7, (true, 6), 6) ∧
-      observe (rules.runSchedule (schedule.take 37) circuit) = (7, (true, 7), 7) ∧
-      observe (rules.runSchedule (schedule.take 38) circuit) = (8, (true, 7), 7) ∧
-      observe (rules.runSchedule (schedule.take 39) circuit) = (8, (true, 7), 7) ∧
-      observe (rules.runSchedule (schedule.take 40) circuit) = (8, (true, 8), 8) ∧
-      observe (rules.runSchedule schedule circuit) = (8, (true, 8), 8) ∧
+    observe (rules.runSchedule (schedule.take 19) circuit) = some (7, (true, 6), 6) ∧
+      observe (rules.runSchedule (schedule.take 37) circuit) = some (7, (true, 7), 7) ∧
+      observe (rules.runSchedule (schedule.take 38) circuit) = some (8, (true, 7), 7) ∧
+      observe (rules.runSchedule (schedule.take 39) circuit) = some (8, (true, 7), 7) ∧
+      observe (rules.runSchedule (schedule.take 40) circuit) = some (8, (true, 8), 8) ∧
+      observe (rules.runSchedule schedule circuit) = some (8, (true, 8), 8) ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run_19, state_run_37, state_run_38, state_run_39, state_run_40, state_run]
@@ -121,7 +121,7 @@ assert_standard_axioms ripens
 
 /-- A composter whose bone meal is ready gives 8 for ever. -/
 theorem ready_for_ever (n : ℕ) :
-    observe (rules.steps n (rules.runSchedule schedule circuit)) = (8, (true, 8), 8) ∧
+    observe (rules.steps n (rules.runSchedule schedule circuit)) = some (8, (true, 8), 8) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, comparator_advance, Level.blockAt_advance, Level.dustPower_advance,

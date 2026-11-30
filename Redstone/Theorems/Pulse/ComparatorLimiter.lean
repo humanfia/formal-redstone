@@ -100,28 +100,29 @@ checkpoints four := schedule4 from circuit4
 
 /-- What is observed: is the lever on, is the repeater powered, is the comparator powered, and
 the power of the dust at the output. -/
-def observe (l : Level) : Bool × Bool × Bool × ℕ :=
-  (leverOn l lever, repeaterOn l repeater, comparatorOn l comparator, l.dustPower out)
+def observe (l : Level) : Option (Bool × Bool × Bool × ℕ) := do
+  return (← leverOn l lever, ← repeaterOn l repeater, ← comparatorOn l comparator,
+    ← l.dustPower out)
 
 /-- The lever is on, the repeater not yet, the output is off: the first game tick. -/
-def started : Bool × Bool × Bool × ℕ := (true, false, false, 0)
+def started : Option (Bool × Bool × Bool × ℕ) := some (true, false, false, 0)
 
 /-- The lever is on, the repeater not yet, the output is on. -/
-def pulse : Bool × Bool × Bool × ℕ := (true, false, true, 15)
+def pulse : Option (Bool × Bool × Bool × ℕ) := some (true, false, true, 15)
 
 /-- The lever and the repeater are on, and the output is still on: the two game ticks the
 comparator takes to follow the repeater. -/
-def pulseEnding : Bool × Bool × Bool × ℕ := (true, true, true, 15)
+def pulseEnding : Option (Bool × Bool × Bool × ℕ) := some (true, true, true, 15)
 
 /-- The lever and the repeater are on, the output is off: the state in which the limiter
 waits while the input stays on. -/
-def limited : Bool × Bool × Bool × ℕ := (true, true, false, 0)
+def limited : Option (Bool × Bool × Bool × ℕ) := some (true, true, false, 0)
 
 /-- The lever is off, the repeater still on, the output off. -/
-def releasing : Bool × Bool × Bool × ℕ := (false, true, false, 0)
+def releasing : Option (Bool × Bool × Bool × ℕ) := some (false, true, false, 0)
 
 /-- Everything is off. -/
-def off : Bool × Bool × Bool × ℕ := (false, false, false, 0)
+def off : Option (Bool × Bool × Bool × ℕ) := some (false, false, false, 0)
 
 /-- Before the lever is used, each of the four circuits is at rest, with everything off. -/
 theorem circuit_quiescent :

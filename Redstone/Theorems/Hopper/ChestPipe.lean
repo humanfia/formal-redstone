@@ -72,16 +72,18 @@ def schedule : Schedule := .idle 44
 checkpoints state := schedule from circuit
 
 /-- The number of items in the upper chest, in the hopper and in the lower chest. -/
-def counts (l : Level) : ℕ × ℕ × ℕ := (count l top, count l hopper, count l bottom)
+def counts (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← count l top, ← count l hopper, ← count l bottom)
 
 /-- The number of items in the three containers together. -/
-def total (l : Level) : ℕ := count l top + count l hopper + count l bottom
+def total (l : Level) : Option ℕ := do
+  return (← count l top) + (← count l hopper) + (← count l bottom)
 
 /-- At the start the five items are in the upper chest, and the hopper is the only block
 entity that is ticked. -/
 theorem start :
-    counts circuit = (5, 0, 0) ∧
-      slots circuit top = [(0, redstone, 3), (1, ironIngot, 2)] ∧
+    counts circuit = some (5, 0, 0) ∧
+      slots circuit top = some [(0, redstone, 3), (1, ironIngot, 2)] ∧
       circuit.blockEntityTickers = [hopper] := by
   circuit_decide
 
@@ -92,20 +94,20 @@ second in game tick 9, and so on; each reaches the lower chest 8 game ticks afte
 upper one. Between these game ticks nothing moves, and the hopper is on cooldown for 8 game
 ticks after each move. -/
 theorem one_item_every_eight :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (4, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 8) circuit) = (4, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 9) circuit) = (3, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 16) circuit) = (3, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 17) circuit) = (2, 1, 2) ∧
-      counts (rules.runSchedule (schedule.take 24) circuit) = (2, 1, 2) ∧
-      counts (rules.runSchedule (schedule.take 25) circuit) = (1, 1, 3) ∧
-      counts (rules.runSchedule (schedule.take 32) circuit) = (1, 1, 3) ∧
-      counts (rules.runSchedule (schedule.take 33) circuit) = (0, 1, 4) ∧
-      counts (rules.runSchedule (schedule.take 40) circuit) = (0, 1, 4) ∧
-      counts (rules.runSchedule (schedule.take 41) circuit) = (0, 0, 5) ∧
-      cooldown (rules.runSchedule (schedule.take 1) circuit) hopper = 8 ∧
-      cooldown (rules.runSchedule (schedule.take 8) circuit) hopper = 1 ∧
-      cooldown (rules.runSchedule (schedule.take 9) circuit) hopper = 8 := by
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (4, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 8) circuit) = some (4, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 9) circuit) = some (3, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 16) circuit) = some (3, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 17) circuit) = some (2, 1, 2) ∧
+      counts (rules.runSchedule (schedule.take 24) circuit) = some (2, 1, 2) ∧
+      counts (rules.runSchedule (schedule.take 25) circuit) = some (1, 1, 3) ∧
+      counts (rules.runSchedule (schedule.take 32) circuit) = some (1, 1, 3) ∧
+      counts (rules.runSchedule (schedule.take 33) circuit) = some (0, 1, 4) ∧
+      counts (rules.runSchedule (schedule.take 40) circuit) = some (0, 1, 4) ∧
+      counts (rules.runSchedule (schedule.take 41) circuit) = some (0, 0, 5) ∧
+      cooldown (rules.runSchedule (schedule.take 1) circuit) hopper = some 8 ∧
+      cooldown (rules.runSchedule (schedule.take 8) circuit) hopper = some 1 ∧
+      cooldown (rules.runSchedule (schedule.take 9) circuit) hopper = some 8 := by
   rw [state_run_1, state_run_8, state_run_9, state_run_16, state_run_17, state_run_24,
     state_run_25, state_run_32, state_run_33, state_run_40, state_run_41]
   circuit_decide
@@ -116,8 +118,8 @@ assert_standard_axioms one_item_every_eight
 slot, and the next item of the chest is an iron ingot. In game tick 25 the hopper pushes the
 redstone down and then pulls the ingot, which therefore lands in the first slot. -/
 theorem push_before_pull :
-    slots (rules.runSchedule (schedule.take 24) circuit) hopper = [(0, redstone, 1)] ∧
-      slots (rules.runSchedule (schedule.take 25) circuit) hopper = [(0, ironIngot, 1)] := by
+    slots (rules.runSchedule (schedule.take 24) circuit) hopper = some [(0, redstone, 1)] ∧
+      slots (rules.runSchedule (schedule.take 25) circuit) hopper = some [(0, ironIngot, 1)] := by
   rw [state_run_24, state_run_25]
   circuit_decide
 
@@ -128,15 +130,15 @@ before it touches the second, and the lower chest is filled from its first slot:
 ends up in slot 0 and the iron in slot 1. -/
 theorem drained_in_order :
     slots (rules.runSchedule (schedule.take 9) circuit) top =
-        [(0, redstone, 1), (1, ironIngot, 2)] ∧
-      slots (rules.runSchedule (schedule.take 17) circuit) top = [(1, ironIngot, 2)] ∧
-      slots (rules.runSchedule (schedule.take 25) circuit) top = [(1, ironIngot, 1)] ∧
-      slots (rules.runSchedule (schedule.take 33) circuit) top = [] ∧
-      slots (rules.runSchedule (schedule.take 25) circuit) bottom = [(0, redstone, 3)] ∧
+        some [(0, redstone, 1), (1, ironIngot, 2)] ∧
+      slots (rules.runSchedule (schedule.take 17) circuit) top = some [(1, ironIngot, 2)] ∧
+      slots (rules.runSchedule (schedule.take 25) circuit) top = some [(1, ironIngot, 1)] ∧
+      slots (rules.runSchedule (schedule.take 33) circuit) top = some [] ∧
+      slots (rules.runSchedule (schedule.take 25) circuit) bottom = some [(0, redstone, 3)] ∧
       slots (rules.runSchedule (schedule.take 33) circuit) bottom =
-        [(0, redstone, 3), (1, ironIngot, 1)] ∧
+        some [(0, redstone, 3), (1, ironIngot, 1)] ∧
       slots (rules.runSchedule (schedule.take 41) circuit) bottom =
-        [(0, redstone, 3), (1, ironIngot, 2)] := by
+        some [(0, redstone, 3), (1, ironIngot, 2)] := by
   rw [state_run_9, state_run_17, state_run_25, state_run_33, state_run_41]
   circuit_decide
 
@@ -145,50 +147,50 @@ assert_standard_axioms drained_in_order
 /-- **No item is lost or made.** After each of the 44 game ticks the two chests and the hopper
 hold five items together. -/
 theorem conserved :
-    total (rules.runSchedule (schedule.take 1) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 2) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 3) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 4) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 5) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 6) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 7) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 8) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 9) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 10) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 11) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 12) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 13) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 14) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 15) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 16) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 17) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 18) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 19) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 20) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 21) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 22) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 23) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 24) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 25) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 26) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 27) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 28) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 29) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 30) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 31) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 32) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 33) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 34) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 35) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 36) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 37) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 38) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 39) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 40) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 41) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 42) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 43) circuit) = 5 ∧
-      total (rules.runSchedule (schedule.take 44) circuit) = 5 := by
+    total (rules.runSchedule (schedule.take 1) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 2) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 3) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 4) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 5) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 6) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 7) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 8) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 9) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 10) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 11) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 12) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 13) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 14) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 15) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 16) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 17) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 18) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 19) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 20) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 21) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 22) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 23) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 24) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 25) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 26) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 27) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 28) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 29) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 30) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 31) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 32) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 33) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 34) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 35) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 36) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 37) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 38) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 39) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 40) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 41) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 42) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 43) circuit) = some 5 ∧
+      total (rules.runSchedule (schedule.take 44) circuit) = some 5 := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13, state_run_14,
     state_run_15, state_run_16, state_run_17, state_run_18, state_run_19, state_run_20,
@@ -203,12 +205,12 @@ assert_standard_axioms conserved
 /-- After game tick 41 all five items are in the lower chest, and nothing moves in the game ticks
 that follow. The model has not reached a bound. -/
 theorem finished :
-    counts (rules.runSchedule (schedule.take 41) circuit) = (0, 0, 5) ∧
-      counts (rules.runSchedule (schedule.take 42) circuit) = (0, 0, 5) ∧
-      counts (rules.runSchedule (schedule.take 43) circuit) = (0, 0, 5) ∧
-      counts (rules.runSchedule (schedule.take 44) circuit) = (0, 0, 5) ∧
+    counts (rules.runSchedule (schedule.take 41) circuit) = some (0, 0, 5) ∧
+      counts (rules.runSchedule (schedule.take 42) circuit) = some (0, 0, 5) ∧
+      counts (rules.runSchedule (schedule.take 43) circuit) = some (0, 0, 5) ∧
+      counts (rules.runSchedule (schedule.take 44) circuit) = some (0, 0, 5) ∧
       slots (rules.runSchedule (schedule.take 44) circuit) bottom =
-        [(0, redstone, 3), (1, ironIngot, 2)] ∧
+        some [(0, redstone, 3), (1, ironIngot, 2)] ∧
       (rules.runSchedule (schedule.take 44) circuit).overflow = false := by
   rw [state_run_41, state_run_42, state_run_43, state_run_44]
   circuit_decide
@@ -221,9 +223,9 @@ the chest above it is empty. The level is at rest but for the ticking of the hop
 lower chest, in the same slots, the upper chest and the hopper are empty, and the model has
 not reached a bound. -/
 theorem finished_for_ever (n : ℕ) :
-    counts (rules.steps n (rules.runSchedule schedule circuit)) = (0, 0, 5) ∧
+    counts (rules.steps n (rules.runSchedule schedule circuit)) = some (0, 0, 5) ∧
       slots (rules.steps n (rules.runSchedule schedule circuit)) bottom =
-        [(0, redstone, 3), (1, ironIngot, 2)] ∧
+        some [(0, redstone, 3), (1, ironIngot, 2)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   have h : state_44.QuiescentBE := by circuit_decide
   rw [state_run]

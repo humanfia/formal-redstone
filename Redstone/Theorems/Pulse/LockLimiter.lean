@@ -110,35 +110,43 @@ checkpoints two := twoSchedule from circuit
 
 /-- What is observed: is the lever on, is the torch lit, is the delaying repeater on, is the
 locking repeater on, is the output repeater locked, is the output repeater on. -/
-def observe (l : Level) : Bool × Bool × Bool × Bool × Bool × Bool :=
-  (leverOn l lever, torchLit l torch, repeaterOn l delayer, repeaterOn l lock,
-    repeaterLocked l out, repeaterOn l out)
+def observe (l : Level) : Option (Bool × Bool × Bool × Bool × Bool × Bool) := do
+  return (← leverOn l lever, ← torchLit l torch, ← repeaterOn l delayer, ← repeaterOn l lock,
+    ← repeaterLocked l out, ← repeaterOn l out)
 
 /-- The lever is off, the torch is lit, both inner repeaters are on and the output repeater is
 locked, off: the state in which the limiter waits. -/
-def armed : Bool × Bool × Bool × Bool × Bool × Bool := (false, true, true, true, true, false)
+def armed : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (false, true, true, true, true, false)
 
 /-- The lever is on and nothing has followed yet: the first game tick. -/
-def started : Bool × Bool × Bool × Bool × Bool × Bool := (true, true, true, true, true, false)
+def started : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (true, true, true, true, true, false)
 
 /-- The torch is out and the repeaters have not followed yet. -/
-def torchOut : Bool × Bool × Bool × Bool × Bool × Bool := (true, false, true, true, true, false)
+def torchOut : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (true, false, true, true, true, false)
 
 /-- The lever is on and everything else is off, the lock released: before and after the
 pulse. -/
-def spent : Bool × Bool × Bool × Bool × Bool × Bool := (true, false, false, false, false, false)
+def spent : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (true, false, false, false, false, false)
 
 /-- The output repeater is on, alone, with the lever on: the pulse. -/
-def pulse : Bool × Bool × Bool × Bool × Bool × Bool := (true, false, false, false, false, true)
+def pulse : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (true, false, false, false, false, true)
 
 /-- Everything is off. -/
-def dark : Bool × Bool × Bool × Bool × Bool × Bool := (false, false, false, false, false, false)
+def dark : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (false, false, false, false, false, false)
 
 /-- The lever is off and the torch is lit again; the repeaters have not followed yet. -/
-def relit : Bool × Bool × Bool × Bool × Bool × Bool := (false, true, false, false, false, false)
+def relit : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (false, true, false, false, false, false)
 
 /-- The output repeater is on and locked, with the lever off: the limiter is jammed. -/
-def jammed : Bool × Bool × Bool × Bool × Bool × Bool := (false, true, true, true, true, true)
+def jammed : Option (Bool × Bool × Bool × Bool × Bool × Bool) :=
+  some (false, true, true, true, true, true)
 
 /-- Before the lever is used the limiter is at rest and armed. -/
 theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = armed ∧
@@ -205,7 +213,7 @@ theorem six :
     after observe sixSchedule circuit
         [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] =
         [started] ++ List.replicate 2 torchOut ++ List.replicate 2 spent ++
-          [pulse, (false, false, false, false, false, true)] ++ List.replicate 2 relit ++
+          [pulse, some (false, false, false, false, false, true)] ++ List.replicate 2 relit ++
           List.replicate 9 armed ∧
       (rules.runSchedule sixSchedule circuit).world = circuit.world ∧
       (rules.runSchedule sixSchedule circuit).Quiescent ∧
@@ -224,7 +232,7 @@ it is on. The level is then at rest, with the lever off and the output on. -/
 theorem four_jams :
     after observe fourSchedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] =
         [started] ++ List.replicate 2 torchOut ++ [spent, dark] ++
-          List.replicate 2 (false, true, false, false, false, true) ++
+          List.replicate 2 (some (false, true, false, false, false, true)) ++
           List.replicate 7 jammed ∧
       (rules.runSchedule fourSchedule circuit).Quiescent ∧
       (rules.runSchedule fourSchedule circuit).overflow = false := by
@@ -253,7 +261,7 @@ ticks 4 and 5, with the lock released, and the output repeater stays off through
 is at rest with the blocks it started with. -/
 theorem two :
     after observe twoSchedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] =
-        [started, torchOut, (false, false, true, true, true, false)] ++
+        [started, torchOut, some (false, false, true, true, true, false)] ++
           List.replicate 2 relit ++ List.replicate 5 armed ∧
       (rules.runSchedule twoSchedule circuit).world = circuit.world ∧
       (rules.runSchedule twoSchedule circuit).Quiescent ∧

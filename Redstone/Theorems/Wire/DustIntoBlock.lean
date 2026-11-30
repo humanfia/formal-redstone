@@ -90,14 +90,14 @@ checkpoints state := schedule from circuit
 
 /-- What is observed: the powers of the two pieces of dust, then the lamp, the repeater, the
 piston and the cell in front of the piston. -/
-def observe (l : Level) : List ℕ × List Block :=
-  ([l.dustPower dust, l.dustPower farDust], l.blocksAt [lamp, repeater, piston, head])
+def observe (l : Level) : Option (List ℕ × List Block) := do
+  return ([← l.dustPower dust, ← l.dustPower farDust], l.blocksAt [lamp, repeater, piston, head])
 
 /-- The circuit as built is at rest, with everything off. -/
 theorem circuit_quiescent :
     circuit.Quiescent ∧
       observe circuit =
-        ([0, 0], [.redstoneLamp ⟨false⟩, repeaterState false, pistonState false, .AIR]) := by
+        some ([0, 0], [.redstoneLamp ⟨false⟩, repeaterState false, pistonState false, .AIR]) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -108,7 +108,7 @@ switched on before game tick 1. After game tick 1 the dust that runs into the bl
 game tick 3 the piston's head is in place. The dust on the far side has power 0
 throughout: it is the cross without power it was built as. -/
 theorem weak_on :
-    (rules.runSchedule (schedule.take 1) circuit).dustPower dust = 15 ∧
+    (rules.runSchedule (schedule.take 1) circuit).dustPower dust = some 15 ∧
       (rules.runSchedule (schedule.take 1) circuit).blockAt farDust = farState ∧
       (rules.runSchedule (schedule.take 1) circuit).blocksAt [lamp, repeater, piston] =
         [.redstoneLamp ⟨true⟩, repeaterState false, pistonState true] ∧
@@ -116,7 +116,7 @@ theorem weak_on :
         [.redstoneLamp ⟨true⟩, repeaterState true, pistonState true] ∧
       (rules.runSchedule (schedule.take 2) circuit).blockAt farDust = farState ∧
       observe (rules.runSchedule (schedule.take 3) circuit) =
-        ([15, 0], [.redstoneLamp ⟨true⟩, repeaterState true, pistonState true, headState]) ∧
+        some ([15, 0], [.redstoneLamp ⟨true⟩, repeaterState true, pistonState true, headState]) ∧
       (rules.runSchedule (schedule.take 3) circuit).blockAt farDust = farState ∧
       (rules.runSchedule (schedule.take 3) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3]
@@ -128,7 +128,7 @@ assert_standard_axioms weak_on
 dust on the far side of the block never gets any power. -/
 theorem stays_on (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 5) circuit)) =
-        ([15, 0], [.redstoneLamp ⟨true⟩, repeaterState true, pistonState true, headState]) ∧
+        some ([15, 0], [.redstoneLamp ⟨true⟩, repeaterState true, pistonState true, headState]) ∧
       (rules.steps n (rules.runSchedule (schedule.take 5) circuit)).blockAt farDust = farState ∧
       (rules.steps n (rules.runSchedule (schedule.take 5) circuit)).overflow = false := by
   rw [state_run_5, rules.steps_of_quiescent (by circuit_decide)]
@@ -142,15 +142,15 @@ assert_standard_axioms stays_on
 repeater is off after game tick 7; the piston is back, and the cell in front of it empty,
 after game tick 8; the lamp is dark after game tick 9. -/
 theorem weak_off :
-    (rules.runSchedule (schedule.take 6) circuit).dustPower dust = 0 ∧
+    (rules.runSchedule (schedule.take 6) circuit).dustPower dust = some 0 ∧
       (rules.runSchedule (schedule.take 6) circuit).blocksAt [lamp, repeater] =
         [.redstoneLamp ⟨true⟩, repeaterState true] ∧
       (rules.runSchedule (schedule.take 7) circuit).blocksAt [lamp, repeater] =
         [.redstoneLamp ⟨true⟩, repeaterState false] ∧
       observe (rules.runSchedule (schedule.take 8) circuit) =
-        ([0, 0], [.redstoneLamp ⟨true⟩, repeaterState false, pistonState false, .AIR]) ∧
+        some ([0, 0], [.redstoneLamp ⟨true⟩, repeaterState false, pistonState false, .AIR]) ∧
       observe (rules.runSchedule (schedule.take 9) circuit) =
-        ([0, 0], [.redstoneLamp ⟨false⟩, repeaterState false, pistonState false, .AIR]) ∧
+        some ([0, 0], [.redstoneLamp ⟨false⟩, repeaterState false, pistonState false, .AIR]) ∧
       (rules.runSchedule (schedule.take 9) circuit).overflow = false := by
   rw [state_run_6, state_run_7, state_run_8, state_run_9]
   circuit_decide

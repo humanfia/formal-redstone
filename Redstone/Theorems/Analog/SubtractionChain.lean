@@ -98,20 +98,20 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: what `sa`, `sb`, `m1` and `m2` emit, and the power of the dust at the
 output. -/
-def observe (l : Level) : List ℕ :=
-  [emitted l sa, emitted l sb, emitted l m1, emitted l m2, l.dustPower out]
+def observe (l : Level) : Option (List ℕ) :=
+  [emitted l sa, emitted l sb, emitted l m1, emitted l m2, l.dustPower out].mapM id
 
 /-- **The chain gives `(14 - a) - b`, never below zero.** -/
 theorem subtracts :
-    observe circuit = [0, 0, 0, 0, 0] ∧
-      observe (rules.runSchedule (schedule.take 7) circuit) = [0, 0, 14, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 14) circuit) = [3, 0, 11, 11, 11] ∧
-      observe (rules.runSchedule (schedule.take 21) circuit) = [3, 5, 11, 6, 6] ∧
-      observe (rules.runSchedule (schedule.take 28) circuit) = [8, 5, 6, 1, 1] ∧
-      observe (rules.runSchedule (schedule.take 35) circuit) = [8, 8, 6, 0, 0] ∧
-      observe (rules.runSchedule (schedule.take 42) circuit) = [0, 8, 14, 6, 6] ∧
-      observe (rules.runSchedule (schedule.take 49) circuit) = [0, 0, 14, 14, 14] ∧
-      comparator (rules.runSchedule (schedule.take 35) circuit) m2 = (false, 0) ∧
+    observe circuit = some [0, 0, 0, 0, 0] ∧
+      observe (rules.runSchedule (schedule.take 7) circuit) = some [0, 0, 14, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 14) circuit) = some [3, 0, 11, 11, 11] ∧
+      observe (rules.runSchedule (schedule.take 21) circuit) = some [3, 5, 11, 6, 6] ∧
+      observe (rules.runSchedule (schedule.take 28) circuit) = some [8, 5, 6, 1, 1] ∧
+      observe (rules.runSchedule (schedule.take 35) circuit) = some [8, 8, 6, 0, 0] ∧
+      observe (rules.runSchedule (schedule.take 42) circuit) = some [0, 8, 14, 6, 6] ∧
+      observe (rules.runSchedule (schedule.take 49) circuit) = some [0, 0, 14, 14, 14] ∧
+      comparator (rules.runSchedule (schedule.take 35) circuit) m2 = some (false, 0) ∧
       (rules.runSchedule (schedule.take 49) circuit).overflow = false := by
   rw [state_run_7, state_run_14, state_run_21, state_run_28, state_run_35, state_run_42,
     state_run_49]
@@ -139,16 +139,16 @@ assert_standard_axioms rests
 ticks. `b` is set to 5 before game tick 15: `sb` emits 5 in game tick 16 and the output is 6
 in game tick 18: four game ticks. -/
 theorem delay :
-    observe (rules.runSchedule (schedule.take 8) circuit) = [0, 0, 14, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = [3, 0, 14, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 10) circuit) = [3, 0, 14, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 11) circuit) = [3, 0, 11, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 12) circuit) = [3, 0, 11, 14, 14] ∧
-      observe (rules.runSchedule (schedule.take 13) circuit) = [3, 0, 11, 11, 11] ∧
-      observe (rules.runSchedule (schedule.take 15) circuit) = [3, 0, 11, 11, 11] ∧
-      observe (rules.runSchedule (schedule.take 16) circuit) = [3, 5, 11, 11, 11] ∧
-      observe (rules.runSchedule (schedule.take 17) circuit) = [3, 5, 11, 11, 11] ∧
-      observe (rules.runSchedule (schedule.take 18) circuit) = [3, 5, 11, 6, 6] := by
+    observe (rules.runSchedule (schedule.take 8) circuit) = some [0, 0, 14, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some [3, 0, 14, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 10) circuit) = some [3, 0, 14, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 11) circuit) = some [3, 0, 11, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 12) circuit) = some [3, 0, 11, 14, 14] ∧
+      observe (rules.runSchedule (schedule.take 13) circuit) = some [3, 0, 11, 11, 11] ∧
+      observe (rules.runSchedule (schedule.take 15) circuit) = some [3, 0, 11, 11, 11] ∧
+      observe (rules.runSchedule (schedule.take 16) circuit) = some [3, 5, 11, 11, 11] ∧
+      observe (rules.runSchedule (schedule.take 17) circuit) = some [3, 5, 11, 11, 11] ∧
+      observe (rules.runSchedule (schedule.take 18) circuit) = some [3, 5, 11, 6, 6] := by
   rw [state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,
     state_run_15, state_run_16, state_run_17, state_run_18]
   circuit_decide

@@ -87,21 +87,22 @@ def itemBelow : Level :=
 ticks. -/
 def schedule : Schedule := .first [.use lever .up] 8 ++ .first [.use lever .up] 8
 
-/-- The number of items in the dropper at `p`. -/
-def dropperCount (l : Level) (p : Pos) : ℕ :=
+/-- The number of items in the dropper at `p`; `none` if there is no dropper. -/
+def dropperCount (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.dropper d) => (d.items.map (·.count)).sum
-  | _ => 0
+  | some (.dropper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
 /-- What is observed: the numbers of items in the lower and in the upper dropper, and the
 output of the comparator. -/
-def observe (l : Level) : ℕ × ℕ × ℕ := (dropperCount l lower, dropperCount l upper, output l)
+def observe (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← dropperCount l lower, ← dropperCount l upper, ← output l)
 
 checkpoints above := schedule from itemAbove
 checkpoints below := schedule from itemBelow
@@ -110,8 +111,8 @@ checkpoints again := schedule from above_16
 /-- Both starting levels are at rest, with the item where it should be and the comparator
 showing whether the lower dropper holds it. -/
 theorem at_rest :
-    itemAbove.Quiescent ∧ itemBelow.Quiescent ∧ observe itemAbove = (0, 1, 0) ∧
-      observe itemBelow = (1, 0, 1) := by
+    itemAbove.Quiescent ∧ itemBelow.Quiescent ∧ observe itemAbove = some (0, 1, 0) ∧
+      observe itemBelow = some (1, 0, 1) := by
   circuit_decide
 
 assert_standard_axioms at_rest
@@ -122,22 +123,22 @@ comparator. The lever is switched on before game tick 1; both droppers tick in g
 the item is in the lower dropper after it; the comparator gives 1 after game tick 6. Switching
 the lever off before game tick 9 changes nothing. -/
 theorem pulse_from_above :
-    observe (rules.runSchedule (schedule.take 1) itemAbove) = (0, 1, 0) ∧
-      observe (rules.runSchedule (schedule.take 2) itemAbove) = (0, 1, 0) ∧
-      observe (rules.runSchedule (schedule.take 3) itemAbove) = (0, 1, 0) ∧
-      observe (rules.runSchedule (schedule.take 4) itemAbove) = (1, 0, 0) ∧
-      observe (rules.runSchedule (schedule.take 5) itemAbove) = (1, 0, 0) ∧
-      observe (rules.runSchedule (schedule.take 6) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 7) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 8) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 9) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 10) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 11) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 12) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 13) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 14) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 15) itemAbove) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 16) itemAbove) = (1, 0, 1) ∧
+    observe (rules.runSchedule (schedule.take 1) itemAbove) = some (0, 1, 0) ∧
+      observe (rules.runSchedule (schedule.take 2) itemAbove) = some (0, 1, 0) ∧
+      observe (rules.runSchedule (schedule.take 3) itemAbove) = some (0, 1, 0) ∧
+      observe (rules.runSchedule (schedule.take 4) itemAbove) = some (1, 0, 0) ∧
+      observe (rules.runSchedule (schedule.take 5) itemAbove) = some (1, 0, 0) ∧
+      observe (rules.runSchedule (schedule.take 6) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 7) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 8) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 9) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 10) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 11) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 12) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 13) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 14) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 15) itemAbove) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 16) itemAbove) = some (1, 0, 1) ∧
       (rules.runSchedule (schedule.take 16) itemAbove).overflow = false := by
   rw [above_run_1, above_run_2, above_run_3, above_run_4, above_run_5, above_run_6, above_run_7,
     above_run_8, above_run_9, above_run_10, above_run_11, above_run_12, above_run_13,
@@ -150,22 +151,22 @@ assert_standard_axioms pulse_from_above
 the item up and the upper dropper pushes it down again: after every game tick of the run the
 item is in the lower dropper and the comparator gives 1. -/
 theorem pulse_from_below :
-    observe (rules.runSchedule (schedule.take 1) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 2) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 3) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 4) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 5) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 6) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 7) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 8) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 9) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 10) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 11) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 12) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 13) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 14) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 15) itemBelow) = (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.take 16) itemBelow) = (1, 0, 1) ∧
+    observe (rules.runSchedule (schedule.take 1) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 2) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 3) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 4) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 5) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 6) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 7) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 8) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 9) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 10) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 11) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 12) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 13) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 14) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 15) itemBelow) = some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.take 16) itemBelow) = some (1, 0, 1) ∧
       (rules.runSchedule (schedule.take 16) itemBelow).overflow = false := by
   rw [below_run_1, below_run_2, below_run_3, below_run_4, below_run_5, below_run_6, below_run_7,
     below_run_8, below_run_9, below_run_10, below_run_11, below_run_12, below_run_13,
@@ -184,8 +185,8 @@ first pulse left when the item started above: the item is in the lower dropper a
 tick in which the droppers tick, and at the end. -/
 theorem second_pulse :
     observe (rules.runSchedule (schedule.take 4) (rules.runSchedule schedule itemAbove)) =
-        (1, 0, 1) ∧
-      observe (rules.runSchedule (schedule.andThen schedule) itemAbove) = (1, 0, 1) ∧
+        some (1, 0, 1) ∧
+      observe (rules.runSchedule (schedule.andThen schedule) itemAbove) = some (1, 0, 1) ∧
       (rules.runSchedule (schedule.andThen schedule) itemAbove).overflow = false := by
   rw [Rules.runSchedule_andThen above_run again_run, above_run, again_run_4]
   circuit_decide
@@ -196,8 +197,8 @@ assert_standard_axioms second_pulse
 level after the pulse is quiescent, so any number of further game ticks leaves the item in
 the lower dropper and the comparator at 1, and the model reaches no bound. -/
 theorem item_stays_below (n : ℕ) :
-    observe (rules.steps n (rules.runSchedule schedule itemAbove)) = (1, 0, 1) ∧
-      observe (rules.steps n (rules.runSchedule schedule itemBelow)) = (1, 0, 1) ∧
+    observe (rules.steps n (rules.runSchedule schedule itemAbove)) = some (1, 0, 1) ∧
+      observe (rules.steps n (rules.runSchedule schedule itemBelow)) = some (1, 0, 1) ∧
       (rules.steps n (rules.runSchedule schedule itemAbove)).overflow = false ∧
       (rules.steps n (rules.runSchedule schedule itemBelow)).overflow = false := by
   rw [above_run, below_run, rules.steps_of_quiescent (by circuit_decide),

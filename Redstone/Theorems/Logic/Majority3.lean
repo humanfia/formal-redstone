@@ -132,7 +132,7 @@ def circuit : Level :=
 def output (l : Level) : Block := l.blockAt out
 
 /-- Is the output torch lit? -/
-def lit (l : Level) : Bool := torchLit l out
+def lit (l : Level) : Option Bool := torchLit l out
 
 /-- At least two of three. -/
 def majority (a b c : Bool) : Bool := (a && b) || (b && c) || (a && c)
@@ -300,8 +300,9 @@ theorem trace :
     after lit schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
       20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
       43, 44, 45, 46, 47, 48] =
-        List.replicate 9 false ++ List.replicate 6 true ++ List.replicate 6 false ++
-          List.replicate 18 true ++ List.replicate 9 false ∧
+        List.replicate 9 (some false) ++ List.replicate 6 (some true) ++
+          List.replicate 6 (some false) ++ List.replicate 18 (some true) ++
+          List.replicate 9 (some false) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 48

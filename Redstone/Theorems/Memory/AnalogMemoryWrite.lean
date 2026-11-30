@@ -164,10 +164,12 @@ assert_standard_axioms table
 theorem write_trace :
     after loop schedule circuit [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
       63, 64, 65, 66, 67, 68] =
-        List.replicate 5 (0, some (0, false), 0, some (0, false)) ++
-          [(8, some (0, false), 0, some (0, false)), (8, some (0, false), 0, some (0, false)), (8,
-            some (8, true), 8, some (0, false)), (8, some (8, true), 8, some (0, false))] ++
-          List.replicate 13 (8, some (8, true), 8, some (8, true)) := by
+        List.replicate 5 (some 0, some (0, false), some 0, some (0, false)) ++
+          [(some 8, some (0, false), some 0, some (0, false)),
+            (some 8, some (0, false), some 0, some (0, false)),
+            (some 8, some (8, true), some 8, some (0, false)),
+            (some 8, some (8, true), some 8, some (0, false))] ++
+          List.replicate 13 (some 8, some (8, true), some 8, some (8, true)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 47 68
   circuit_decide

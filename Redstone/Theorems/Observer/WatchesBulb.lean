@@ -82,21 +82,21 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- The bulb, whether the observer is on, and the lamp. -/
-def observe (l : Level) : Block × Bool × Block :=
-  (l.blockAt bulb, observerOn l observer, l.blockAt lamp)
+def observe (l : Level) : Option (Block × Bool × Block) := do
+  return (l.blockAt bulb, ← observerOn l observer, l.blockAt lamp)
 
 /-- The eight game ticks after a use of the lever that leaves the bulb in the state `b`: the
 observer is on in the second and the third, the lamp is lit from the second to the seventh. -/
-def edge (b : Block) : List (Block × Bool × Block) :=
-  [(b, false, .redstoneLamp ⟨false⟩), (b, true, .redstoneLamp ⟨true⟩),
-    (b, true, .redstoneLamp ⟨true⟩), (b, false, .redstoneLamp ⟨true⟩),
-    (b, false, .redstoneLamp ⟨true⟩), (b, false, .redstoneLamp ⟨true⟩),
-    (b, false, .redstoneLamp ⟨true⟩), (b, false, .redstoneLamp ⟨false⟩)]
+def edge (b : Block) : List (Option (Block × Bool × Block)) :=
+  [some (b, false, .redstoneLamp ⟨false⟩), some (b, true, .redstoneLamp ⟨true⟩),
+    some (b, true, .redstoneLamp ⟨true⟩), some (b, false, .redstoneLamp ⟨true⟩),
+    some (b, false, .redstoneLamp ⟨true⟩), some (b, false, .redstoneLamp ⟨true⟩),
+    some (b, false, .redstoneLamp ⟨true⟩), some (b, false, .redstoneLamp ⟨false⟩)]
 
 /-- The level as loaded is at rest. -/
 theorem circuit_quiescent :
     circuit.Quiescent ∧
-      observe circuit = (bulbState false false, false, .redstoneLamp ⟨false⟩) := by
+      observe circuit = some (bulbState false false, false, .redstoneLamp ⟨false⟩) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -121,7 +121,7 @@ as it is for ever. -/
 theorem back_to_rest (n : ℕ) :
     (rules.runSchedule schedule circuit).world = circuit.world ∧
       observe (rules.steps n (rules.runSchedule schedule circuit)) =
-        (bulbState false false, false, .redstoneLamp ⟨false⟩) ∧
+        some (bulbState false false, false, .redstoneLamp ⟨false⟩) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, observerOn, Level.blockAt_advance, Level.overflow_advance]

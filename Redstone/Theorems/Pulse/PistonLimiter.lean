@@ -83,8 +83,8 @@ def circuit : Level :=
 
 /-- What is observed: is the lever on, is the output repeater on, is the stone block in the
 line, is it in the far cell. -/
-def observe (l : Level) : Bool × Bool × Bool × Bool :=
-  (leverOn l lever, repeaterOn l out, l.blockAt gap == .plain .stone,
+def observe (l : Level) : Option (Bool × Bool × Bool × Bool) := do
+  return (← leverOn l lever, ← repeaterOn l out, l.blockAt gap == .plain .stone,
     l.blockAt far == .plain .stone)
 
 /-- The lever is switched on before game tick 1 and off before game tick 15; 28 game ticks. -/
@@ -101,7 +101,7 @@ checkpoints four := fourSchedule from circuit
 checkpoints two := twoSchedule from circuit
 
 /-- Before the lever is used the limiter is at rest, with the block in the line. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (false, false, true, false) ∧
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (false, false, true, false) ∧
     circuit.overflow = false := by
   circuit_decide
 
@@ -112,9 +112,9 @@ assert_standard_axioms circuit_quiescent
 rest with the lever on and the block in the far cell. -/
 theorem rising :
     after observe schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] =
-        List.replicate 3 (true, false, true, false) ++
-          [(true, true, false, false), (true, true, false, false)] ++
-          List.replicate 9 (true, false, false, true) ∧
+        List.replicate 3 (some (true, false, true, false)) ++
+          [some (true, true, false, false), some (true, true, false, false)] ++
+          List.replicate 9 (some (true, false, false, true)) ∧
       (rules.runSchedule (schedule.take 14) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 14) circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -127,7 +127,7 @@ assert_standard_axioms rising
 the lever is on. The output repeater stays in its place, off. -/
 theorem spent_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 14) circuit)) =
-        (true, false, false, true) ∧
+        some (true, false, false, true) ∧
       (rules.steps n (rules.runSchedule (schedule.take 14) circuit)).blocksAt [out] =
         [blk% "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule.take 14) circuit)).overflow = false := by
@@ -143,9 +143,9 @@ observed after each of the game ticks 15 to 28; in the end the level is at rest 
 it started with. -/
 theorem falling :
     after observe schedule circuit [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28] =
-        List.replicate 3 (false, false, false, true) ++
-          [(false, false, false, false), (false, false, false, false)] ++
-          List.replicate 9 (false, false, true, false) ∧
+        List.replicate 3 (some (false, false, false, true)) ++
+          [some (false, false, false, false), some (false, false, false, false)] ++
+          List.replicate 9 (some (false, false, true, false)) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by
@@ -162,11 +162,11 @@ blocks it started with. -/
 theorem four :
     after observe fourSchedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
       18] =
-        List.replicate 3 (true, false, true, false) ++
-          [(true, true, false, false), (false, true, false, false), (false, false, false, true),
-            (false, false, false, true), (false, false, false, false), (false, false, false,
-            false)] ++
-          List.replicate 9 (false, false, true, false) ∧
+        List.replicate 3 (some (true, false, true, false)) ++
+          [some (true, true, false, false), some (false, true, false, false),
+            some (false, false, false, true), some (false, false, false, true),
+            some (false, false, false, false), some (false, false, false, false)] ++
+          List.replicate 9 (some (false, false, true, false)) ∧
       (rules.runSchedule fourSchedule circuit).world = circuit.world ∧
       (rules.runSchedule fourSchedule circuit).Quiescent ∧
       (rules.runSchedule fourSchedule circuit).overflow = false := by
@@ -182,9 +182,10 @@ and 2. What is observed after each of the 16 game ticks: the output pulse is the
 block ends in the far cell with the piston retracted and the line empty, at rest. -/
 theorem two_breaks :
     after observe twoSchedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] =
-        [(true, false, true, false), (true, false, true, false), (false, false, true, false),
-          (false, true, false, false), (false, true, false, false)] ++
-          List.replicate 11 (false, false, false, true) ∧
+        [some (true, false, true, false), some (true, false, true, false),
+          some (false, false, true, false), some (false, true, false, false),
+          some (false, true, false, false)] ++
+          List.replicate 11 (some (false, false, false, true)) ∧
       (rules.runSchedule twoSchedule circuit).blockAt gap = .AIR ∧
       (rules.runSchedule twoSchedule circuit).blockAt far = .plain .stone ∧
       (rules.runSchedule twoSchedule circuit).blockAt piston =
@@ -202,7 +203,7 @@ assert_standard_axioms two_breaks
 and the output repeater stay in their places, off. -/
 theorem broken_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule twoSchedule circuit)) =
-        (false, false, false, true) ∧
+        some (false, false, false, true) ∧
       (rules.steps n (rules.runSchedule twoSchedule circuit)).blocksAt [lever, out] =
         [.lever ⟨.floor, .north, false⟩,
           blk% "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"] ∧

@@ -173,8 +173,11 @@ def scheduleOn : Schedule :=
 
 checkpoints lit := scheduleOn from circuit
 
-/-- Whether the lamp is lit. -/
-def lampLit (l : Level) : Bool := decide (l.blockAt lamp = .redstoneLamp ⟨true⟩)
+/-- Whether the lamp is lit; `none` if the lamp is not there. -/
+def lampLit (l : Level) : Option Bool :=
+  match l.blockAt lamp with
+  | .redstoneLamp s => some s.lit
+  | _ => none
 
 /-- **An observer moved in the middle of its pulse arrives switched off, and does not fire.**
 The observer is on after game tick 2. The piston picks it up in game tick 3; after game ticks
@@ -201,7 +204,7 @@ theorem switched_off_when_moved_while_on :
           lampLit (rules.runSchedule (scheduleOn.take 4) circuit),
           lampLit (rules.runSchedule (scheduleOn.take 5) circuit),
           lampLit (rules.runSchedule (scheduleOn.take 6) circuit)] =
-        [false, false, false, false, false, false] ∧
+        [some false, some false, some false, some false, some false, some false] ∧
       (rules.runSchedule (scheduleOn.take 6) circuit).overflow = false := by
   rw [lit_run_1, lit_run_2, lit_run_3, lit_run_4, lit_run_5, lit_run_6]
   circuit_decide

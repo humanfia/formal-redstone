@@ -69,17 +69,17 @@ def schedule : Schedule := .idle 10
 
 checkpoints state := schedule from circuit
 
-/-- The fuel the brewing stand has left, in brews. -/
-def fuel (l : Level) : ℤ :=
+/-- The fuel the brewing stand has left, in brews; `none` if there is no brewing stand. -/
+def fuel (l : Level) : Option ℤ :=
   match l.blockEntities stand with
-  | some (.brewingStand d) => d.fuel
-  | _ => 0
+  | some (.brewingStand d) => some d.fuel
+  | _ => none
 
 /-- At the start the brewing stand is empty and has no fuel. -/
 theorem start :
-    slots circuit stand = [] ∧ fuel circuit = 0 ∧
-      slots circuit above = [(0, cobblestone, 1), (1, netherWart, 1)] ∧
-      slots circuit beside = [(0, netherWart, 1), (1, blazePowder, 1)] ∧
+    slots circuit stand = some [] ∧ fuel circuit = some 0 ∧
+      slots circuit above = some [(0, cobblestone, 1), (1, netherWart, 1)] ∧
+      slots circuit beside = some [(0, netherWart, 1), (1, blazePowder, 1)] ∧
       circuit.blockEntityTickers = [stand, above, beside] := by
   circuit_decide
 
@@ -90,10 +90,10 @@ and the blaze powder from the side in slot 4. The upper hopper keeps its cobbles
 no ingredient, and the side hopper its nether wart, which does not go in through a side. -/
 theorem routing :
     slots (rules.runSchedule (schedule.take 1) circuit) stand =
-        [(3, netherWart, 1), (4, blazePowder, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) circuit) above = [(0, cobblestone, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) circuit) beside = [(0, netherWart, 1)] ∧
-      fuel (rules.runSchedule (schedule.take 1) circuit) = 0 ∧
+        some [(3, netherWart, 1), (4, blazePowder, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) circuit) above = some [(0, cobblestone, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) circuit) beside = some [(0, netherWart, 1)] ∧
+      fuel (rules.runSchedule (schedule.take 1) circuit) = some 0 ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -104,12 +104,12 @@ assert_standard_axioms routing
 slot is empty and the stand has fuel for 20 brews. After game tick 10 nothing else has
 changed, and the model has not reached a bound. -/
 theorem fuelled :
-    slots (rules.runSchedule (schedule.take 2) circuit) stand = [(3, netherWart, 1)] ∧
-      fuel (rules.runSchedule (schedule.take 2) circuit) = 20 ∧
-      slots (rules.runSchedule schedule circuit) stand = [(3, netherWart, 1)] ∧
-      fuel (rules.runSchedule schedule circuit) = 20 ∧
-      slots (rules.runSchedule schedule circuit) above = [(0, cobblestone, 1)] ∧
-      slots (rules.runSchedule schedule circuit) beside = [(0, netherWart, 1)] ∧
+    slots (rules.runSchedule (schedule.take 2) circuit) stand = some [(3, netherWart, 1)] ∧
+      fuel (rules.runSchedule (schedule.take 2) circuit) = some 20 ∧
+      slots (rules.runSchedule schedule circuit) stand = some [(3, netherWart, 1)] ∧
+      fuel (rules.runSchedule schedule circuit) = some 20 ∧
+      slots (rules.runSchedule schedule circuit) above = some [(0, cobblestone, 1)] ∧
+      slots (rules.runSchedule schedule circuit) beside = some [(0, netherWart, 1)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run, state_run_2]
   circuit_decide
