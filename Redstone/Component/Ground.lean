@@ -43,8 +43,9 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
 
 * `Block.pushEntitiesUp` for the entities the model does not move: a mob inside the top
   sixteenth of farmland or of a path that turns to dirt is lifted by the game, and here sets
-  `Level.overflow`. (Items, falling blocks, experience orbs, primed TNT and minecarts are
-  lifted: `pushEntitiesUp`.)
+  `Level.overflow`, as does a wind charge, whose box lies below its position. (Items, falling
+  blocks, experience orbs, primed TNT, minecarts, the other projectiles, lightning bolts and item
+  frames are lifted: `pushEntitiesUp`.)
 * `fallOn` (farmland trampled by a mob or a player, hay softening a fall): the model has no
   such hook, and no mobs or players as entities.
 * Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
@@ -155,21 +156,45 @@ namespace Redstone.Component.Ground
 farmland and of a path. -/
 def raisedBox (p : Pos) : AABB := (⟨0.0, 0.9375, 0.0, 1.0, 1.0, 1.0⟩ : AABB).atBlock p
 
-/-- `Block.pushEntitiesUp(state, newState, level, pos)` for farmland or a path that becomes a
-full block: the entities whose box meets the part that is added are lifted out of it
-(`Level.pushEntityUp`). That is done for the entities the model moves (items, falling blocks,
-experience orbs, primed TNT, minecarts); any other entity there, or one whose box the model does
-not know, sets `Level.overflow`. -/
-def pushEntitiesUp (p : Pos) : M Unit := do
+/-- `Block.pushEntitiesUp(state, newState, level, pos)` for a block at `p` to whose collision
+shape the new state adds the box `added` (in the coordinates of the block): the entities whose
+box meets the part that is added are lifted out of it (`Entity.teleportRelative`,
+`Level.pushEntityUp`). That is done for items, falling blocks, experience orbs, primed TNT,
+minecarts, projectiles and lightning bolts, whose position is all `teleportRelative` changes.
+An item frame is lifted too: its box is that of `Entity.Hanging`, and setting its position
+puts it into the block that holds the new position (`BlockAttachedEntity.setPos`), from which
+its position and box are computed again. A wind charge, whose box lies below its position, any
+other entity there, and one whose box the model does not know set `Level.overflow`. -/
+def pushEntitiesUpOutOf (p : Pos) (added : AABB) : M Unit := do
   for e in (← get).entities do
-    match Entity.Still.boundingBox? e with
-    | some box =>
-      if box.intersects (raisedBox p) then
-        match e.data with
-        | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _ =>
-          Level.pushEntityUp e.index box p [⟨0.0, 0.9375, 0.0, 1.0, 1.0, 1.0⟩]
-        | _ => Level.setOverflow
-    | none => Level.setOverflow
+    match e.data with
+    | .itemFrame glow d =>
+      let box := Entity.Hanging.boundingBox d
+      if box.intersects (added.atBlock p) then
+        let shape : PlacedShape := ⟨Shape.ofBoxes [added], p⟩
+        let offset := Phys.collideShapes .y (box.move ⟨0.0, 1.0, 0.0⟩) [shape] (-1.0)
+        let pos : Vec3 := ⟨e.base.pos.x, e.base.pos.y + (1.0 + offset), e.base.pos.z⟩
+        let d := { d with pos := pos.blockPos }
+        Level.setEntity
+          { e with base := { e.base with pos := Entity.Hanging.position d }
+                   data := .itemFrame glow d }
+    | _ =>
+      match Entity.Still.boundingBox? e with
+      | some box =>
+        if box.intersects (added.atBlock p) then
+          match e.data with
+          | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _
+          | .lightning _ => Level.pushEntityUp e.index box p [added]
+          | .projectile type _ =>
+            if type.endsWith "wind_charge" then Level.setOverflow
+            else Level.pushEntityUp e.index box p [added]
+          | _ => Level.setOverflow
+      | none => Level.setOverflow
+
+/-- `Block.pushEntitiesUp(state, newState, level, pos)` for farmland or a path that becomes a
+full block: the top sixteenth is added (`pushEntitiesUpOutOf`). -/
+def pushEntitiesUp (p : Pos) : M Unit :=
+  pushEntitiesUpOutOf p ⟨0.0, 0.9375, 0.0, 1.0, 1.0, 1.0⟩
 
 /-- `turnToBaseBlock(sourceEntity, state, level, pos)` of `FarmlandBlock` and `PathBlock`, whose
 base block is dirt: the block becomes dirt and `block_change` is announced. -/

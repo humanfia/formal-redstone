@@ -6,6 +6,7 @@ public import Redstone.Entity.Hanging
 public import Redstone.Entity.ExperienceOrb
 public import Redstone.Entity.PrimedTnt
 public import Redstone.Entity.Minecart
+public import Redstone.Entity.Projectile
 
 /-!
 # Entities moved by pistons
@@ -30,9 +31,12 @@ piston and have not arrived are not in its way (`NOCLIP`, see `Level.movingPisto
 * The entities that are moved are those whose motion the model has (`mover?`): dropped items,
   falling blocks and experience orbs, whose motion goes through `Level.moveEntity`; primed TNT
   (`PrimedTnt.moveByPiston`) and minecarts (`Minecart.moveByPiston`), which have a motion of
-  their own; and an item frame that a piston moves falls off (`Entity.Hanging.moved`). The
-  others are not moved at all: mobs, armour stands, boats, and the projectiles, whose flight
-  (`Redstone.Entity.Projectile`) is not an `Entity.move`. When a piston would move one of
+  their own; arrows, in flight or in the ground (`Projectile.moveByPiston`), whose only
+  `Entity.move` is the one of a piston; and an item frame that a piston moves falls off
+  (`Entity.Hanging.moved`). The others are not moved at all: mobs, armour stands, boats, and
+  the projectiles other than arrows, which make sounds and game events when they are moved on
+  the ground (`Entity.applyMovementEmissionAndPlaySound`), and whose boxes (that of a wind
+  charge lies below its position) the model does not move. When a piston would move one of
   these the model sets `Level.overflow`. Entities that pistons ignore
   (`PushReaction.IGNORE_ENTITY`: markers, marker armour stands, displays, interactions, area
   effect clouds, ominous item spawners) are left alone, as in the game.
@@ -52,7 +56,8 @@ piston and have not arrived are not in its way (`NOCLIP`, see `Level.movingPisto
 
 `tests/scenarios/piston/entity-*` and `tests/scenarios/piston-entity`: a piston, a block it
 pushes, slime and honey move primed TNT and minecarts in each direction; TNT is pushed into
-water; and the core of a TNT duper (`tests/scenarios/piston-entity/duper-*`).
+water; and the core of a TNT duper (`tests/scenarios/piston-entity/duper-*`). Arrows that
+pistons, slime blocks and a flying machine move: `tests/scenarios/projectile-interactions/piston-*`.
 -/
 
 @[expose] public section
@@ -80,12 +85,15 @@ inductive Mover
   | tnt
   /-- By `Minecart.moveByPiston`. -/
   | minecart
+  /-- By `Projectile.moveByPiston`, for an arrow. -/
+  | arrow
 
 /-- The way in which the model can move an entity by a piston, if it can. -/
 def mover? (e : Entity) : Option Mover :=
   match e.data with
   | .tnt _ => some .tnt
   | .minecart _ _ => some .minecart
+  | .projectile type _ => if Projectile.arrowTypes.contains type then some .arrow else none
   | _ => (kind? e).map .generic
 
 /-- `Entity.mainSupportingBlockPos`, for the entities that pistons move. -/
@@ -202,6 +210,7 @@ def moveEntityByPiston (pistonDirection : Direction) (i : ℕ) (delta : Float)
   | none => Level.setOverflow
   | some .tnt => PrimedTnt.moveByPiston i amount pistonDirection
   | some .minecart => Minecart.moveByPiston i amount pistonDirection
+  | some .arrow => Projectile.moveByPiston i amount pistonDirection
   | some (.generic k) =>
     Level.moveEntity k i amount (some pistonDirection)
     -- `applyEffectsFromBlocks(previousPos, position())`

@@ -1,0 +1,61 @@
+{
+ "name": "cart-small-fireball-tnt",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   12,
+   7,
+   12
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    12,
+    0,
+    12
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    7,
+    1,
+    3
+   ],
+   "state": "minecraft:rail[shape=east_west,waterlogged=false]"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:tnt_minecart",
+   "pos": [
+    7.5,
+    1.0,
+    3.5
+   ]
+  },
+  {
+   "type": "minecraft:small_fireball",
+   "pos": [
+    1.5,
+    1.4,
+    3.5
+   ],
+   "nbt": "{Motion:[0.6d,0.0d,0.0d],acceleration_power:0.0d}"
+  }
+ ],
+ "actions": []
+}
