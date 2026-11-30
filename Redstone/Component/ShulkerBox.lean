@@ -53,7 +53,8 @@ behaviour of the block itself, with the menu of the player, is
   that may reach into the block in front of the lid when the box is used or while the lid
   opens sets `Level.overflow`. The box assumed for an entity other than an item is three
   blocks wide and three high. The collision shape of the open box for entities is not
-  modelled either: `Entity.Physics` gives up on any shulker box.
+  modelled either: `Entity.Physics` gives up on a shulker box whose lid is not shut (one whose
+  lid is shut is a full block there).
 * `canOpen` and blocks whose collision shape the model does not have: a moving piston,
   scaffolding, powder snow, bamboo, pointed dripstone, or another shulker box whose lid is not
   closed, in or next to the block in front of the lid, sets `Level.overflow`.

@@ -25,11 +25,15 @@ the same block faces the same way.
 * Players: putting an item into a frame, turning it and taking it out (`ItemFrame.interact`,
   `hurtServer`) are what a player does, and the player is not an entity of the model. The item
   and its rotation therefore only change when the frame falls off.
-* What damages a frame. A frame that is hurt or pushed by an explosion falls off at once; an
-  explosion near a frame sets `Level.overflow` (`Entity.Tnt.hurtEntities`). A frame that a
+* Most of what damages a frame. An explosion is modelled (`Entity.Tnt.hurtEntities`): a frame
+  that is not fixed is killed and drops itself and its item (`ItemFrame.hurtServer`,
+  `BlockAttachedEntity.hurtServer`); one that is `Invulnerable` is not hurt, but the push breaks
+  it all the same (`BlockAttachedEntity.push`); a fixed frame stays; and every frame ignores the
+  explosion of an entity in water (`BlockAttachedEntity.ignoreExplosion`). A frame that a
   piston moves falls off as in the game (`moved`, called from `Entity.PistonPush`), except
   that a slime block which touches a frame without moving it, or moves a fixed one, gives the
-  frame a velocity that the model does not keep: that sets `Level.overflow`.
+  frame a velocity that the model does not keep: that sets `Level.overflow`. Fire, lava,
+  projectiles and players do not reach a frame in the model.
 * Maps. A frame that shows a map has a larger bounding box (`boundingBox`), which only matters
   to what looks for entities; the box that decides whether the frame can stay is the same
   (`ItemFrame.getPopBox`). The model takes a `minecraft:filled_map` with data components to be
@@ -115,9 +119,11 @@ which is announced if it was killed (`GameEvent.ENTITY_DIE`), and gives up its i
 comparators that could read it are told (`setItem(ItemStack.EMPTY)`); then the frame and the
 item it held
 appear as item entities in front of where it hung (`HangingEntity.spawnAtLocation`), and the
-change is announced (`GameEvent.BLOCK_CHANGE`). The game rule `entity_drops` is on. -/
-def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool := false) :
-    M Unit := do
+change is announced (`GameEvent.BLOCK_CHANGE`). The game rule `entity_drops` is on. `actor`
+tells what makes the items, as in `Entity.Item.spawnAtLocation`: the frame itself in its own
+tick, the entity that explodes when an explosion breaks the frame. -/
+def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool := false)
+    (actor : ℕ := e.index + 1) : M Unit := do
   Level.removeEntity e.index
   -- `BlockAttachedEntity.kill`: `this.gameEvent(GameEvent.ENTITY_DIE, this)`, where the frame is
   if killed then Component.Sculk.entityGameEvent "minecraft:entity_die" e.index e.base.pos
@@ -126,11 +132,11 @@ def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool 
   let reach := Phys.f 0x3e19999a
   let pos : Vec3 := ⟨e.base.pos.x + n.x * reach, e.base.pos.y, e.base.pos.z + n.z * reach⟩
   discard <| Entity.Item.spawnAtLocation pos
-    (if glow then "minecraft:glow_item_frame" else "minecraft:item_frame") (e.index + 1)
+    (if glow then "minecraft:glow_item_frame" else "minecraft:item_frame") actor
   if !d.isEmpty then
     let chance := Float32.ofBits (UInt32.ofNat d.dropChance)
     if chance ≥ 1.0 then
-      discard <| Entity.Item.spawnAtLocation pos d.item (e.index + 1) 1 d.hasComponents
+      discard <| Entity.Item.spawnAtLocation pos d.item actor 1 d.hasComponents
     else if !(chance ≤ 0.0) then Level.setOverflow
   -- `this.gameEvent(GameEvent.BLOCK_CHANGE, causedBy)`, with no one who caused it
   Component.Sculk.onGameEventAt "minecraft:block_change" e.base.pos {}

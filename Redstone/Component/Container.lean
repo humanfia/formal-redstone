@@ -73,6 +73,18 @@ menu then has no active chest at all.
   anvil, a lectern with a book, ...) while a menu of the model is open sets `Level.overflow`
   (`Level.opensOtherMenu`).
 * A cat sitting on a chest, which blocks it.
+
+Scenarios that wait in `tests/pending/scenarios/lid`:
+
+* `ender-removed`: the ender chest through which the player's menu was opened is destroyed
+  while the menu is open (tick 5), which sets `Level.overflow` as said above.
+* `ender-waterlogged-flow`: a waterlogged ender chest at the bottom of the box lets its water
+  fall into the block under it, outside the box. The test runner forgets the blocks outside
+  the box after every tick (`Difftest.normalize`), so when the chest's water ticks again (tick
+  12) the model sees air under it where the server has the falling water, and the water falls
+  again instead of spreading to the sides. Nothing of the ender chest is involved:
+  `tests/scenarios/lid/ender-waterlogged-flow-basin` is the same scenario in a box that holds
+  the water, and it agrees with the server.
 -/
 
 @[expose] public section

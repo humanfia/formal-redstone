@@ -28,8 +28,9 @@ given by their bits.
 * The world border. The entities that stand in the way of others (boats, shulkers) are obstacles
   as far as `Redstone.Entity.Push` knows their boxes; see there for what sets `Level.overflow`.
 * Stepping up (`Entity.maxUpStep`), which is zero for the entities modelled here.
-* Collision shapes that come from a block entity (shulker boxes). Meeting one of these sets
-  `Level.overflow`. The shapes that depend on the entity (powder snow, scaffolding) are modelled
+* Collision shapes that come from a block entity: a shulker box whose lid is not shut. Meeting
+  one sets `Level.overflow`; a box whose lid is shut (`ShulkerBox.isFullBlock`) is a full
+  block. The shapes that depend on the entity (powder snow, scaffolding) are modelled
   for the entity that asks (`Block.collisionShapeFor`, with the `CollisionContext` of the
   entity, or the empty one where the game asks without an entity). The shapes that are shifted
   by the position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
@@ -522,6 +523,14 @@ def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
           if shape.isBlock then
             if box.intersects (AABB.ofBlock p) then out := placed :: out
           else if placed.intersectsBox box then out := placed :: out
+      else if state.id.name.endsWith "shulker_box" &&
+          !(match l.blockEntities p with
+            | some (.shulkerBox e) => !e.isFullBlock
+            | _ => false) then
+        -- `ShulkerBoxBlock.getShape`: a box whose lid is shut has the shape of the full block
+        -- (`ShulkerBox.isFullBlock`); its shape is dynamic, so it has no cached shape and
+        -- counts as large
+        if type ≤ 1 && box.intersects (AABB.ofBlock p) then out := ⟨Shape.block, p⟩ :: out
       else if state.collisionUnmodelled && !shifted then unmodelled := true
       else if state.attrs.collision != 0 then
         let shape := state.collisionShapeAt p
