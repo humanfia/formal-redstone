@@ -14,6 +14,7 @@ file is the how-to.
 | `Quiescent.lean` | `Level.Quiescent` and "a level at rest stays as it is for ever"; the time shifts `Level.shift` and `Level.shiftStamped`, the cycle certificates `Rules.Cycle`, `Rules.CycleStamped` and `Rules.CycleUpToRandom`, and the conditional periodicity theorems. |
 | `QuiescentBE.lean` | `Level.QuiescentBE`: rest for levels with hoppers that have nothing to do, and "it stays as it is for ever" under the rules of the game. Not in `Circuit.lean`: import it too. |
 | `Translate.lean` | `Level.translate`, the certificate `Rules.Glide` for a machine that moves, and what is and is not known about a frame rule. |
+| `Frame.lean` | The frame rule for independent regions stated (`FrameConjecture`), refuted at distance 2 (`not_frameConjecture_one`), checked on one level at distance 3, and why it is not proved. Not in `Circuit.lean`. |
 | `Axioms.lean` | `assert_standard_axioms`. |
 | `Literals.lean` | The regression test of the literal machinery: the default state of every block is written out and read back. |
 | `Smoke.lean` | The regression guard of the model (one evaluation per theorem; not the method for new theorems). |
@@ -451,10 +452,23 @@ On the cluster, give a build with heavy files `--mem 48G`.
   parts is evaluated as a whole. What exists is the definition of a moved level
   (`Level.translate`), the fact that a level *at rest* can be put anywhere
   (`Rules.step_translate_of_quiescent`), and the conditional theorem for a machine that moves.
-  What a frame rule needs beyond that, translation invariance and locality of every reaction,
-  is spelled out at the top of `Translate.lean`.
+  `Frame.lean` states the rule for two regions of redstone components more than `r` blocks
+  apart (`FrameConjecture r`, comparing blocks only: the levels differ in the order numbers of
+  their scheduled ticks, `far_not_literal`), proves it **false at distance 2**
+  (`not_frameConjecture_one`: dust that changes sends neighbour updates two blocks away, and
+  wakes a lamp there that was not at rest; recorded on the server in `tests/scenarios/frame`),
+  and checks it on one level at distance 3. A proof needs locality of every reaction and a
+  simulation of the interleaved queues of a game tick, each about the size of
+  `Redstone/Lemmas/ShiftInvariant`; it is not written. Even proved it would not compose the
+  4-bit adder from full adders, whose cells share their carry wires: that needs an
+  assume-guarantee rule for regions joined by a wire.
 * Lemmas about a whole delay of a component over an arbitrary level, beyond those of
-  `Redstone/Lemmas`.
+  `Redstone/Lemmas`. For every length, `Redstone/Lemmas/DustWhole.lean` (a straight line of dust
+  is at rest exactly when its powers fall by one per block from 15) and
+  `Redstone/Lemmas/RepeaterWhole.lean` (a chain of repeaters is at rest exactly when all are in
+  the state of its input) prove the states of rest; the delay of a chain as a statement about a
+  run needs the locality of the engine that the frame rule needs, and is proved for concrete
+  chains only.
 
 ## The theorems
 
