@@ -2,6 +2,7 @@ module
 
 public import Redstone.Mechanics.Tick
 public import Redstone.Entity.Physics
+public import Redstone.Entity.Hanging
 
 /-!
 # Entities at rest
@@ -79,7 +80,8 @@ box of these dimensions around their position (item frames, paintings and leash 
 hang on a block, and the pufferfish, which is scaled), and the ender dragon, which has parts
 and its own `aiStep`. An item frame whose data could be read is not one of these entities
 at all but an `EntityData.itemFrame`, with a behaviour of its own (`Redstone.Entity.Hanging`);
-it has no dimensions here either, so the searches of this module do not find it. The last
+it has no dimensions here either, and `getTriggeringEntities` finds it by the box that
+`Entity.Hanging.boundingBox` gives. The last
 column is zero for the types that the model moves itself (items, falling blocks, TNT,
 minecarts, projectiles) and for those that have no such call. It is also
 zero, wrongly, for types that do call it but always move or vanish at once, which the model
@@ -377,15 +379,21 @@ def inSearchedSections (pos : Vec3) (box : AABB) : Bool :=
 /-- `getEntitiesOfClass(class, box, selector)` with the selector of the block triggers
 (`NO_SPECTATORS` and not `isIgnoringBlockTriggers`): the entities whose bounding box meets
 `box` and whose position is in a section the search looks at, among the living entities only
-if `livingOnly` is set (`LivingEntity.class` instead of `Entity.class`). Entities of a type the
-table does not know are not found. -/
+if `livingOnly` is set (`LivingEntity.class` instead of `Entity.class`). An item frame, which is
+not living and does not ignore block triggers, has the box of `Entity.Hanging.boundingBox`: a
+slab against the face it hangs on. Entities of a type the table does not know are not found
+(an item frame whose data the model could not read, a painting, a leash knot). -/
 def getTriggeringEntities (l : Level) (box : AABB) (livingOnly : Bool) : List Entity :=
   l.entities.filter fun e =>
-    match info? e with
-    | none => false
-    | some info =>
-      (info.living || !livingOnly) && !info.ignoresBlockTriggers &&
-        inSearchedSections e.base.pos box && (makeBoundingBox info e.base.pos).intersects box
+    match e.data with
+    | .itemFrame _ d =>
+      !livingOnly && inSearchedSections e.base.pos box && (Hanging.boundingBox d).intersects box
+    | _ =>
+      match info? e with
+      | none => false
+      | some info =>
+        (info.living || !livingOnly) && !info.ignoresBlockTriggers &&
+          inSearchedSections e.base.pos box && (makeBoundingBox info e.base.pos).intersects box
 
 /-- The entity types that call `Entity.move` in every tick although they are at rest: armour
 stands (`LivingEntity.travel`, which a mob without AI does not run) and boats. Such an entity

@@ -299,6 +299,18 @@ def supportAttrs (l : Level) (p : Pos) : Attrs :=
       { b.attrs with sturdyFull := full, sturdyCenter := center, sturdyRigid := rigid }
   | _, _ => b.attrs
 
+/-- `BlockState.isRedstoneConductor(level, pos)`: the block at `p` passes on the power it
+receives. For every block but a shulker box this is the attribute of the block state
+(`Block.isConductor`); a shulker box conducts while it has the collision shape of a block, which
+its block entity says (`supportAttrs`). The block state is asked first, and the level only for a
+shulker box, so that a signal query costs no more than before where there is none. -/
+def isRedstoneConductor (l : Level) (p : Pos) : Bool :=
+  let b := l.blockAt p
+  b.isConductor &&
+    match b with
+    | .shulkerBox _ _ => (l.supportAttrs p).conductor
+    | _ => true
+
 /-- Replaces the block at `p` and nothing else: no reactions, no updates. -/
 def setBlockRaw (l : Level) (p : Pos) (b : Block) : Level := { l with world := l.world.set p b }
 
