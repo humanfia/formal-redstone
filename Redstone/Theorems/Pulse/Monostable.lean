@@ -209,13 +209,16 @@ theorem pulse_four :
 
 assert_standard_axioms pulse_four
 
-/-- **The input may stay on for ever.** With the delay 4, once the pulse is over the output
-torch stays dark for as long as the lever is on. -/
+/-- **The input may stay on for ever.** With the delay 4, once the pulse is over the output torch
+stays dark for as long as the lever is on. The two torches stay in their places, out. -/
 theorem waiting_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule4.take 12) circuit4)) = waiting ∧
+      (rules.steps n (rules.runSchedule (schedule4.take 12) circuit4)).blocksAt [inverter, out] =
+        [blk% "minecraft:redstone_wall_torch[facing=east,lit=false]",
+          blk% "minecraft:redstone_wall_torch[facing=east,lit=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule4.take 12) circuit4)).overflow = false := by
   rw [four_run_12, rules.steps_of_quiescent (by circuit_decide)]
-  simp only [observe, leverOn, repeaterOn, torchLit, Level.blockAt_advance,
+  simp only [observe, leverOn, repeaterOn, torchLit, Level.blockAt_advance, Level.blocksAt_advance,
     Level.overflow_advance]
   circuit_decide
 

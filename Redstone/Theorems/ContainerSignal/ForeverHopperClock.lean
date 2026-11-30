@@ -108,10 +108,14 @@ def counts (l : Level) : ℕ × ℕ := (l.itemCount left, l.itemCount right)
 
 theorem lit_shiftStamped (l : Level) (dt dc : ℕ) : lit (l.shiftStamped dt dc) = lit l := rfl
 
+assert_standard_axioms lit_shiftStamped
+
 theorem counts_shiftStamped (l : Level) (dt dc : ℕ) :
     counts (l.shiftStamped dt dc) = counts l := by
   unfold counts
   rw [Level.itemCount_shiftStamped, Level.itemCount_shiftStamped]
+
+assert_standard_axioms counts_shiftStamped
 
 /-- At the start nothing is scheduled and the level has not reached a bound of the model. -/
 theorem start :
