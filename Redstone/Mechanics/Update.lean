@@ -48,11 +48,6 @@ by taking `kick := runUpdates`.
 In `tests/pending/scenarios/drops`:
 
 * `destroy-infested` waits for the silverfish, a mob.
-* `loot-anchor-entities`: a respawn anchor explodes among banners, pots, heads and shulker
-  boxes with the game rule `block_drops` on. The stacks are those of the game, and those that
-  appear in the fire the explosion lights burn as in the game; the model agrees with the
-  server but sets `Level.overflow` on the way. `norule-anchor-entities` is the same world
-  without drops.
 
 Also left out:
 
