@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.Entity.Hanging
 
 /-!
 # Inputs
@@ -51,7 +52,12 @@ A summoned entity takes its velocity and its `OnGround` flag from `nbt` (`Motion
 as `Entity.load` reads them); without them it is at rest and not on the ground. Data of the
 entity that the game sets when it is summoned and that is not in `nbt` (the private random
 numbers of a lightning bolt, for instance) is not modelled; an entity whose data cannot be read
-sets `Level.overflow`. -/
+sets `Level.overflow`.
+
+An item frame hangs in the block its saved data names (`block_pos`), or, when the data does not
+name one, in the block that holds `pos` (`BlockAttachedEntity.setPos`, which `Entity.load`
+calls before `readAdditionalSaveData`), and is then moved to its place on the face of that
+block (`HangingEntity.setDirection`, `recalculateBoundingBox`). -/
 def apply : Input → M Unit
   | .use p face => discard <| Level.useWithoutItem p face
   | .useItem p face item => discard <| Level.useItemOn p face item
@@ -59,9 +65,22 @@ def apply : Input → M Unit
   | .destroy p drop => discard <| Level.destroyBlock p drop
   | .kill index => Level.removeEntity index
   | .summon type pos nbt =>
+    let frame := type == "minecraft:item_frame" || type == "minecraft:glow_item_frame"
+    let nbt :=
+      match nbt with
+      | .compound fields =>
+        if frame && (nbt.get? "block_pos").isNone then
+          .compound (("block_pos",
+            .intArray [Phys.floor pos.x, Phys.floor pos.y, Phys.floor pos.z]) :: fields)
+        else nbt
+      | _ => nbt
     match EntityData.ofNbt? type nbt with
     | some data =>
       let motion := ((nbt.get? "Motion").bind vec3?).getD ⟨0, 0, 0⟩
+      let pos :=
+        match data with
+        | .itemFrame _ d => Entity.Hanging.position d
+        | _ => pos
       discard <| Level.addEntity ⟨pos, motion, nbt.boolD "OnGround" false⟩ data
     | none => Level.setOverflow
 

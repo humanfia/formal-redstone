@@ -63,11 +63,11 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-* `kelp-open-dry`, `lichen-waterlogged-open`: the water of kelp or of a waterlogged glow lichen
-  flows out once the block is updated, and in these two it flows out of the box of the
-  scenario, where the model has no world. `kelp-open-dry-wide` and
-  `lichen-waterlogged-open-wide` are the same scenarios in a box that holds the water, and they
-  agree.
+(The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
+`tests/scenarios/vine/kelp-open-dry-wide` and `lichen-waterlogged-open-wide`. Their boxes hold
+the water; two earlier versions in which it left the box, where the test runner keeps no world,
+were removed.)
+
 * `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
   vine. It waits for the lid of the shulker box.
 -/

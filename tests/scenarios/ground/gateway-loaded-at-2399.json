@@ -1,6 +1,6 @@
 {
- "name": "kelp-open-dry",
- "ticks": 30,
+ "name": "gateway-loaded-at-2399",
+ "ticks": 50,
  "box": {
   "min": [
    0,
@@ -9,7 +9,7 @@
   ],
   "max": [
    4,
-   4,
+   2,
    4
   ]
  },
@@ -31,31 +31,22 @@
  "blocks": [
   {
    "pos": [
-    2,
     1,
-    2
+    1,
+    0
    ],
-   "state": "minecraft:kelp_plant"
+   "state": "minecraft:end_gateway",
+   "nbt": "{Age:2399L}"
   },
   {
    "pos": [
     2,
-    2,
-    2
+    1,
+    0
    ],
-   "state": "minecraft:kelp[age=4]"
+   "state": "minecraft:comparator[facing=west,mode=compare,powered=true]",
+   "nbt": "{OutputSignal:7}"
   }
  ],
- "actions": [
-  {
-   "tick": 2,
-   "type": "set",
-   "pos": [
-    2,
-    3,
-    2
-   ],
-   "state": "minecraft:stone"
-  }
- ]
+ "actions": []
 }

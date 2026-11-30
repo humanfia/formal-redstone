@@ -20,6 +20,9 @@ Not modelled:
   of it reaches blocks; see `Redstone.BlockEntities.Bell`.
 * The height of a player's click: the game refuses a click above 0.8124 of the block's height.
   A click is taken to be at the centre of the face, as the test harness makes it.
+* A click that does not ring the bell, with a block in the hand: the game goes on to
+  `ItemStack.useOn`, which places the block, and the model has no placement of blocks by items
+  (the scenario `adv-bell-item-block` under `tests/pending/scenarios/lamp-misc`).
 -/
 
 @[expose] public section

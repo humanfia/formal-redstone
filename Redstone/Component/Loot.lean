@@ -10,8 +10,10 @@ Java classes: `DropExperienceBlock`, `InfestedBlock`, `SpawnerBlock`.
 What sets these classes apart from `Block` is one method, `spawnAfterBreak`, which the game
 calls when a block was broken with drops (`Block.dropResources`) or destroyed by an explosion:
 an ore releases experience, a spawner releases more, and an infested block releases a
-silverfish. Everything else about them is the behaviour of a plain block (a spawner has a block
-entity, which the model does not tick), so `behaviour` is `Behaviour.inert`.
+silverfish. Everything else about them is the behaviour of a plain block, so `behaviour` is
+`Behaviour.inert`, except that the block entity of a spawner ticks (`BaseSpawner.serverTick`):
+it does nothing unless a player is near, and no player is in the world, so the tick is empty,
+but the spawner is among the ticking block entities.
 
 `spawnAfterBreak` itself is not a field of `Behaviour`: it runs in the middle of
 `Level.dropResources`, below the components, and what it does depends on the block alone. It is
@@ -25,6 +27,8 @@ The loot of every block is next to it: `Level.getDrops`, `Level.popResource`, an
 orbs of `Level.awardExperience`.
 
 ## What is left out
+
+* A spawner near a player: it counts down and spawns mobs.
 
 * The silverfish of an infested block is a mob. With the game rule `block_drops` on it appears,
   as an entity the model does not move, and `Level.overflow` is set
@@ -40,8 +44,11 @@ orbs of `Level.awardExperience`.
 
 namespace Redstone.Component.Loot
 
-/-- The behaviour of the blocks of this component: that of a plain block. What they release
-when they are broken is `Level.spawnAfterBreak`. -/
-def behaviour (self : Block) : Behaviour := .inert self
+/-- The behaviour of the blocks of this component: that of a plain block, with a block entity
+that ticks, to no effect, for a spawner. What they release when they are broken is
+`Level.spawnAfterBreak`. -/
+def behaviour (self : Block) : Behaviour :=
+  if self.is .spawner then { Behaviour.inert self with ticksBlockEntity := true }
+  else .inert self
 
 end Redstone.Component.Loot

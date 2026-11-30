@@ -44,10 +44,6 @@ the same block faces the same way.
   that checks whether it can stay while one exists sets `Level.overflow`.
 * The world border, and the void (`Entity.checkBelowWorld`).
 * Sounds.
-
-The pending scenarios
-`comparator/frame-negative-rotation-*` and `comparator/frame-summon-raw-*` hold frames the
-model cannot read (`Entities.ItemFrame.ofNbt?`).
 -/
 
 @[expose] public section
