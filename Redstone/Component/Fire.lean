@@ -49,10 +49,7 @@ The test harness has no player in the world either; its scenarios set the rule t
 
 ## Tests
 
-`tests/scenarios/fire`. Still in `tests/pending/scenarios/fire`, for what other components do:
-
-* `burn-oak-leaves`: leaves next to a block that changes schedule a tick to find their
-  distance to a log again (`LeavesBlock.updateShape`, `Redstone.Component.Ground`).
+`tests/scenarios/fire`. Nothing is left in `tests/pending/scenarios/fire`.
 -/
 
 @[expose] public section
