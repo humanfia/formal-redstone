@@ -69,6 +69,8 @@ def power (l : Level) : ℕ := l.dustPower out
 
 theorem power_advance (l : Level) (n : ℕ) : power (l.advance n) = power l := rfl
 
+assert_standard_axioms power_advance
+
 /-- Stone under the lever and under the two columns of dust, for the rows `0` to `rows - 1`,
 and under the two comparators. -/
 def floor (rows : ℕ) : List (Pos × Block) :=

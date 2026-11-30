@@ -58,8 +58,16 @@ power 15, and everything else off: `cell` is that state. `cell o true ..` is the
 with `B` to the west of `A`.
 
 The full adder `adderBit` is described at its definition. The rest of the file is what the
-circuit files share: the observations (`lampLit`, `reading`), the inputs (`useLevers`), and
-the lemma that extends a run that has come to rest (`runSchedule_first_of_quiescent`).
+circuit files share: the observations, the inputs (`useLevers`), and the lemma that extends a
+run that has come to rest (`runSchedule_first_of_quiescent`).
+
+The observations say that the lamps are there. `LampsShow l lamps n`, which the adders state,
+is the list of the blocks at the lamps: each one a redstone lamp, lit for the bits of `n` that
+are set and dark for the others. `lampState` and `lampStates` (the half adder, the decoders,
+the ladder of `Analog/Ladder.lean`) answer `none` for a position without a lamp. The older
+`lampLit` and `reading` count a missing lamp as a dark one, so `reading l lamps = 0` holds of
+a level without lamps; they are kept for the files built on them, and `reading_of_lampsShow`
+says that `LampsShow` gives `reading`.
 
 ## Not yet proved
 
@@ -214,10 +222,12 @@ def sumLamp (o : Pos) (mirror : Bool) : Pos := Pos.rel o mirror 4 (-4) (-2)
 /-- The lamp of the carry out of an adder bit at `o` that is the last of its adder. -/
 def carryLamp (o : Pos) (mirror : Bool) : Pos := Pos.rel o mirror 4 (-3) (-4)
 
-/-- Whether the lamp at `p` is lit. -/
+/-- Whether the lamp at `p` is lit. `false` also when there is no lamp at `p`: a statement that
+a lamp is dark is made with `lampState` or `LampsShow`, which say that the lamp is there. -/
 def lampLit (l : Level) (p : Pos) : Bool := l.blockAt p == lamp true
 
-/-- The number a row of lamps shows in binary, the least significant lamp first. -/
+/-- The number a row of lamps shows in binary, the least significant lamp first. A missing lamp
+counts as a dark one; the theorems state `LampsShow`, which says that every lamp is there. -/
 def reading (l : Level) : List Pos → ℕ
   | [] => 0
   | p :: ps => (if lampLit l p then 1 else 0) + 2 * reading l ps
@@ -225,11 +235,81 @@ def reading (l : Level) : List Pos → ℕ
 theorem lampLit_advance (l : Level) (n : ℕ) (p : Pos) :
     lampLit (l.advance n) p = lampLit l p := rfl
 
+assert_standard_axioms lampLit_advance
+
 theorem reading_advance (l : Level) (n : ℕ) (ps : List Pos) :
     reading (l.advance n) ps = reading l ps := by
   induction ps with
   | nil => rfl
   | cons p ps ih => rw [reading, reading, ih, lampLit_advance]
+
+assert_standard_axioms reading_advance
+
+/-- The lamp at `p`: `some lit` when there is a redstone lamp at `p`, `none` when there is
+none. -/
+def lampState (l : Level) (p : Pos) : Option Bool :=
+  match l.blockAt p with
+  | .redstoneLamp s => some s.lit
+  | _ => none
+
+/-- The lamps at `ps`, in order: `some` of whether each is lit when all of them are there,
+`none` when one is missing. -/
+def lampStates (l : Level) (ps : List Pos) : Option (List Bool) := ps.mapM (lampState l)
+
+theorem lampState_advance (l : Level) (n : ℕ) (p : Pos) :
+    lampState (l.advance n) p = lampState l p := rfl
+
+assert_standard_axioms lampState_advance
+
+theorem lampStates_advance (l : Level) (n : ℕ) (ps : List Pos) :
+    lampStates (l.advance n) ps = lampStates l ps := rfl
+
+assert_standard_axioms lampStates_advance
+
+/-- The `k` lowest bits of `n`, the least significant first. -/
+def bitsOf : ℕ → ℕ → List Bool
+  | 0, _ => []
+  | k + 1, n => (n % 2 == 1) :: bitsOf k (n / 2)
+
+/-- **The row of lamps `ps` shows the number `n` in binary**, the least significant lamp first:
+every lamp is in its place, the lamps of the bits that are set are lit and the others dark,
+and `n` has no more bits than there are lamps. This is what the theorems about the adders
+state; unlike `reading l ps = n` it does not hold when a lamp is missing
+(`reading_of_lampsShow` is the direction that holds). -/
+def LampsShow (l : Level) (ps : List Pos) (n : ℕ) : Prop :=
+  l.blocksAt ps = (bitsOf ps.length n).map lamp ∧ n < 2 ^ ps.length
+
+instance (l : Level) (ps : List Pos) (n : ℕ) : Decidable (LampsShow l ps n) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+theorem lampsShow_advance (l : Level) (m : ℕ) (ps : List Pos) (n : ℕ) :
+    LampsShow (l.advance m) ps n = LampsShow l ps n := rfl
+
+assert_standard_axioms lampsShow_advance
+
+/-- A row of lamps that shows `n` reads `n`. -/
+theorem reading_of_lampsShow {l : Level} :
+    ∀ {ps : List Pos} {n : ℕ}, LampsShow l ps n → reading l ps = n
+  | [], n, ⟨_, hn⟩ => by
+    simp only [List.length_nil, pow_zero] at hn
+    simp only [reading]
+    omega
+  | p :: ps, n, ⟨hb, hn⟩ => by
+    simp only [Level.blocksAt, List.map_cons, List.length_cons, bitsOf, List.cons.injEq] at hb
+    rw [List.length_cons, pow_succ] at hn
+    have ih := reading_of_lampsShow (ps := ps) (n := n / 2) ⟨hb.2, by omega⟩
+    have hlit : lampLit l p = (n % 2 == 1) := by
+      rw [lampLit, hb.1]
+      cases n % 2 == 1 <;> decide
+    rw [reading, ih, hlit]
+    by_cases h : n % 2 = 1
+    · simp only [h, beq_self_eq_true, if_true]
+      omega
+    · have h0 : n % 2 = 0 := by omega
+      simp only [h0, Nat.zero_ne_one, beq_iff_eq, if_false]
+      omega
+
+assert_standard_axioms reading_of_lampsShow
 
 /-- The number of a list of bits, the least significant first. -/
 def ofBits : List Bool → ℕ
@@ -253,5 +333,7 @@ theorem runSchedule_first_of_quiescent {is : List Input} {k : ℕ} {l l' : Level
     rw [show j + 1 + m = (j + m) + 1 by omega]
     simp only [Schedule.first, Schedule.idle, List.replicate_add, List.cons_append]
   rw [hs, Rules.runSchedule_append, h, Rules.runSchedule_idle_of_quiescent rules hq]
+
+assert_standard_axioms runSchedule_first_of_quiescent
 
 end Redstone.Theorems.Arithmetic

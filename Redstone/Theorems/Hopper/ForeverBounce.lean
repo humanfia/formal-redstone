@@ -60,6 +60,8 @@ theorem counts_shiftStamped (l : Level) (dt dc : ℕ) : counts (l.shiftStamped d
   unfold counts count
   rw [ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped]
 
+assert_standard_axioms counts_shiftStamped
+
 /-- One period, game tick by game tick: where the item is after the game ticks 15 to 28, and
 that no bound of the model is reached. -/
 theorem period (i : ℕ) (hi : i < 14) :

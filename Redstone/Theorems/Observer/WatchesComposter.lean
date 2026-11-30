@@ -82,9 +82,12 @@ def level (l : Level) : ℕ :=
   | .composter s => s.level.val
   | _ => 99
 
-/-- The level of the composter, whether the observer is on, and whether the lamp is lit. -/
-def observe (l : Level) : ℕ × Bool × Bool :=
-  (level l, observerOn l observer, l.blockAt lamp == .redstoneLamp ⟨true⟩)
+/-- The level of the composter, whether the observer is on, and whether the lamp is lit;
+`none` unless the observer and the lamp are in their places. -/
+def observe (l : Level) : Option (ℕ × Bool × Bool) :=
+  match l.blockAt observer, l.blockAt lamp with
+  | .observer s, .redstoneLamp t => some (level l, s.powered, t.lit)
+  | _, _ => none
 
 /-- The eight game ticks after the composter has come to level `k`: the observer is on in the
 second and the third, the lamp is lit from the second to the seventh. -/
@@ -93,20 +96,20 @@ def step (k : ℕ) : List (ℕ × Bool × Bool) :=
     (k, false, true), (k, false, true), (k, false, false)]
 
 /-- The level as loaded is at rest. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (0, false, false) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (0, false, false) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
 /-- **Seven pies, eight pulses.** (level, observer on, lamp lit) after each of the game ticks 1
-to 80. Each pie raises the level in its game tick and is answered by one pulse; the composter
+to 80, with the observer and the lamp in their places. Each pie raises the level in its game tick and is answered by one pulse; the composter
 stays at 7 until game tick 67, is at 8 from game tick 68, and the observer answers that too. -/
 theorem eight_pulses :
     after observe schedule circuit (List.range' 1 80) =
-        step 1 ++ step 2 ++ step 3 ++ step 4 ++ step 5 ++ step 6 ++ step 7 ++
+        (step 1 ++ step 2 ++ step 3 ++ step 4 ++ step 5 ++ step 6 ++ step 7 ++
           List.replicate 11 (7, false, false) ++ List.replicate 2 (8, false, false) ++
           List.replicate 2 (8, true, true) ++ List.replicate 4 (8, false, true) ++
-          List.replicate 5 (8, false, false) ∧
+          List.replicate 5 (8, false, false)).map some ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   unfold_ticks 1 80
   simp only [after, List.map_cons, List.map_nil]
@@ -119,10 +122,10 @@ assert_standard_axioms eight_pulses
 /-- **Full, for ever.** After game tick 80 the level is at rest: the composter stays at level
 8, the observer off and the lamp dark, for any number of further game ticks. -/
 theorem full_for_ever (n : ℕ) :
-    observe (rules.steps n (rules.runSchedule schedule circuit)) = (8, false, false) ∧
+    observe (rules.steps n (rules.runSchedule schedule circuit)) = some (8, false, false) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
-  simp only [observe, level, observerOn, Level.blockAt_advance, Level.overflow_advance]
+  simp only [observe, level, Level.blockAt_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms full_for_ever

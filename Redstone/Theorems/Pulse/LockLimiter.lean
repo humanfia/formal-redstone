@@ -163,13 +163,20 @@ theorem rising :
 
 assert_standard_axioms rising
 
-/-- **The input may stay on for ever**: after its pulse the output repeater stays off for as
-long as the lever is on. -/
+/-- **The input may stay on for ever**: after its pulse the output repeater stays off for as long as
+the lever is on. The torch and the three repeaters stay in their places, off. -/
 theorem spent_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 12) circuit)) = spent ∧
+      (rules.steps n (rules.runSchedule (schedule.take 12) circuit)).blocksAt
+        [torch, delayer, lock, out] =
+        [blk% "minecraft:redstone_wall_torch[facing=north,lit=false]",
+          blk% "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]",
+          blk% "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]",
+          blk% "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule.take 12) circuit)).overflow = false := by
   rw [long_run_12, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, torchLit, repeaterOn, repeaterLocked, Level.blockAt_advance,
+    Level.blocksAt_advance,
     Level.overflow_advance]
   circuit_decide
 

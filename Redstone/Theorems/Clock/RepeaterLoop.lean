@@ -108,13 +108,19 @@ def slowSchedule : Schedule :=
   [[.set start (.plain .redstone_block)]] ++ Schedule.idle 7 ++ [[.set start .AIR]] ++
     Schedule.idle 33
 
-/-- Which of the two repeaters are on, and the power of the four pieces of dust. -/
-def look (l : Level) : List Bool × List ℕ :=
-  (repeaters.map fun p =>
+/-- Which of the two repeaters are on, and the power of the four pieces of dust; `none` unless
+the repeaters and the dust are in their places. -/
+def look (l : Level) : Option (List Bool × List ℕ) :=
+  match repeaters.mapM (fun p =>
       match l.blockAt p with
-      | .repeater s => s.powered
-      | _ => false,
-    wires.map l.dustPower)
+      | .repeater s => some s.powered
+      | _ => none),
+    wires.mapM (fun p =>
+      match l.blockAt p with
+      | .redstoneWire w => some w.power.val
+      | _ => none) with
+  | some rs, some ws => some (rs, ws)
+  | _, _ => none
 
 /-- A block of redstone is put at `start` before game tick 1 and removed before game tick 2,
 while the first repeater is still off and waits for its tick: a pulse of one game tick. Then
@@ -138,27 +144,28 @@ theorem slow_quiescent : slow.Quiescent := by circuit_decide
 
 assert_standard_axioms slow_quiescent
 
+set_option synthInstance.maxSize 4096 in
 /-- **The two repeaters take turns, delays 1 and 1.** The block of redstone powers the first
 dust during game ticks 1 and 2. After game tick 2 the first repeater is on and the dust at its
 output has the powers 15 and 14; after game tick 4 the second repeater is on instead; and so
 on, every two game ticks, for three periods of four game ticks. The model reaches no
 bound. -/
 theorem alternates :
-    look (rules.runSchedule (schedule.take 1) circuit) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (schedule.take 2) circuit) = ([true, false], [15, 15, 14, 14]) ∧
-      look (rules.runSchedule (schedule.take 3) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 4) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 5) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 6) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 7) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 8) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 9) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 10) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 11) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 12) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 13) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (schedule.take 14) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (schedule.take 15) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+    look (rules.runSchedule (schedule.take 1) circuit) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (schedule.take 2) circuit) = some ([true, false], [15, 15, 14, 14]) ∧
+      look (rules.runSchedule (schedule.take 3) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 4) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 5) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 6) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 7) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 8) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 9) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 10) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 11) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 12) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 13) circuit) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (schedule.take 14) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (schedule.take 15) circuit) = some ([true, false], [0, 15, 14, 0]) ∧
       (rules.runSchedule (schedule.take 15) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,
@@ -176,27 +183,43 @@ theorem cycle : rules.Cycle (rules.runSchedule (schedule.take 7) circuit) 4 13 :
 
 assert_standard_axioms cycle
 
+set_option synthInstance.maxSize 4096 in
 /-- **A pulse of one game tick starts the clock.** The block of redstone is there during game
 tick 1 only. After game tick 2 the first repeater is on although its input is gone, and the
 dust at its output has the powers 15 and 14; from then on the two repeaters take turns every
 two game ticks, as in `alternates`, one game tick earlier. Seven half-periods are checked; the
 model reaches no bound. -/
 theorem pulse_alternates :
-    look (rules.runSchedule (pulseSchedule.take 1) circuit) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (pulseSchedule.take 2) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 3) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 4) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 5) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 6) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 7) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 8) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 9) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 10) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 11) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 12) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 13) circuit) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (pulseSchedule.take 14) circuit) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (pulseSchedule.take 15) circuit) = ([true, false], [0, 15, 14, 0]) ∧
+    look (rules.runSchedule (pulseSchedule.take 1) circuit) =
+        some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (pulseSchedule.take 2) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 3) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 4) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 5) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 6) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 7) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 8) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 9) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 10) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 11) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 12) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 13) circuit) =
+          some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (pulseSchedule.take 14) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (pulseSchedule.take 15) circuit) =
+          some ([true, false], [0, 15, 14, 0]) ∧
       (rules.runSchedule (pulseSchedule.take 15) circuit).overflow = false := by
   rw [pstate_run_1, pstate_run_2, pstate_run_3, pstate_run_4, pstate_run_5, pstate_run_6,
     pstate_run_7, pstate_run_8, pstate_run_9, pstate_run_10, pstate_run_11, pstate_run_12,
@@ -219,48 +242,48 @@ set_option synthInstance.maxSize 4096 in
 tick 8 and is on for eight game ticks; then the second is on for eight game ticks; and so on,
 for two periods of sixteen game ticks. The model reaches no bound. -/
 theorem slow_alternates :
-    look (rules.runSchedule (slowSchedule.take 1) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 2) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 3) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 4) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 5) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 6) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 7) slow) = ([false, false], [15, 0, 0, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 8) slow) = ([true, false], [15, 15, 14, 14]) ∧
-      look (rules.runSchedule (slowSchedule.take 9) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 10) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 11) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 12) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 13) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 14) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 15) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 16) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 17) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 18) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 19) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 20) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 21) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 22) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 23) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 24) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 25) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 26) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 27) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 28) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 29) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 30) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 31) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 32) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 33) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 34) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 35) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 36) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 37) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 38) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 39) slow) = ([false, true], [14, 0, 0, 15]) ∧
-      look (rules.runSchedule (slowSchedule.take 40) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 41) slow) = ([true, false], [0, 15, 14, 0]) ∧
-      look (rules.runSchedule (slowSchedule.take 42) slow) = ([true, false], [0, 15, 14, 0]) ∧
+    look (rules.runSchedule (slowSchedule.take 1) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 2) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 3) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 4) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 5) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 6) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 7) slow) = some ([false, false], [15, 0, 0, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 8) slow) = some ([true, false], [15, 15, 14, 14]) ∧
+      look (rules.runSchedule (slowSchedule.take 9) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 10) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 11) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 12) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 13) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 14) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 15) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 16) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 17) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 18) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 19) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 20) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 21) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 22) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 23) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 24) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 25) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 26) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 27) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 28) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 29) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 30) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 31) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 32) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 33) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 34) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 35) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 36) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 37) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 38) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 39) slow) = some ([false, true], [14, 0, 0, 15]) ∧
+      look (rules.runSchedule (slowSchedule.take 40) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 41) slow) = some ([true, false], [0, 15, 14, 0]) ∧
+      look (rules.runSchedule (slowSchedule.take 42) slow) = some ([true, false], [0, 15, 14, 0]) ∧
       (rules.runSchedule (slowSchedule.take 42) slow).overflow = false := by
   rw [sstate_run_1, sstate_run_2, sstate_run_3, sstate_run_4, sstate_run_5, sstate_run_6,
     sstate_run_7, sstate_run_8, sstate_run_9, sstate_run_10, sstate_run_11, sstate_run_12,

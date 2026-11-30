@@ -85,8 +85,8 @@ assert_standard_axioms circuit_quiescent
 /-- One row of the truth table: from game tick 31 on the lamps show `a + b + c`, and the model
 has reached no bound. -/
 def Adds (a b : ℕ) (c : Bool) (n : ℕ) : Prop :=
-  reading (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps =
-      a + b + c.toNat ∧
+  LampsShow (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps
+      (a + b + c.toNat) ∧
     (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit).overflow = false
 
 /-- `0 + 0` with carry in `0`, which is 0: no lever is used; one game tick. -/
@@ -98,7 +98,7 @@ theorem case_0_0_0 (n : ℕ) : Adds 0 0 false n := by
   have h := runSchedule_first_of_quiescent (m := 30 + n) (by decide) run_0_0_0_run
     (by circuit_decide)
   unfold Adds
-  rw [show 31 + n = 1 + (30 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 31 + n = 1 + (30 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_0_0
@@ -113,7 +113,7 @@ theorem case_5_10_0 (n : ℕ) : Adds 5 10 false n := by
   have h := runSchedule_first_of_quiescent (m := 20 + n) (by decide) run_5_10_0_run
     (by circuit_decide)
   unfold Adds
-  rw [show 31 + n = 11 + (20 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 31 + n = 11 + (20 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_5_10_0
@@ -128,7 +128,7 @@ theorem case_15_0_1 (n : ℕ) : Adds 15 0 true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run_15_0_1_run
     (by circuit_decide)
   unfold Adds
-  rw [h, reading_advance, Level.overflow_advance]
+  rw [h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_15_0_1
@@ -142,8 +142,8 @@ def proved : List (ℕ × ℕ × Bool) :=
 at rest, then after 31 game ticks, and after any number of game ticks more, the five lamps
 show the number `a + b + c` in binary. -/
 theorem adds (a b : ℕ) (c : Bool) (h : (a, b, c) ∈ proved) (n : ℕ) :
-    reading (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps =
-        a + b + c.toNat ∧
+    LampsShow (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps
+        (a + b + c.toNat) ∧
       (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit).overflow = false := by
   simp only [proved, List.mem_cons, Prod.mk.injEq, List.mem_nil_iff, or_false] at h
   rcases h with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
@@ -159,33 +159,33 @@ tick 28, when the carry lamp lights; and 16, the sum, from game tick 30, when su
 gone dark.
 The model reaches no bound in any of the game ticks named. -/
 theorem carry_ripples :
-    reading (rules.runSchedule (schedule_15_0_1.take 3) circuit) lamps = 0 ∧
+    LampsShow (rules.runSchedule (schedule_15_0_1.take 3) circuit) lamps 0 ∧
       (rules.runSchedule (schedule_15_0_1.take 3) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 4) circuit) lamps = 1 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 4) circuit) lamps 1 ∧
       (rules.runSchedule (schedule_15_0_1.take 4) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 9) circuit) lamps = 1 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 9) circuit) lamps 1 ∧
       (rules.runSchedule (schedule_15_0_1.take 9) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 10) circuit) lamps = 15 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 10) circuit) lamps 15 ∧
       (rules.runSchedule (schedule_15_0_1.take 10) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 11) circuit) lamps = 15 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 11) circuit) lamps 15 ∧
       (rules.runSchedule (schedule_15_0_1.take 11) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 12) circuit) lamps = 14 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 12) circuit) lamps 14 ∧
       (rules.runSchedule (schedule_15_0_1.take 12) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 17) circuit) lamps = 14 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 17) circuit) lamps 14 ∧
       (rules.runSchedule (schedule_15_0_1.take 17) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 18) circuit) lamps = 12 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 18) circuit) lamps 12 ∧
       (rules.runSchedule (schedule_15_0_1.take 18) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 23) circuit) lamps = 12 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 23) circuit) lamps 12 ∧
       (rules.runSchedule (schedule_15_0_1.take 23) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 24) circuit) lamps = 8 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 24) circuit) lamps 8 ∧
       (rules.runSchedule (schedule_15_0_1.take 24) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 27) circuit) lamps = 8 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 27) circuit) lamps 8 ∧
       (rules.runSchedule (schedule_15_0_1.take 27) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 28) circuit) lamps = 24 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 28) circuit) lamps 24 ∧
       (rules.runSchedule (schedule_15_0_1.take 28) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 29) circuit) lamps = 24 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 29) circuit) lamps 24 ∧
       (rules.runSchedule (schedule_15_0_1.take 29) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_15_0_1.take 30) circuit) lamps = 16 ∧
+      LampsShow (rules.runSchedule (schedule_15_0_1.take 30) circuit) lamps 16 ∧
       (rules.runSchedule (schedule_15_0_1.take 30) circuit).overflow = false := by
   rw [run_15_0_1_run_3, run_15_0_1_run_4, run_15_0_1_run_9, run_15_0_1_run_10,
     run_15_0_1_run_11, run_15_0_1_run_12, run_15_0_1_run_17, run_15_0_1_run_18,

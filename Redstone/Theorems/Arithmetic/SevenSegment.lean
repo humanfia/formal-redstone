@@ -108,9 +108,11 @@ def circuit : Level :=
     (⟨1, 1, 1⟩, blk% "minecraft:redstone_torch[lit=true]")]
 
 /-- Which of the seven segments are lit, in the order `a` to `g`. -/
-def lit (l : Level) : List Bool := segmentLamps.map (lampLit l)
+def lit (l : Level) : Option (List Bool) := lampStates l segmentLamps
 
 theorem lit_advance (l : Level) (n : ℕ) : lit (l.advance n) = lit l := rfl
+
+assert_standard_axioms lit_advance
 
 /-- The segments of the digits 0 to 3 on a seven-segment display, in the order `a` to `g`. -/
 def digit : ℕ → List Bool
@@ -150,7 +152,7 @@ checkpoints run2 := schedule2 from circuit
 checkpoints run3 := schedule3 from circuit
 
 /-- The circuit as built is at rest and shows the digit 0. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ lit circuit = digit 0 := by
+theorem circuit_quiescent : circuit.Quiescent ∧ lit circuit = some (digit 0) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -159,7 +161,7 @@ assert_standard_axioms circuit_quiescent
 the digit `b0 + 2 b1`, and the model has reached no bound. -/
 def Shows (b0 b1 : Bool) (n : ℕ) : Prop :=
   lit (rules.runSchedule (.first (inputs b0 b1) (8 + n)) circuit) =
-      digit (b0.toNat + 2 * b1.toNat) ∧
+      some (digit (b0.toNat + 2 * b1.toNat)) ∧
     (rules.runSchedule (.first (inputs b0 b1) (8 + n)) circuit).overflow = false
 
 theorem shows0 (n : ℕ) : Shows false false n := by
@@ -168,11 +170,15 @@ theorem shows0 (n : ℕ) : Shows false false n := by
   rw [show 8 + n = 1 + (7 + n) by omega, h, lit_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows0
+
 theorem shows1 (n : ℕ) : Shows true false n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run1_run (by circuit_decide)
   unfold Shows
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows1
 
 theorem shows2 (n : ℕ) : Shows false true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run2_run (by circuit_decide)
@@ -180,18 +186,22 @@ theorem shows2 (n : ℕ) : Shows false true n := by
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows2
+
 theorem shows3 (n : ℕ) : Shows true true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run3_run (by circuit_decide)
   unfold Shows
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows3
+
 /-- **The truth table of the display.** Whatever the bits `b0` and `b1`: when the levers of the
 bits that are set are used on the circuit at rest, then after eight game ticks, and after any
 number of game ticks more, the lit segments are exactly those of the digit `b0 + 2 b1`. -/
 theorem shows (b0 b1 : Bool) (n : ℕ) :
     lit (rules.runSchedule (.first (inputs b0 b1) (8 + n)) circuit) =
-        digit (b0.toNat + 2 * b1.toNat) ∧
+        some (digit (b0.toNat + 2 * b1.toNat)) ∧
       (rules.runSchedule (.first (inputs b0 b1) (8 + n)) circuit).overflow = false := by
   cases b0 <;> cases b1
   exacts [shows0 n, shows2 n, shows1 n, shows3 n]
@@ -203,12 +213,12 @@ assert_standard_axioms shows
 tick 2, and a lamp goes dark four game ticks after its signal is gone. No segment that stays
 lit goes dark in between. -/
 theorem one_shows_late :
-    lit (rules.runSchedule (schedule1.take 1) circuit) = digit 0 ∧
-      lit (rules.runSchedule (schedule1.take 2) circuit) = digit 0 ∧
-      lit (rules.runSchedule (schedule1.take 3) circuit) = digit 0 ∧
-      lit (rules.runSchedule (schedule1.take 4) circuit) = digit 0 ∧
-      lit (rules.runSchedule (schedule1.take 5) circuit) = digit 0 ∧
-      lit (rules.runSchedule (schedule1.take 6) circuit) = digit 1 ∧
+    lit (rules.runSchedule (schedule1.take 1) circuit) = some (digit 0) ∧
+      lit (rules.runSchedule (schedule1.take 2) circuit) = some (digit 0) ∧
+      lit (rules.runSchedule (schedule1.take 3) circuit) = some (digit 0) ∧
+      lit (rules.runSchedule (schedule1.take 4) circuit) = some (digit 0) ∧
+      lit (rules.runSchedule (schedule1.take 5) circuit) = some (digit 0) ∧
+      lit (rules.runSchedule (schedule1.take 6) circuit) = some (digit 1) ∧
       (rules.runSchedule (schedule1.take 6) circuit).overflow = false := by
   rw [run1_run_1, run1_run_2, run1_run_3, run1_run_4, run1_run_5, run1_run_6]
   circuit_decide

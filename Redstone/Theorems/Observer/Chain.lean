@@ -65,33 +65,47 @@ assert_standard_axioms circuit_quiescent
 
 /-- Which of the four observers are on, from the lever to the lamp, and whether the lamp is
 lit. -/
-def lit (l : Level) : List Bool × Bool :=
-  (observers.map fun p =>
+def lit (l : Level) : Option (List Bool × Bool) :=
+  match observers.mapM (fun p =>
       match l.blockAt p with
-      | .observer s => s.powered
-      | _ => false,
-    decide (l.blockAt lamp = .redstoneLamp ⟨true⟩))
+      | .observer s => some s.powered
+      | _ => none), l.blockAt lamp with
+  | some os, .redstoneLamp s => some (os, s.lit)
+  | _, _ => none
 
+set_option synthInstance.maxSize 4096 in
 /-- **The pulse travels down the chain at 2 game ticks per observer.** The lever is switched
 on in game tick 1. Observer `k` is on after game ticks `2 k` and `2 k + 1` and at no other
 time; the lamp behind the fourth observer is lit after game ticks 8 to 13 and dark after game
 tick 14. -/
 theorem pulse_travels :
-    lit circuit = ([false, false, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 1) circuit) = ([false, false, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 2) circuit) = ([true, false, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 3) circuit) = ([true, false, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 4) circuit) = ([false, true, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 5) circuit) = ([false, true, false, false], false) ∧
-      lit (rules.runSchedule (schedule.take 6) circuit) = ([false, false, true, false], false) ∧
-      lit (rules.runSchedule (schedule.take 7) circuit) = ([false, false, true, false], false) ∧
-      lit (rules.runSchedule (schedule.take 8) circuit) = ([false, false, false, true], true) ∧
-      lit (rules.runSchedule (schedule.take 9) circuit) = ([false, false, false, true], true) ∧
-      lit (rules.runSchedule (schedule.take 10) circuit) = ([false, false, false, false], true) ∧
-      lit (rules.runSchedule (schedule.take 11) circuit) = ([false, false, false, false], true) ∧
-      lit (rules.runSchedule (schedule.take 12) circuit) = ([false, false, false, false], true) ∧
-      lit (rules.runSchedule (schedule.take 13) circuit) = ([false, false, false, false], true) ∧
-      lit (rules.runSchedule (schedule.take 14) circuit) = ([false, false, false, false], false) ∧
+    lit circuit = some ([false, false, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 1) circuit) =
+          some ([false, false, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 2) circuit) =
+          some ([true, false, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 3) circuit) =
+          some ([true, false, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 4) circuit) =
+          some ([false, true, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 5) circuit) =
+          some ([false, true, false, false], false) ∧
+      lit (rules.runSchedule (schedule.take 6) circuit) =
+          some ([false, false, true, false], false) ∧
+      lit (rules.runSchedule (schedule.take 7) circuit) =
+          some ([false, false, true, false], false) ∧
+      lit (rules.runSchedule (schedule.take 8) circuit) = some ([false, false, false, true], true) ∧
+      lit (rules.runSchedule (schedule.take 9) circuit) = some ([false, false, false, true], true) ∧
+      lit (rules.runSchedule (schedule.take 10) circuit) =
+          some ([false, false, false, false], true) ∧
+      lit (rules.runSchedule (schedule.take 11) circuit) =
+          some ([false, false, false, false], true) ∧
+      lit (rules.runSchedule (schedule.take 12) circuit) =
+          some ([false, false, false, false], true) ∧
+      lit (rules.runSchedule (schedule.take 13) circuit) =
+          some ([false, false, false, false], true) ∧
+      lit (rules.runSchedule (schedule.take 14) circuit) =
+          some ([false, false, false, false], false) ∧
       (rules.runSchedule (schedule.take 14) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,
@@ -104,7 +118,7 @@ assert_standard_axioms pulse_travels
 for ever. -/
 theorem rests_after_pulse (n : ℕ) :
     lit (rules.steps n (rules.runSchedule schedule circuit)) =
-        ([false, false, false, false], false) ∧
+        some ([false, false, false, false], false) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   have hlit : ∀ l : Level, lit (l.advance n) = lit l := fun _ => rfl
   rw [state_run, rules.steps_of_quiescent (by circuit_decide), hlit, Level.overflow_advance]
