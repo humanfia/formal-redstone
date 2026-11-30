@@ -211,10 +211,19 @@ committing.
   be in it by `ShiftInvariant.Depot.of_depot (by circuit_decide)`, and
   `ShiftInvariant.Depot.steps_cycleStamped_take` reads the level after any number of game
   ticks off the run of one period (`Hopper/ForeverBounce.lean` is the example). Redstone
-  components that have nothing to do may stand in such a level; a level in which one reacts
+  components that have nothing to do may stand in such a level. A level in which one reacts
   while there are containers (a comparator next to a hopper, a scheduled tick of a repeater)
-  is in neither class, and a clock like that has a certificate only; the top of `Hopper.lean`
-  says why the two classes cannot be joined as the model stands.
+  is of a third class, `ShiftInvariant.Joint` (`Redstone/Lemmas/ShiftInvariant/Joint.lean`):
+  **hoppers, chests and barrels next to the blocks of the first class, pistons excepted**. A
+  checkpoint is brought into it by `have h : ShiftInvariant.joint state_k = true := by
+  circuit_decide`, then `haveI := ShiftInvariant.covered_of_joint h` and
+  `ShiftInvariant.Joint.of_joint h`; `ShiftInvariant.Joint.steps_cycleStamped_take` and its
+  companions read the level after any number of game ticks off the run of one period, and
+  `ShiftInvariant.Joint.runSchedule_shiftStamped` says that a run does the same at any time
+  (`ContainerSignal/ForeverHopperClock.lean` and `ForeverItemSorter.lean` are the examples).
+  A level with a piston next to a container, or with a dropper or dispenser that fires, is in
+  none of the three classes, and a clock like that has a certificate only; the top of
+  `Joint.lean` says what is missing.
 * **A machine that moves** has the certificate `rules.Glide l v period dc`
   (`Redstone/Proof/Translate.lean`): after one period the level is itself moved by `v`,
   shifted in time, up to the random number generator. `Rules.blockAt_glide_for_ever` is the
@@ -425,13 +434,15 @@ On the cluster, give a build with heavy files `--mem 48G`.
 
 * Levels with entities (above).
 * Periodicity for ever beyond the levels of `Redstone/Lemmas/ShiftInvariant.lean` (plain
-  blocks, the redstone components and pistons; no containers, no entities) and of
+  blocks, the redstone components and pistons; no containers, no entities), of
   `Redstone/Lemmas/ShiftInvariant/Hopper.lean` (hoppers and containers among blocks that do
-  nothing): for every other level only the conditional theorems. Extending the first class
+  nothing) and of `Redstone/Lemmas/ShiftInvariant/Joint.lean` (hoppers, chests and barrels
+  next to redstone components that react; no pistons): for every other level only the
+  conditional theorems. Extending the first class
   to a block means proving that its reactions commute with the time shift (`BehOK` in that
-  file); a level in which redstone components react next to containers is out of reach of
-  both, for the reason given at the top of `Hopper.lean` (what the model does at the bound of
-  the nesting depth).
+  file); a level in which redstone components react next to hoppers, chests and barrels is
+  covered by `Redstone/Lemmas/ShiftInvariant/Joint.lean`, unless it has a piston, a dropper
+  or a dispenser (the top of that file).
 * Rest for ever for ticking block entities other than hoppers with nothing to do (a furnace
   that is not burning, a brewing stand without a recipe), and for hoppers next to the
   containers `QuiescentBE` does not read (the top of `QuiescentBE.lean`).
@@ -468,4 +479,4 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
 | `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
-| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |
+| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter (at any time, and locked for ever after), Etho's hopper clock (certificates), two hoppers that pass items to and fro read by a comparator (for ever; not Etho's clock, and the lamp blinks with one item only), dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |
