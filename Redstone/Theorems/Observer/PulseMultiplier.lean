@@ -81,19 +81,21 @@ def circuit : Level :=
 /-- The lever on before game tick 1 and off before game tick 27; 52 game ticks. -/
 def schedule : Schedule := .first [.use lever .up] 26 ++ .first [.use lever .up] 26
 
-/-- Is the note block powered? -/
-def notePowered (l : Level) : Bool :=
-  match l.blockAt note with
-  | .note s => s.powered
-  | _ => false
-
-/-- What is observed: which branches are on, and whether the note block is powered. -/
-def observe (l : Level) : List Bool × Bool := (branches.map (observerOn l), notePowered l)
+/-- What is observed: which branches are on, and whether the note block is powered; `none`
+unless the three branch observers and the note block are in their places, so that a branch
+that is off or a note block that is not powered is the block itself, not a missing one. -/
+def observe (l : Level) : Option (List Bool × Bool) :=
+  match branches.mapM (fun p =>
+      match l.blockAt p with
+      | .observer s => some s.powered
+      | _ => none), l.blockAt note with
+  | some bs, .note s => some (bs, s.powered)
+  | _, _ => none
 
 /-- The three pulses after a change of the input, after each of 26 game ticks: the first
 branch after the game ticks 6 and 7, the second after 14 and 15, the third after 22 and 23,
 the note block powered with each. -/
-def threePulses : List (List Bool × Bool) :=
+def threePulses : List (Option (List Bool × Bool)) := List.map some <|
   List.replicate 5 ([false, false, false], false) ++
     List.replicate 2 ([true, false, false], true) ++
     List.replicate 6 ([false, false, false], false) ++
@@ -106,7 +108,7 @@ checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with everything off. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ observe circuit = ([false, false, false], false) := by
+    circuit.Quiescent ∧ observe circuit = some ([false, false, false], false) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent

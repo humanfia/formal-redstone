@@ -106,10 +106,16 @@ def schedule : Schedule :=
     Schedule.first [.use east .up] 12 ++ Schedule.first [.use east .up] 12
 
 /-- What is observed: the power of the dust at the west and at the east end, and whether the
-comparator and the repeater of each direction are on (east-going first). -/
-def observe (l : Level) : ℕ × ℕ × Bool × Bool × Bool × Bool :=
-  (l.dustPower westEnd, l.dustPower eastEnd, comparatorOn l cmpEast, repeaterOn l repEast,
-    comparatorOn l cmpWest, repeaterOn l repWest)
+comparator and the repeater of each direction are on (east-going first); `none` unless the two
+end dusts, the two comparators and the two repeaters are in their places, so that an end with
+power 0 or a comparator or repeater that is off is the block itself, not a missing one. -/
+def observe (l : Level) : Option (ℕ × ℕ × Bool × Bool × Bool × Bool) :=
+  match l.blockAt westEnd, l.blockAt eastEnd, l.blockAt cmpEast, l.blockAt repEast,
+      l.blockAt cmpWest, l.blockAt repWest with
+  | .redstoneWire w, .redstoneWire e, .comparator ce, .repeater re, .comparator cw,
+      .repeater rw =>
+    some (w.power.val, e.power.val, ce.powered, re.powered, cw.powered, rw.powered)
+  | _, _, _, _, _, _ => none
 
 /-- Everything is off. -/
 abbrev off : ℕ × ℕ × Bool × Bool × Bool × Bool := (0, 0, false, false, false, false)
@@ -117,7 +123,7 @@ abbrev off : ℕ × ℕ × Bool × Bool × Bool × Bool := (0, 0, false, false, 
 checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with everything off. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = off := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some off := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -129,7 +135,7 @@ tick 16. East lever on (game ticks 25 to 36): the west end has power 12 from gam
 and the east-going comparator and repeater stay off. East lever off: everything is dark after
 game tick 40, and the level has its initial blocks and is at rest. -/
 theorem both_ways :
-    after observe schedule circuit (List.range' 1 48) =
+    after observe schedule circuit (List.range' 1 48) = List.map some (
         [(15, 0, false, false, false, false)] ++
         List.replicate 2 (15, 0, true, false, false, false) ++
         List.replicate 9 (15, 12, true, true, false, false) ++
@@ -141,7 +147,7 @@ theorem both_ways :
         List.replicate 9 (12, 15, false, false, true, true) ++
         [(12, 0, false, false, true, true)] ++
         List.replicate 2 (12, 0, false, false, false, true) ++
-        List.replicate 9 off ∧
+        List.replicate 9 off) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by
