@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.Component.Supported
 
 /-!
 # Big dripleaf
@@ -89,8 +90,15 @@ def stemCanSurvive (l : Level) (p : Pos) : Bool :=
   (below.is .big_dripleaf_stem || supportsBigDripleaf below)
     && (above.is .big_dripleaf_stem || above.is .big_dripleaf)
 
-/-- The behaviour of a big dripleaf and of its stem. -/
-def behaviour (self : Block) : Behaviour :=
+/-- `BoneMealItem.growCrop` for a big dripleaf or its stem (`BigDripleafBlock.performBonemeal`,
+`BigDripleafStemBlock.performBonemeal`: the plant grows by one block). Not modelled:
+`Level.overflow`. -/
+def growCrop (_p : Pos) : M Bool := do
+  Level.setOverflow
+  return true
+
+/-- The behaviour of a big dripleaf and of its stem, before bone meal. -/
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .bigDripleaf s =>
     { Behaviour.inert self with
@@ -127,5 +135,13 @@ def behaviour (self : Block) : Behaviour :=
       tick := fun p => do
         if !stemCanSurvive (← get) p then discard <| Level.destroyBlock p true }
   | _ => .inert self
+
+/-- The behaviour of a big dripleaf and of its stem; bone meal from a player's hand goes
+through `Growth.withBoneMeal`. -/
+def behaviour (self : Block) : Behaviour :=
+  match self with
+  | .bigDripleaf _ | .bigDripleafStem _ =>
+    Growth.withBoneMeal (baseBehaviour self) growCrop Supported.growWaterPlant
+  | _ => baseBehaviour self
 
 end Redstone.Component.Dripleaf

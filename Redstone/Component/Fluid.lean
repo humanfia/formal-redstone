@@ -40,11 +40,9 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
 ## Scenarios that wait for other components
 
 A block that holds water asks for a fluid tick in its own `updateShape`, so the scheduled fluid
-ticks of a scenario are only right once every block in it does. One scenario still waits under
-`tests/pending`:
-
-* `extra/adv-sulfur-column-2`, which agreed with the server while fluid ticks were not
-  compared.
+ticks of a scenario are only right once every block in it does. The last scenario that waited
+for that, `extra/adv-sulfur-column-2`, agrees with the server since seagrass asks for its tick
+(`Redstone.Component.Supported`).
 -/
 
 @[expose] public section

@@ -4,6 +4,7 @@ public import Redstone.Mechanics.Tick
 public import Redstone.World.Light
 public import Redstone.Block.FaceShape
 public import Redstone.Block.Generated.Tags
+public import Redstone.Component.Growth
 
 /-!
 # Blocks that need support: carpets, snow layers, torches, plants, beds
@@ -27,6 +28,30 @@ sturdy wall, a plant on the blocks its tag names. A shape update makes them chec
 again, and a block that cannot stay becomes air (`updateShape`), which breaks it
 (`Block.updateOrDestroy`). The two halves of a double plant and of a bed go together.
 
+## Growth
+
+The plants grow on random ticks, with draws from the level's random number generator in the
+order of the game:
+
+* A crop (`CropBlock.randomTick`; beetroots and the torchflower crop on two random ticks in
+  three) grows by one age where the light is 9 or more, with one chance in
+  `⌊25 / speed⌋ + 1`, where the speed counts the farmland around it, wet or dry, and is halved
+  by crops of its kind beside it (`getGrowthSpeed`). A stem grows the same way and, full-grown,
+  puts its fruit on a free side and attaches to it (`StemBlock.randomTick`). The lower half of
+  a pitcher crop grows without asking for light and puts its upper half above from age 3.
+* A sweet berry bush, nether wart, a hanging mangrove propagule and a sapling of stage 0 take
+  their next age or stage.
+* A mushroom spreads to a place nearby where it can stand, unless five of its kind are close
+  (`MushroomBlock.randomTick`).
+
+Bone meal (`BonemealableBlock`, through `growCrop`) makes crops, stems, pitcher crops, sweet
+berry bushes and hanging propagules older, turns short grass, a fern and seagrass into their
+tall forms and short dry grass into tall dry grass, adds a flower to a flower bed and drops a
+tall flower or a full flower bed as an item. A player applies it with `useItemOn`
+(`Growth.withBoneMeal`), a dispenser through `Redstone.Component.BoneMeal`.
+
+## Light
+
 Three kinds of plants also ask for light (`getRawBrightness(pos, 0)`, here
 `Level.rawBrightness`): a crop (wheat, carrots, potatoes, beetroots, torchflower crop) and the
 lower half of a pitcher crop need 8 or more, and a mushroom needs less than 13 unless it stands
@@ -35,11 +60,16 @@ on mycelium, podzol or nylium (the tag `overrides_mushroom_light_requirement`).
 ## What is not modelled
 
 * What a ravager does to crops (`CropBlock.entityInside`).
-* Random ticks of the plants (growth, sapling trees, spreading; those of crops, pitcher crops
-  and mushrooms set `Level.overflow`), bone meal and every other use
-  of an item (`useItemOn`), and what the plants do to entities inside them (`entityInside`:
-  sweet berry bushes, wither roses, lily pads under boats, eyeblossoms).
-* `EyeblossomBlock.tick`, the scheduled tick that opens and closes an eyeblossom.
+* What grows from world generation: a sapling or a standing mangrove propagule of stage 1
+  that would grow a tree (on a random tick or with bone meal), a mushroom, an azalea or a
+  nether fungus that bone meal would turn into its huge form. `Level.overflow`. Bone meal on a
+  sapling sets it in any case (`TreeGrower.canGrow`).
+* Bone meal on a bush, a firefly bush and tall dry grass, which spread to a side taken from a
+  shuffled list, on a sea pickle and on a small dripleaf: `Level.overflow`.
+* Every other use of an item (`ItemStack.useOn`), and what the plants do to entities inside
+  them (`entityInside`: sweet berry bushes, wither roses, lily pads under boats, eyeblossoms).
+* `EyeblossomBlock.tick` and `randomTick`, which open and close an eyeblossom with the time of
+  day: the random tick sets `Level.overflow`.
 * Picking sweet berries (`SweetBerryBushBlock.useWithoutItem` at age 2 and 3) and using a bed
   (`AbstractBedBlock.useWithoutItem`: sleeping, the explosion outside the overworld) set
   `Level.overflow`.
@@ -180,14 +210,16 @@ def canSurvive (self : Block) (l : Level) (p : Pos) : Bool :=
 /-! ### Shape updates -/
 
 /-- `updateShape` of `CarpetBlock`, `SnowLayerBlock`, `VegetationBlock`, `SeaPickleBlock` and
-`MangrovePropaguleBlock`: a block that cannot stay becomes air. A waterlogged sea pickle that
-stays asks for a tick of its water, and a waterlogged propagule does so in any case. -/
+`MangrovePropaguleBlock`: a block that cannot stay becomes air. A waterlogged sea pickle and
+seagrass (`SeagrassBlock.updateShape`) that stay ask for a tick of their water, and a
+waterlogged propagule does so in any case. -/
 def updateShape (self : Block) (p : Pos) : M Block := do
   let logged := self.waterlogged? = some true
   if logged && self.is .mangrove_propagule then
     Level.scheduleFluidTick p .water Fluid.water.tickDelay
   if canSurvive self (← get) p then
-    if logged && self.is .sea_pickle then Level.scheduleFluidTick p .water Fluid.water.tickDelay
+    if (logged && self.is .sea_pickle) || self.is .seagrass then
+      Level.scheduleFluidTick p .water Fluid.water.tickDelay
     return self
   else return .AIR
 
@@ -258,6 +290,367 @@ def bedBehaviour (self : Block) (facing : HorizontalDirection) (part : BedPart)
       return bedUpdateShape self facing part setOccupied d neighbour
     useWithoutItem := fun p _ => bedUse self facing part p }
 
+/-! ### Growth -/
+
+open Growth
+
+/-- `CropBlock.getGrowthSpeed(type, level, pos)`, in eighths. The game adds, in `float`, 1 for
+the crop, then for each of the nine blocks below and around it 1 if it grows crops (farmland)
+and 3 if it is wet farmland, a quarter of that for the eight blocks around; and it halves the
+sum when the crop has its own kind on both axes beside it, or else on a diagonal. Every one of
+these numbers is a multiple of an eighth, so the sum is exact. -/
+def getGrowthSpeed (type : BlockId) (l : Level) (p : Pos) : ℕ :=
+  let offsets : List ℤ := [-1, 0, 1]
+  let speed := offsets.foldl (init := 8) fun speed xx =>
+    offsets.foldl (init := speed) fun speed zz =>
+      let b := l.blockAt ⟨p.x + xx, p.y - 1, p.z + zz⟩
+      let blockSpeed :=
+        if BlockTag.grows_crops b.id then
+          match b with
+          | .farmland s => if s.moisture.val > 0 then 3 else 1
+          | _ => 1
+        else 0
+      speed + (if xx = 0 ∧ zz = 0 then 8 * blockSpeed else 2 * blockSpeed)
+  let isType (q : Pos) : Bool := (l.blockAt q).id == type
+  let north := p.step .north
+  let south := p.step .south
+  let west := p.step .west
+  let east := p.step .east
+  let horizontal := isType west || isType east
+  let vertical := isType north || isType south
+  if horizontal && vertical then speed / 2
+  else if isType (west.step .north) || isType (east.step .north) || isType (east.step .south) ||
+      isType (west.step .south) then speed / 2
+  else speed
+
+/-- `(int)(25.0F / growthSpeed) + 1` for a growth speed given in eighths: the bound of the draw
+that decides whether a crop grows. The quotient `200 / speed` is at most 50 and, when it is not
+whole, differs from a whole number by more than the rounding of a `float`, so the integer part
+is that of the exact quotient. -/
+def growthBound (speed : ℕ) : ℕ := 200 / speed + 1
+
+/-- A block of `CropBlock`: its age, `getMaxAge()`, and `getStateForAge`. -/
+structure CropKind where
+  age : ℕ
+  maxAge : ℕ
+  withAge : ℕ → Block
+
+/-- The crop a block is: wheat, carrots, potatoes, beetroots (four ages), and the torchflower
+crop, which becomes a torchflower at age 2 (`TorchflowerCropBlock.getStateForAge`). -/
+def crop? : Block → Option CropKind
+  | .crop s => some ⟨s.age.val, 7, fun n => .crop ⟨finOr n s.age⟩⟩
+  | .carrot s => some ⟨s.age.val, 7, fun n => .carrot ⟨finOr n s.age⟩⟩
+  | .potato s => some ⟨s.age.val, 7, fun n => .potato ⟨finOr n s.age⟩⟩
+  | .beetroot s => some ⟨s.age.val, 3, fun n => .beetroot ⟨finOr n s.age⟩⟩
+  | .torchflowerCrop s =>
+    some ⟨s.age.val, 2, fun n =>
+      if n ≥ 2 then .plain .torchflower else .torchflowerCrop ⟨finOr n s.age⟩⟩
+  | _ => none
+
+/-- `CropBlock.randomTick`: where the light is 9 or more, a crop that is not ripe grows by one
+age with a chance that its surroundings set. -/
+def cropRandomTick (self : Block) (k : CropKind) (p : Pos) : M Unit := do
+  if 9 ≤ (← get).rawBrightness p then
+    if k.age < k.maxAge then
+      let growthSpeed := getGrowthSpeed self.id (← get) p
+      if (← nextInt (growthBound growthSpeed)) == 0 then
+        discard <| Level.setBlock p (k.withAge (k.age + 1)) 2
+
+/-- `randomTick` of a crop: `BeetrootBlock` and `TorchflowerCropBlock` skip one random tick in
+three (`random.nextInt(3) != 0`). -/
+def cropFamilyRandomTick (self : Block) (k : CropKind) (p : Pos) : M Unit := do
+  match self with
+  | .beetroot _ | .torchflowerCrop _ =>
+    if (← nextInt 3) != 0 then cropRandomTick self k p
+  | _ => cropRandomTick self k p
+
+/-- Bone meal on a crop (`CropBlock.isValidBonemealTarget`, `growCrops`): a crop that is not
+ripe grows by `getBonemealAgeIncrease`, which is 2 to 5, a third of that for beetroots, and 1
+for the torchflower crop. -/
+def cropBonemeal (self : Block) (k : CropKind) (p : Pos) : M Bool := do
+  if k.age ≥ k.maxAge then return false
+  let increase ←
+    match self with
+    | .beetroot _ => do pure ((← nextIntBetween 2 5) / 3)
+    | .torchflowerCrop _ => pure 1
+    | _ => nextIntBetween 2 5
+  discard <| Level.setBlock p (k.withAge (min k.maxAge (k.age + increase))) 2
+  return true
+
+/-- The stem with the given age. -/
+def stemWithAge (id : Blocks.Stem.Id) (s : Blocks.Stem) (age : ℕ) : Block :=
+  .stem id ⟨finOr age s.age⟩
+
+/-- `StemBlock.randomTick`: where the light is 9 or more and the chance of the crops allows it,
+a stem grows by one age; a full-grown stem picks a side, and if there is air on that side over
+a block that carries its fruit, it puts the fruit there and attaches itself to it. -/
+def stemRandomTick (id : Blocks.Stem.Id) (s : Blocks.Stem) (p : Pos) : M Unit := do
+  let self : Block := .stem id s
+  if 9 ≤ (← get).rawBrightness p then
+    let growthSpeed := getGrowthSpeed self.id (← get) p
+    if (← nextInt (growthBound growthSpeed)) == 0 then
+      if s.age.val < 7 then
+        discard <| Level.setBlock p (stemWithAge id s (s.age.val + 1)) 2
+      else
+        let direction ← nextInt 4
+        let (facing, d) : HorizontalDirection × Direction :=
+          match direction with
+          | 0 => (.north, .north)
+          | 1 => (.east, .east)
+          | 2 => (.south, .south)
+          | _ => (.west, .west)
+        let relative := p.step d
+        let l ← get
+        let (fruit, attached, supports) :
+            BlockId × Blocks.AttachedStem.Id × (BlockId → Bool) :=
+          match id with
+          | .pumpkin_stem =>
+            (.pumpkin, .attached_pumpkin_stem, BlockTag.supports_pumpkin_stem_fruit)
+          | .melon_stem => (.melon, .attached_melon_stem, BlockTag.supports_melon_stem_fruit)
+        if (l.blockAt relative).isAir && supports (l.blockAt (relative.step .down)).id then
+          discard <| Level.setBlock relative (Block.default fruit)
+          discard <| Level.setBlock p (.attachedStem attached ⟨facing⟩)
+
+/-- Bone meal on a stem (`StemBlock.performBonemeal`): a stem that is not full-grown grows by 2
+to 5 ages, and one that becomes full-grown gets a random tick at once. -/
+def stemBonemeal (id : Blocks.Stem.Id) (s : Blocks.Stem) (p : Pos) : M Bool := do
+  if s.age.val == 7 then return false
+  let age := min 7 (s.age.val + (← nextIntBetween 2 5))
+  let newState : Blocks.Stem := ⟨finOr age s.age⟩
+  discard <| Level.setBlock p (.stem id newState) 2
+  if age == 7 then stemRandomTick id newState p
+  return true
+
+/-- `PitcherCropBlock.canGrow(level, lowerPos, lowerState, newAge)`. -/
+def pitcherCanGrow (l : Level) (lowerPos : Pos) (lower : Blocks.PitcherCrop) (newAge : ℕ) : Bool :=
+  let above := lowerPos.step .up
+  let aboveState := l.blockAt above
+  lower.age.val < 4 && hasSufficientLight l lowerPos && isInsideBuildHeight above &&
+    (newAge < 3 || aboveState.isAir || aboveState.is .pitcher_crop)
+
+/-- `PitcherCropBlock.grow(level, lowerState, lowerPos, 1)`: the lower half takes the next age,
+and from age 3 on the upper half is put above it. -/
+def pitcherGrow (lower : Blocks.PitcherCrop) (lowerPos : Pos) : M Unit := do
+  let updatedAge := min (lower.age.val + 1) 4
+  if pitcherCanGrow (← get) lowerPos lower updatedAge then
+    let newLower : Blocks.PitcherCrop := { lower with age := finOr updatedAge lower.age }
+    discard <| Level.setBlock lowerPos (.pitcherCrop newLower) 2
+    if updatedAge ≥ 3 then
+      discard <| Level.setBlock (lowerPos.step .up) (.pitcherCrop { newLower with half := .upper })
+
+/-- `PitcherCropBlock.randomTick`, which the game gives to a lower half that is not full-grown
+(`isRandomlyTicking`). It does not ask for light before the draw. -/
+def pitcherRandomTick (s : Blocks.PitcherCrop) (p : Pos) : M Unit := do
+  let growthSpeed := getGrowthSpeed .pitcher_crop (← get) p
+  if (← nextInt (growthBound growthSpeed)) == 0 then pitcherGrow s p
+
+/-- Bone meal on either half of a pitcher crop: the lower half grows by one age if it can
+(`getLowerHalf`, `isValidBonemealTarget`, `performBonemeal`). -/
+def pitcherBonemeal (s : Blocks.PitcherCrop) (p : Pos) : M Bool := do
+  let l ← get
+  let lowerHalf : Option (Pos × Blocks.PitcherCrop) :=
+    if s.half = .lower then some (p, s)
+    else
+      match l.blockAt (p.step .down) with
+      | .pitcherCrop t => if t.half = .lower then some (p.step .down, t) else none
+      | _ => none
+  match lowerHalf with
+  | none => return false
+  | some (lowerPos, lower) =>
+    if pitcherCanGrow l lowerPos lower (lower.age.val + 1) then
+      pitcherGrow lower lowerPos
+      return true
+    else return false
+
+/-- `MushroomBlock.canSpread`: at most four mushrooms of the kind within four blocks
+horizontally and one vertically, the mushroom itself among them. -/
+def mushroomCanSpread (self : Block) (l : Level) (p : Pos) : Bool :=
+  let count := (List.range 9).foldl (init := 0) fun n dx =>
+    (List.range 3).foldl (init := n) fun n dy =>
+      (List.range 9).foldl (init := n) fun n dz =>
+        if (l.blockAt ⟨p.x + dx - 4, p.y + dy - 1, p.z + dz - 4⟩).id == self.id then n + 1 else n
+  count ≤ 4
+
+/-- `pos.offset(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2),
+random.nextInt(3) - 1)`. -/
+def mushroomOffset (p : Pos) : M Pos := do
+  let dx ← nextInt 3
+  let up ← nextInt 2
+  let down ← nextInt 2
+  let dz ← nextInt 3
+  return ⟨p.x + dx - 1, p.y + up - down, p.z + dz - 1⟩
+
+/-- `MushroomBlock.randomTick`: one time in 25, a mushroom that has few of its kind around it
+walks up to four steps over places where it could stand, and puts a mushroom on the last place
+it tries if that is free. -/
+def mushroomRandomTick (self : Block) (p : Pos) : M Unit := do
+  if (← nextInt 25) == 0 then
+    if !mushroomCanSpread self (← get) p then return
+    let free (l : Level) (q : Pos) : Bool := (l.blockAt q).isAir && canSurvive self l q
+    let mut pos := p
+    let mut offset ← mushroomOffset pos
+    for _ in [0:4] do
+      if free (← get) offset then pos := offset
+      offset ← mushroomOffset pos
+    if free (← get) offset then discard <| Level.setBlock offset self 2
+
+/-- `SaplingBlock.advanceTree`: a sapling of stage 0 goes to stage 1; one of stage 1 would grow
+a tree, which is world generation and not modelled. `next` is the state of stage 1. -/
+def advanceTree (stage : Fin 2) (next : Block) (p : Pos) : M Unit := do
+  if stage.val == 0 then discard <| Level.setBlock p next 260
+  else Level.setOverflow
+
+/-- `nextFloat() < 0.45` and `nextFloat() < 0.4`, where the game compares the `float` with a
+`double`: the bounds for the numerator of the draw. -/
+def saplingBonemealBound : ℕ := 7549748
+
+@[inherit_doc saplingBonemealBound]
+def mushroomBonemealBound : ℕ := 6710887
+
+/-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
+a valid target of bone meal, having applied it if so. What bone meal would grow from world
+generation (a tree, a huge mushroom or fungus), what spreads to a shuffled neighbour (bushes,
+tall dry grass) and what the model does not follow (sea pickles, small dripleaf) sets
+`Level.overflow`, where the block is a valid target. -/
+def growCrop (self : Block) (p : Pos) : M Bool := do
+  match self with
+  | .stem id s => stemBonemeal id s p
+  | .pitcherCrop s => pitcherBonemeal s p
+  | .sweetBerryBush s =>
+    if s.age.val < 3 then
+      discard <| Level.setBlock p (.sweetBerryBush ⟨finOr (s.age.val + 1) s.age⟩) 2
+      return true
+    else return false
+  | .sapling _ _ =>
+    Level.setOverflow
+    return true
+  | .mangrovePropagule s =>
+    if s.hanging then
+      if s.age.val == 4 then return false
+      discard <| Level.setBlock p
+        (.mangrovePropagule { s with age := finOr (s.age.val + 1) s.age }) 2
+      return true
+    else
+      -- `SaplingBlock.isBonemealSuccess`, then `advanceTree`
+      if (← nextFloat) < saplingBonemealBound then
+        advanceTree s.stage (.mangrovePropagule { s with stage := 1 }) p
+      return true
+  | .plain .brown_mushroom | .plain .red_mushroom =>
+    if (← nextFloat) < mushroomBonemealBound then Level.setOverflow
+    return true
+  | .plain .short_grass | .plain .fern =>
+    let grown : Blocks.DoublePlant.Id := if self.is .fern then .large_fern else .tall_grass
+    let l ← get
+    let above := p.step .up
+    if canSurvive (.doublePlant grown ⟨.lower⟩) l p && (l.blockAt above).isAir &&
+        isInsideBuildHeight above then
+      -- `DoublePlantBlock.placeAt(level, state, pos, 2)`
+      discard <| Level.setBlock p (.doublePlant grown ⟨.lower⟩) 2
+      discard <| Level.setBlock above (.doublePlant grown ⟨.upper⟩) 2
+      return true
+    else return false
+  | .plain .seagrass =>
+    if ((← get).blockAt (p.step .up)).is .water then
+      discard <| Level.setBlock p (.tallSeagrass ⟨.lower⟩) 2
+      discard <| Level.setBlock (p.step .up) (.tallSeagrass ⟨.upper⟩) 2
+      return true
+    else return false
+  | .plain .short_dry_grass =>
+    discard <| Level.setBlock p (.plain .tall_dry_grass)
+    return true
+  | .tallFlower _ _ =>
+    Level.popResource p self.id.name 1
+    return true
+  | .flowerBed id s =>
+    match IntRange.ofNat? 1 4 (s.flower_amount.val + 1) with
+    | some amount =>
+      discard <| Level.setBlock p (.flowerBed id { s with flower_amount := amount }) 2
+    | none => Level.popResource p self.id.name 1
+    return true
+  | .plain .bush | .plain .firefly_bush | .plain .tall_dry_grass =>
+    -- `BonemealableBlock.hasSpreadableNeighbourPos`; the spreading takes a shuffled side
+    let toPlace : Block := if self.is .tall_dry_grass then .plain .short_dry_grass else self
+    let l ← get
+    if Direction.horizontals.any fun d =>
+        (l.blockAt (p.step d)).isAir && canSurvive toPlace l (p.step d) then
+      Level.setOverflow
+      return true
+    else return false
+  | .plain .azalea | .plain .flowering_azalea =>
+    -- `AzaleaBlock.isValidBonemealTarget`; then a tree
+    if ((← get).fluidStateAt (p.step .up)).isEmpty then
+      Level.setOverflow
+      return true
+    else return false
+  | .plain .warped_fungus | .plain .crimson_fungus =>
+    -- `NetherFungusBlock.isValidBonemealTarget`: the fungus stands on its own nylium
+    let below := (← get).blockAt (p.step .down)
+    if below.is (if self.is .warped_fungus then .warped_nylium else .crimson_nylium) then
+      Level.setOverflow
+      return true
+    else return false
+  | .seaPickle s =>
+    -- `SeaPickleBlock.isValidBonemealTarget`: alive, on a coral block
+    if s.waterlogged && BlockTag.coral_blocks ((← get).blockAt (p.step .down)).id then
+      Level.setOverflow
+      return true
+    else return false
+  | .smallDripleaf _ =>
+    Level.setOverflow
+    return true
+  | _ =>
+    match crop? self with
+    | some k => cropBonemeal self k p
+    | none => return false
+
+/-- The block at `p` is a block of water with a full fluid: a source or falling water. -/
+def isFullWaterBlock (l : Level) (p : Pos) : Bool :=
+  (l.blockAt p).is .water && (l.fluidStateAt p).isFull
+
+/-- One of the 128 attempts of `BoneMealItem.growWaterPlant`, the attempt `j`: from `p` a walk
+of `j / 16` random steps, given up at a block with a full collision shape; where seagrass can
+stand at its end, a full block of water becomes seagrass, and seagrass with water above it
+becomes tall seagrass one time in ten. -/
+def growWaterPlantAttempt (p : Pos) (j : ℕ) : M Unit := do
+  let mut testPos := p
+  for _ in [0:j / 16] do
+    let dx ← nextInt 3
+    let a ← nextInt 3
+    let b ← nextInt 3
+    let dz ← nextInt 3
+    -- `(random.nextInt(3) - 1) * random.nextInt(3) / 2` in `int` arithmetic
+    let dy : ℤ := (((a : ℤ) - 1) * b).tdiv 2
+    testPos := ⟨testPos.x + dx - 1, testPos.y + dy, testPos.z + dz - 1⟩
+    -- `isCollisionShapeFullBlock`
+    if (FaceShape.ofIndex ((← get).blockAt testPos).attrs.collision).isFullBlock then return
+  let l ← get
+  let seagrass : Block := .plain .seagrass
+  if canSurvive seagrass l testPos then
+    if isFullWaterBlock l testPos then discard <| Level.setBlock testPos seagrass
+    else if (l.blockAt testPos).is .seagrass && (l.blockAt (testPos.step .up)).is .water then
+      if (← nextInt 10) == 0 then discard <| growCrop seagrass testPos
+
+/-- `BoneMealItem.growWaterPlant(itemStack, level, pos, clickedFace)`: whether the block at `p`
+is a full block of water; if it is, seagrass has grown in and around it. Corals, which the game
+grows in the biomes of the tag `produces_corals_from_bonemeal` (the only use of the face that
+was clicked), are left out: the world of the test harness has the biome `the_void`. -/
+def growWaterPlant (p : Pos) : M Bool := do
+  if isFullWaterBlock (← get) p then
+    for j in [0:128] do growWaterPlantAttempt p j
+    return true
+  else return false
+
+/-- The block is one `growCrop` knows: a `BonemealableBlock` of this component. -/
+def bonemealable (self : Block) : Bool :=
+  match self with
+  | .stem _ _ | .pitcherCrop _ | .sweetBerryBush _ | .sapling _ _ | .mangrovePropagule _
+  | .plain .brown_mushroom | .plain .red_mushroom | .plain .short_grass | .plain .fern
+  | .plain .seagrass | .plain .short_dry_grass | .tallFlower _ _ | .flowerBed _ _
+  | .plain .bush | .plain .firefly_bush | .plain .tall_dry_grass | .plain .azalea
+  | .plain .flowering_azalea | .plain .warped_fungus | .plain .crimson_fungus | .seaPickle _
+  | .smallDripleaf _ => true
+  | _ => (crop? self).isSome
+
 /-! ### The behaviours -/
 
 /-- The behaviour of a block that becomes air when it cannot stay. -/
@@ -272,15 +665,9 @@ def doublePlant (self : Block) (half : DoubleBlockHalf) : Behaviour :=
     canSurvive := canSurvive self
     updateShape := fun p d _ neighbour => doubleUpdateShape self half p d neighbour }
 
-/-- A plant whose random tick is not modelled: `CropBlock.randomTick`,
-`PitcherCropBlock.randomTick` and `MushroomBlock.randomTick` draw from the level's random number
-generator and may grow or spread the plant. -/
-def unmodelledGrowth (b : Behaviour) : Behaviour :=
-  { b with randomTick := fun _ => Level.setOverflow }
-
-/-- The behaviour of a carpet, a snow layer, a torch, a plant or a bed. A pitcher crop is a
-double plant from age 3 on (`PitcherCropBlock.updateShape`). -/
-def behaviour (self : Block) : Behaviour :=
+/-- The behaviour of a carpet, a snow layer, a torch, a plant or a bed, before bone meal. A
+pitcher crop is a double plant from age 3 on (`PitcherCropBlock.updateShape`). -/
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .bed id s => bedBehaviour self s.facing s.part fun o => .bed id { s with occupied := o }
   | .strawBed s => bedBehaviour self s.facing s.part fun o => .strawBed { s with occupied := o }
@@ -294,15 +681,54 @@ def behaviour (self : Block) : Behaviour :=
           Level.dropResources self p
           discard <| Level.removeBlock p false
           Level.gameEvent "minecraft:block_destroy" p { affectedState := some self } }
-  | .leafLitter _ | .mangrovePropagule _ | .seaPickle _ | .sapling _ _
-  | .netherWart _ | .stem _ _ | .flowerBed _ _ => supported self
+  | .leafLitter _ | .seaPickle _ | .flowerBed _ _ => supported self
+  | .sapling id s =>
+    -- `SaplingBlock.randomTick`
+    { supported self with
+      randomTick := fun p => do
+        if 9 ≤ (← get).maxLocalRawBrightness (p.step .up) then
+          if (← nextInt 7) == 0 then advanceTree s.stage (.sapling id { s with stage := 1 }) p }
+  | .mangrovePropagule s =>
+    -- `MangrovePropaguleBlock.randomTick`: a propagule on the ground is a sapling without the
+    -- test of the light, a hanging one ripens.
+    { supported self with
+      randomTick := fun p => do
+        if !s.hanging then
+          if (← nextInt 7) == 0 then
+            advanceTree s.stage (.mangrovePropagule { s with stage := 1 }) p
+        else if s.age.val < 4 then
+          discard <| Level.setBlock p
+            (.mangrovePropagule { s with age := finOr (s.age.val + 1) s.age }) 2 }
+  | .netherWart s =>
+    -- `NetherWartBlock.randomTick`
+    { supported self with
+      randomTick := fun p => do
+        if s.age.val < 3 then
+          if (← nextInt 10) == 0 then
+            discard <| Level.setBlock p (.netherWart ⟨finOr (s.age.val + 1) s.age⟩) 2 }
+  | .stem id s => { supported self with randomTick := stemRandomTick id s }
   | .crop _ | .carrot _ | .potato _ | .beetroot _ | .torchflowerCrop _ =>
-    unmodelledGrowth (supported self)
+    match crop? self with
+    | some k => { supported self with randomTick := cropFamilyRandomTick self k }
+    | none => supported self
   | .pitcherCrop s =>
-    unmodelledGrowth (if 3 ≤ s.age.val then doublePlant self s.half else supported self)
-  | .plain .brown_mushroom | .plain .red_mushroom => unmodelledGrowth (supported self)
+    { (if 3 ≤ s.age.val then doublePlant self s.half else supported self) with
+      randomTick := pitcherRandomTick s }
+  | .plain .brown_mushroom | .plain .red_mushroom =>
+    { supported self with randomTick := mushroomRandomTick self }
   | .sweetBerryBush s =>
     { supported self with
+      -- `SweetBerryBushBlock.randomTick`
+      randomTick := fun p => do
+        if s.age.val < 3 then
+          if (← nextInt 5) == 0 then
+            if 9 ≤ (← get).rawBrightness (p.step .up) then
+              let newState : Block := .sweetBerryBush ⟨finOr (s.age.val + 1) s.age⟩
+              discard <| Level.setBlock p newState 2
+              Level.gameEvent "minecraft:block_change" p { affectedState := some newState }
+      -- `SweetBerryBushBlock.useItemOn`: bone meal on a bush that is not full-grown passes,
+      -- so the berries are not picked and the bone meal is applied.
+      tryEmptyHand := fun _ item => !(s.age.val != 3 && item == boneMeal)
       useWithoutItem := fun _ _ => do
         if s.age.val > 1 then
           Level.setOverflow
@@ -328,5 +754,11 @@ def behaviour (self : Block) : Behaviour :=
     if BlockClass.carpetBlock self.id || BlockClass.vegetationBlock self.id then supported self
     else .inert self
   | _ => .inert self
+
+/-- The behaviour of a carpet, a snow layer, a torch, a plant or a bed. The plants that take
+bone meal take it from a player's hand (`Growth.withBoneMeal`). -/
+def behaviour (self : Block) : Behaviour :=
+  if bonemealable self then withBoneMeal (baseBehaviour self) (growCrop self) growWaterPlant
+  else baseBehaviour self
 
 end Redstone.Component.Supported

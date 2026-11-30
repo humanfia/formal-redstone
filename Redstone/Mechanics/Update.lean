@@ -1187,7 +1187,9 @@ def useWithoutItem (p : Pos) (face : Direction) : M Bool := do
 that does not consume the action answers `TRY_WITH_EMPTY_HAND`, as `BlockBehaviour.useItemOn`
 does by default (`Behaviour.tryEmptyHand`), and the game then tries the empty-hand interaction
 of the same block state (`BlockState.useWithoutItem`). What the item would do by itself after
-that (`ItemStack.useOn`, placing a block for instance) is not modelled. -/
+that (`ItemStack.useOn`, placing a block for instance) is not modelled here; the one item
+whose `useOn` is modelled, bone meal, is applied by the `useItemOn` of the blocks that take it
+(`Redstone.Component.Growth.withBoneMeal`). -/
 def useItemOn (p : Pos) (face : Direction) (item : String) : M Bool := do
   let block ← getBlock p
   otherMenuGuard block

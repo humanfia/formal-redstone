@@ -1,5 +1,6 @@
 module
 
+public import Redstone.Component.BoneMeal
 public import Redstone.Component.Container
 public import Redstone.Component.Dispenser.Items
 public import Redstone.Component.Fire
@@ -44,6 +45,8 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
   honeycomb waxes copper; glowstone charges a respawn anchor; a water bottle turns dirt to mud.
 * A carved pumpkin, a wither skeleton skull, a brush and a chest, which only act on mobs or
   build one, do what they do when there is none.
+* Bone meal grows the plant in front of the dispenser, or seagrass in the water there
+  (`Redstone.Component.BoneMeal`).
 
 ## What is left out
 
@@ -61,7 +64,8 @@ Where the game would do one of these, the model sets `Level.overflow`.
   other than items, falling blocks, TNT, minecarts and projectiles (`mobs`), or, where only a
   sulfur cube matters, a sulfur cube. A full hive that holds bees, and a carved pumpkin or a
   wither skull dispensed near blocks a golem or a wither is built of, are left out as well.
-* Boats and rafts (`BoatDispenseItemBehavior`), and bone meal.
+* Boats and rafts (`BoatDispenseItemBehavior`). Bone meal is modelled as far as
+  `Redstone.Component.BoneMeal` goes: what it grows from world generation is left out.
 * Item components. A stack with components is dispensed as its item, except that a shulker
   box, a minecart or a tool with components the behaviour would read (the contents of the box,
   `entity_data` and `custom_name`, `max_damage`, `unbreakable`, `enchantments`) is left out.
@@ -539,6 +543,16 @@ def dispenseHoneycomb (p : Pos) (facing : Direction) (stack : ItemStack) : M Ite
     discard <| Level.setBlock target waxed
     return shrink stack
   | none => dispenseDefault p facing stack
+
+/-- The behaviour of `Items.BONE_MEAL`: the bone meal is used on the block in front of the
+dispenser (`BoneMealItem.growCrop`), or grows seagrass in the water there
+(`BoneMealItem.growWaterPlant`); each uses up one item. Where it can do neither the dispenser
+fails, and keeps the item. -/
+def dispenseBoneMeal (p : Pos) (facing : Direction) (stack : ItemStack) : M ItemStack := do
+  let target := p.step facing
+  if ← BoneMeal.growCrop target then return shrink stack
+  else if ← BoneMeal.growWaterPlant target then return shrink stack
+  else return stack
 
 /-- The behaviour of `Items.GLOWSTONE`: a respawn anchor in front of the dispenser gets one
 more charge, unless it is full; without an anchor the glowstone is thrown out. -/

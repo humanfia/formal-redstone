@@ -1,6 +1,9 @@
 module
 
 public import Redstone.Entity.FallingBlock
+public import Redstone.Entity.Still
+public import Redstone.Block.FaceShape
+public import Redstone.Component.Growth
 
 /-!
 # Structures that fall apart
@@ -27,12 +30,22 @@ Java classes: `ScaffoldingBlock`, `SpeleothemBlock` with `PointedDripstoneBlock`
 A waterlogged scaffolding or speleothem schedules the tick of its water on every shape update
 (`Level.scheduleFluidTick`), before anything else, as the game does.
 
+On a random tick a stalactite grows (`SpeleothemBlock.randomTick`): one that hangs from a
+dripstone block with a water source above it (a sulfur spike: from a block of sulfur) draws
+whether its tip gets longer or the stalagmite below it does, up to ten blocks down, and two
+tips that meet merge. A pointed dripstone under water, mud or lava also passes the fluid on
+(`PointedDripstoneBlock.maybeTransferFluid`): mud dries to clay, and a cauldron below the tip
+gets a scheduled tick, in which it takes one level of water or becomes a lava cauldron
+(`AbstractCauldronBlock.tick`, here `cauldronTick`). The draws come from the level's random
+number generator in the order of the game.
+
 ## What is left out
 
-* Random ticks: the growth of a stalactite and of the stalagmite below it, the cauldron a
-  stalactite fills and the mud it dries (`SpeleothemBlock.randomTick`,
-  `PointedDripstoneBlock.maybeTransferFluid`). They belong to a later unit; `randomTick` is
-  inert here.
+* An entity in the top eighth of mud that a stalactite dries to clay is lifted by the game
+  (`Block.pushEntitiesUp`); here that sets `Level.overflow`.
+* The shift of a pointed dripstone within its cell (`BlockState.getOffset`) where a drop looks
+  for its way to a cauldron (`canDripThrough`): the collision shape of the block state is
+  used.
 * A trident that hits a speleothem breaks it (`SpeleothemBlock.onProjectileHit`). Tridents are
   not modelled: a trident that hits one sets `Level.overflow`.
 * What a stalagmite does to an entity that falls on it (`PointedDripstoneBlock.fallOn`) and
@@ -280,12 +293,271 @@ def speleothemTick (self : Speleothem) (p : Pos) : M Unit := do
     discard <| Level.destroyBlock p true
   else spawnFallingStalactite (p.y + 65).toNat 0 self.toBlock p
 
+/-! ### Speleothems: growth and dripping -/
+
+open Growth
+
+/-- `SpeleothemBlock.findBlockVertical(level, pos, axisDirection, pathPredicate,
+targetPredicate, maxSteps)`, with `maxSteps - 1` for the first argument: the first block from
+`p` in the direction `d`, `p` excluded, that is a target, if the blocks before it are on the
+path and inside the build height. -/
+def findBlockVertical (l : Level) (d : Direction) (path target : Block → Bool) :
+    ℕ → Pos → Option Pos
+  | 0, _ => none
+  | steps + 1, p =>
+    let q := p.step d
+    let state := l.blockAt q
+    if target state then some q
+    else if !isInsideBuildHeight q || !path state then none
+    else findBlockVertical l d path target steps q
+
+/-- `SpeleothemBlock.isFreeHangingStalactite(state)`: the tip of a stalactite, not merged and
+not waterlogged. -/
+def isFreeHangingStalactite (b : Block) : Bool :=
+  match Speleothem.of? b with
+  | some s => s.tipDirection = .down && s.thickness = .tip && !s.waterlogged
+  | none => false
+
+/-- `SpeleothemBlock.isStalactiteStartPos(state, level, pos)`: a stalactite whose block above
+is not of its kind. -/
+def isStalactiteStartPos (self : Speleothem) (l : Level) (p : Pos) : Bool :=
+  self.tipDirection = .down && (l.blockAt (p.step .up)).id != self.blockId
+
+/-- `SpeleothemBlock.findTip(state, level, pos, maxSearchLength, includeMergedTip)`: the tip of
+the column the speleothem `self` at `p` belongs to, at most `maxSearchLength - 1` blocks on. -/
+def findTip (self : Speleothem) (l : Level) (p : Pos) (maxSearchLength : ℕ)
+    (includeMergedTip : Bool) : Option Pos :=
+  if self.isTip includeMergedTip then some p
+  else
+    findBlockVertical l self.tip
+      (fun b => isOwnWithDirection self b self.tip)
+      (fun b => match Speleothem.of? b with
+        | some s => s.isTip includeMergedTip
+        | none => false)
+      (maxSearchLength - 1) p
+
+/-- `SpeleothemBlock.isUnmergedTipWithDirection(state, tipDirection)`. -/
+def isUnmergedTipWithDirection (self : Speleothem) (b : Block) (tipDirection : Direction) :
+    Bool :=
+  match Speleothem.of? b with
+  | some s => s.isTip false && s.tip = tipDirection && s.sulfur = self.sulfur
+  | none => false
+
+/-- `SpeleothemBlock.canTipGrow(tipState, level, tipPos)`: in front of the tip is air, or a tip
+of the same kind that points at it; no fluid. -/
+def canTipGrow (self tip : Speleothem) (l : Level) (tipPos : Pos) : Bool :=
+  let stateAtGrowPos := l.blockAt (tipPos.step tip.tip)
+  stateAtGrowPos.fluidState.isEmpty &&
+    (stateAtGrowPos.isAir || isUnmergedTipWithDirection self stateAtGrowPos tip.tip.opposite)
+
+/-- `SpeleothemBlock.createSpeleothem(level, pos, direction, thickness)`: a speleothem of the
+kind of `self`, waterlogged where there is a water source. -/
+def createSpeleothem (self : Speleothem) (p : Pos) (direction : DirectionUpDown)
+    (thickness : SpeleothemThickness) : M Unit := do
+  let waterlogged := ((← get).fluidStateAt p).fluid == .water
+  discard <| Level.setBlock p
+    ({ self with tipDirection := direction, thickness, waterlogged } : Speleothem).toBlock
+
+/-- `SpeleothemBlock.grow(level, growFromPos, growToDirection)`: where a tip of the kind points
+back, the two tips merge (`createMergedTips`, the stalactite first); into air or a water block
+a new tip grows. -/
+def grow (self : Speleothem) (growFromPos : Pos) (growToDirection : DirectionUpDown) :
+    M Unit := do
+  let targetPos := growFromPos.step growToDirection.toDirection
+  let existing := (← get).blockAt targetPos
+  if isUnmergedTipWithDirection self existing growToDirection.toDirection.opposite then
+    -- the tip at `targetPos` points against the direction of growth
+    let (stalactitePos, stalagmitePos) :=
+      if growToDirection = .down then (targetPos.step .up, targetPos)
+      else (targetPos, targetPos.step .down)
+    createSpeleothem self stalactitePos .down .tip_merge
+    createSpeleothem self stalagmitePos .up .tip_merge
+  else if existing.isAir || existing.is .water then
+    createSpeleothem self targetPos growToDirection .tip
+
+/-- `PointedDripstoneBlock.canDripThrough(level, pos, state)`: air, or a block that is not
+solid for rendering, holds no fluid and whose collision shape leaves the column in the middle
+of the cell free (4 by 4 sixteenths). The shape is that of the block state; the shift of a
+pointed dripstone or of bamboo within its cell is not applied. -/
+def canDripThrough (state : Block) : Bool :=
+  if state.isAir then true
+  else if state.attrs.solidRender then false
+  else if !state.fluidState.isEmpty then false
+  else
+    !(FaceShape.ofIndex state.attrs.collision).boxes.any fun b =>
+      b.minX < 10 / 16 && b.maxX > 6 / 16 && b.minZ < 10 / 16 && b.maxZ > 6 / 16 &&
+        b.minY < b.maxY
+
+/-- `SpeleothemBlock.growStalagmiteBelow(level, posAboveStalagmite)`: up to ten blocks below
+the tip of the stalactite, a stalagmite tip that can grow grows, or a new one starts on a block
+that carries it; a fluid ends the search, and so does, for pointed dripstone, a block that a
+drop does not pass (`blocksStalagmiteScan`). -/
+def growStalagmiteBelow (self : Speleothem) : ℕ → Pos → M Unit
+  | 0, _ => pure ()
+  | fuel + 1, posAbove => do
+    let pos := posAbove.step .down
+    let l ← get
+    let state := l.blockAt pos
+    if !state.fluidState.isEmpty then return
+    match Speleothem.of? state with
+    | some tip =>
+      if isUnmergedTipWithDirection self state .up && canTipGrow self tip l pos then
+        grow self pos .up
+        return
+    | none => pure ()
+    if isValidSpeleothemPlacement self l pos .up &&
+        !(l.fluidStateAt (pos.step .down)).fluid.isWater then
+      grow self (pos.step .down) .up
+      return
+    if !self.sulfur && !canDripThrough state then return
+    growStalagmiteBelow self fuel pos
+
+/-- `getMaxGrowthLength()`: 7 for pointed dripstone, 2 for a sulfur spike. -/
+def maxGrowthLength (self : Speleothem) : ℕ := if self.sulfur then 2 else 7
+
+/-- `canGrow(level, pos)`: the stalactite hangs from the block its kind grows on (a dripstone
+block, a block of sulfur); for pointed dripstone there has to be a water source above that
+block as well. -/
+def canGrow (self : Speleothem) (l : Level) (p : Pos) : Bool :=
+  let above := l.blockAt (p.step .up)
+  if self.sulfur then above.is .sulfur
+  else above.is .dripstone_block && (l.fluidStateAt ((p.step .up).step .up)).fluid == .water
+
+/-- `SpeleothemBlock.growStalactiteOrStalagmiteIfPossible`: the tip of the stalactite that
+starts at `p` grows, or the stalagmite below it, one or the other by a draw. -/
+def growStalactiteOrStalagmiteIfPossible (self : Speleothem) (p : Pos) : M Unit := do
+  let l ← get
+  if canGrow self l p then
+    if let some tipPos := findTip self l p (maxGrowthLength self) false then
+      let tipState := l.blockAt tipPos
+      if let some tip := Speleothem.of? tipState then
+        if isFreeHangingStalactite tipState && canTipGrow self tip l tipPos then
+          if ← nextBoolean then grow self tipPos .down
+          else growStalagmiteBelow self 10 tipPos
+
+/-- `random.nextFloat() < 0.011377778F`: the bound for the numerator of the draw. -/
+def growthBound : ℕ := 190888
+
+/-- `SpeleothemBlock.randomTick`. -/
+def speleothemRandomTick (self : Speleothem) (p : Pos) : M Unit := do
+  if (← nextFloat) < growthBound then
+    if isStalactiteStartPos self (← get) p then growStalactiteOrStalagmiteIfPossible self p
+
+/-- What `PointedDripstoneBlock.getFluidAboveStalactite` finds: the position above the block the
+stalactite hangs from, the fluid there (water for mud), and the block. -/
+structure FluidInfo where
+  pos : Pos
+  fluid : Fluid
+  sourceState : Block
+
+/-- `PointedDripstoneBlock.getFluidAboveStalactite(level, stalactitePos, stalactiteState)`: from
+a segment of a stalactite up to the block it hangs from (`findRootBlock`, at most ten blocks
+up), and the fluid of the block above that one. Mud counts as water (water does not evaporate
+in the overworld). -/
+def getFluidAboveStalactite (l : Level) (p : Pos) : Option FluidInfo :=
+  match Speleothem.of? (l.blockAt p) with
+  | some s =>
+    if s.tipDirection = .down then
+      (findBlockVertical l .up (fun b => isOwnWithDirection s b .down)
+          (fun b => b.id != s.blockId) 10 p).map fun rootPos =>
+        let abovePos := rootPos.step .up
+        let aboveState := l.blockAt abovePos
+        ⟨abovePos, if aboveState.is .mud then .water else aboveState.fluidState.fluid, aboveState⟩
+    else none
+  | none => none
+
+/-- `canReceiveStalactiteDrip(fluid)` of the cauldrons: an empty cauldron takes water and lava,
+a water cauldron takes water (also when it is full), the others nothing. -/
+def canReceiveStalactiteDrip (cauldron : Block) (fluid : Fluid) : Bool :=
+  match cauldron with
+  | .plain .cauldron => true
+  | .layeredCauldron .water_cauldron _ => fluid == .water
+  | _ => false
+
+/-- The top sixteenths of the cell `p` by which clay is higher than mud. -/
+def mudRaisedBox (p : Pos) : AABB := (⟨0.0, 0.875, 0.0, 1.0, 1.0, 1.0⟩ : AABB).atBlock p
+
+/-- `0.17578125F` and `0.05859375F`, the chances that a stalactite passes on water and lava, as
+bounds for the numerator of `random.nextFloat()`: the draw is below the chance when the
+numerator is below the bound. -/
+def waterTransferBound : ℕ := 2949120
+
+@[inherit_doc waterTransferBound]
+def lavaTransferBound : ℕ := 983040
+
+/-- `PointedDripstoneBlock.maybeTransferFluid(state, level, pos, randomValue)` for the draw
+`randomValue` (a numerator over `2 ^ 24`): a stalactite under water, mud or lava passes the
+fluid on with the chance of the fluid. Mud above it dries to clay; otherwise a cauldron that
+takes the fluid, up to ten blocks below the tip with nothing in the way, gets a scheduled tick
+after the time the drop falls. -/
+def maybeTransferFluid (self : Speleothem) (p : Pos) (randomValue : ℕ) : M Unit := do
+  -- `!(randomValue > 0.17578125F) || !(randomValue > 0.05859375F)`
+  if randomValue > waterTransferBound then return
+  let l ← get
+  if !isStalactiteStartPos self l p then return
+  let some info := getFluidAboveStalactite l p | return
+  let transferBound? : Option ℕ :=
+    if info.fluid == .water then some waterTransferBound
+    else if info.fluid == .lava then some lavaTransferBound
+    else none
+  let some transferBound := transferBound? | return
+  if randomValue ≥ transferBound then return
+  let some tipPos := findTip self l p 11 false | return
+  if info.sourceState.is .mud && info.fluid == .water then
+    let newState : Block := .plain .clay
+    discard <| Level.setBlock info.pos newState
+    -- `Block.pushEntitiesUp(mud, clay, level, pos)`
+    let touched := (← get).entities.any fun e =>
+      match Entity.Still.boundingBox? e with
+      | some box => box.intersects (mudRaisedBox info.pos)
+      | none => true
+    if touched then Level.setOverflow
+    Level.gameEvent "minecraft:block_change" info.pos { affectedState := some newState }
+  else
+    let cauldron := findBlockVertical l .down canDripThrough
+      (fun b => canReceiveStalactiteDrip b info.fluid) 10 tipPos
+    if let some cauldronPos := cauldron then
+      let fallDistance := (tipPos.y - cauldronPos.y).toNat
+      Level.scheduleTick cauldronPos (l.blockAt cauldronPos).id (50 + fallDistance)
+
+/-- `PointedDripstoneBlock.randomTick`: one draw for the fluid the stalactite passes on, then
+the growth of every speleothem. A sulfur spike only grows. -/
+def randomTick (self : Speleothem) (p : Pos) : M Unit := do
+  if !self.sulfur then maybeTransferFluid self p (← nextFloat)
+  speleothemRandomTick self p
+
+/-- `AbstractCauldronBlock.tick` for the cauldron `self` at `p`, the tick a stalactite schedules
+(`maybeTransferFluid`): the free tip of a stalactite up to ten blocks above, with nothing in the
+way, under water, mud or lava, fills the cauldron by one step (`receiveStalactiteDrip`). An
+empty cauldron becomes a water cauldron of level 1 or a lava cauldron, a water cauldron that is
+not full rises by one level. -/
+def cauldronTick (self : Block) (p : Pos) : M Unit := do
+  let l ← get
+  let some stalactitePos := findBlockVertical l .up canDripThrough isFreeHangingStalactite 10 p
+    | return
+  -- `getCauldronFillFluidType`
+  let some info := getFluidAboveStalactite l stalactitePos | return
+  let fluid := info.fluid
+  if !(fluid == .water || fluid == .lava) then return
+  if !canReceiveStalactiteDrip self fluid then return
+  let newState : Option Block :=
+    match self with
+    | .plain .cauldron =>
+      if fluid == .water then some (Block.default .water_cauldron) else some (.plain .lava_cauldron)
+    | .layeredCauldron id s =>
+      (IntRange.ofNat? 1 3 (s.level.val + 1)).map fun level => .layeredCauldron id ⟨level⟩
+    | _ => none
+  if let some newState := newState then
+    discard <| Level.setBlock p newState
+    Level.gameEvent "minecraft:block_change" p { affectedState := some newState }
+
 /-- The behaviour of a pointed dripstone or a sulfur spike. -/
 def speleothem (self : Speleothem) : Behaviour :=
   { Behaviour.inert self.toBlock with
     canSurvive := speleothemCanSurvive self
     updateShape := fun p d _ _ => speleothemUpdateShape self p d
     tick := speleothemTick self
+    randomTick := randomTick self
     onProjectileHit := fun _ _ _ i => do
       -- a trident that is fast enough breaks the block; tridents are not modelled
       match (← get).entity? i with

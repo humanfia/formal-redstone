@@ -25,7 +25,7 @@ Not modelled:
   which places the head. Here nothing happens (pending scenario `lamp-misc/note-head-item`).
 
 The instrument a note block takes from every block of the game, above and below it, is checked
-by the scenarios `lamp-misc/note-grid-*`. Five of them, `note-grid-other-*`, wait in
+by the scenarios `lamp-misc/note-grid-*`. Four of them, `note-grid-other-*`, wait in
 `tests/pending` for reasons that are not the note block's: some of the blocks they place do
 something by themselves that their own units have yet to model (the tickers of signs, spawners,
 beacons, end gateways, vaults, campfires and conduits, fire that goes out, the scheduled ticks

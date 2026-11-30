@@ -4,6 +4,7 @@ public import Redstone.Basic.Float32
 public import Redstone.Entity.ItemDrop
 public import Redstone.Entity.Tnt.Explosion
 public import Redstone.Component.AnalogSource.ItemData
+public import Redstone.Component.FallingStructure
 
 /-!
 # Other blocks a comparator reads
@@ -86,7 +87,7 @@ which sets `Level.overflow`: the level is then no longer a faithful image of the
   creaking does not find it and forgets it (`heartServerTick`).
   The counters of the hurt effect (`creakingHurt`, `emitter`) and the resin it spreads need the
   creaking and are left out with it.
-* Cauldrons: dripstone (`tick`), rain and snow (`handlePrecipitation`), burning entities
+* Cauldrons: rain and snow (`handlePrecipitation`), burning entities
   (`entityInside`), and the interactions that need item components (water bottles, dyed armour,
   banners).
 * Explosions, and the menu of the lectern as an interface (`setPage` and `takeBook` are
@@ -319,6 +320,8 @@ def cauldron (self : Block) : Behaviour :=
       | .plain .lava_cauldron => 3
       | .layeredCauldron _ s => s.level.val
       | _ => 0
+    -- the tick a stalactite above schedules: `Redstone.Component.FallingStructure`
+    tick := FallingStructure.cauldronTick self
     useItemOn := fun p _ item => cauldronUseItemOn self p item }
 
 /-! ### Composter -/
