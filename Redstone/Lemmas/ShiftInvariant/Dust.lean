@@ -20,9 +20,9 @@ open Level Component
 
 shift_invariant_opaque
 
-variable {m : Bool} {dt dc : ℕ}
+variable {K : Kinds} {m : Bool} {dt dc : ℕ}
 
-theorem allowed_wire (s : Blocks.RedstoneWire) : allowed (.redstoneWire s) = true := rfl
+theorem allowed_wire (s : Blocks.RedstoneWire) : allowed K (.redstoneWire s) = true := rfl
 
 /-! ### What dust reads of the level: its blocks, and the faces they have -/
 
@@ -57,22 +57,22 @@ theorem dust_incomingWireSignal_congr {l l' : Level} (h : l'.blockAt = l.blockAt
 
 /-- The shape update of dust gives dust or air. -/
 theorem allowed_dust_updateShape (s : Blocks.RedstoneWire) (l : Level) (p : Pos) (d : Direction)
-    (neighbor : Block) : allowed (Dust.updateShape s l p d neighbor) = true := by
+    (neighbor : Block) : allowed K (Dust.updateShape s l p d neighbor) = true := by
   unfold Dust.updateShape
   dsimp only
   (repeat' split) <;> rfl
 
 /-- The environment in which dust gives no signal is as good as the one it is made from. -/
-theorem sigOK_muted {env : Env} (h : SigOK dt dc env) : SigOK dt dc (Dust.muted env) := by
-  intro b hb
+theorem sigOK_muted {env : Env} (h : SigOK K dt dc env) : SigOK K dt dc (Dust.muted env) := by
+  intro b hb p hp
   unfold Dust.muted
   dsimp only
   split
-  · exact ⟨fun _ _ _ _ => rfl, fun _ _ _ _ => rfl⟩
-  · exact h b hb
+  · exact ⟨fun _ _ _ => rfl, fun _ _ _ => rfl⟩
+  · exact h b hb p hp
 
-theorem dust_targetStrength_shiftR {env : Env} (henv : SigOK dt dc env) {l : Level}
-    (hl : Calm l) (g : JavaRandom) (p : Pos) :
+theorem dust_targetStrength_shiftR {env : Env} (henv : SigOK K dt dc env) {l : Level}
+    (hl : Joint K l) (g : JavaRandom) (p : Pos) :
     Dust.targetStrength env (l.shiftR dt dc g) p = Dust.targetStrength env l p := by
   unfold Dust.targetStrength Dust.blockSignal
   rw [bestNeighborSignalAt_shiftR (sigOK_muted henv) hl,
@@ -81,60 +81,62 @@ theorem dust_targetStrength_shiftR {env : Env} (henv : SigOK dt dc env) {l : Lev
 
 /-! ### The reactions -/
 
-theorem dust_updatePowerStrength_inv (p : Pos) (s : Blocks.RedstoneWire) :
-    InvM m dt dc T (Dust.updatePowerStrength p s) := by
+theorem dust_updatePowerStrength_inv (p : Pos) [At K none p] (s : Blocks.RedstoneWire) :
+    InvM K m dt dc T (Dust.updatePowerStrength p s) := by
   unfold Dust.updatePowerStrength
   refine InvM.read_bind fun env henv => InvM.get_bind' fun l g hl =>
     ⟨by rw [dust_targetStrength_shiftR henv.sigOK hl], ?_⟩
   inv [getBlock_inv _, setBlock_inv p (allowed_wire _) _ _, updateNeighborsAt_inv _ _]
 
-theorem dust_checkCornerChangeAt_inv (p : Pos) : InvM m dt dc T (Dust.checkCornerChangeAt p) := by
+theorem dust_checkCornerChangeAt_inv (p : Pos) : InvM K m dt dc T (Dust.checkCornerChangeAt p) := by
   unfold Dust.checkCornerChangeAt
   inv [getBlock_inv _, updateNeighborsAt_inv _ _]
 
 attribute [local irreducible] Dust.updatePowerStrength Dust.checkCornerChangeAt
 
 theorem dust_updateNeighborsOfNeighboringWires_inv (p : Pos) :
-    InvM m dt dc T (Dust.updateNeighborsOfNeighboringWires p) := by
+    InvM K m dt dc T (Dust.updateNeighborsOfNeighboringWires p) := by
   unfold Dust.updateNeighborsOfNeighboringWires
   inv [isRedstoneConductorAt_inv _, dust_checkCornerChangeAt_inv _]
 
 attribute [local irreducible] Dust.updateNeighborsOfNeighboringWires
 
-theorem dust_onPlace_inv (s : Blocks.RedstoneWire) (p : Pos) (old : Block) :
-    InvM m dt dc T (Dust.onPlace s p old) := by
+theorem dust_onPlace_inv (s : Blocks.RedstoneWire) (p : Pos) [At K none p] (old : Block) :
+    InvM K m dt dc T (Dust.onPlace s p old) := by
   unfold Dust.onPlace
   inv [dust_updatePowerStrength_inv p s, updateNeighborsAt_inv _ _,
     dust_updateNeighborsOfNeighboringWires_inv p]
 
-theorem dust_affectNeighborsAfterRemoval_inv (s : Blocks.RedstoneWire) (p : Pos)
+theorem dust_affectNeighborsAfterRemoval_inv (s : Blocks.RedstoneWire) (p : Pos) [At K none p]
     (movedByPiston : Bool) :
-    InvM m dt dc T (Dust.affectNeighborsAfterRemoval s p movedByPiston) := by
+    InvM K m dt dc T (Dust.affectNeighborsAfterRemoval s p movedByPiston) := by
   unfold Dust.affectNeighborsAfterRemoval
   inv [dust_updatePowerStrength_inv p s, updateNeighborsAt_inv _ _,
     dust_updateNeighborsOfNeighboringWires_inv p]
 
-theorem dust_neighborChanged_inv (s : Blocks.RedstoneWire) (p : Pos) :
-    InvM m dt dc T (Dust.neighborChanged s p) := by
+theorem dust_neighborChanged_inv (s : Blocks.RedstoneWire) (p : Pos) [At K none p] :
+    InvM K m dt dc T (Dust.neighborChanged s p) := by
   unfold Dust.neighborChanged
-  refine InvM.get_bind' fun l g hl => ⟨rfl, ?_⟩
+  refine InvM.get_bind' fun l g hl =>
+    ⟨by simp only [Dust.canSurvive, Dust.canSurviveOn, Level.supportAttrs_shiftR_apply,
+      Level.blockAt_shiftR_apply] <;> rfl, ?_⟩
   inv [dust_updatePowerStrength_inv p s, dropResources_inv (allowed_wire s) _ _,
     removeBlock_inv p _]
 
 theorem dust_updateIndirectNeighbourShapes_inv (s : Blocks.RedstoneWire) (p : Pos)
     (flags limit : ℕ) :
-    InvM m dt dc T (Dust.updateIndirectNeighbourShapes s p flags limit) := by
+    InvM K m dt dc T (Dust.updateIndirectNeighbourShapes s p flags limit) := by
   unfold Dust.updateIndirectNeighbourShapes
   refine InvM.forM fun d _ => InvM.bind (getBlock_inv _) fun b _ =>
     InvM.ite (fun _ => ?_) fun _ => InvM.pure trivial
   refine InvM.bind (Q := T) (InvM.forIn (Q := T) trivial fun q _ r _ => ?_) fun _ _ =>
     InvM.pure trivial
   refine InvM.bind (getBlock_inv _) fun b' _ => ?_
-  inv [getBlock_inv _, neighborShapeChanged_inv _ _ _ (by assumption) _ _]
+  inv [getBlock_inv _, neighborShapeChanged_good _ _ _ (Is.good' (by assumption)) _ _]
 
 theorem dust_updateShape_inv (s : Blocks.RedstoneWire) (p : Pos) (d : Direction)
     (neighbor : Block) :
-    InvM m dt dc (fun b => allowed b = true)
+    InvM K m dt dc (fun b => allowed K b = true)
       (get >>= fun l : Level => (pure (Dust.updateShape s l p d neighbor) : M Block)) :=
   InvM.get_bind' fun l g _ =>
     ⟨by rw [dust_updateShape_congr (Level.blockAt_shiftR l dt dc g)
@@ -142,12 +144,12 @@ theorem dust_updateShape_inv (s : Blocks.RedstoneWire) (p : Pos) (d : Direction)
       InvM.pure (allowed_dust_updateShape s l p d neighbor)⟩
 
 theorem dust_updatesOnShapeChange_inv (p : Pos) (old new : Blocks.RedstoneWire) :
-    InvM m dt dc T (Dust.updatesOnShapeChange p old new) := by
+    InvM K m dt dc T (Dust.updatesOnShapeChange p old new) := by
   unfold Dust.updatesOnShapeChange
   inv [isRedstoneConductorAt_inv _, updateNeighborsAtExceptFromFacing_inv _ _ _]
 
-theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) :
-    InvM m dt dc T (Dust.useWithoutItem s p) := by
+theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) [At K none p] :
+    InvM K m dt dc T (Dust.useWithoutItem s p) := by
   unfold Dust.useWithoutItem
   dsimp only
   simp only [Strict.wire_eq]
@@ -158,18 +160,18 @@ theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) :
   inv [setBlock_inv p (allowed_wire _) _ _, dust_updatesOnShapeChange_inv p _ _]
 
 theorem behOK_dust (s : Blocks.RedstoneWire) :
-    BehOK m dt dc (Dust.behaviour (.redstoneWire s)) :=
+    BehOK K m dt dc (Dust.behaviour (.redstoneWire s)) :=
   { behOK_inert (allowed_wire s) with
     signal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g)
       (Level.supportAttrs_shiftR l dt dc g) s p d
     directSignal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g)
       (Level.supportAttrs_shiftR l dt dc g) s p d
-    neighborChanged := fun p _ _ => dust_neighborChanged_inv s p
-    onPlace := fun p old _ => dust_onPlace_inv s p old
-    affectNeighborsAfterRemoval := fun p mv => dust_affectNeighborsAfterRemoval_inv s p mv
-    updateShape := fun p d _ neighbor _ => dust_updateShape_inv s p d neighbor
-    updateIndirectNeighbourShapes := fun p f n => dust_updateIndirectNeighbourShapes_inv s p f n
-    useWithoutItem := fun p _ => dust_useWithoutItem_inv s p }
+    neighborChanged := fun p _ _ _ => dust_neighborChanged_inv s p
+    onPlace := fun p old _ _ => dust_onPlace_inv s p old
+    affectNeighborsAfterRemoval := fun p mv _ => dust_affectNeighborsAfterRemoval_inv s p mv
+    updateShape := fun p d _ neighbor _ _ => dust_updateShape_inv s p d neighbor
+    updateIndirectNeighbourShapes := fun p f n _ => dust_updateIndirectNeighbourShapes_inv s p f n
+    useWithoutItem := fun p _ _ => dust_useWithoutItem_inv s p }
 
 end ShiftInvariant
 

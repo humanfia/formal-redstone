@@ -63,8 +63,10 @@ daylight detector reads the time of day) and is a fact about the blocks of the c
   a random number. It is proved for class `Calm`, pistons included. For hoppers the
   hypothesis of `Rules.periodic_of_commute` with `Level.shiftStamped` is proved for the levels
   of class `ShiftInvariant.Depot` (`Redstone/Lemmas/ShiftInvariant/Hopper.lean`): hoppers,
-  chests, barrels, droppers and dispensers as containers among blocks that do not react. A
-  level where redstone reacts next to a container is in neither class.
+  chests, barrels, droppers and dispensers as containers among blocks that do not react,
+  and for the levels of class `ShiftInvariant.Joint`
+  (`Redstone/Lemmas/ShiftInvariant/Joint.lean`): hoppers, chests and barrels next to redstone
+  components that react, pistons excepted.
 
 A level that moves (a flying machine) has the same certificate with the blocks translated:
 `Redstone/Proof/Translate.lean`.

@@ -17,17 +17,17 @@ open Level Component
 
 shift_invariant_opaque
 
-variable {m : Bool} {dt dc : ℕ}
+variable {K : Kinds} {m : Bool} {dt dc : ℕ}
 
-theorem allowed_torch (k : Torch.Kind) : allowed k.toBlock = true := by
+theorem allowed_torch (k : Torch.Kind) : allowed K k.toBlock = true := by
   cases k <;> rfl
 
 theorem torch_hasNeighborSignal_inv (k : Torch.Kind) (p : Pos) :
-    InvM m dt dc T (Torch.hasNeighborSignal k p) :=
+    InvM K m dt dc T (Torch.hasNeighborSignal k p) :=
   hasSignal_inv _ _
 
 theorem torch_notifyNeighbors_inv (k : Torch.Kind) (p : Pos) :
-    InvM m dt dc T (Torch.notifyNeighbors k p) :=
+    InvM K m dt dc T (Torch.notifyNeighbors k p) :=
   InvM.forM fun _ _ => updateNeighborsAt_inv _ _
 
 theorem toggleCount_shiftR (l : Level) (g : JavaRandom) (p : Pos) :
@@ -37,17 +37,17 @@ theorem toggleCount_shiftR (l : Level) (g : JavaRandom) (p : Pos) :
   rfl
 
 theorem isToggledTooFrequently_inv (p : Pos) (add : Bool) :
-    InvM m dt dc T (Torch.isToggledTooFrequently p add) := by
+    InvM K m dt dc T (Torch.isToggledTooFrequently p add) := by
   unfold Torch.isToggledTooFrequently
   dsimp only
-  have hget : InvM m dt dc T (get >>= fun l : Level => (pure (decide
+  have hget : InvM K m dt dc T (get >>= fun l : Level => (pure (decide
       ((l.recentTorchToggles.filter (·.1 == p)).length ≥ Torch.maxRecentToggles)) : M Bool)) :=
     InvM.get_bind' (R := T) fun l g hl => ⟨by rw [toggleCount_shiftR], InvM.pure trivial⟩
-  have hmod : InvM m dt dc T (modify fun l : Level =>
+  have hmod : InvM K m dt dc T (modify fun l : Level =>
       { l with recentTorchToggles := l.recentTorchToggles ++ [(p, l.gameTime)] } : M Unit) := by
     refine InvM.modify fun l g hl => ⟨?_, hl⟩
     cases l
-    simp [Level.shiftR, Level.withRandom, Level.shift]
+    simp [Level.shiftR, Level.withRandom, Level.shiftStamped, Level.shift]
   inv [hget, hmod]
 
 theorem dropWhile_toggles_shift (g : ℕ) (ts : List (Pos × ℕ)) :
@@ -63,48 +63,49 @@ theorem dropWhile_toggles_shift (g : ℕ) (ts : List (Pos × ℕ)) :
     · exact ih
     · rfl
 
-theorem dropOldToggles_inv : InvM m dt dc T Torch.dropOldToggles := by
+theorem dropOldToggles_inv : InvM K m dt dc T Torch.dropOldToggles := by
   refine InvM.modify fun l g hl => ⟨?_, hl⟩
   have h := dropWhile_toggles_shift (dt := dt) l.gameTime l.recentTorchToggles
   cases l
-  simp only [Level.shiftR, Level.withRandom, Level.shift, Level.mk.injEq, true_and,
+  simp only [Level.shiftR, Level.withRandom, Level.shiftStamped, Level.shift, Level.mk.injEq, true_and,
     and_true] at h ⊢
   exact h
 
 attribute [local irreducible] Torch.hasNeighborSignal Torch.notifyNeighbors
   Torch.isToggledTooFrequently Torch.dropOldToggles
 
-theorem torch_tick_inv (k : Torch.Kind) (p : Pos) : InvM m dt dc T (Torch.tick k p) := by
+theorem torch_tick_inv (k : Torch.Kind) (p : Pos) [At K none p] : InvM K m dt dc T (Torch.tick k p) := by
   unfold Torch.tick
   inv [torch_hasNeighborSignal_inv k p, dropOldToggles_inv, setBlock_inv p (allowed_torch _) _ _,
     isToggledTooFrequently_inv p _, scheduleTick_inv _ _ _ _, getBlock_inv _]
 
 theorem torch_neighborChanged_inv (k : Torch.Kind) (p : Pos) :
-    InvM m dt dc T (Torch.neighborChanged k p) := by
+    InvM K m dt dc T (Torch.neighborChanged k p) := by
   unfold Torch.neighborChanged
   refine InvM.bind (torch_hasNeighborSignal_inv k p) fun s _ => InvM.get_bind' fun l g hl =>
     ⟨by simp only [Level.willTickThisTick_shiftR], ?_⟩
   inv [scheduleTick_inv _ _ _ _]
 
 theorem torch_updateShape_inv (k : Torch.Kind) (p : Pos) (d : Direction) :
-    InvM m dt dc (fun b => allowed b = true) (Torch.updateShape k p d) := by
+    InvM K m dt dc (fun b => allowed K b = true) (Torch.updateShape k p d) := by
   unfold Torch.updateShape
-  refine InvM.get_bind' fun l g hl => ⟨rfl, ?_⟩
+  refine InvM.get_bind' fun l g hl =>
+    ⟨by simp only [Torch.canSurvive, Level.supportAttrs_shiftR_apply]; rfl, ?_⟩
   refine InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_torch k)
 
-theorem behOK_torch (k : Torch.Kind) : BehOK m dt dc (Torch.torch k) :=
+theorem behOK_torch (k : Torch.Kind) : BehOK K m dt dc (Torch.torch k) :=
   { behOK_inert (allowed_torch k) with
     signal := fun _ _ _ _ => rfl
     directSignal := fun _ _ _ _ => rfl
-    neighborChanged := fun p _ _ => torch_neighborChanged_inv k p
-    onPlace := fun p _ _ => torch_notifyNeighbors_inv k p
-    affectNeighborsAfterRemoval := fun p _ =>
+    neighborChanged := fun p _ _ _ => torch_neighborChanged_inv k p
+    onPlace := fun p _ _ _ => torch_notifyNeighbors_inv k p
+    affectNeighborsAfterRemoval := fun p _ _ =>
       InvM.ite (fun _ => torch_notifyNeighbors_inv k p) fun _ => InvM.pure trivial
-    updateShape := fun p d _ _ _ => torch_updateShape_inv k p d
-    tick := fun p => torch_tick_inv k p }
+    updateShape := fun p d _ _ _ _ => torch_updateShape_inv k p d
+    tick := fun p => fun _ => torch_tick_inv k p }
 
-theorem behOK_poweredBlock {self : Block} (h : allowed self = true) :
-    BehOK m dt dc (Torch.poweredBlock self) :=
+theorem behOK_poweredBlock {self : Block} (h : allowed K self = true) :
+    BehOK K m dt dc (Torch.poweredBlock self) :=
   { behOK_inert h with
     signal := fun _ _ _ _ => rfl
     directSignal := fun _ _ _ _ => rfl }
