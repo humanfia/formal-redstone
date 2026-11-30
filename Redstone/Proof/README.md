@@ -492,14 +492,34 @@ It is checked by the same word check as every tracked `.lean` file, uses the sam
 (`checkpoints`, one kernel evaluation per game tick, `assert_standard_axioms` after every
 theorem), and imports the model and the circuit it is about from `Redstone`, so a change to
 the model or to that circuit makes all of it stale. The workflow
-`.github/workflows/exhaustive.yml` builds the row files in shards and runs only when started by
-hand; the two files that join the rows are built by the full build only.
+`.github/workflows/exhaustive.yml` builds the files with runs (the rows of the adder, the rounds,
+pulses and periods of the container circuits) in shards and runs only when started by hand; the
+files that join them are built by the full build only.
 
 What is in it:
 
 | Directory | What is proved | Runs | Read first |
 |---|---|---|---|
 | `RedstoneExhaustive/FourBitAdder` | The 4-bit ripple-carry adder of `Redstone/Theorems/Arithmetic/FourBitAdder.lean` adds, **for all 512 inputs** (`adds`: the lamps show `a + b + c` from game tick 31 on, for ever, with no overflow); it comes to rest in a canonical level written down from the input alone (`settled`, `settles_canonical`); and one lever used on any of the 512 canonical levels, on or off, leads to the canonical level of the new input (`flips`). | 512 runs from rest (7940 game ticks), 4608 single levers (68224 game ticks) | `Table.lean`, `Flips.lean` |
+| `RedstoneExhaustive/ItemSorter` | The hopper item sorter of `Redstone/Theorems/ContainerSignal/ItemSorter.lean`, fed one piece of redstone per round of 16 game ticks, is back in its locked state with its filter unchanged and `n` items stored after each of the 1729 items it takes until its chest is full (`sorts_every_item`, `chest_full`); the whole level after `n` items is written down from `n` (`canon`, `process_canon`). | 1729 rounds (27664 game ticks) | `Basic.lean`, `Sorts.lean` |
+| `RedstoneExhaustive/DropperTFF` | The dropper T flip-flop of `Redstone/Theorems/ContainerSignal/DropperTFF.lean` toggles on each of its first 2048 pulses of four game ticks, one every 16 game ticks (`toggles_each_pulse`, `toggles_schedule`); the whole level after `j` pulses is written down from `j` (`process_canon`). Not for every number of pulses. | 2048 pulses (32768 game ticks) | `Basic.lean`, `Toggles.lean` |
+| `RedstoneExhaustive/HopperClock` | Etho's hopper clock of `Redstone/Theorems/ContainerSignal/HopperClock.lean` keeps its period in every game tick of 720 periods with one item, 500 with two and 280 with three, and the level at the start of every period is the first one moved on in time, up to the random number generator (`runs_one`, `runs_two`, `runs_three`). Not for ever. | 30160 game ticks | `Basic.lean`, `Runs.lean` |
+
+The three directories of container circuits (`ItemSorter`, `DropperTFF`, `HopperClock`) follow
+one run that goes on far longer than a file can hold. The run is cut at levels that are written
+down from their number alone (`canon`): the sorter after `n` items, the flip-flop after `j`
+pulses, the clock at the start of period `j`; compiled code was used to find their form, and
+the kernel checks every one. Each piece of the run, one round, pulse or period, is a
+`checkpoints` run from `canon` of its number, compared with `canon` of the next number as a
+whole level; the pieces are independent, so the files can be checked side by side. The files
+of pieces are written by `python3 tools/exhaustive/gen_container.py`; `Basic.lean` of each
+directory, `ItemSorter/First.lean`, `ItemSorter/Sorts.lean`, `DropperTFF/Toggles.lean` and
+`HopperClock/Runs.lean` are written by hand. Measured on one node of the cluster, 24 files at
+once (`LEAN_NUM_THREADS=24`, transparent huge pages off): the sorter (108 files of 16 rounds)
+and the flip-flop (86 files of 24 pulses) together took 23 minutes of wall time and 5.6 hours
+of processor time, 25 GB at the peak for the 24 files; a file of 16 rounds took 97 to 129 s
+and a file of 24 pulses 96 to 223 s, the import included. Etho's hopper clock (73 files of periods) took 19 minutes of wall time and
+3.0 hours of processor time on another node, 24 files at once; a file took 119 to 626 s.
 
 How its files are written: a row file is one line, `adder_row a c` or `flip_row a b c`. The
 command (`FourBitAdder/Case.lean`) asks compiled code after how many game ticks the run is at
@@ -509,7 +529,7 @@ by `python3 tools/exhaustive/gen_adder.py`. `tools/exhaustive/AdderScenarios.lea
 sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
 are in `tests/scenarios/exhaustive` and are part of `lake test`.
 
-What it costs, measured on the cluster: one node with 48 cores, 96 threads and 200 GB, 28
+What the adder costs, measured on the cluster: one node with 48 cores, 96 threads and 200 GB, 28
 files at once (`LEAN_NUM_THREADS=28`), transparent huge pages off (below), on the model and
 the checkpoints as they are on `main` at the time of writing:
 
@@ -517,7 +537,7 @@ the checkpoints as they are on `main` at the time of writing:
 |---|---|---|---|---|
 | 512 runs from rest, and `Table.lean` | 32 files of 16 runs | 17 min | 3.6 h | 213 to 770 s |
 | 4608 single levers, the sixteen `Flip/Axx.lean`, `Flips.lean` | 512 files of 9 runs | 89 min | 30.8 h | 87 to 346 s; `Flips.lean` 965 s |
-| the whole library, as one job | 563 files | 1 h 46 min | 34.4 h | |
+| the whole adder, as one job | 563 files | 1 h 46 min | 34.4 h | |
 
 The files held 61 GB between them at the peak, a little over 2 GB a file, and the build
 output is 5.9 GB. A file on its own, on a quiet node, needs about **one second for a game
