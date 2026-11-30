@@ -84,9 +84,15 @@ next to a comparator that reacts, not as the clock of this directory.
      destroyed meanwhile would then remove the hopper. So a class that is kept by the game tick
      must constrain the pistons at positions *together with* the queue of block events. The
      classes are stated position by position (`Is`, `BEat`) and say nothing of block events,
-     and the hooks of the behaviours (`HooksOK.triggerEvent`) are not given the event; adding
-     this changes `Kinds`, `Is`, `BEat`, `Joint` and `HooksOK`, and with them every file of the
-     framework. This is not done here, so the clock keeps its certificates of one period.
+     and the hooks of the behaviours (`HooksOK.triggerEvent`) are not given the event. One way
+     is to give the events to the classes throughout, which touches `Kinds`, `Is`, `BEat`,
+     `Joint` and `HooksOK`. A smaller extension may do for Etho's clock, whose pistons never
+     move and are never destroyed: a field of `Kinds` that fixes the facing of the piston at
+     each position, and a condition on the queue that every event to a piston carries in its
+     data the facing of the piston at its own position (so the removed block is always the
+     block in front of a piston that stays where it is). That was not tried; how far it reaches
+     into `HooksOK` and the step lemmas of the framework is not known. Neither is done here, so
+     the clock keeps its certificates of one period.
 * **The dropper T flip-flop for ever.** Droppers that fire are in none of the classes
   (`NoDispensers`). A dropper chooses its slot by a random number; with one filled slot the
   choice is forced whatever the state of the generator
@@ -110,7 +116,13 @@ next to a comparator that reacts, not as the clock of this directory.
   only) would have to be written again; a hopper that pushes into the chest does look at what
   it holds (the stack it adds to and whether a slot is full), so the relation holds only below
   the capacity of the chest. Following every number of items up to the 1728 a chest takes, one
-  round of 16 game ticks after the other, is some 27 000 game ticks of the kernel.
+  round of 16 game ticks after the other, is some 27 000 game ticks of the kernel; that bounded
+  evaluation would belong in the library `RedstoneExhaustive` (built by hand, outside the
+  default build) and was not tried. Another way, also not tried, is a sorter whose storage
+  does not fill: the hopper line under the filter ending in a sink that takes items without
+  bound, so the level after an item is the level before it moved on in time, and the
+  time-shift classes could apply, but only once they cover such a sink (every container they
+  cover now has a capacity).
 * **A barrel for every number of items.** `BarrelFilling` follows a barrel under a hopper game
   tick by game tick, through the step of its signal from 1 to 2 at the 124th item, and
   `Fullness.barrel_reads` reads a full one. The signal as a function of a variable number of
