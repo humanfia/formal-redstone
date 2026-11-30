@@ -43,12 +43,29 @@ order of the game:
   their next age or stage.
 * A mushroom spreads to a place nearby where it can stand, unless five of its kind are close
   (`MushroomBlock.randomTick`).
+* An eyeblossom opens or closes when the time of day (`Level.dayTime`) wants it the other way
+  (`EyeblossomBlock.randomTick` and `tick`; it is open from tick 12600 to tick 23400 of the
+  day, `eyeblossomOpen`), and schedules a tick, after a delay drawn from its distance, for
+  each eyeblossom of its old kind nearby, which then follows it.
 
 Bone meal (`BonemealableBlock`, through `growCrop`) makes crops, stems, pitcher crops, sweet
 berry bushes and hanging propagules older, turns short grass, a fern and seagrass into their
 tall forms and short dry grass into tall dry grass, adds a flower to a flower bed and drops a
-tall flower or a full flower bed as an item. A player applies it with `useItemOn`
+tall flower or a full flower bed as an item. A bush, a firefly bush and tall dry grass spread
+(short dry grass, for the last) to a free side taken from the horizontal directions shuffled
+with the level's generator (`BonemealableBlock.findSpreadableNeighbourPos`). A sea pickle on a
+coral block puts pickles on the coral blocks under water around it and gets four itself; a
+small dripleaf becomes a big dripleaf of 2 to 5 blocks
+(`BigDripleafBlock.placeWithRandomHeight`). A player applies it with `useItemOn`
 (`Growth.withBoneMeal`), a dispenser through `Redstone.Component.BoneMeal`.
+
+## World generation is left out
+
+Trees (a sapling or a standing mangrove propagule of stage 1, on a random tick or with bone
+meal), huge mushrooms, the azalea tree, huge nether fungi, and the vegetation that bone meal
+scatters on grass, nylium and moss (`Redstone.Component.Ground`) are world-generation features
+(`ConfiguredFeature.place`, `TreeGrower`). They are excluded from the model by decision: where
+one would be placed the model sets `Level.overflow`.
 
 ## Light
 
@@ -60,16 +77,16 @@ on mycelium, podzol or nylium (the tag `overrides_mushroom_light_requirement`).
 ## What is not modelled
 
 * What a ravager does to crops (`CropBlock.entityInside`).
-* What grows from world generation: a sapling or a standing mangrove propagule of stage 1
-  that would grow a tree (on a random tick or with bone meal), a mushroom, an azalea or a
-  nether fungus that bone meal would turn into its huge form. `Level.overflow`. Bone meal on a
-  sapling sets it in any case (`TreeGrower.canGrow`).
-* Bone meal on a bush, a firefly bush and tall dry grass, which spread to a side taken from a
-  shuffled list, on a sea pickle and on a small dripleaf: `Level.overflow`.
+* What grows from world generation (see above). Bone meal on a sapling sets `Level.overflow`
+  in any case (`TreeGrower.canGrow`).
+* Bone meal on the upper half of a small dripleaf that does not stand on the lower half: the
+  game goes on down to the block below (another upper half, which only a command can make)
+  or fails on the missing property. `Level.overflow`.
 * Every other use of an item (`ItemStack.useOn`), and what the plants do to entities inside
-  them (`entityInside`: sweet berry bushes, wither roses, lily pads under boats, eyeblossoms).
-* `EyeblossomBlock.tick` and `randomTick`, which open and close an eyeblossom with the time of
-  day: the random tick sets `Level.overflow`.
+  them (`entityInside`: sweet berry bushes, wither roses, lily pads under boats, eyeblossoms
+  with bees).
+* The sounds of an eyeblossom, which draw from another generator than the level's, and its
+  particle, of which only the four draws are kept.
 * Picking sweet berries (`SweetBerryBushBlock.useWithoutItem` at age 2 and 3) and using a bed
   (`AbstractBedBlock.useWithoutItem`: sleeping, the explosion outside the overworld) set
   `Level.overflow`.
@@ -500,6 +517,161 @@ def advanceTree (stage : Fin 2) (next : Block) (p : Pos) : M Unit := do
   if stage.val == 0 then discard <| Level.setBlock p next 260
   else Level.setOverflow
 
+/-- `Util.shuffledCopy(array, random)`: a copy of the list shuffled with `Util.shuffle`, which
+draws `nextInt(i)` for `i` from the length down to 2 and swaps the element `i - 1` with the one
+drawn. -/
+def shuffledCopy {α : Type} (xs : List α) : M (List α) := do
+  let mut a := xs.toArray
+  for k in [0:a.size - 1] do
+    let i := a.size - k
+    let swapTo ← nextInt i
+    a := a.swapIfInBounds (i - 1) swapTo
+  return a.toList
+
+/-- `BonemealableBlock.getSpreadableNeighbourPos(directions, level, pos, blockToPlace)`: the
+first side, in the order `directions`, that is air and where `toPlace` could stand. -/
+def spreadableNeighbourPos (l : Level) (p : Pos) (toPlace : Block) (directions : List Direction) :
+    Option Pos :=
+  (directions.map p.step).find? fun q => (l.blockAt q).isAir && canSurvive toPlace l q
+
+/-- `BonemealableBlock.findSpreadableNeighbourPos` and the `performBonemeal` of `BushBlock`,
+`FireflyBushBlock` and `TallDryGrassBlock`: the horizontal directions are shuffled
+(`Direction.Plane.HORIZONTAL.shuffledCopy`), and `toPlace` is put on the first free side where
+it can stand. -/
+def spreadToNeighbour (toPlace : Block) (p : Pos) : M Unit := do
+  let directions ← shuffledCopy Direction.horizontals
+  if let some q := spreadableNeighbourPos (← get) p toPlace directions then
+    discard <| Level.setBlock q toPlace
+
+/-- `SeaPickleBlock.performBonemeal`: on the thirteen columns of a diamond five wide around
+the pickle, at its height and one below (26 places, the pickle's own left out), one time in
+six a block of water over a coral block becomes a sea pickle of 1 to 4 pickles; then the
+pickle itself gets four. -/
+def seaPickleBonemeal (s : Blocks.SeaPickle) (p : Pos) : M Unit := do
+  let mut zSpan : ℕ := 1
+  let mut zOffSet : ℤ := 0
+  for x in [0:5] do
+    for z in [0:zSpan] do
+      -- `endY = 2 + pos.getY() - 1`, and `startY` from `endY - 2` up to `endY`
+      for startY in [p.y - 1, p.y] do
+        let position : Pos := ⟨p.x - 2 + x, startY, p.z - zOffSet + z⟩
+        if position ≠ p then
+          if (← nextInt 6) == 0 then
+            if ((← get).blockAt position).is .water then
+              if BlockTag.coral_blocks ((← get).blockAt (position.step .down)).id then
+                let n ← nextInt 4
+                if let some pickles := IntRange.ofNat? 1 4 (n + 1) then
+                  discard <| Level.setBlock position (.seaPickle ⟨pickles, true⟩)
+    if x < 2 then
+      zSpan := zSpan + 2
+      zOffSet := zOffSet + 1
+    else
+      zSpan := zSpan - 2
+      zOffSet := zOffSet - 1
+  if let some four := IntRange.ofNat? 1 4 4 then
+    discard <| Level.setBlock p (.seaPickle { s with pickles := four }) 2
+
+/-! ### Big dripleaf growth
+
+Bone meal on a small dripleaf turns it into a big dripleaf, and bone meal on a big dripleaf
+makes it one block taller (`Redstone.Component.Dripleaf`). Both place blocks with the static
+methods of `BigDripleafBlock` and `BigDripleafStemBlock`, which are here. -/
+
+/-- `BigDripleafBlock.canGrowInto(level, pos)`, which is also `canPlaceAt`: inside the build
+height, and air, water (of any level) or a small dripleaf (`canReplace`). -/
+def bigDripleafCanGrowInto (l : Level) (q : Pos) : Bool :=
+  let b := l.blockAt q
+  isInsideBuildHeight q && (b.isAir || b.is .water || b.is .small_dripleaf)
+
+/-- `BigDripleafBlock.place(level, pos, level.getFluidState(pos), facing)`: a big dripleaf,
+waterlogged where a water source was. -/
+def bigDripleafPlace (q : Pos) (facing : HorizontalDirection) : M Unit := do
+  let waterlogged := ((← get).fluidStateAt q).is .water
+  discard <| Level.setBlock q (.bigDripleaf ⟨facing, .none, waterlogged⟩)
+
+/-- `BigDripleafStemBlock.place(level, pos, fluidState, facing)`, waterlogged when the fluid
+state `waterlogged` says so (`isSourceOfType(Fluids.WATER)`). -/
+def bigDripleafStemPlace (q : Pos) (waterlogged : Bool) (facing : HorizontalDirection) :
+    M Unit := do
+  discard <| Level.setBlock q (.bigDripleafStem ⟨facing, waterlogged⟩)
+
+/-- `BigDripleafBlock.placeWithRandomHeight(level, random, stemBottomPos, facing)`: a height of
+2 to 5 is drawn (`Mth.nextInt`), cut where a place is not free; stems fill the column up to the
+leaf at its top. -/
+def placeWithRandomHeight (stemBottomPos : Pos) (facing : HorizontalDirection) : M Unit := do
+  let desiredHeight ← nextIntBetween 2 5
+  let l ← get
+  let height :=
+    ((List.range desiredHeight).takeWhile fun i =>
+      bigDripleafCanGrowInto l ⟨stemBottomPos.x, stemBottomPos.y + i, stemBottomPos.z⟩).length
+  -- the stems below `leafY = stemBottomPos.getY() + height - 1`, then the leaf
+  for i in [0:height - 1] do
+    let q : Pos := ⟨stemBottomPos.x, stemBottomPos.y + i, stemBottomPos.z⟩
+    bigDripleafStemPlace q (((← get).fluidStateAt q).is .water) facing
+  bigDripleafPlace ⟨stemBottomPos.x, stemBottomPos.y + (height - 1 : ℕ), stemBottomPos.z⟩ facing
+
+/-- `SmallDripleafBlock.performBonemeal` on the lower half at `p`: the upper half becomes the
+fluid it holds (`setBlock` with the flags 18, without shape updates), and a big dripleaf of
+random height grows from `p`. -/
+def smallDripleafGrow (s : Blocks.SmallDripleaf) (p : Pos) : M Unit := do
+  let above := p.step .up
+  discard <| Level.setBlock above ((← get).fluidStateAt above).createLegacyBlock 18
+  placeWithRandomHeight p s.facing
+
+/-! ### Eyeblossoms -/
+
+/-- `EnvironmentAttributes.EYEBLOSSOM_OPEN` at the time of day `dayTime`: the timeline of the
+overworld day sets it to `TRUE` at tick 12600 and to `FALSE` at tick 23401 (`Timelines`, a
+track of a type that is not interpolated: each keyframe holds until the next). The dimension
+and the biome of the test world set nothing else, so the attribute is never `DEFAULT`. -/
+def eyeblossomOpen (dayTime : ℕ) : Bool :=
+  let time := dayTime % 24000
+  12600 ≤ time && time < 23401
+
+/-- `EyeblossomBlock.Type.spawnTransformParticle`: four `nextDouble()` for the trail of the
+particle. Only the draws are kept. -/
+def spawnTransformParticle : M Unit := do
+  for _ in [0:4] do discard nextDouble
+
+/-- The positions of the box from `lo` to `hi` in the order of `BlockScanUtils.findBlocks`:
+sections by x, then z, then y, and inside a section by y, then z, then x. -/
+def findBlocksOrder (lo hi : Pos) : List Pos :=
+  let range (a b : ℤ) : List ℤ := (List.range (b + 1 - a).toNat).map fun i => a + i
+  let sections (a b : ℤ) : List (ℤ × ℤ) :=
+    (range (a / 16) (b / 16)).map fun s => (max (16 * s) a, min (16 * s + 15) b)
+  (sections lo.x hi.x).flatMap fun (x0, x1) =>
+    (sections lo.z hi.z).flatMap fun (z0, z1) =>
+      (sections lo.y hi.y).flatMap fun (y0, y1) =>
+        (range y0 y1).flatMap fun y =>
+          (range z0 z1).flatMap fun z =>
+            (range x0 x1).map fun x => ⟨x, y, z⟩
+
+/-- `EyeblossomBlock.tryChangingState`: an eyeblossom (`isOpen` says which) that the time of
+day wants the other way turns into the other eyeblossom, announces `block_change` and draws its
+particle; then every eyeblossom of its old kind within 3 blocks horizontally and 2 vertically
+gets a scheduled tick after a delay drawn between 5 and 10 times its distance
+(`nextIntBetweenInclusive((int)(distance * 5.0), (int)(distance * 10.0))`). The distance is
+the square root of a whole number below 23, so `⌊k · √d⌋` is `Nat.sqrt (k² · d)`: the product
+is a perfect square only when `d` is, where the `double` arithmetic is exact, and otherwise
+lies far from a whole number. Returns whether the eyeblossom changed. -/
+def eyeblossomTryChangingState (isOpen : Bool) (p : Pos) : M Bool := do
+  if eyeblossomOpen (← get).dayTime == isOpen then return false
+  let state : Block := .plain (if isOpen then .open_eyeblossom else .closed_eyeblossom)
+  let newState : Block := .plain (if isOpen then .closed_eyeblossom else .open_eyeblossom)
+  discard <| Level.setBlock p newState
+  Level.gameEvent "minecraft:block_change" p { affectedState := some state }
+  spawnTransformParticle
+  let lo : Pos := ⟨p.x - 3, p.y - 2, p.z - 3⟩
+  let hi : Pos := ⟨p.x + 3, p.y + 2, p.z + 3⟩
+  for q in findBlocksOrder lo hi do
+    if (← get).blockAt q = state then
+      let d := ((q.x - p.x) ^ 2 + (q.y - p.y) ^ 2 + (q.z - p.z) ^ 2).toNat
+      let delay ← nextIntBetween (Nat.sqrt (25 * d)) (Nat.sqrt (100 * d))
+      Level.scheduleTick q state.id delay
+  return true
+
+/-! ### Bone meal -/
+
 /-- `nextFloat() < 0.45` and `nextFloat() < 0.4`, where the game compares the `float` with a
 `double`: the bounds for the numerator of the draw. -/
 def saplingBonemealBound : ℕ := 7549748
@@ -509,9 +681,8 @@ def mushroomBonemealBound : ℕ := 6710887
 
 /-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
 a valid target of bone meal, having applied it if so. What bone meal would grow from world
-generation (a tree, a huge mushroom or fungus), what spreads to a shuffled neighbour (bushes,
-tall dry grass) and what the model does not follow (sea pickles, small dripleaf) sets
-`Level.overflow`, where the block is a valid target. -/
+generation (a tree, a huge mushroom or fungus) sets `Level.overflow`, where the block is a
+valid target. -/
 def growCrop (self : Block) (p : Pos) : M Bool := do
   match self with
   | .stem id s => stemBonemeal id s p
@@ -568,12 +739,10 @@ def growCrop (self : Block) (p : Pos) : M Bool := do
     | none => Level.popResource p self.id.name 1
     return true
   | .plain .bush | .plain .firefly_bush | .plain .tall_dry_grass =>
-    -- `BonemealableBlock.hasSpreadableNeighbourPos`; the spreading takes a shuffled side
+    -- `BonemealableBlock.hasSpreadableNeighbourPos`, then `findSpreadableNeighbourPos`
     let toPlace : Block := if self.is .tall_dry_grass then .plain .short_dry_grass else self
-    let l ← get
-    if Direction.horizontals.any fun d =>
-        (l.blockAt (p.step d)).isAir && canSurvive toPlace l (p.step d) then
-      Level.setOverflow
+    if (spreadableNeighbourPos (← get) p toPlace Direction.horizontals).isSome then
+      spreadToNeighbour toPlace p
       return true
     else return false
   | .plain .azalea | .plain .flowering_azalea =>
@@ -592,11 +761,18 @@ def growCrop (self : Block) (p : Pos) : M Bool := do
   | .seaPickle s =>
     -- `SeaPickleBlock.isValidBonemealTarget`: alive, on a coral block
     if s.waterlogged && BlockTag.coral_blocks ((← get).blockAt (p.step .down)).id then
-      Level.setOverflow
+      seaPickleBonemeal s p
       return true
     else return false
-  | .smallDripleaf _ =>
-    Level.setOverflow
+  | .smallDripleaf s =>
+    -- `SmallDripleafBlock.isValidBonemealTarget` is always true; `performBonemeal` on the upper
+    -- half is that of the block below, which is the lower half of the plant
+    if s.half = .lower then smallDripleafGrow s p
+    else
+      match (← get).blockAt (p.step .down) with
+      | .smallDripleaf t =>
+        if t.half = .lower then smallDripleafGrow t (p.step .down) else Level.setOverflow
+      | _ => Level.setOverflow
     return true
   | _ =>
     match crop? self with
@@ -750,6 +926,12 @@ def baseBehaviour (self : Block) : Behaviour :=
       updateShape := fun p d _ neighbour => do
         if s.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay
         doubleUpdateShape self s.half p d neighbour }
+  | .plain .open_eyeblossom | .plain .closed_eyeblossom =>
+    -- `EyeblossomBlock.randomTick` and `tick`: the sounds come from another generator
+    let isOpen := self.is .open_eyeblossom
+    { supported self with
+      randomTick := fun p => discard <| eyeblossomTryChangingState isOpen p
+      tick := fun p => discard <| eyeblossomTryChangingState isOpen p }
   | .plain _ =>
     if BlockClass.carpetBlock self.id || BlockClass.vegetationBlock self.id then supported self
     else .inert self

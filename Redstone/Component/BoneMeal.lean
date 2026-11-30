@@ -19,8 +19,8 @@ block belongs to (`Redstone.Component.Supported`, `Vine`, `Ground`, `Attached`, 
 
 ## Left out
 
-* What the components leave out: see their module docstrings (world-generation features,
-  spreading to a shuffled side, the big dripleaf).
+* What the components leave out: see their module docstrings (world-generation features, and
+  netherrack, which turns into a nylium found around it: `Level.overflow`).
 * Particles (`levelEvent(1505)`).
 -/
 
