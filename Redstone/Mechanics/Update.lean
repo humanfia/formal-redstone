@@ -49,6 +49,12 @@ In `tests/pending/scenarios/drops`:
 
 * `destroy-infested` waits for the silverfish, a mob.
 
+`tests/scenarios/drops/loot-anchor-entities` (a respawn anchor explodes among banners, pots,
+heads and shulker boxes with the game rule `block_drops` on) waited there until the dropped
+stacks could fall next to a shulker box whose lid is shut (`Redstone.Entity.Physics`
+`blockCollisions`, which used to give up on any shulker box). `norule-anchor-entities` is the
+same world without drops.
+
 Also left out:
 
 * `setBlock` on a cell of an empty chunk section fails in the game when the new state is air.

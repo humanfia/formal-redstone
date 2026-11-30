@@ -300,11 +300,21 @@ as minecarts go: every minecart whose box meets the hit box of this one pushes i
 (`entity.push(this.minecart)`), in the order in which the game finds them. Both branches of the
 game do this to a minecart. What they do to the other entities (a plain minecart that is fast
 picks up the mobs and boats it reaches, and is pushed by an iron golem) is not modelled; the
-minecart module looks for such entities itself. -/
-def pushAndPickupEntities (index : ℕ) : M Unit := do
+minecart module looks for such entities itself.
+
+A minecart that was removed during its own tick (fire, a cactus or lava broke it, or it exploded
+on landing) goes on with its tick in the game and still pushes the minecarts next to it from
+where it was; `ghost` is that minecart, as its tick left it. It is put back into the level for
+the pushes, which change its velocity as well (the next minecart it pushes sees the changed
+one), and taken out again afterwards. -/
+def pushAndPickupEntities (index : ℕ) (ghost : Option Entity := none) : M Unit := do
   let l ← get
-  let some c := l.entity? index | return
-  for (other, _) in getEntities l index (hitbox c.base.pos) minecartBox? do
+  let ghost := if (l.entity? index).isSome then none else ghost.filter (·.index == index)
+  let some c := l.entity? index <|> ghost | return
+  let others := getEntities l index (hitbox c.base.pos) minecartBox?
+  if let some g := ghost then modify fun l => { l with entities := g :: l.entities }
+  for (other, _) in others do
     minecartPush other.index index
+  if ghost.isSome then modify fun l => { l with entities := l.entities.filter (·.index != index) }
 
 end Redstone.Entity.Push
