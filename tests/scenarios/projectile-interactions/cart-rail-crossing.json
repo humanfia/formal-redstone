@@ -1,0 +1,335 @@
+{
+ "name": "cart-rail-crossing",
+ "ticks": 50,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   12,
+   7,
+   12
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    12,
+    0,
+    12
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    2,
+    1,
+    6
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:arrow\",count:8}]}"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    6
+   ],
+   "state": "minecraft:obsidian"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    0
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    1
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    3
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    4
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    5
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    6
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    7
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    8
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    9
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    10
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    11
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    12
+   ],
+   "state": "minecraft:rail[shape=north_south,waterlogged=false]"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:minecart",
+   "pos": [
+    6.5,
+    1.0,
+    0.5
+   ],
+   "nbt": "{Motion:[0.0d,0.0d,0.6d]}"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 2,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 4,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 6,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 8,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 10,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 12,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 14,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 16,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 18,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 20,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 22,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 24,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 26,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 28,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  },
+  {
+   "tick": 30,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "state": "minecraft:redstone_block",
+   "flags": 3
+  },
+  {
+   "tick": 32,
+   "type": "destroy",
+   "pos": [
+    2,
+    2,
+    6
+   ],
+   "drop": false
+  }
+ ]
+}

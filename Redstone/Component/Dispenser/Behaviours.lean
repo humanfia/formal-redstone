@@ -34,7 +34,8 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
   charge draw a direction from the level's generator first, which the game then overwrites.
 * TNT becomes a primed TNT in front of the dispenser.
 * The six kinds of minecart are put on a rail in front of the dispenser, or one block below.
-* A shulker box without components is placed as a block.
+* A shulker box is placed as a block, and its block entity takes the contents, the name and
+  the lock of the stack (`BlockItem.updateBlockEntityComponents`).
 * A bucket of water or lava empties into the block in front (a waterloggable block takes the
   water), a bucket of powder snow places its block, and an empty bucket picks up a source of
   water or lava, the water of a waterlogged block, a bubble column or powder snow.
@@ -65,9 +66,11 @@ Where the game would do one of these, the model sets `Level.overflow`.
   wither skull dispensed near blocks a golem or a wither is built of, are left out as well.
 * Boats and rafts (`BoatDispenseItemBehavior`). Bone meal is modelled as far as
   `Redstone.Component.BoneMeal` goes: what it grows from world generation is left out.
-* Item components. A stack with components is dispensed as its item, except that a shulker
-  box, a minecart or a tool with components the behaviour would read (the contents of the box,
-  `entity_data` and `custom_name`, `max_damage`, `unbreakable`, `enchantments`) is left out.
+* Item components. A stack with components is dispensed as its item, except that a minecart or
+  a tool with components the behaviour would read (`entity_data` and `custom_name`,
+  `max_damage`, `unbreakable`, `enchantments`) is left out, and so is a shulker box with the
+  components `block_state`, `block_entity_data` or `container_loot`, or with contents the model
+  cannot read (`BlockEntities.ShulkerBox.applyComponents`).
   The potion of a bottle is read from its component only in the form the game itself writes.
 * Sounds and particles (`levelEvent`); the particles of a water bottle do draw from the
   level's generator, and that is modelled.
@@ -296,10 +299,17 @@ def isUnobstructed (l : Level) (p : Pos) : Bool × Bool :=
 /-- `ShulkerBoxDispenseBehavior.execute`: the box is placed as a block in front of the
 dispenser (`BlockItem.place` with a `DirectionalPlaceContext`), its opening towards the
 dispenser's direction, or upwards if there is a block under it. Nothing happens if the block
-in front cannot be replaced or an entity is in the way. A box with components (its contents,
-a name) is not modelled. -/
+in front cannot be replaced or an entity is in the way. If the box is still there after its
+reactions to being placed, its block entity takes the data components of the stack (its
+contents, its name, its lock: `BlockItem.updateBlockEntityComponents`, with
+`BlockEntities.ShulkerBox.applyComponents`) and tells the comparators (`setChanged`). A stack
+whose components change the state of the block (`block_state`) or load saved data into the
+block entity (`block_entity_data`), and one whose components the model cannot apply, set
+`Level.overflow`. -/
 def dispenseShulkerBox (p : Pos) (facing : Direction) (stack : ItemStack) : M ItemStack := do
-  if stack.hasComponents then
+  -- `BlockItem.updateBlockStateFromTag` and `updateCustomBlockEntityTag`
+  if (stack.patched? "minecraft:block_state").isSome ||
+      (stack.patched? "minecraft:block_entity_data").isSome then
     Level.setOverflow
     return stack
   let target := p.step facing
@@ -316,7 +326,15 @@ def dispenseShulkerBox (p : Pos) (facing : Direction) (stack : ItemStack) : M It
   if unknown then Level.setOverflow
   if !free then return stack
   if !(← Level.setBlock target state 11) then return stack
-  Level.gameEvent "minecraft:block_place" target { affectedState := some (← Level.getBlock target) }
+  let placed ← Level.getBlock target
+  -- `placedState.is(placementState.getBlock())`: `updateBlockEntityComponents`
+  if placed.id == id then
+    if let some (.shulkerBox d) ← Level.getBlockEntity target then
+      match d.applyComponents stack.components with
+      | some d => Level.setBlockEntity target (.shulkerBox d)
+      | none => Level.setOverflow
+      Container.blockEntitySetChanged target
+  Level.gameEvent "minecraft:block_place" target { affectedState := some placed }
   return shrink stack
 
 /-! ### Buckets -/

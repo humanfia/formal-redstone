@@ -22,7 +22,8 @@ order of the Java source, so that the results agree bit for bit.
 The collision shape of a block is taken from its state alone (`collisionGrid`). Powder snow
 and scaffolding, whose shape depends on the entity that asks, are handled
 (`Block.collisionShapeFor`). The other blocks whose collision shape depends on the position or
-on a block entity are not: bamboo, pointed dripstone, sulfur spikes and shulker boxes. When
+on a block entity are not: bamboo, pointed dripstone and sulfur spikes. (A shulker box has
+the shape of its block entity, with the lid: `Level.shulkerBoxShape`.) When
 such a block is examined the result carries the flag `unmodelled`, and the callers set
 `Level.overflow`. A block that a
 piston is moving has the shape of its block entity (`Level.movingPistonShape`), which is not
@@ -358,6 +359,9 @@ def collisionShapeAt (l : Level) (ctx : CollisionContext) (p : Pos)
     -- `MovingPistonBlock.getCollisionShape`: the shape of the block entity
     let (shape, bad) := l.movingPistonShape p noClip
     (if bad then .empty else .ofShape shape, bad)
+  else if let .shulkerBox _ s := b then
+    -- `ShulkerBoxBlock.getShape`: the shape of the block entity, with the lid
+    (.ofShape (l.shulkerBoxShape p s.facing), false)
   else if hasDynamicCollision b.id then (.empty, true)
   else (collisionGrid b.attrs.collision, false)
 

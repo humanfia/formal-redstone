@@ -4,6 +4,7 @@ public import Redstone.Entity.FallingBlock
 public import Redstone.Entity.Still
 public import Redstone.Block.FaceShape
 public import Redstone.Component.Growth
+public import Redstone.Component.Ground
 
 /-!
 # Structures that fall apart
@@ -41,8 +42,9 @@ number generator in the order of the game.
 
 ## What is left out
 
-* An entity in the top eighth of mud that a stalactite dries to clay is lifted by the game
-  (`Block.pushEntitiesUp`); here that sets `Level.overflow`.
+* An entity in the top eighth of mud that a stalactite dries to clay is lifted
+  (`Block.pushEntitiesUp`, `Component.Ground.pushEntitiesUpOutOf`) if it is one that the model
+  lifts; a mob there sets `Level.overflow`.
 * The shift of a pointed dripstone within its cell (`BlockState.getOffset`) where a drop looks
   for its way to a cauldron (`canDripThrough`): the collision shape of the block state is
   used.
@@ -464,9 +466,6 @@ def canReceiveStalactiteDrip (cauldron : Block) (fluid : Fluid) : Bool :=
   | .layeredCauldron .water_cauldron _ => fluid == .water
   | _ => false
 
-/-- The top sixteenths of the cell `p` by which clay is higher than mud. -/
-def mudRaisedBox (p : Pos) : AABB := (⟨0.0, 0.875, 0.0, 1.0, 1.0, 1.0⟩ : AABB).atBlock p
-
 /-- `0.17578125F` and `0.05859375F`, the chances that a stalactite passes on water and lava, as
 bounds for the numerator of `random.nextFloat()`: the draw is below the chance when the
 numerator is below the bound. -/
@@ -496,12 +495,8 @@ def maybeTransferFluid (self : Speleothem) (p : Pos) (randomValue : ℕ) : M Uni
   if info.sourceState.is .mud && info.fluid == .water then
     let newState : Block := .plain .clay
     discard <| Level.setBlock info.pos newState
-    -- `Block.pushEntitiesUp(mud, clay, level, pos)`
-    let touched := (← get).entities.any fun e =>
-      match Entity.Still.boundingBox? e with
-      | some box => box.intersects (mudRaisedBox info.pos)
-      | none => true
-    if touched then Level.setOverflow
+    -- `Block.pushEntitiesUp(mud, clay, level, pos)`: clay adds the top eighth
+    Ground.pushEntitiesUpOutOf info.pos ⟨0.0, 0.875, 0.0, 1.0, 1.0, 1.0⟩
     Level.gameEvent "minecraft:block_change" info.pos { affectedState := some newState }
   else
     let cauldron := findBlockVertical l .down canDripThrough
