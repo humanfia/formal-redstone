@@ -52,22 +52,26 @@ how many items give which signal for hoppers, chests, double chests, droppers an
   state in blocks, item and comparator output, not in game time and random number generator.
 * **The item sorter while a filter fills up**, and the signal 4 of the 41 + 4 layout. The
   level with a full storage in `ItemSorter` is loaded raw at 45 items.
-* **The hopper clock for ever and for any number of items.** The cycle certificate is one
+* **Etho's hopper clock for ever and for any number of items.** The cycle certificate is one
   period, and it holds up to the random number generator, which every piston movement
-  advances; the general theorem `Rules.periodic_of_shiftInvariant` asks for an equation of
-  whole levels and does not apply. `Level.shift` does not move the times hoppers record;
-  `HopperClock.later` is the local extension. `Redstone/Lemmas/ShiftInvariant.lean` proves
-  that a game tick commutes with the time shift for the pistons, the comparator, the dust
-  and the repeaters of this clock, and `Redstone/Lemmas/ShiftInvariant/Hopper.lean` proves it
-  for hoppers and containers among blocks that do nothing (the two hoppers alone run for
-  ever: `Hopper/ForeverBounce.lean`). For the level with both it is not proved, and the method
-  cannot prove it as the model stands: the class of levels would have to protect the cells of
-  the hoppers, and at the bound of the nesting depth `Behaviour.exhausted.updateShape` replaces
-  a block by a copy of its neighbour, so that no such class is kept. The top of `Hopper.lean`
-  has the argument. The same holds for **the item sorter** (that it returns to its locked
-  state after every item, for any number of items) and for **the dropper T flip-flop for
-  ever**; the dropper besides chooses its slot by a random number, and a statement up to the
-  random number generator would need a class of levels that keeps "at most one filled slot".
+  advances. A game tick commutes with the time shift on levels of redstone components and
+  pistons (`Redstone/Lemmas/ShiftInvariant.lean`), on levels of hoppers and containers among
+  blocks that do nothing (`Redstone/Lemmas/ShiftInvariant/Hopper.lean`), and on levels in
+  which hoppers, chests and barrels stand next to redstone components that react
+  (`Redstone/Lemmas/ShiftInvariant/Joint.lean`). The last class has **no pistons**: a piston
+  writes blocks to the positions its structure resolver lists, and that these are never the
+  positions of containers is not proved. So this clock keeps its certificates.
+  `ForeverHopperClock.lean` has the clock of two hoppers that a comparator reads, without
+  pistons, for one, two and three items, for ever.
+* **The item sorter for any number of items.** `ForeverItemSorter.lean` proves that the sorter
+  does the same to an item whenever it arrives, and that it stays locked for ever after. That
+  it returns to its locked state after every item, for any number of items, is not proved:
+  after an item the chest holds one more, so the sorter is not the sorter before it moved on
+  in time.
+* **The dropper T flip-flop for ever.** Droppers that fire are in none of the classes. A
+  dropper chooses its slot by a random number and every firing advances the generator, so a
+  statement for ever has to be up to the generator, and that needs a class of levels that
+  keeps "at most one filled slot" in every dropper.
 * **A barrel for every number of items.** `BarrelFilling` follows a barrel under a hopper game
   tick by game tick, through the step of its signal from 1 to 2 at the 124th item, and
   `Fullness.barrel_reads` reads a full one. The signal as a function of a variable number of
