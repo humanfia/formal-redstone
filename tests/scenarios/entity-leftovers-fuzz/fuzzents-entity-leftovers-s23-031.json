@@ -1,0 +1,786 @@
+{
+ "name": "fuzzents-entity-leftovers-s23-031",
+ "ticks": 50,
+ "box": {
+  "min": [
+   -1,
+   0,
+   -1
+  ],
+  "max": [
+   5,
+   9,
+   5
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    0,
+    1,
+    0
+   ],
+   "state": "minecraft:magma_block"
+  },
+  {
+   "pos": [
+    0,
+    1,
+    1
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    0,
+    1,
+    2
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    0,
+    1,
+    3
+   ],
+   "state": "minecraft:soul_sand"
+  },
+  {
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "state": "minecraft:soul_sand"
+  },
+  {
+   "pos": [
+    0,
+    2,
+    2
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    0,
+    2,
+    4
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=6,waterlogged=false]"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    0
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=7,waterlogged=false]"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    1
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=6,waterlogged=false]"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    2
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    0,
+    3,
+    3
+   ],
+   "state": "minecraft:ice"
+  },
+  {
+   "pos": [
+    0,
+    4,
+    1
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    0,
+    4,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=0]"
+  },
+  {
+   "pos": [
+    0,
+    5,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=0]"
+  },
+  {
+   "pos": [
+    0,
+    5,
+    1
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    0,
+    5,
+    2
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=4,waterlogged=false]"
+  },
+  {
+   "pos": [
+    0,
+    5,
+    3
+   ],
+   "state": "minecraft:dirt_path"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    4
+   ],
+   "state": "minecraft:sand"
+  },
+  {
+   "pos": [
+    1,
+    2,
+    1
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    1,
+    2,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    1,
+    3,
+    2
+   ],
+   "state": "minecraft:sand"
+  },
+  {
+   "pos": [
+    1,
+    4,
+    1
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    1,
+    4,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=0]"
+  },
+  {
+   "pos": [
+    1,
+    5,
+    1
+   ],
+   "state": "minecraft:soul_sand"
+  },
+  {
+   "pos": [
+    1,
+    5,
+    3
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    1,
+    5,
+    4
+   ],
+   "state": "minecraft:dirt_path"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    1
+   ],
+   "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    3
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=3,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    4
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    2,
+    2,
+    0
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=7,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    2,
+    3
+   ],
+   "state": "minecraft:dirt_path"
+  },
+  {
+   "pos": [
+    2,
+    2,
+    4
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    2,
+    3,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    2,
+    3,
+    2
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=7,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    3,
+    4
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    2,
+    4,
+    0
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    2,
+    5,
+    2
+   ],
+   "state": "minecraft:dirt_path"
+  },
+  {
+   "pos": [
+    2,
+    5,
+    3
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=3,waterlogged=false]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    1
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=6,waterlogged=false]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    4
+   ],
+   "state": "minecraft:soul_sand"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    0
+   ],
+   "state": "minecraft:campfire[facing=south,lit=true,signal_fire=false,waterlogged=false]"
+  },
+  {
+   "pos": [
+    3,
+    3,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    3,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=0]"
+  },
+  {
+   "pos": [
+    3,
+    3,
+    2
+   ],
+   "state": "minecraft:soul_sand"
+  },
+  {
+   "pos": [
+    3,
+    4,
+    0
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    3,
+    4,
+    1
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    3,
+    4,
+    3
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    5,
+    1
+   ],
+   "state": "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    0
+   ],
+   "state": "minecraft:dirt_path"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    1
+   ],
+   "state": "minecraft:ice"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=1,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    4
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    4,
+    2,
+    0
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=2,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    2,
+    1
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    4,
+    2,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    4,
+    3,
+    0
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    4,
+    3,
+    1
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "pos": [
+    4,
+    3,
+    2
+   ],
+   "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    3,
+    3
+   ],
+   "state": "minecraft:campfire[facing=south,lit=true,signal_fire=false,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    3,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    4,
+    4,
+    0
+   ],
+   "state": "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    1
+   ],
+   "state": "minecraft:gravel"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    2
+   ],
+   "state": "minecraft:powder_snow"
+  },
+  {
+   "pos": [
+    4,
+    5,
+    3
+   ],
+   "state": "minecraft:scaffolding[bottom=true,distance=3,waterlogged=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 4,
+   "type": "destroy",
+   "pos": [
+    1,
+    4,
+    4
+   ],
+   "drop": false
+  },
+  {
+   "tick": 4,
+   "type": "destroy",
+   "pos": [
+    1,
+    5,
+    1
+   ],
+   "drop": false
+  },
+  {
+   "tick": 13,
+   "type": "set",
+   "pos": [
+    0,
+    3,
+    4
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=0,waterlogged=false]"
+  },
+  {
+   "tick": 17,
+   "type": "set",
+   "pos": [
+    0,
+    5,
+    4
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "tick": 17,
+   "type": "set",
+   "pos": [
+    1,
+    1,
+    3
+   ],
+   "state": "minecraft:scaffolding[bottom=false,distance=0,waterlogged=false]"
+  },
+  {
+   "tick": 17,
+   "type": "destroy",
+   "pos": [
+    0,
+    3,
+    3
+   ],
+   "drop": false
+  },
+  {
+   "tick": 18,
+   "type": "destroy",
+   "pos": [
+    4,
+    5,
+    1
+   ],
+   "drop": false
+  },
+  {
+   "tick": 22,
+   "type": "set",
+   "pos": [
+    0,
+    1,
+    2
+   ],
+   "state": "minecraft:cobweb"
+  },
+  {
+   "tick": 23,
+   "type": "destroy",
+   "pos": [
+    4,
+    5,
+    1
+   ],
+   "drop": false
+  },
+  {
+   "tick": 28,
+   "type": "set",
+   "pos": [
+    3,
+    2,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 31,
+   "type": "destroy",
+   "pos": [
+    4,
+    5,
+    2
+   ],
+   "drop": false
+  },
+  {
+   "tick": 32,
+   "type": "set",
+   "pos": [
+    1,
+    3,
+    4
+   ],
+   "state": "minecraft:sand"
+  },
+  {
+   "tick": 33,
+   "type": "destroy",
+   "pos": [
+    1,
+    4,
+    4
+   ],
+   "drop": false
+  },
+  {
+   "tick": 35,
+   "type": "set",
+   "pos": [
+    4,
+    1,
+    0
+   ],
+   "state": "minecraft:air"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:item",
+   "pos": [
+    2.61,
+    5.4,
+    4.05
+   ],
+   "nbt": "{Item:{id:\"minecraft:diamond\",count:21},Motion:[0.26d,0.05d,0.31d]}"
+  },
+  {
+   "type": "minecraft:item",
+   "pos": [
+    0.71,
+    6.16,
+    2.34
+   ],
+   "nbt": "{Item:{id:\"minecraft:stick\",count:13},Motion:[0.31d,0.02d,-0.01d]}"
+  },
+  {
+   "type": "minecraft:item",
+   "pos": [
+    0.54,
+    3.69,
+    3.25
+   ],
+   "nbt": "{Item:{id:\"minecraft:diamond\",count:19},Motion:[-0.05d,0.05d,0.33d]}"
+  },
+  {
+   "type": "minecraft:item",
+   "pos": [
+    1.45,
+    4.06,
+    0.34
+   ],
+   "nbt": "{Item:{id:\"minecraft:stone\",count:7},Motion:[-0.33d,-0.3d,0.2d]}"
+  },
+  {
+   "type": "minecraft:falling_block",
+   "pos": [
+    0.5,
+    4.71,
+    1.5
+   ],
+   "nbt": "{BlockState:\"minecraft:sand\",Time:1,Motion:[-0.15d,-0.17d,-0.06d]}"
+  },
+  {
+   "type": "minecraft:falling_block",
+   "pos": [
+    2.5,
+    7.65,
+    1.5
+   ],
+   "nbt": "{BlockState:\"minecraft:red_concrete_powder\",Time:1,Motion:[0.1d,0.13d,-0.05d]}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    1.03,
+    3.34,
+    0.5
+   ],
+   "nbt": "{fuse:200s,Motion:[-0.37d,0.02d,-0.05d]}"
+  },
+  {
+   "type": "minecraft:minecart",
+   "pos": [
+    1.02,
+    5.94,
+    1.63
+   ],
+   "nbt": "{Motion:[0.09d,-0.07d,0.14d]}"
+  },
+  {
+   "type": "minecraft:hopper_minecart",
+   "pos": [
+    3.2,
+    1.98,
+    3.22
+   ],
+   "nbt": "{Motion:[-0.04d,0.1d,-0.11d]}"
+  }
+ ]
+}

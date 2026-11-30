@@ -18,7 +18,7 @@ Two things happen between entities here.
   (`entityColliders`), exactly as by the collision shapes of blocks: `Entity.collide` puts the
   boxes of these entities in front of the shapes of the blocks. An entity that is no vehicle
   (an item, a falling block) collides with the entities that say `canBeCollidedWith`: boats and
-  rafts, shulkers and grown happy ghasts. A minecart collides with these and with every entity
+  rafts and shulkers. A minecart collides with these and with every entity
   that is pushable, which includes the other minecarts.
 * At the end of its tick a minecart pushes the minecarts within a fifth of a block of its box
   (`pushAndPickupEntities`, `minecartPush`, `pushOtherMinecart`): two minecarts in line share
@@ -30,9 +30,11 @@ and collisions happen in the order of the server.
 
 ## What is assumed
 
-* A shulker is closed and a happy ghast cannot be told from its young: the model keeps neither
-  the peek of a shulker nor the age of a mob. A closed shulker is the cube around its position;
-  a happy ghast in the way sets `Level.overflow`.
+* A shulker is closed: the model does not keep the peek of a shulker. A closed shulker is the
+  cube around its position.
+* A happy ghast stands in nobody's way. It can only be collided with while it holds still for a
+  player who has just got off (`HappyGhast.isOnStillTimeout`, saved as `still_timeout`), and
+  there are no players; a happy ghast that is loaded with a `still_timeout` is not known.
 * A boat or a raft has the box of its type at its position, which is so as long as it is at rest
   (boats that move are not modelled).
 
@@ -54,8 +56,8 @@ and collisions happen in the order of the server.
 Scenarios that wait in `tests/pending/scenarios/entity-collisions` for one of these:
 `cart-picks-up-mob` (a passenger), `chest-cart-stops-at-mob` (a mob as an obstacle: whether a
 mob is pushable depends on its species and state), `cart-meets-boat` (the boat is pushed and
-moves), `stand-pushes-cart` (the armour stand is pushed back and moves) and
-`item-meets-happy-ghast`.
+moves) and `stand-pushes-cart` (the armour stand is pushed back and then moves as a living
+entity does, `LivingEntity.travel`, which is not modelled).
 -/
 
 @[expose] public section
@@ -89,9 +91,6 @@ def boatDims : Dimensions := .ofBits 0x3fb00000 0x3f100000
 
 /-- The size of a closed shulker (`Shulker.makeBoundingBox` with no peek): a cube. -/
 def shulkerDims : Dimensions := ⟨0.5, 1.0⟩
-
-/-- `EntityType.getDimensions` of a happy ghast: four blocks wide and high. -/
-def happyGhastDims : Dimensions := ⟨2.0, 4.0⟩
 
 /-- The entity is a boat or a raft, with or without a chest (`AbstractBoat`). -/
 def isBoat (e : Entity) : Bool :=
@@ -173,8 +172,9 @@ structure Obstacle where
 
 /-- `source.canCollideWith(e)` with the box of `e`, for a source that is a vehicle (a minecart:
 `AbstractBoat.canVehicleCollide`, which also takes the pushable entities) or not
-(`e.canBeCollidedWith(source)`). Boats, rafts and shulkers can be collided with, and so can a
-happy ghast that is grown; minecarts are pushable. The living entities, which a minecart
+(`e.canBeCollidedWith(source)`). Boats, rafts and shulkers can be collided with; a happy ghast
+only while it holds still for a player (`HappyGhast.canBeCollidedWith`), which is never;
+minecarts are pushable. The living entities, which a minecart
 collides with as well when they are pushable, are left to the minecart module. -/
 def obstacle? (vehicle : Bool) (e : Entity) : Option Obstacle :=
   match e.data with
@@ -182,7 +182,6 @@ def obstacle? (vehicle : Bool) (e : Entity) : Option Obstacle :=
   | .other type _ =>
     if isBoat e then some ⟨boatDims.box e.base.pos, true⟩
     else if type == "minecraft:shulker" then some ⟨shulkerDims.box e.base.pos, true⟩
-    else if type == "minecraft:happy_ghast" then some ⟨happyGhastDims.box e.base.pos, false⟩
     else none
   | _ => none
 

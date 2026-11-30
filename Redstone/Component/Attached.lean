@@ -2,6 +2,8 @@ module
 
 public import Redstone.Mechanics.Tick
 public import Redstone.Block.FaceShape
+public import Redstone.Component.Growth
+public import Redstone.Component.Supported
 
 /-!
 # Decorations that hang on another block
@@ -86,9 +88,10 @@ the sign is among the ticking block entities.
 * `AbstractCandleBlock.onExplosionHit`: only an explosion that triggers blocks (a wind charge)
   puts a candle out, and the hook of `Behaviour` is called for no other
   (`Redstone.Entity.Tnt.onExplosionHit`); `explosionHit` is the candle's part of the method.
-* Bone meal (`BonemealableBlock` of cocoa, shelf mushroom, hanging moss and moss carpet), the
-  sound of `ShelfMushroomBlock.bounceOn`, placement (`getStateForPlacement`, `setPlacedBy`,
-  `MossyCarpetBlock.placeAt`, a candle added to a candle), and `animateTick`.
+* Bone meal on a pale moss carpet, which grows a topper with sides drawn at random:
+  `Level.overflow`. (Bone meal on cocoa, a shelf mushroom and pale hanging moss is modelled:
+  `growCrop`.) The sound of `ShelfMushroomBlock.bounceOn`, placement (`getStateForPlacement`,
+  `setPlacedBy`, `MossyCarpetBlock.placeAt`, a candle added to a candle), and `animateTick`.
 * The inventory of the player: the plant taken from a flower pot is gone.
 -/
 
@@ -465,8 +468,54 @@ def mossyCarpet (s : Blocks.MossyCarpet) : Behaviour :=
 
 /-! ### The behaviours -/
 
+/-- The pale hanging moss below the one at `p` ends at the returned position: the first block
+down the column that is not hanging moss (`HangingMossBlock.getTip`, one below). -/
+def hangingMossGrowPos (l : Level) : ℕ → Pos → Pos
+  | 0, p => p.step .down
+  | fuel + 1, p =>
+    let q := p.step .down
+    match l.blockAt q with
+    | .hangingMoss _ => hangingMossGrowPos l fuel q
+    | _ => q
+
+/-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
+a valid target of bone meal, having applied it if so. Cocoa and a shelf mushroom take their
+next age; pale hanging moss grows by one block at its lower end. The pale moss carpet grows a
+topper from a draw for each side: `Level.overflow`. -/
+def growCrop (self : Block) (p : Pos) : M Bool := do
+  match self with
+  | .cocoa s =>
+    if h : s.age.val < 2 then
+      discard <| Level.setBlock p (.cocoa { s with age := ⟨s.age.val + 1, by omega⟩ }) 2
+      return true
+    else return false
+  | .shelfMushroom s =>
+    if h : s.age.val < 1 then
+      discard <| Level.setBlock p (.shelfMushroom { s with age := ⟨s.age.val + 1, by omega⟩ }) 2
+      return true
+    else return false
+  | .hangingMoss s =>
+    let l ← get
+    let growPos := hangingMossGrowPos l 400 p
+    if (l.blockAt growPos).isAir && Growth.isInsideBuildHeight growPos then
+      discard <| Level.setBlock growPos (.hangingMoss { s with tip := true })
+      return true
+    else return false
+  | .mossyCarpet s =>
+    if s.bottom then
+      Level.setOverflow
+      return true
+    else return false
+  | _ => return false
+
+/-- The block is one `growCrop` knows: a `BonemealableBlock` of this component. -/
+def bonemealable (self : Block) : Bool :=
+  match self with
+  | .cocoa _ | .shelfMushroom _ | .hangingMoss _ | .mossyCarpet _ => true
+  | _ => false
+
 /-- The behaviour of the blocks of this component. An end rod is inert. -/
-def behaviour (self : Block) : Behaviour :=
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .ladder s =>
     let facing := s.facing.toDirection
@@ -511,5 +560,12 @@ def behaviour (self : Block) : Behaviour :=
     -- `GrindstoneBlock.canSurvive` is always true; `useWithoutItem` opens the menu
     { Behaviour.inert self with useWithoutItem := fun _ _ => return true }
   | _ => .inert self
+
+/-- The behaviour of the blocks of this component. The blocks that take bone meal take it from
+a player's hand (`Growth.withBoneMeal`). -/
+def behaviour (self : Block) : Behaviour :=
+  if bonemealable self then
+    Growth.withBoneMeal (baseBehaviour self) (growCrop self) Supported.growWaterPlant
+  else baseBehaviour self
 
 end Redstone.Component.Attached

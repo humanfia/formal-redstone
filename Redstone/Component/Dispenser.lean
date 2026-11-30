@@ -21,7 +21,7 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 
 * Some of the dispenser's behaviours for particular items, for which the model sets
   `Level.overflow` when the game would run them: potions and fireworks as projectiles, armour
-  stands, boats, buckets with a mob in them, bone meal, spawn eggs, and everything that acts on
+  stands, boats, buckets with a mob in them, spawn eggs, and everything that acts on
   a mob in front of the dispenser. For a mob this is decided coarsely: an item that can be
   equipped counts as soon as the level holds any entity other than items, falling blocks, TNT,
   minecarts and projectiles. The modelled behaviours have limits of their own (the projectiles
@@ -100,10 +100,10 @@ inductive DispenseMethod
   | honeycomb
   /-- The behaviour of `Items.GLOWSTONE`. -/
   | glowstone
-  /-- The behaviour of `Items.POTION`. -/
-  | potion
   /-- The behaviour of `Items.BONE_MEAL`. -/
   | boneMeal
+  /-- The behaviour of `Items.POTION`. -/
+  | potion
   /-- The behaviours of `Blocks.CARVED_PUMPKIN` and `Items.WITHER_SKELETON_SKULL`, with the
   blocks the mob they complete is built of. -/
   | head (material : List String)
@@ -197,9 +197,9 @@ def DispenseMethod.dispense (method : DispenseMethod) (p : Pos) (facing : Direct
   | .shears => dispenseShears p facing stack
   | .honeycomb => dispenseHoneycomb p facing stack
   | .glowstone => dispenseGlowstone p facing stack
+  | .boneMeal => dispenseBoneMeal p facing stack
   | .potion => dispensePotion p facing slot stack
   | .head material => dispenseHead material p facing stack
-  | .boneMeal => dispenseBoneMeal p facing stack
   | .mobOnly thrown =>
     unlessMobs stack (if thrown then dispenseDefault p facing stack else pure stack)
   | .unmodelled => do

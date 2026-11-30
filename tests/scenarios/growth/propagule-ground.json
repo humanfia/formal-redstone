@@ -1,0 +1,294 @@
+{
+ "name": "propagule-ground",
+ "ticks": 10,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   8,
+   2,
+   2
+  ]
+ },
+ "settings": {
+  "randomTickSpeed": 300
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    1
+   ],
+   "state": "minecraft:mangrove_propagule[age=4,hanging=false,stage=0,waterlogged=false]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    0
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    1
+   ],
+   "state": "minecraft:mud"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    2
+   ],
+   "state": "minecraft:mud"
+  }
+ ],
+ "actions": []
+}

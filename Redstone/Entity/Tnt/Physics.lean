@@ -19,11 +19,12 @@ order of the Java source, so that the results agree bit for bit.
 
 ## What is left out
 
-The collision shape of a block is taken from its state alone (`collisionGrid`). Powder snow,
-whose shape depends on the fall distance of the entity, is handled. The other blocks whose
-collision shape depends on the position, the block entity or the entity are not: scaffolding,
-bamboo, pointed dripstone, sulfur spikes and shulker boxes. When such a block is examined the
-result carries the flag `unmodelled`, and the callers set `Level.overflow`. A block that a
+The collision shape of a block is taken from its state alone (`collisionGrid`). Powder snow
+and scaffolding, whose shape depends on the entity that asks, are handled
+(`Block.collisionShapeFor`). The other blocks whose collision shape depends on the position or
+on a block entity are not: bamboo, pointed dripstone, sulfur spikes and shulker boxes. When
+such a block is examined the result carries the flag `unmodelled`, and the callers set
+`Level.overflow`. A block that a
 piston is moving has the shape of its block entity (`Level.movingPistonShape`), which is not
 modelled when the shape of the moved block is not.
 -/
@@ -343,18 +344,21 @@ def Shape.meets (s : Shape) (box : AABB) : Bool :=
 
 /-! ### Block collisions -/
 
-/-- The collision shape of the block at `p` for a primed TNT whose fall distance is `fall`
+/-- The collision shape of the block at `p` for the entity of the context `ctx`
 (`BlockState.getCollisionShape(level, pos, CollisionContext.of(entity))`), and whether the
-shape of that block is one the model does not have. -/
-def collisionShapeAt (l : Level) (fall : Float) (p : Pos) (noClip : Option Direction := none) :
-    VoxelGrid × Bool :=
+shape of that block is one the model does not have. Powder snow and scaffolding have the shape
+that the entity sees (`Block.collisionShapeFor`). -/
+def collisionShapeAt (l : Level) (ctx : CollisionContext) (p : Pos)
+    (noClip : Option Direction := none) : VoxelGrid × Bool :=
   let b := l.blockAt p
-  if b.id == .powder_snow then (if fall > 2.5 then .powderSnowFalling else .empty, false)
+  if b.collisionByEntity then
+    let shape := b.collisionShapeFor ctx p
+    (if shape.isEmpty then .empty else .ofShape shape, false)
   else if b.id == .moving_piston then
     -- `MovingPistonBlock.getCollisionShape`: the shape of the block entity
     let (shape, bad) := l.movingPistonShape p noClip
     (if bad then .empty else .ofShape shape, bad)
-  else if hasDynamicCollision b.id || b.id == .scaffolding then (.empty, true)
+  else if hasDynamicCollision b.id then (.empty, true)
   else (collisionGrid b.attrs.collision, false)
 
 /-- `BlockState.hasLargeCollisionShape`. -/
@@ -365,8 +369,8 @@ def hasLargeCollisionShape (b : Block) : Bool :=
 game's cursor (x fastest, then y, then z), and whether a shape the model does not have was
 among the blocks examined. Blocks on an edge of the searched region count only if their shape
 is larger than a cube, and blocks on a corner never. -/
-def blockCollisions (l : Level) (fall : Float) (box : AABB) (noClip : Option Direction := none) :
-    List Shape × Bool := Id.run do
+def blockCollisions (l : Level) (ctx : CollisionContext) (box : AABB)
+    (noClip : Option Direction := none) : List Shape × Bool := Id.run do
   let x0 := floorInt (box.minX - 1.0e-7) - 1
   let x1 := floorInt (box.maxX + 1.0e-7) + 1
   let y0 := floorInt (box.minY - 1.0e-7) - 1
@@ -384,7 +388,7 @@ def blockCollisions (l : Level) (fall : Float) (box : AABB) (noClip : Option Dir
           let p : Pos := ⟨x, y, z⟩
           let b := l.blockAt p
           if (type != 1 || hasLargeCollisionShape b) && (type != 2 || b.id == .moving_piston) then
-            let (grid, bad) := collisionShapeAt l fall p noClip
+            let (grid, bad) := collisionShapeAt l ctx p noClip
             if bad then unmodelled := true
             if grid.isBlock then
               if box.intersectsBlock p then out := out.push ⟨grid, p⟩
@@ -404,9 +408,9 @@ def posLT (p q : Pos) : Bool :=
 
 /-- `CollisionGetter.findSupportingBlock(entity, box)`: among the blocks that meet `box`, the
 one whose centre is closest to `position`; of two equally close, the later in `posLT`. -/
-def findSupportingBlock (l : Level) (fall : Float) (position : Vec3) (box : AABB)
+def findSupportingBlock (l : Level) (ctx : CollisionContext) (position : Vec3) (box : AABB)
     (noClip : Option Direction := none) : Option Pos × Bool :=
-  let (shapes, unmodelled) := blockCollisions l fall box noClip
+  let (shapes, unmodelled) := blockCollisions l ctx box noClip
   let best := shapes.foldl
     (fun (best : Option (Pos × Float)) s =>
       let distance := distToCenterSqr s.pos position
@@ -512,9 +516,9 @@ def traverseBlocks (visit : Pos → Bool) (a b : Vec3) : Bool :=
 /-- `Level.clip` with `ClipContext.Block.COLLIDER` and no fluids hits a block: something
 solid lies between `a` and `b`, for a primed TNT whose fall distance is `fall`. The second
 component tells whether a shape the model does not have was on the way. -/
-def clipCollider (l : Level) (fall : Float) (a b : Vec3) : Bool × Bool :=
-  let hit := traverseBlocks (fun p => clipHits (collisionShapeAt l fall p).1 p a b) a b
-  let unmodelled := traverseBlocks (fun p => (collisionShapeAt l fall p).2) a b
+def clipCollider (l : Level) (ctx : CollisionContext) (a b : Vec3) : Bool × Bool :=
+  let hit := traverseBlocks (fun p => clipHits (collisionShapeAt l ctx p).1 p a b) a b
+  let unmodelled := traverseBlocks (fun p => (collisionShapeAt l ctx p).2) a b
   (hit, unmodelled)
 
 end Redstone.Entity.Tnt

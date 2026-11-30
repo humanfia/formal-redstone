@@ -1,0 +1,43 @@
+{
+ "name": "fire-burning-item",
+ "ticks": 70,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   4,
+   5,
+   4
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:item",
+   "pos": [
+    2.5,
+    1.0,
+    2.5
+   ],
+   "nbt": "{Item:{id:\"minecraft:stone\",count:1},Fire:200s}"
+  }
+ ]
+}

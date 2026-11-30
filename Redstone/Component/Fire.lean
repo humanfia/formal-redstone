@@ -37,8 +37,10 @@ The test harness has no player in the world either; its scenarios set the rule t
 
 ## What is left out
 
-* `entityInside`: a fire sets the entities in it on fire and hurts them. Primed TNT is immune;
-  for any other entity the model sets `Level.overflow`.
+* `entityInside`: a fire sets the entities in it on fire and hurts them. For items, falling
+  blocks and minecarts this is done in `Redstone.Entity.Touch` (an item burns up, a minecart
+  breaks, a TNT minecart is primed); primed TNT is immune; an experience orb, whose burning the
+  model does not have, and any other entity set `Level.overflow`.
 * The portal that a fire lights is made of the right blocks, but what a portal block does is
   not part of this component (`Redstone.Component.SpecialBlock`), and nothing travels through
   it.
@@ -423,11 +425,15 @@ def tick (s : Blocks.Fire) (p : Pos) : M Unit := do
       checkBurnOut (p.step .south) 300 age
       spreadOffsets.forM (trySpread p age)
 
-/-- `BaseFireBlock.entityInside`: the fire lights the entity and hurts it. Primed TNT is immune
-to fire; what happens to any other entity is not modelled. -/
+/-- `BaseFireBlock.entityInside`: the fire lights the entity and hurts it. It does so through
+the effects that an entity collects on its way and applies at the end
+(`InsideBlockEffectApplier`), so for the entities that move by `Redstone.Entity.Touch` it is
+done there (`Entity.Touch.Collector.blockInside`): items, falling blocks, experience orbs and
+minecarts. Primed TNT is immune to fire; what happens to any other entity is not modelled. -/
 def entityInside (index : ℕ) : M Unit := do
   match ((← get).entity? index).map (·.data) with
-  | some (EntityData.tnt _) => pure ()
+  | some (EntityData.tnt _) | some (EntityData.item _) | some (EntityData.fallingBlock _)
+  | some (EntityData.experienceOrb _) | some (EntityData.minecart _ _) => pure ()
   | _ => Level.setOverflow
 
 /-- `BaseFireBlock.canBePlacedAt(level, pos, forwardDirection)` without the portal case: the
