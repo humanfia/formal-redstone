@@ -40,13 +40,11 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
 ## Scenarios that wait for other components
 
 A block that holds water asks for a fluid tick in its own `updateShape`, so the scheduled fluid
-ticks of a scenario are only right once every block in it does. These scenarios wait under
-`tests/pending` for the component of the block named:
+ticks of a scenario are only right once every block in it does. One scenario still waits under
+`tests/pending`:
 
-* `extra/adv-sulfur-column-2` (which agreed with the server while fluid ticks were not
-  compared): a fluid tick of water is missing late in the run.
-* `fluid/flow-at-oak_leaves`: leaves schedule the tick that recomputes their distance
-  (`LeavesBlock.updateShape`, `Redstone.Component.Ground`).
+* `extra/adv-sulfur-column-2`, which agreed with the server while fluid ticks were not
+  compared.
 -/
 
 @[expose] public section
