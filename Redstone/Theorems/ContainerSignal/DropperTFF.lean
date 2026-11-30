@@ -306,6 +306,8 @@ assert_standard_axioms two_pulses
 /-- The observation does not depend on the clocks. -/
 theorem observe_advance (l : Level) (n : ℕ) : observe (l.advance n) = observe l := rfl
 
+assert_standard_axioms observe_advance
+
 /-- **After a pulse the new state is kept for ever.** The level after the pulse is quiescent,
 from either state: any number of further game ticks leaves the item where the pulse put it
 and the comparator at its output, and the model reaches no bound. -/

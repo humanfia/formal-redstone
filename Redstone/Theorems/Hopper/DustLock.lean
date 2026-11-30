@@ -104,11 +104,11 @@ the lever is switched on the dust is at 15, 14 and 13, hopper `A` is disabled an
 is not. After the game tick in which the lever is switched off both are enabled. -/
 theorem locks_at_once :
     dust.map (rules.runSchedule (schedule.take 3) circuit).dustPower = [15, 14, 13] ∧
-      enabled (rules.runSchedule (schedule.take 3) circuit) hopperA = false ∧
-      enabled (rules.runSchedule (schedule.take 3) circuit) hopperB = true ∧
+      enabled (rules.runSchedule (schedule.take 3) circuit) hopperA = some false ∧
+      enabled (rules.runSchedule (schedule.take 3) circuit) hopperB = some true ∧
       dust.map (rules.runSchedule (schedule.take 43) circuit).dustPower = [0, 0, 0] ∧
-      enabled (rules.runSchedule (schedule.take 43) circuit) hopperA = true ∧
-      enabled (rules.runSchedule (schedule.take 43) circuit) hopperB = true := by
+      enabled (rules.runSchedule (schedule.take 43) circuit) hopperA = some true ∧
+      enabled (rules.runSchedule (schedule.take 43) circuit) hopperB = some true := by
   simp only [dust, List.map_cons, List.map_nil]
   rw [state_run_3, state_run_43]
   circuit_decide
@@ -141,7 +141,7 @@ before. -/
 theorem locked_for_ever (n : ℕ) :
     countsA (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = (3, 1, 0) ∧
       countsB (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = (0, 0, 4) ∧
-      enabled (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) hopperA = false ∧
+      enabled (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) hopperA = some false ∧
       (rules.steps n (rules.runSchedule (schedule.take 40) circuit)).overflow = false := by
   have h : state_40.QuiescentBE := by circuit_decide
   rw [state_run_40]

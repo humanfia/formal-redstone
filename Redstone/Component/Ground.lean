@@ -39,6 +39,14 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   enough (`SpreadingSnowyBlock.randomTick`); nylium that is covered turns to netherrack
   (`NyliumBlock.randomTick`).
 
+## World generation is left out
+
+Bone meal on grass, nylium, a moss block and a pale moss block scatters vegetation (or, for
+moss, places a patch) through world-generation features (`ConfiguredFeature.place`), and the
+same goes for the trees, huge mushrooms, azalea trees and huge nether fungi of
+`Redstone.Component.Supported`. World-generation features are excluded from the model by
+decision: where one would be placed the model sets `Level.overflow`.
+
 ## What is not modelled
 
 * `Block.pushEntitiesUp` for the entities the model does not move: a mob inside the top
@@ -50,8 +58,8 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   such hook, and no mobs or players as entities.
 * Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
   the void, where it never rains.
-* Bone meal on grass, nylium, moss and netherrack (`BonemealableBlock`), which places
-  world-generation features or spreads to what is around: `Level.overflow`. For moss and
+* Bone meal on grass, nylium and moss (world-generation features, above) and on netherrack,
+  which turns into a nylium found around it: `Level.overflow`. For moss and
   netherrack, which are not blocks of this component, that is so for the bone meal of a
   dispenser only; from a player's hand it does nothing (see the list of inert blocks below).
   Bone meal on rooted dirt and on mangrove leaves is modelled (`growCrop`). Every other

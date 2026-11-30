@@ -23,7 +23,7 @@ theorem case_0_1_0 (n : ℕ) : Adds false false true false false n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_010, show 13 + n = 1 + (12 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_1_0
@@ -39,7 +39,7 @@ theorem case_0_3_0 (n : ℕ) : Adds false false true true false n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_010, show 13 + n = 11 + (2 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_3_0
@@ -55,7 +55,7 @@ theorem case_2_1_0 (n : ℕ) : Adds false true true false false n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_010, show 13 + n = 11 + (2 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_2_1_0
@@ -71,7 +71,7 @@ theorem case_2_3_0 (n : ℕ) : Adds false true true true false n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_010, show 13 + n = 5 + (8 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_2_3_0
@@ -87,7 +87,7 @@ theorem case_0_1_1 (n : ℕ) : Adds false false true false true n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_011, show 13 + n = 1 + (12 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_1_1
@@ -103,7 +103,7 @@ theorem case_0_3_1 (n : ℕ) : Adds false false true true true n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_011, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_3_1
@@ -119,7 +119,7 @@ theorem case_2_1_1 (n : ℕ) : Adds false true true false true n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_011, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_2_1_1
@@ -135,7 +135,7 @@ theorem case_2_3_1 (n : ℕ) : Adds false true true true true n := by
     (by circuit_decide)
   unfold Adds schedule
   rw [Rules.runSchedule_append, low_run_011, show 13 + n = 5 + (8 + n) by omega, h,
-    reading_advance, Level.overflow_advance]
+    lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_2_3_1

@@ -84,32 +84,31 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
-/-- Whether the observer is on. -/
-def on (l : Level) : Bool :=
-  match l.blockAt observer with
-  | .observer s => s.powered
-  | _ => false
+/-- The power of the two pieces of dust, and whether the observer is on; `none` unless the
+dust and the observer are in their places. -/
+def reading (l : Level) : Option (ℕ × ℕ × Bool) :=
+  match l.blockAt dust, l.blockAt watched, l.blockAt observer with
+  | .redstoneWire a, .redstoneWire b, .observer s => some (a.power.val, b.power.val, s.powered)
+  | _, _, _ => none
 
-/-- The power of the two pieces of dust, and whether the observer is on. -/
-def reading (l : Level) : ℕ × ℕ × Bool := (l.dustPower dust, l.dustPower watched, on l)
-
+set_option synthInstance.maxSize 4096 in
 /-- **Both edges give a pulse**: the dual edge detector. The source is placed before game tick
 1 and the watched dust goes from 0 to 14; it is removed before game tick 28 and the dust goes
 from 14 to 0. Each time the observer is off after the game tick of the change, on after the
 next two, and off again after the fourth. Each line is the power of the two pieces of dust and
 the state of the observer after one game tick. -/
 theorem pulse_on_both_edges :
-    reading circuit = (0, 0, false) ∧
-      reading (rules.runSchedule (schedule.take 1) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 2) circuit) = (15, 14, true) ∧
-      reading (rules.runSchedule (schedule.take 3) circuit) = (15, 14, true) ∧
-      reading (rules.runSchedule (schedule.take 4) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 9) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 28) circuit) = (0, 0, false) ∧
-      reading (rules.runSchedule (schedule.take 29) circuit) = (0, 0, true) ∧
-      reading (rules.runSchedule (schedule.take 30) circuit) = (0, 0, true) ∧
-      reading (rules.runSchedule (schedule.take 31) circuit) = (0, 0, false) ∧
-      reading (rules.runSchedule (schedule.take 36) circuit) = (0, 0, false) ∧
+    reading circuit = some (0, 0, false) ∧
+      reading (rules.runSchedule (schedule.take 1) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 2) circuit) = some (15, 14, true) ∧
+      reading (rules.runSchedule (schedule.take 3) circuit) = some (15, 14, true) ∧
+      reading (rules.runSchedule (schedule.take 4) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 9) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 28) circuit) = some (0, 0, false) ∧
+      reading (rules.runSchedule (schedule.take 29) circuit) = some (0, 0, true) ∧
+      reading (rules.runSchedule (schedule.take 30) circuit) = some (0, 0, true) ∧
+      reading (rules.runSchedule (schedule.take 31) circuit) = some (0, 0, false) ∧
+      reading (rules.runSchedule (schedule.take 36) circuit) = some (0, 0, false) ∧
       (rules.runSchedule (schedule.take 36) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_9, state_run_28, state_run_29,
     state_run_30, state_run_31, state_run_36]
@@ -117,22 +116,23 @@ theorem pulse_on_both_edges :
 
 assert_standard_axioms pulse_on_both_edges
 
+set_option synthInstance.maxSize 4096 in
 /-- **A change of one power level gives a pulse too.** The floor under the watched dust becomes
 a block of redstone before game tick 10 and the dust goes from 14 to 15; the floor becomes
 stone again before game tick 19 and the dust goes from 15 to 14. Each time the observer is off
 after the game tick of the change, on after the next two, and off again after the fourth. -/
 theorem pulse_on_one_level :
-    reading (rules.runSchedule (schedule.take 9) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 10) circuit) = (15, 15, false) ∧
-      reading (rules.runSchedule (schedule.take 11) circuit) = (15, 15, true) ∧
-      reading (rules.runSchedule (schedule.take 12) circuit) = (15, 15, true) ∧
-      reading (rules.runSchedule (schedule.take 13) circuit) = (15, 15, false) ∧
-      reading (rules.runSchedule (schedule.take 18) circuit) = (15, 15, false) ∧
-      reading (rules.runSchedule (schedule.take 19) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 20) circuit) = (15, 14, true) ∧
-      reading (rules.runSchedule (schedule.take 21) circuit) = (15, 14, true) ∧
-      reading (rules.runSchedule (schedule.take 22) circuit) = (15, 14, false) ∧
-      reading (rules.runSchedule (schedule.take 27) circuit) = (15, 14, false) ∧
+    reading (rules.runSchedule (schedule.take 9) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 10) circuit) = some (15, 15, false) ∧
+      reading (rules.runSchedule (schedule.take 11) circuit) = some (15, 15, true) ∧
+      reading (rules.runSchedule (schedule.take 12) circuit) = some (15, 15, true) ∧
+      reading (rules.runSchedule (schedule.take 13) circuit) = some (15, 15, false) ∧
+      reading (rules.runSchedule (schedule.take 18) circuit) = some (15, 15, false) ∧
+      reading (rules.runSchedule (schedule.take 19) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 20) circuit) = some (15, 14, true) ∧
+      reading (rules.runSchedule (schedule.take 21) circuit) = some (15, 14, true) ∧
+      reading (rules.runSchedule (schedule.take 22) circuit) = some (15, 14, false) ∧
+      reading (rules.runSchedule (schedule.take 27) circuit) = some (15, 14, false) ∧
       (rules.runSchedule (schedule.take 27) circuit).overflow = false := by
   rw [state_run_9, state_run_10, state_run_11, state_run_12, state_run_13, state_run_18,
     state_run_19, state_run_20, state_run_21, state_run_22, state_run_27]
@@ -177,7 +177,7 @@ assert_standard_axioms rests_between_changes
 /-- With the source in place and nothing changing, the observer stays off for ever: constant
 power is no change. -/
 theorem no_pulse_without_change (n : ℕ) :
-    reading (rules.steps n (rules.runSchedule (schedule.take 9) circuit)) = (15, 14, false) ∧
+    reading (rules.steps n (rules.runSchedule (schedule.take 9) circuit)) = some (15, 14, false) ∧
       (rules.steps n (rules.runSchedule (schedule.take 9) circuit)).overflow = false := by
   have hreading : ∀ l : Level, reading (l.advance n) = reading l := fun _ => rfl
   rw [state_run_9, rules.steps_of_quiescent (by circuit_decide), hreading, Level.overflow_advance]

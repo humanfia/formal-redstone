@@ -166,9 +166,12 @@ def output (l : Level) (p : Pos) : ℕ :=
 /-- The outputs of the comparators of the rows `zs`. -/
 def outputs (l : Level) (zs : List ℤ) : List ℕ := zs.map fun z => output l (comparator z)
 
-/-- Which lamps of the rows `zs` are lit. -/
-def lit (l : Level) (zs : List ℤ) : List Bool :=
-  zs.map fun z => l.blockAt (lamp z) == .redstoneLamp ⟨true⟩
+/-- Which lamps of the rows `zs` are lit; `none` unless all of them are in their places. -/
+def lit (l : Level) (zs : List ℤ) : Option (List Bool) :=
+  zs.mapM fun z =>
+    match l.blockAt (lamp z) with
+    | .redstoneLamp s => some s.lit
+    | _ => none
 
 checkpoints state := schedule from passive
 checkpoints tick := tickingSchedule from ticking
@@ -188,7 +191,7 @@ theorem reads_after_two_ticks :
     outputs (rules.runSchedule (schedule.take 1) passive) rows = [0, 0, 0, 0, 0, 0] ∧
       outputs (rules.runSchedule (schedule.take 2) passive) rows = [0, 1, 2, 8, 8, 4] ∧
       lit (rules.runSchedule (schedule.take 2) passive) rows =
-        [false, true, true, true, true, true] ∧
+        some [false, true, true, true, true, true] ∧
       (rules.runSchedule (schedule.take 2) passive).overflow = false := by
   rw [state_run_1, state_run_2]
   circuit_decide
@@ -211,8 +214,12 @@ assert_standard_axioms reads_closed_form
 theorem outputs_advance (l : Level) (n : ℕ) (zs : List ℤ) :
     outputs (l.advance n) zs = outputs l zs := rfl
 
+assert_standard_axioms outputs_advance
+
 /-- The lamps do not depend on the clocks. -/
 theorem lit_advance (l : Level) (n : ℕ) (zs : List ℤ) : lit (l.advance n) zs = lit l zs := rfl
+
+assert_standard_axioms lit_advance
 
 /-- **The readings stay for ever.** The level after the four game ticks is quiescent, so after
 any number of further game ticks the outputs and the lamps are the same, and the model reaches
@@ -220,7 +227,7 @@ no bound. -/
 theorem reads_for_ever (n : ℕ) :
     outputs (rules.steps n (rules.runSchedule schedule passive)) rows = [0, 1, 2, 8, 8, 4] ∧
       lit (rules.steps n (rules.runSchedule schedule passive)) rows =
-        [false, true, true, true, true, true] ∧
+        some [false, true, true, true, true, true] ∧
       (rules.steps n (rules.runSchedule schedule passive)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [outputs_advance, lit_advance, Level.overflow_advance]
@@ -236,7 +243,8 @@ theorem ticking_read :
       outputs (rules.runSchedule (tickingSchedule.take 2) ticking) tickingRows = [1, 2, 5] ∧
       outputs (rules.runSchedule (tickingSchedule.take 3) ticking) tickingRows = [1, 2, 5] ∧
       outputs (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows = [1, 2, 5] ∧
-      lit (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows = [true, true, true] ∧
+      lit (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows =
+          some [true, true, true] ∧
       outputs (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows =
         [signalOf 5 64 22, signalOf 5 64 23, signalOf 3 64 64] ∧
       (rules.runSchedule (tickingSchedule.take 4) ticking).overflow = false := by
@@ -250,7 +258,7 @@ game ticks after the comparator is updated its output is 15 and the lamp is lit.
 theorem barrel_reads :
     output (rules.runSchedule barrelSchedule barrel) (comparator 0) = 15 ∧
       signalOf 27 64 1728 = 15 ∧
-      lit (rules.runSchedule barrelSchedule barrel) [0] = [true] ∧
+      lit (rules.runSchedule barrelSchedule barrel) [0] = some [true] ∧
       (rules.runSchedule barrelSchedule barrel).overflow = false := by
   circuit_decide
 

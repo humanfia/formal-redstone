@@ -135,6 +135,8 @@ theorem counts_shiftStamped (l : Level) (dt dc : ℕ) : counts (l.shiftStamped d
   rw [ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped,
     ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped]
 
+assert_standard_axioms counts_shiftStamped
+
 /-- Where the item is in the `i`-th game tick of a round that starts with the item in the
 second hopper. -/
 def place (i : ℕ) : ℕ × ℕ × ℕ × ℕ :=

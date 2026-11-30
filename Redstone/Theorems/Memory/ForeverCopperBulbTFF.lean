@@ -60,6 +60,8 @@ assert_standard_axioms round
 /-- `flipFlop` reads the blocks, which the time shift leaves alone. -/
 theorem flipFlop_shift (l : Level) (dt dc : ℕ) : flipFlop (l.shift dt dc) = flipFlop l := rfl
 
+assert_standard_axioms flipFlop_shift
+
 /-- **Every round is the first round.** After `k` rounds of two presses, the button, the bulb
 and the comparator `j` game ticks into the next round are as they are `j` game ticks into the
 first; and so is whether the model has reached a bound. -/

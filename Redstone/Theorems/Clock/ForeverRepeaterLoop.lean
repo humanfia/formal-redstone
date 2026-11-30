@@ -30,6 +30,8 @@ open RepeaterLoop
 /-- `look` reads the blocks, which the time shift leaves alone. -/
 theorem look_shift (l : Level) (dt dc : ℕ) : look (l.shift dt dc) = look l := rfl
 
+assert_standard_axioms look_shift
+
 /-- The level the certificate `cycle` starts from is in the class of levels on which a game
 tick commutes with the time shift. -/
 theorem calm : ShiftInvariant.Calm (rules.runSchedule (schedule.take 7) circuit) := by
