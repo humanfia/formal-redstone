@@ -164,6 +164,8 @@ def Entity.resetFallDistance (e : Entity) : Entity :=
     { e with data := .experienceOrb { d with phys := { d.phys with fallDistance := 0 } } }
   | .tnt d => { e with data := .tnt { d with fallDistance := 0 } }
   | .minecart kind d => { e with data := .minecart kind { d with fallDistance := 0 } }
+  | .projectile type d =>
+    { e with data := .projectile type { d with phys := { d.phys with fallDistance := 0 } } }
   | _ => e
 
 end Redstone

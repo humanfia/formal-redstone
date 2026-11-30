@@ -36,7 +36,9 @@ longer a faithful image of the game, when it meets one of these:
   TNT) are ignored; the items that a hopper minecart collects are modelled
   (`Redstone.Entity.Minecart.Container`).
   An armour stand only counts when it would push the minecart (`standPushes`); it is no
-  obstacle. A projectile or an entity of unknown size within four blocks sets the flag as well;
+  obstacle. An entity of unknown size within four blocks sets the flag as well. A projectile
+  neither pushes nor stops a minecart; what one does to the minecart it hits is part of the
+  projectile's tick (`Redstone.Entity.Projectile.hitEntity`);
 * passengers: nothing rides a minecart in the model, and the entity that would be picked up
   sets the flag as above;
 * a block that a piston is moving next to the minecart's path whose own shape is not modelled
@@ -880,8 +882,8 @@ inductive Contact
   them stop a minecart that runs into them (`AbstractMinecart.canCollideWith`, which is
   `AbstractBoat.canVehicleCollide`). -/
   | touching
-  /-- In a way that does not depend on the boxes alone, or that the model does not know: a
-  projectile in flight, an entity of a type the model has no size for. -/
+  /-- In a way that does not depend on the boxes alone, or that the model does not know: an
+  entity of a type the model has no size for. -/
   | unknown
   deriving DecidableEq
 
@@ -899,7 +901,7 @@ def contact (_c : Cart) (e : Entity) : Contact :=
   match e.data with
   | .minecart _ _ => .never
   | .item _ | .fallingBlock _ | .tnt _ => .never
-  | .projectile _ _ => .unknown
+  | .projectile _ d => .ofKnown d.touchesMinecart
   | .lightning d => .ofKnown d.touchesMinecart
   | .itemFrame _ d => .ofKnown d.touchesMinecart
   | .experienceOrb d => .ofKnown d.touchesMinecart
@@ -972,7 +974,7 @@ def explode (speedSqr : Float) : CartM Unit := do
     (c.d.explosionPower.toFloat + c.d.explosionSpeedFactor.toFloat * draw * 1.5 * speed).toFloat32
   modifyData fun d => { d with random := some r }
   StateT.lift <| Tnt.explode c.pos power false .tnt (Tnt.minecartTntCalculator (c.d.fuse > -1))
-    (some c.index) (c.index + 1)
+    (some c.index) c.actor
   StateT.lift (Level.removeEntity c.index)
   modifyThe Cart fun c => { c with alive := false }
 

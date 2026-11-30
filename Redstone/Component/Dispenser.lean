@@ -37,9 +37,6 @@ behaviour of its own (`DispenseItemBehavior.bootStrap`): those are in
 
 In `tests/pending/scenarios/dispenser`, with what they wait for:
 
-* `shoot-fire_charge-down`: the second fireball flies through the fire that the first one lit,
-  which sets it on fire for longer; fire does not do that to a projectile in the model
-  (`Redstone.Entity.Projectile.meetsFire`).
 * `shoot-egg-down`: the egg hatches, and the chicken is a mob.
 * `dispenser-special-pig_spawn_egg`: the pig is a mob.
 -/
