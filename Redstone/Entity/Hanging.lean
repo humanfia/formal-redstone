@@ -108,7 +108,8 @@ collision shape is not modelled sets `Level.overflow`. -/
 def survives (index : ℕ) (d : Entities.ItemFrame) : M Bool := do
   if d.fixed then return true
   let l ← get
-  let (shapes, unmodelled) := l.blockCollisions (popBox d)
+  -- `level.noCollision(this)`: the frame is the entity that asks
+  let (shapes, unmodelled) := l.blockCollisions (popBox d) none ⟨0.0, false, (position d).y⟩
   if unmodelled then Level.setOverflow
   if !shapes.isEmpty then return false
   let state := l.blockAt (d.pos.step d.facing.opposite)

@@ -105,6 +105,8 @@ def kind : Entity.Kind where
   dims := ⟨Phys.f 0x3efae148, Phys.f 0x3f7ae148⟩
   gravity := Phys.d 0x3fa47ae147ae147b
   causeFallDamage := causeFallDamage
+  -- `FallingBlockEntity.hurtServer` never takes damage
+  fireHurt := some fun _ _ => pure ()
 
 /-- `FallingBlock.isFree(state)`: a falling block can fall into the block. The game also names
 fire and liquids, which are replaceable. -/

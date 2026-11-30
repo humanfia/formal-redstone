@@ -22,14 +22,16 @@ because of the resistance of the fluid: see `Redstone.Entity.Tnt.Explosion`.)
 
 ## What is left out
 
-* Blocks whose `entityInside` would change the entity itself in a way no component models
-  (cobweb, sweet berry bush, powder snow, bubble column, the portals): when the entity comes
-  near one of them the model sets `Level.overflow`.
+* The portals (`handlePortal`): when the entity comes near a portal block the model sets
+  `Level.overflow`. (A cobweb and powder snow slow a primed TNT down through
+  `Entities.Tnt.stuckSpeedMultiplier`, a bubble column pushes it, and fire, cactus, sweet
+  berries, magma and campfires do nothing to it.)
 * The ray that `Entity.move` casts for an entity that falls fast, where it would meet water.
-* Portals (`handlePortal`) and the world border. The entities that stand in the way of
+* The world border. The entities that stand in the way of
   others (boats, shulkers) are obstacles as far as `Redstone.Entity.Push` knows their boxes.
 * Collision shapes that do not depend on the block state alone; see
-  `Redstone.Entity.Tnt.Physics`. The shape of a block that a piston is moving is modelled, and
+  `Redstone.Entity.Tnt.Physics`: powder snow and scaffolding are modelled, shulker boxes are
+  not. The shape of a block that a piston is moving is modelled, and
   pistons move primed TNT (`moveByPiston`, called from `Redstone.Entity.PistonPush`).
 * Of `Block.fallOn` only the draw from the level's random number generator that farmland makes;
   the other overrides do nothing to an entity that takes no fall damage.
@@ -82,7 +84,7 @@ def collide (l : Level) (index : ℕ) (pos movement : Vec3) (fall : Float)
     let box := entityBox pos
     let area := box.expandTowards movement
     let (entities, unknown) := Entity.Push.entityColliders l index false area
-    let (shapes, unmodelled) := blockCollisions l fall area noClip
+    let (shapes, unmodelled) := blockCollisions l ⟨fall, false, pos.y⟩ area noClip
     let boxes : List Tnt.Shape := entities.map fun b => ⟨VoxelGrid.ofBox b, ⟨0, 0, 0⟩⟩
     (collideWithShapes movement box (boxes ++ shapes), unknown || unmodelled)
 
@@ -105,10 +107,11 @@ def checkSupportingBlock (l : Level) (pos movement : Vec3) (d : Entities.Tnt) (o
   if onGround then
     let box := entityBox pos
     let testArea : AABB := ⟨box.minX, box.minY - 1.0e-6, box.minZ, box.maxX, box.minY, box.maxZ⟩
-    let (support, bad) := findSupportingBlock l d.fallDistance pos testArea noClip
+    let ctx : CollisionContext := ⟨d.fallDistance, false, pos.y⟩
+    let (support, bad) := findSupportingBlock l ctx pos testArea noClip
     if support.isSome || d.onGroundNoBlocks then (support, support.isNone, bad)
     else
-      let (support, bad') := findSupportingBlock l d.fallDistance pos
+      let (support, bad') := findSupportingBlock l ctx pos
         (testArea.move ⟨-movement.x, 0.0, -movement.z⟩) noClip
       (support, support.isNone, bad || bad')
   else (none, false, false)
@@ -149,6 +152,13 @@ def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
     (noClip : Option Direction := none) :
     M (Entities.Base × Entities.Tnt × Option Entities.Movement) := do
   let l ← get
+  -- `stuckSpeedMultiplier`: a block that holds the entity scales the movement, unless a piston
+  -- makes it, and stops the entity
+  let stuck := d.stuckSpeedMultiplier
+  let isStuck := lengthSqr stuck > 1.0e-7
+  let delta := if isStuck && noClip.isNone then vmul delta stuck.x stuck.y stuck.z else delta
+  let base := if isStuck then { base with motion := ⟨0.0, 0.0, 0.0⟩ } else base
+  let d := if isStuck then { d with stuckSpeedMultiplier := ⟨0.0, 0.0, 0.0⟩ } else d
   let pos := base.pos
   let (movement, unmodelled) := collide l index pos delta d.fallDistance noClip
   if unmodelled then Level.setOverflow
@@ -197,7 +207,7 @@ def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
     made)
 
 /-- Whether the entity, moving from `old` to `new`, comes near a block that would act on it in
-a way the model does not have: a block whose `entityInside` changes the entity. -/
+a way the model does not have: a portal. -/
 def touchesUnmodelled (l : Level) (old new : Vec3) : Bool :=
   let a := entityBox old
   let b := entityBox new
@@ -205,8 +215,7 @@ def touchesUnmodelled (l : Level) (old new : Vec3) : Bool :=
     (intRange (floorInt (jmin a.minY b.minY)) (floorInt (jmax a.maxY b.maxY) + 1)).any fun y =>
       (intRange (floorInt (jmin a.minZ b.minZ)) (floorInt (jmax a.maxZ b.maxZ) + 1)).any fun z =>
         let block := l.blockAt ⟨x, y, z⟩
-        [BlockId.cobweb, .sweet_berry_bush, .powder_snow, .bubble_column, .nether_portal,
-          .end_portal, .end_gateway].contains block.id
+        [BlockId.nether_portal, .end_portal, .end_gateway].contains block.id
 
 /-- `PistonMovingBlockEntity.moveEntityByPiston` for the primed TNT with the given index:
 `Entity.move(MoverType.PISTON, delta)`, where the movement is limited to 0.51 a game tick along

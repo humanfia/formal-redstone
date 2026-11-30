@@ -6,6 +6,7 @@ public import Redstone.Entity.Tnt.HashSet
 public import Redstone.Block.Generated.Items
 public import Redstone.Entity.Still
 public import Redstone.Entity.ItemDrop
+public import Redstone.Entity.Minecart.Slots
 
 /-!
 # Explosions
@@ -341,13 +342,10 @@ def target? (e : Entity) : Option Target :=
       ⟨Still.makeBoundingBox info e.base.pos, eyeHeight data.typeName info.height, fall,
         fallingBlock⟩
 
-/-- `Level.clip` with `ClipContext.Block.COLLIDER` for the entity `t`: `clipCollider`, which
-takes powder snow as a primed TNT does. A falling block stands on powder snow whatever its fall
-distance, which is not modelled. -/
+/-- `Level.clip` with `ClipContext.Block.COLLIDER` for the entity `t`: `clipCollider` with the
+context of the entity, which decides the shapes of powder snow and of scaffolding. -/
 def Target.clip (l : Level) (t : Target) (a b : Vec3) : Bool × Bool :=
-  let (hit, unmodelled) := clipCollider l t.fall a b
-  let snow := t.fallingBlock && traverseBlocks (fun p => (l.blockAt p).id == .powder_snow) a b
-  (hit, unmodelled || snow)
+  clipCollider l ⟨t.fall, t.fallingBlock, t.box.minY⟩ a b
 
 /-- `ExplosionDamageCalculator.getEntityDamageAmount(explosion, entity, exposure)`, for an
 entity at `dist` times twice the radius from the centre. -/
@@ -441,19 +439,11 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
 entities of a region: `Entity.Item.sectionKey`, which knows when an item or a falling block
 entered its section, with what a minecart knows about itself. The other kinds of entity count
 as having been in their section since the level was loaded. -/
-def sectionKey (e : Entity) : List ℤ :=
-  let p := e.base.pos
-  let entry :=
-    match e.data with
-    | .minecart _ d => d.sectionEntry
-    | _ => e.phys.sectionEntry
-  [Phys.floor p.x / 16, (Phys.floor p.z / 16) % 2 ^ 22, (Phys.floor p.y / 16) % 2 ^ 20,
-    entry.1, entry.2, e.index]
+def sectionKey (e : Entity) : List ℤ := MinecartContainer.sectionKey e
 
 /-- Inserts an entity into a list ordered by `sectionKey`. -/
-def insertBySection (e : Entity) : List Entity → List Entity
-  | [] => [e]
-  | o :: os => if sectionKey e < sectionKey o then e :: o :: os else o :: insertBySection e os
+def insertBySection (e : Entity) (es : List Entity) : List Entity :=
+  MinecartContainer.insertBySection e es
 
 /-- `ServerExplosion.hurtEntities`: every entity within twice the power of the centre, except
 the one that explodes (`source`), is hurt (`Entity.hurtServer`) and then pushed away from the

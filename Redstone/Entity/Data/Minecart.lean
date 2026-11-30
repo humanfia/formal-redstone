@@ -117,6 +117,8 @@ structure Minecart where
   300 and water to 0; nothing counts it down, because the tick of a minecart does not run
   `Entity.baseTick`. It is saved, and compared with the server. -/
   remainingFireTicks : ℤ := 0
+  /-- `Entity.stuckSpeedMultiplier`, set by blocks such as cobwebs. Not saved. -/
+  stuckSpeedMultiplier : Vec3 := ⟨0, 0, 0⟩
   deriving Repr
 
 namespace Minecart

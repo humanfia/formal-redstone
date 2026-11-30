@@ -3,6 +3,7 @@ module
 public import Redstone.Mechanics.Tick
 public import Redstone.Block.FaceShape
 public import Redstone.Entity.Geometry
+public import Redstone.Entity.Minecart
 
 /-!
 # Columns of plants, vines and blocks that cover faces
@@ -43,9 +44,9 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
   heads of growing plants, vines spreading), bone meal (`performBonemeal`) and the spreading of
   glow lichen and sculk veins (`MultifaceSpreader`, `SculkVeinBlock.attemptUseCharge`). The
   random ticks belong to the plant growth unit.
-* What a cactus does to entities other than items, falling blocks, primed TNT, projectiles and
-  lightning (none of the last four is hurt): a minecart, whose damage the model does not keep,
-  an item frame, an experience orb and any other entity set `Level.overflow`. So does an item
+* What a cactus does to entities other than items, experience orbs, minecarts, falling blocks,
+  primed TNT, projectiles and lightning (none of the last four is hurt): any other entity sets
+  `Level.overflow`. (An item frame never touches blocks.) So does an item
   with data components, which may resist the damage or spill what it contains
   (`ItemStack.canBeHurtBy`, `Item.onDestroyed`). The flag `Invulnerable` of an entity is not
   kept, so an item that has it is hurt all the same.
@@ -143,8 +144,11 @@ def cactusCanSurvive (l : Level) (p : Pos) : Bool :=
 with index `i`.
 
 An item loses one health point, announces `entity_damage` and is discarded when no health is
-left (`ItemEntity.hurtServer`). A falling block, primed TNT, a projectile and lightning are not
-hurt. The damage of the other entities is not modelled. -/
+left (`ItemEntity.hurtServer`). An experience orb loses one of its five health points and is
+discarded with the last (`ExperienceOrb.hurtServer`). A minecart takes 10 points of damage and
+breaks when it has more than 40 (`Entity.Minecart.hurtByBlock`; what it drops is made by its own
+tick, which is where a minecart touches blocks). A falling block, primed TNT, a projectile and
+lightning are not hurt. The damage of the other entities is not modelled. -/
 def cactusEntityInside (i : ℕ) : M Unit := do
   let some e := (← get).entity? i | return
   match e.data with
@@ -154,6 +158,16 @@ def cactusEntityInside (i : ℕ) : M Unit := do
     Level.modifyEntity i fun e => { e with data := .item { dt with health := health } }
     Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
     if health ≤ 0 then Level.removeEntity i
+  | .experienceOrb dt =>
+    let health := dt.health - 1
+    Level.modifyEntity i fun e => { e with data := .experienceOrb { dt with health := health } }
+    if health ≤ 0 then Level.removeEntity i
+  | .minecart _ _ =>
+    -- the items of a minecart that breaks are made by what moves it: its own tick, or a piston,
+    -- which moves entities while the block entities are ticked (`Entity.Minecart.Cart.actor`)
+    let l ← get
+    let actor := if l.tickingBlockEntities then l.nextEntityIndex + 1 else i + 1
+    Entity.Minecart.hurtByBlock i actor 1.0 false
   | .fallingBlock _ | .tnt _ | .projectile _ _ | .lightning _ => pure ()
   | _ => Level.setOverflow
 

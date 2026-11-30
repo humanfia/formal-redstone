@@ -100,12 +100,22 @@ def maxBlockEvents : ℕ := 1000000
 /-- Runs the block events. -/
 def runBlockEvents : M Unit := runBlockEventsLoop maxBlockEvents
 
+/-- `DistanceManager.inEntityTickingRange(entity.chunkPosition())`: the entity is in a chunk
+whose entities are ticked. In the world of the tests these are the chunks whose x and z are from
+-8 to 15 (`tests/FORMAT.md`), so the blocks from -128 to 255; an entity that leaves them stays
+where it is and is no longer ticked. -/
+def inEntityTickingRange (e : Entity) : Bool :=
+  let block (v : Float) : ℤ := v.floor.toInt64.toInt
+  let inRange (v : Float) : Bool := decide (-128 ≤ block v) && decide (block v ≤ 255)
+  inRange e.base.pos.x && inRange e.base.pos.z
+
 /-- Ticks the entities that were alive when the phase began, in order, skipping those removed
-meanwhile. -/
+meanwhile and those outside the chunks whose entities are ticked. -/
 def tickEntities : M Unit := do
   let indices := (← get).entities.map (·.index)
   indices.forM fun i => do
-    if let some e := (← get).entity? i then ((← read).entity e).tick i
+    if let some e := (← get).entity? i then
+      if inEntityTickingRange e then ((← read).entity e).tick i
 
 /-- `Level.tickBlockEntities`: ticks the block entities in the order in which their tickers
 were added. -/
