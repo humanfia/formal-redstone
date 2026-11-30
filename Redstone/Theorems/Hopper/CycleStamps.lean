@@ -17,13 +17,16 @@ this file keeps the names the hopper theorems use: `shift l dt dc` is `l.shiftSt
 and `Cycle` is `rules.CycleStamped`. The stamp is only ever compared with the stamp of another
 hopper (`Container.tryMoveInItem`: a hopper that receives an item while empty waits 7 game
 ticks, not 8, if it was ticked no earlier than the sender), so a level and its shift behave
-alike; that last claim is not proved here.
+alike; that last claim is proved, for levels of hoppers and containers, in
+`Redstone/Lemmas/ShiftInvariant/Hopper.lean` (`ShiftInvariant.Depot.step_shiftStamped`).
 
 As in the foundation, a certificate is one period, checked by comparing two checkpoints. It is
 *not* a proof that the level repeats for ever. `periodic_of_commute` is the conditional
 statement, for any shift: if a game tick commutes with the shift on the levels of one period,
-the level after `k` periods is the level shifted `k` times. Its hypothesis is not proved for
-any component.
+the level after `k` periods is the level shifted `k` times. Its hypothesis is proved for the
+levels of hoppers and containers of `ShiftInvariant.Depot`
+(`ShiftInvariant.Depot.steps_cycleStamped`; `ForeverBounce.lean` uses it), and for no level
+that has redstone components next to its hoppers.
 
 The shift of the foundation moves the stamp of every hopper of the level; the one this file
 had moved those of the ticking block entities, once for each time a position was listed. The
