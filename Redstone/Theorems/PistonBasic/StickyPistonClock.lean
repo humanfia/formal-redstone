@@ -36,14 +36,35 @@ What is proved:
 
 Not proved: that the clock runs for ever; see `Cycle.lean`.
 
-Not proved either: the variant of this clock where the dust is beside the block of redstone
-and climbs one block up to a second dust on a stone block next to the piston (dust at
-(1, 1, -1) with `west=up`, dust at (0, 2, -1), stone at (0, 1, -1) and (1, 0, -1)). Compiled
-code runs it, with the same period; but the kernel evaluation of its first game tick did not
-finish within 15 GB of memory, where the first game tick of the layout above takes 0.7 s and
-1.5 GB.
+## The variant with climbing dust
 
-The level is loaded raw, without the block of redstone, and is at rest (`circuit_quiescent`).
+```
+seen from above, y = 1          seen from the west, x = 0 (north is left)
+
+z = -1:   B  d  .               y = 2:   u  .
+z =  0:   P  R  .               y = 1:   B  P
+          x = 0, 1, 2           y = 0:   .  S
+
+u  upper dust, on the stone block B
+d  lower dust, one block east of B, on a stone block of its own
+```
+
+The dust is beside the block of redstone, not under it: a lower dust `d` north of the cell in
+front of the piston, which climbs one block up to an upper dust `u` on a stone block `B` north
+of the piston. The block of redstone powers `d` (15), `d` powers `u` (14), `u` powers `B`,
+and `B` powers the piston. The clock is the same, with the same period of 6 game ticks
+(`climbing_runs`, `climbing_dust`, `climbing_cycle`).
+
+What differs is the work: when the block of redstone leaves, two connected pieces of dust
+lose their source and go down from 15 and 14 to zero in thirteen steps, where the single dust
+of the first layout goes to zero in one. The kernel evaluation of the first game tick did not
+finish within 15 GB of memory until the model wrote out the block states it stores
+(`Block.strict` in `Redstone/Mechanics/Update.lean`; `docs/proof-feasibility.md`, "Stored
+expressions"). Such a game tick now takes about 3.5 s, the ordinary price of 26 changes of
+dust.
+
+Both levels are loaded raw, without the block of redstone, and are at rest
+(`circuit_quiescent`, `climbing_quiescent`).
 -/
 
 set_option Elab.async false
@@ -91,7 +112,25 @@ def circuit : Level :=
 ticks. -/
 def schedule : Schedule := [[.set front redstone]] ++ Schedule.idle 12
 
+/-- The lower dust of the variant: north of the cell in front of the piston. -/
+def lowDust : Pos := ⟨1, 1, -1⟩
+
+/-- The upper dust of the variant: on the stone block north of the piston. -/
+def highDust : Pos := ⟨0, 2, -1⟩
+
+/-- The variant with climbing dust: the piston on its stone block, a stone block north of the
+piston with the upper dust on it, and one block further east, a level lower, the lower dust
+on a stone block of its own. The lower dust connects up the block to the upper one. No block
+of redstone yet. -/
+def climbing : Level :=
+  .ofCells [(piston, retracted), (⟨0, 0, 0⟩, .plain .stone), (⟨0, 1, -1⟩, .plain .stone),
+    (⟨1, 0, -1⟩, .plain .stone),
+    (lowDust, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=up]"),
+    (highDust, blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]")]
+
 checkpoints state := schedule from circuit
+
+checkpoints climb := schedule from climbing
 
 /-- The circuit as built is at rest. -/
 theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
@@ -173,5 +212,74 @@ theorem cycle : CycleUpToRandom (rules.runSchedule (schedule.take 7) circuit) 6 
       (Level.eq_of_beqBlocks (by circuit_decide))⟩
 
 assert_standard_axioms cycle
+
+/-! ### The variant with climbing dust -/
+
+/-- The variant as built is at rest. -/
+theorem climbing_quiescent : climbing.Quiescent := by circuit_decide
+
+assert_standard_axioms climbing_quiescent
+
+/-- **The variant runs with the same period of 6 game ticks.** The piston and the two cells in
+front of it after each of 13 game ticks, as in `runs`. The model reaches no bound. -/
+theorem climbing_runs :
+    climbing.blocksAt cells = [retracted, .AIR, .AIR] ∧
+      (rules.runSchedule (schedule.take 1) climbing).blocksAt cells = goingOut ∧
+      (rules.runSchedule (schedule.take 2) climbing).blocksAt cells = goingOut ∧
+      (rules.runSchedule (schedule.take 3) climbing).blocksAt cells = out ∧
+      (rules.runSchedule (schedule.take 4) climbing).blocksAt cells = comingBack ∧
+      (rules.runSchedule (schedule.take 5) climbing).blocksAt cells = comingBack ∧
+      (rules.runSchedule (schedule.take 6) climbing).blocksAt cells = back ∧
+      (rules.runSchedule (schedule.take 7) climbing).blocksAt cells = goingOut ∧
+      (rules.runSchedule (schedule.take 8) climbing).blocksAt cells = goingOut ∧
+      (rules.runSchedule (schedule.take 9) climbing).blocksAt cells = out ∧
+      (rules.runSchedule (schedule.take 10) climbing).blocksAt cells = comingBack ∧
+      (rules.runSchedule (schedule.take 11) climbing).blocksAt cells = comingBack ∧
+      (rules.runSchedule (schedule.take 12) climbing).blocksAt cells = back ∧
+      (rules.runSchedule (schedule.take 13) climbing).blocksAt cells = goingOut ∧
+      (rules.runSchedule (schedule.take 13) climbing).overflow = false := by
+  rw [climb_run_1, climb_run_2, climb_run_3, climb_run_4, climb_run_5, climb_run_6, climb_run_7,
+    climb_run_8, climb_run_9, climb_run_10, climb_run_11, climb_run_12, climb_run_13]
+  circuit_decide
+
+assert_standard_axioms climbing_runs
+
+/-- The powers of the lower and the upper dust of the variant. -/
+def climbingPowers (l : Level) : ℕ × ℕ := (l.dustPower lowDust, l.dustPower highDust)
+
+/-- **The two pieces of dust are lit only while the block of redstone rests in front of the
+piston**: after game ticks 6 and 12 the lower dust has power 15 and the upper dust 14; after
+every other game tick from 1 to 13 neither has any. In game ticks 1, 7 and 13 they go up and,
+in thirteen steps, down again within the game tick. -/
+theorem climbing_dust :
+    climbingPowers (rules.runSchedule (schedule.take 1) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 2) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 3) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 4) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 5) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 6) climbing) = (15, 14) ∧
+      climbingPowers (rules.runSchedule (schedule.take 7) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 8) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 9) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 10) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 11) climbing) = (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 12) climbing) = (15, 14) ∧
+      climbingPowers (rules.runSchedule (schedule.take 13) climbing) = (0, 0) := by
+  rw [climb_run_1, climb_run_2, climb_run_3, climb_run_4, climb_run_5, climb_run_6, climb_run_7,
+    climb_run_8, climb_run_9, climb_run_10, climb_run_11, climb_run_12, climb_run_13]
+  circuit_decide
+
+assert_standard_axioms climbing_dust
+
+/-- **The cycle certificate of the variant.** Six game ticks take the level after game tick 7
+to itself, moved on in time by 6 game ticks with no further tick scheduled, up to the state of
+the random number generator. -/
+theorem climbing_cycle : CycleUpToRandom (rules.runSchedule (schedule.take 7) climbing) 6 0 := by
+  rw [climb_run_7]
+  exact ⟨climb_13.random,
+    (Rules.steps_of_runs (k := 7) (m := 6) climb_run_7 climb_run_13 (by circuit_decide)).trans
+      (Level.eq_of_beqBlocks (by circuit_decide))⟩
+
+assert_standard_axioms climbing_cycle
 
 end Redstone.Theorems.PistonBasic.StickyPistonClock

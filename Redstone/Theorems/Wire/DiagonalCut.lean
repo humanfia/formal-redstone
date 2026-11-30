@@ -33,31 +33,32 @@ What is proved:
   block again, the upper dust has power 14 and the lamp is lit (`restored`);
 * the lever is switched off before game tick 6; when the lamp has gone dark the blocks are
   exactly those of `open`, at rest (`ends_open`). So the raw `covered` level is the `open` one
-  with the block added, as the game itself shapes the dust.
+  with the block added, as the game itself shapes the dust;
+* **setting the block**, the other way round: from `open`, `Level.setBlock` of a stone block at
+  `C` gives the `covered` level itself, two game ticks older (`set_cuts`); with the lever on,
+  the upper dust loses its power in the game tick in which the block is set, the lamp goes
+  dark three game ticks later, and the blocks are then those of `covered` with the lever on,
+  at rest (`set_cuts_powered`);
+* the same step with the lamp directly behind the upper dust, in place of `E` (`coveredNear`):
+  destroying the block lights the lamp in the same game tick (`restored_near`).
 
 The generic statement is `Dust.wireReach_of_covered` (`Redstone/Lemmas/Dust.lean`).
 
-## Not yet proved
+## What made the last two expensive
 
-* *Setting* the block: from `open`, `Level.setBlock` of a stone block at `C` gives the blocks
-  of `covered` (compiled code computes it in no time), but the kernel does not finish that
-  game tick: it stops with a deterministic timeout after about 70 s and 5 GB with the lever
-  on, and needed more than 50 GB with the lever off.
-* The same layout with the lamp directly behind the upper dust, in place of `E`: then
-  destroying the block is not checked either (timeout after about 80 s).
-
-What these game ticks have in common, and what `DotCross.lean` met as well: a piece of dust
-whose state was recomputed by `Dust.connectionState` earlier in the game tick receives another
-shape update that recomputes it (`Dust.updateShape` from above, or from a side on which its
-connection exists only because a line or a cross was completed, or when it is a cross). The
-first result is stored in the level as an unevaluated term, and the second `connectionState`
-is applied to it. Here: the block is set, the upper dust becomes a cross, the lower dust is
-recomputed, and its shape update comes back to the upper dust; or the lamp lights and sends a
-shape update to the upper dust that has just become a line. Each step alone is fast: the
-recomputation on a written-out level takes milliseconds, destroying the block with no lamp
-next to the dust 1.6 s. The remedy belongs in `Redstone/Component/Dust.lean` (store the
-recomputed state evaluated, for instance by building it from its four sides and its power
-computed once). Compiled code is not affected.
+Setting the block, and destroying it with the lamp next to the dust, could not be checked
+until the model wrote its block states out before storing them: the kernel stopped with a
+deterministic timeout after about 70 s and 5 GB, or needed more than 50 GB. In both, a piece of
+dust whose state was recomputed by `Dust.connectionState` earlier in the game tick receives
+another shape update that recomputes it (the block is set, the upper dust becomes a cross, the
+lower dust is recomputed, and its shape update comes back to the upper dust; or the lamp
+lights and sends a shape update to the upper dust that has just become a line). The first
+result was stored in the level as the expression that computes it, and the second one was
+compared with it: two expressions, each with the level it was computed from. Comparing them
+is what the kernel could not do; evaluating either is a matter of milliseconds. The model now
+writes a state out before it compares or stores it (`Block.strict` in
+`Redstone/Mechanics/Update.lean`; the measurements are in `docs/proof-feasibility.md`), and
+the game tick in which the block is set takes 0.4 s.
 -/
 
 set_option Elab.async false
@@ -112,8 +113,35 @@ tick 3, the lever off before game tick 6; eleven game ticks. -/
 def schedule : Schedule :=
   .first [.use lever .up] 2 ++ .first [.destroy cover] 3 ++ .first [.use lever .up] 6
 
+/-- For the open level with the lever off: the block is set before game tick 1; two game
+ticks. -/
+def coverSchedule : Schedule := .first [.set cover (.plain .stone)] 2
+
+/-- For the open level with the lever on: the lever is switched on before game tick 1 and the
+block is set before game tick 3; eight game ticks. -/
+def coverOnSchedule : Schedule :=
+  .first [.use lever .up] 2 ++ .first [.set cover (.plain .stone)] 6
+
+/-- The lamp of the variant in which it is directly behind the upper dust. -/
+def nearLamp : Pos := ⟨3, 2, 0⟩
+
+/-- The covered step with the lamp directly behind the upper dust, in place of the stone
+block the dust points into. -/
+def coveredNear : Level :=
+  .ofCells [(⟨0, 0, 0⟩, .plain .stone), (⟨1, 0, 0⟩, .plain .stone), (⟨2, 0, 0⟩, .plain .stone),
+    (⟨2, 1, 0⟩, .plain .stone), (lever, .lever ⟨.floor, .north, false⟩),
+    (nearLamp, .redstoneLamp ⟨false⟩), (lower, lowerState .side 0), (upper, upperCut),
+    (cover, .plain .stone)]
+
+/-- For the variant: the lever on before game tick 1, the block destroyed before game tick 3;
+five game ticks. -/
+def nearSchedule : Schedule := .first [.use lever .up] 2 ++ .first [.destroy cover] 3
+
 checkpoints free := openSchedule from «open»
 checkpoints state := schedule from covered
+checkpoints shut := coverSchedule from «open»
+checkpoints shutOn := coverOnSchedule from «open»
+checkpoints near := nearSchedule from coveredNear
 
 /-- What is observed: the lower dust, the upper dust, the lamp. -/
 def observe (l : Level) : List Block := l.blocksAt [lower, upper, lamp]
@@ -190,5 +218,62 @@ theorem ends_open :
   circuit_decide
 
 assert_standard_axioms ends_open
+
+/-- **Setting the block cuts the wire.** With the lever off, a stone block is set above the
+lower dust of the open level before game tick 1: in that game tick the blocks are those of the
+covered level, and after two game ticks the level is the covered level itself, two game ticks
+older. So the covered level is not only a state the game can be in, it is the state the game
+reaches. -/
+theorem set_cuts :
+    (rules.runSchedule (coverSchedule.take 1) «open»).world = covered.world ∧
+      (rules.runSchedule (coverSchedule.take 1) «open»).overflow = false ∧
+      rules.runSchedule coverSchedule «open» = covered.advance 2 := by
+  rw [shut_run_1, shut_run]
+  exact ⟨by circuit_decide, by circuit_decide, Level.eq_of_beqBlocks (by circuit_decide)⟩
+
+assert_standard_axioms set_cuts
+
+/-- **Setting the block cuts a wire that carries power.** The lever of the open level is
+switched on before game tick 1, and the upper dust has power 14. The block is set before game
+tick 3: in that game tick the lower dust no longer connects up the block and keeps its power
+15, and the upper dust is a cross without power. The lamp goes dark after game tick 6, and the
+blocks are then those of the covered level with its lever on, at rest. -/
+theorem set_cuts_powered :
+    observe (rules.runSchedule (coverOnSchedule.take 2) «open») =
+        [lowerState .up 15, upperState 14, .redstoneLamp ⟨true⟩] ∧
+      (rules.runSchedule (coverOnSchedule.take 3) «open»).blockAt cover = .plain .stone ∧
+      observe (rules.runSchedule (coverOnSchedule.take 3) «open») =
+        [lowerState .side 15, upperCut, .redstoneLamp ⟨true⟩] ∧
+      observe (rules.runSchedule (coverOnSchedule.take 5) «open») =
+        [lowerState .side 15, upperCut, .redstoneLamp ⟨true⟩] ∧
+      observe (rules.runSchedule (coverOnSchedule.take 6) «open») =
+        [lowerState .side 15, upperCut, .redstoneLamp ⟨false⟩] ∧
+      (rules.runSchedule coverOnSchedule «open»).world =
+        (rules.runSchedule (schedule.take 2) covered).world ∧
+      (rules.runSchedule coverOnSchedule «open»).Quiescent ∧
+      (rules.runSchedule coverOnSchedule «open»).overflow = false := by
+  rw [shutOn_run_2, shutOn_run_3, shutOn_run_5, shutOn_run_6, shutOn_run, state_run_2]
+  circuit_decide
+
+assert_standard_axioms set_cuts_powered
+
+/-- **The lamp directly behind the upper dust.** The variant as built is at rest. With the
+lever on the upper dust has no power and the lamp is dark; the block is destroyed before game
+tick 3, and in that game tick the upper dust becomes a line with power 14 and the lamp, which
+it now points into, is lit. -/
+theorem restored_near :
+    coveredNear.Quiescent ∧
+      (rules.runSchedule (nearSchedule.take 2) coveredNear).blocksAt [lower, upper, nearLamp] =
+        [lowerState .side 15, upperCut, .redstoneLamp ⟨false⟩] ∧
+      (rules.runSchedule (nearSchedule.take 3) coveredNear).blockAt cover = .AIR ∧
+      (rules.runSchedule (nearSchedule.take 3) coveredNear).blocksAt [lower, upper, nearLamp] =
+        [lowerState .up 15, upperState 14, .redstoneLamp ⟨true⟩] ∧
+      (rules.runSchedule nearSchedule coveredNear).blocksAt [lower, upper, nearLamp] =
+        [lowerState .up 15, upperState 14, .redstoneLamp ⟨true⟩] ∧
+      (rules.runSchedule nearSchedule coveredNear).overflow = false := by
+  rw [near_run_2, near_run_3, near_run]
+  circuit_decide
+
+assert_standard_axioms restored_near
 
 end Redstone.Theorems.Wire.DiagonalCut

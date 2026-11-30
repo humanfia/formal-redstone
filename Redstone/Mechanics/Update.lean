@@ -28,9 +28,6 @@ by taking `kick := runUpdates`.
   default, nothing drops and only the random numbers the game draws are modelled. With the rule
   on, a broken block drops its loot as item entities and its experience as experience orbs, with
   these gaps, each of which sets `Level.overflow`:
-  * loot tables the generator does not evaluate (`Entity.Tnt.brokenChanceLoot` lists them:
-    tables that read a block entity or a neighbour, weighted choices), which also set it while
-    the rule is off;
   * the silverfish of an infested block, a mob: it appears as an entity the model does not
     move;
   * an experience orb that appears inside a block whose collision shape does not enclose it,
@@ -40,11 +37,25 @@ by taking `kick := runUpdates`.
   made before the entities were ticked (`Entities.Physics.sectionEntry`), also when an
   exploding entity made it. This is the order in which items and orbs meet others to merge
   with.
-* Drops that do not come through here: the honeycombs of a sheared beehive come from a loot
-  table of their own (`Component.AnalogSource.popResource` only draws the three numbers of
-  their place, and sets `Level.overflow` while the rule is on).
+* Data components on a dropped stack are those the loot table copies from the block entity
+  (`blockEntityComponents`), written in the model's own way: the model only ever asks whether
+  a stack has any, and whether two stacks have the same. The custom name of a container, which
+  the model does not keep, is not copied.
+* Loot tables other than those of blocks, except the one of a sheared beehive
+  (`dropHoneycomb`). No block table has a weighted choice or a number of rolls that is not
+  constant (`Entity.Tnt.brokenChanceLoot`).
 
-The scenario `destroy-infested` of `tests/pending/scenarios/drops` waits for the silverfish.
+In `tests/pending/scenarios/drops`:
+
+* `destroy-infested` waits for the silverfish.
+* `loot-anchor-entities`: a respawn anchor explodes among banners, pots, heads and shulker
+  boxes with the game rule `block_drops` on. The stacks are those of the game, but they appear
+  in the fire the explosion lights and burn, which the item entity does not model
+  (`Level.overflow`). `norule-anchor-entities` is the same world without drops.
+* `loot-anchor-resin`: the anchor explodes among resin clumps. A clump whose floor is blown
+  away first loses its face and is gone before the explosion reaches it
+  (`MultifaceBlock.updateShape`, `Redstone.Component.Vine`), which is not modelled yet, so the
+  model evaluates the loot of clumps that the game no longer has.
 
 Also left out:
 
@@ -86,6 +97,183 @@ end UpdateFlag
 /-- `max-chained-neighbor-updates`: updates requested beyond this number in one run of the
 updater are dropped. -/
 def maxChainedNeighborUpdates : ℕ := 1000000
+
+/-! ### Values written out, for the kernel
+
+Each function here is `k` applied to its first argument (`Strict.nat_eq`, ..., `Block.strict_eq`),
+so nothing changes in what the model computes. What changes is the *term* `k` gets when the
+Lean kernel evaluates: the value written out in constructors, and not the expression that
+computes it. (A number is handed on as the literal before it plus one, `14 + 1`: a closed
+term that takes the kernel one step, though not the literal `15` itself.)
+
+The kernel evaluates lazily, and it stores a term as it is. A block that is put into the world
+as `.redstoneWire (Dust.connectionState l s p)` stays that expression, and with it the whole
+level `l` it was computed from. Reading it is not the problem: the kernel remembers what an
+expression evaluates to. Comparing it can be. The equality test that `deriving DecidableEq`
+writes for a structure goes from one field to the next by rewriting along the proof that the
+fields before are equal (`Eq.ndrec`), and the kernel reduces such a step only after it has
+checked that the two field expressions are definitionally equal, which is a test of its own
+and not an evaluation. Against a value that is written out the test costs no more than the
+evaluation. Between two expressions over two levels, one of which is the result of a
+computation on the other, it did not come to an end: this is a state that is computed a
+second time in the same game tick and compared with the first, which is what a shape update
+of redstone dust and a second choice of a rail junction do (`docs/proof-feasibility.md`,
+"Stored expressions", has the measurements: more than 6 GB for a comparison that takes 0.17 s
+once one side is written out).
+
+So a block state goes through these functions before it is compared or stored: the block of
+`setBlock` and the answer to a shape update. The positions of `setBlock` and of the neighbour
+updates go through them as well, for another reason: a position that is written out is
+cheaper to compute with than the walk that led to it. -/
+
+namespace Strict
+
+universe u
+
+variable {α : Sort u}
+
+/-- `k n`, with `n` evaluated first. For the kernel a number that is evaluated is a literal, and
+`k` gets the literal before it plus one. -/
+def nat (n : ℕ) (k : ℕ → α) : α :=
+  match n with
+  | 0 => k 0
+  | m + 1 => k (m + 1)
+
+@[simp]
+theorem nat_eq (n : ℕ) (k : ℕ → α) : nat n k = k n := by cases n <;> rfl
+
+/-- `k z`, with `z` evaluated first. -/
+def int (z : ℤ) (k : ℤ → α) : α :=
+  match z with
+  | .ofNat n => nat n fun n => k (.ofNat n)
+  | .negSucc n => nat n fun n => k (.negSucc n)
+
+@[simp]
+theorem int_eq (z : ℤ) (k : ℤ → α) : int z k = k z := by cases z <;> simp [int]
+
+/-- `k b`, with `b` evaluated first. -/
+def bool (b : Bool) (k : Bool → α) : α :=
+  match b with
+  | true => k true
+  | false => k false
+
+@[simp]
+theorem bool_eq (b : Bool) (k : Bool → α) : bool b k = k b := by cases b <;> rfl
+
+/-- `k p`, with the three coordinates of `p` evaluated first. A position that is reached by a
+walk (`(p.step d).step e`) is a chain of record updates, which the kernel walks through again
+on every read. -/
+def pos (p : Pos) (k : Pos → α) : α :=
+  int p.x fun x => int p.y fun y => int p.z fun z => k ⟨x, y, z⟩
+
+@[simp]
+theorem pos_eq (p : Pos) (k : Pos → α) : pos p k = k p := by simp [pos]
+
+/-- `k s`, with the side of a piece of redstone dust evaluated first. -/
+def side (s : RedstoneSide) (k : RedstoneSide → α) : α :=
+  match s with
+  | .up => k .up
+  | .side => k .side
+  | .none => k .none
+
+@[simp]
+theorem side_eq (s : RedstoneSide) (k : RedstoneSide → α) : side s k = k s := by cases s <;> rfl
+
+/-- `k s`, with the four sides and the power of the redstone dust `s` evaluated first. -/
+def wire (s : Blocks.RedstoneWire) (k : Blocks.RedstoneWire → α) : α :=
+  side s.east fun east => side s.north fun north => nat s.power.val fun power =>
+    side s.south fun south => side s.west fun west =>
+      k ⟨east, north, Fin.ofNat 16 power, south, west⟩
+
+@[simp]
+theorem wire_eq (s : Blocks.RedstoneWire) (k : Blocks.RedstoneWire → α) : wire s k = k s := by
+  obtain ⟨east, north, power, south, west⟩ := s
+  simp [wire]
+
+/-- `k shape`, with the shape of a rail evaluated first. -/
+def railShape (shape : RailShape) (k : RailShape → α) : α :=
+  match shape with
+  | .north_south => k .north_south
+  | .east_west => k .east_west
+  | .ascending_east => k .ascending_east
+  | .ascending_west => k .ascending_west
+  | .ascending_north => k .ascending_north
+  | .ascending_south => k .ascending_south
+  | .south_east => k .south_east
+  | .south_west => k .south_west
+  | .north_west => k .north_west
+  | .north_east => k .north_east
+
+@[simp]
+theorem railShape_eq (s : RailShape) (k : RailShape → α) : railShape s k = k s := by
+  cases s <;> rfl
+
+/-- `k shape`, with the shape of a straight rail evaluated first. -/
+def straightShape
+    (shape : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth)
+    (k : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → α) :
+    α :=
+  match shape with
+  | .north_south => k .north_south
+  | .east_west => k .east_west
+  | .ascending_east => k .ascending_east
+  | .ascending_west => k .ascending_west
+  | .ascending_north => k .ascending_north
+  | .ascending_south => k .ascending_south
+
+@[simp]
+theorem straightShape_eq
+    (s : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth)
+    (k : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → α) :
+    straightShape s k = k s := by
+  cases s <;> rfl
+
+end Strict
+
+/-- `k b` (`strict_eq`), with `b` written out first, for the kernel: see the section above.
+
+Only the states that the model computes from the level are taken apart: redstone dust, whose
+shape and power depend on the blocks around it, and the rails, which choose their shape from
+the rails around them. Every other block is passed on as the expression it is. For a block
+whose state is written by its component (`.redstoneLamp ⟨true⟩`, or a record update of a state
+read from the world) that expression is short and closed. A component that computes a state
+from the level and stores it without evaluating it will be slow to compare, or stuck, as dust
+was; its block then belongs here. -/
+def Block.strict.{u} {α : Sort u} (b : Block) (k : Block → α) : α :=
+  match b with
+  | .redstoneWire s => Strict.wire s fun s => k (.redstoneWire s)
+  | .rail s =>
+    Strict.railShape s.shape fun shape => Strict.bool s.waterlogged fun waterlogged =>
+      k (.rail ⟨shape, waterlogged⟩)
+  | .poweredRail id s =>
+    Strict.bool s.powered fun powered => Strict.straightShape s.shape fun shape =>
+      Strict.bool s.waterlogged fun waterlogged => k (.poweredRail id ⟨powered, shape, waterlogged⟩)
+  | .detectorRail s =>
+    Strict.bool s.powered fun powered => Strict.straightShape s.shape fun shape =>
+      Strict.bool s.waterlogged fun waterlogged => k (.detectorRail ⟨powered, shape, waterlogged⟩)
+  | _ => k b
+
+@[simp]
+theorem Block.strict_eq.{u} {α : Sort u} (b : Block) (k : Block → α) : b.strict k = k b := by
+  unfold Block.strict
+  split <;> simp
+
+/-- `k u` (`strict_eq`), with the position the update is for written out. The positions of
+the updates are where the reactions of the blocks take their positions from. -/
+def NeighborUpdate.strict.{u} {α : Sort u} (update : NeighborUpdate) (k : NeighborUpdate → α) :
+    α :=
+  match update with
+  | .shape dir neighborState pos neighborPos flags limit =>
+    Strict.pos pos fun pos => k (.shape dir neighborState pos neighborPos flags limit)
+  | .simple pos block => Strict.pos pos fun pos => k (.simple pos block)
+  | .full state pos block movedByPiston =>
+    Strict.pos pos fun pos => k (.full state pos block movedByPiston)
+  | .multi source block skip idx => Strict.pos source fun source => k (.multi source block skip idx)
+
+@[simp]
+theorem NeighborUpdate.strict_eq.{u} {α : Sort u} (update : NeighborUpdate)
+    (k : NeighborUpdate → α) : update.strict k = k update := by
+  cases update <;> simp [NeighborUpdate.strict]
 
 namespace Level
 
@@ -151,7 +339,13 @@ def removeBlockEntity (p : Pos) : M Unit := do
 /-! ### Scheduled ticks and block events -/
 
 /-- `scheduleTick(pos, block, delay, priority)`. Nothing is scheduled if a tick of the same
-block at the same position is already waiting. -/
+block at the same position is already waiting.
+
+The tick is stored as the expressions it is made of, and the counter as `l.subTickCount + 1`.
+Writing them out (`Strict`) was tried, because a game tick in which a repeater asks for its
+tick thirteen times did not finish in the kernel; it made no difference there or in the line
+of 15 pieces of dust (`docs/proof-feasibility.md`, "Stored expressions"), so the function is
+as it was. -/
 def scheduleTick (p : Pos) (block : BlockId) (delay : ℕ) (priority : TickPriority := .normal) :
     M Unit :=
   modify fun l =>
@@ -252,10 +446,104 @@ def newEntityRandom : M JavaRandom := do
   let id := (← get).nextEntityIndex + 2
   return (fun (r : JavaRandom) => (r.next 32).2)^[4] (.ofSeed ((id * 0x9E3779B97F4A7C15) % 2 ^ 64))
 
+/-- A compound tag as `Nbt.render` writes it, from its entries with their values already
+written. The entries must be in the order of their names. -/
+def renderedCompound (fields : List (String × String)) : String :=
+  "{" ++ String.join (fields.map fun (k, v) => k.quote ++ ":" ++ v ++ ",") ++ "}"
+
+/-- `ItemContainerContents.fromItems(items)` as the value of the component `container`, as
+`Nbt.render` writes its saved form: the stacks that are not empty, each with its slot. `none`
+for a container that is empty, whose component is the one every such item has. -/
+def containerComponent (items : Inventory) : Option String :=
+  let entries := (items.zipIdx.filter fun (s, _) => !s.isEmpty).map fun (s, slot) =>
+    let components :=
+      if s.components.isEmpty then [] else [("components", renderedCompound s.components)]
+    -- The game does not save a count of one.
+    let count := if s.count == 1 then [] else [("count", toString s.count)]
+    let item := renderedCompound (components ++ count ++ [("id", s.id.quote)])
+    renderedCompound [("item", item), ("slot", toString slot)]
+  if entries.isEmpty then none else some ("[" ++ String.join (entries.map (· ++ ",")) ++ "]")
+
+/-- `BlockEntity.collectComponents()` as a patch on the item of the block: the data components
+of a block entity that differ from those the item has anyway, each with its value as
+`Nbt.render` writes its saved form, which is how an item stack keeps its components. These are
+what `CopyComponentsFunction` can put on a dropped stack.
+
+* A banner: its patterns if it has any, its name, and the components it keeps for the item.
+* A head: its profile, its note block sound and its name.
+* A shulker box: its contents, unless it is empty.
+* A decorated pot: its decorations, unless they are four bricks, which is what the item has.
+  A pot that was not placed from an item has none, and that differs.
+
+Custom names of containers are not kept by the model and are missing here. -/
+def blockEntityComponents : BlockEntity → List (String × String)
+  | .banner d =>
+    (d.patterns.map ("minecraft:banner_patterns", ·)).toList ++
+      (d.customName.map ("minecraft:custom_name", ·)).toList ++
+      d.components.filter fun (k, _) =>
+        k != "minecraft:banner_patterns" && k != "minecraft:custom_name"
+  | .skull d =>
+    (d.profile.map ("minecraft:profile", ·)).toList ++
+      (d.noteBlockSound.map fun s => ("minecraft:note_block_sound", s.quote)).toList ++
+      (d.customNameTag.map ("minecraft:custom_name", ·)).toList
+  | .shulkerBox d => ((containerComponent d.items).map ("minecraft:container", ·)).toList
+  | .decoratedPot d =>
+    let sides := [("back", d.back), ("front", d.front), ("left", d.left), ("right", d.right)]
+    if sides.all (·.2 == some "minecraft:brick") then []
+    else
+      [("minecraft:pot_decorations", renderedCompound <| sides.filterMap fun (side, sherd) =>
+        sherd.map fun item => (side, renderedCompound [("id", item.quote)]))]
+  | _ => []
+
+/-- What a loot function copies onto a stack (`CopyComponentsFunction` with the block entity as
+source, `CopyBlockState`), as the components the stack gets. Without a block entity nothing is
+copied; of the block state, the listed properties that it has become the component
+`block_state`, unless that is what the item has anyway: the only block whose table copies its
+state when it is broken without a tool is the copper golem statue, and its items have the pose
+`standing` (`Items.java`). -/
+def copiedComponents (state : Block) (be : Option BlockEntity) : LootCopy → List (String × String)
+  | .components names =>
+    match be with
+    | some be => (blockEntityComponents be).filter fun (k, _) => names.contains k
+    | none => []
+  | .state properties =>
+    let values := state.toProps.filter fun (k, _) => properties.contains k
+    if values.isEmpty || values == [("copper_golem_pose", "standing")] then []
+    else [("minecraft:block_state", renderedCompound (values.map fun (k, v) => (k, v.quote)))]
+
+/-- A stack of a loot table as an item stack: the functions that copy are applied to it, a
+later one replacing what an earlier one set. The components are sorted by name, so that two
+stacks with the same components are equal (the game compares them as maps). An empty stack has
+no components. -/
+def lootStack (state : Block) (be : Option BlockEntity) (s : LootStack) : ItemStack :=
+  if s.count == 0 then ItemStack.of s.item 0
+  else
+    { id := s.item, count := s.count
+      components := (s.copies.foldl (fun acc c =>
+        let new := copiedComponents state be c
+        acc.filter (fun (k, _) => !new.any (·.1 == k)) ++ new) []).mergeSort
+          fun a b => a.1 ≤ b.1 }
+
+/-- What the loot table of the block `state` at `p` reads in the level `l` (`LootParams` with
+the parameters of `Block.getDrops` or of `BlockBehaviour.onExplosionHit`): the blocks above and
+below (`LocationCheck`), the properties of the state, the sherds of a decorated pot
+(`DecoratedPotBlock.getDrops` gives them as a dynamic drop), and `decay`, the radius of an
+explosion that lets drops decay (`LootContext.decay`). -/
+def lootContext (l : Level) (state : Block) (p : Pos) (be : Option BlockEntity)
+    (decay : Option ℕ := none) : LootContext where
+  decay := decay
+  location := fun dy block properties =>
+    let b := l.blockAt ⟨p.x, p.y + dy, p.z⟩
+    b.id.name == block && properties.all fun (k, v) => Entity.Tnt.prop b k == v
+  state := Entity.Tnt.prop state
+  dynamic :=
+    match be with
+    | some (.decoratedPot d) => d.sherds
+    | _ => []
+
 /-- `Block.getDrops(state, level, pos, blockEntity)`: the stacks that the block `state` at `p`
 drops when it is broken without tool and without breaker (a block that lost its support, for
-instance), with the block entity it had. `p` and `be` are not used: loot that depends on them
-is not evaluated.
+instance), with the block entity it had.
 
 While the game rule `block_drops` is off, only the number of stacks is computed, which is all
 `dropResources` needs then: the result has the right length, and every stack in it is a
@@ -263,21 +551,24 @@ placeholder, `ItemStack.empty`. With the rule on, the stacks are those of the lo
 (`Entity.Tnt.brokenDrops`, `ChanceLoot.drops`); a stack of the table that is empty is in the
 list, as in the game.
 
-The loot may depend on chance (`Entity.Tnt.brokenChanceLoot`): the loot table then draws from
-its own random sequence, `Level.lootSequences`, which starts from the world seed the first time
-the table is used. A block whose loot the model cannot evaluate (see
-`Entity.Tnt.brokenChanceLoot` for which) sets `Level.overflow` and gives no stack. -/
-def getDrops (state : Block) (_p : Pos) (_be : Option BlockEntity := none) :
+Where the block state alone does not decide the loot (`Entity.Tnt.brokenChanceLoot`), the table
+is evaluated here. It may depend on chance: it then draws from its own random sequence,
+`Level.lootSequences`, which starts from the world seed the first time the table is used. It
+may read the other half of a tall plant (`lootContext`) or the block entity: a banner, a head,
+a shulker box, a decorated pot and a copper golem statue drop an item with data components
+(`lootStack`), and a cracked pot drops its sherds. A block whose loot table the generator could
+not translate sets `Level.overflow` and gives no stack; there is none in the game's data. -/
+def getDrops (state : Block) (p : Pos) (be : Option BlockEntity := none) :
     M (List ItemStack) :=
   match Entity.Tnt.brokenChanceLoot state with
   | some table => modifyGet fun l =>
     let sequence := (l.lootSequences.lookup table.key).getD table.newSequence
     if l.blockDrops then
-      let (found, sequence) := table.drops sequence
-      (found.map fun (item, count) => ItemStack.of item count, { l with
+      let (found, sequence) := table.drops (lootContext l state p be) sequence
+      (found.map (lootStack state be), { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
     else
-      let (n, sequence) := table.stackCount sequence
+      let (n, sequence) := table.stackCount (lootContext l state p be) sequence
       (List.replicate n ItemStack.empty, { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
   | none =>
@@ -311,30 +602,39 @@ def addItemEntity (pos : Vec3) (stack : ItemStack) : M Unit := do
   let motion : Vec3 := ⟨toDouble dx * scale - shift, scale, toDouble dz * scale - shift⟩
   let data : Entities.Item :=
     { item := stack.id, count := stack.count, hasComponents := stack.hasComponents
-      pickupDelay := 10
+      components := stack.components, pickupDelay := 10
       yRot := ((Float32.ofNat yaw / 16777216) * 360).toBits.toNat
       phys := { random := some r, sectionEntry := ((← get).gameTime, 0) } }
   discard <| addEntity ⟨pos, motion, false⟩ (.item data)
 
-/-- `Block.popResource(level, pos, stack)` for a stack of `count` of `item`: the stack becomes
-an item entity at a random place in the middle of the block at `p`. The three coordinates are
-drawn from the level's random number generator before the game looks at the stack or at the
-game rule `block_drops`; then, if the stack is not empty and the rule is on, the entity is
-made (`addItemEntity`). An explosion drops what it collected through this
-(`ServerExplosion.interactWithBlocks`). -/
-def popResource (p : Pos) (item : String) (count : ℕ) : M Unit := do
+/-- `Block.popResource(level, pos, stack)`: the stack becomes an item entity at a random place
+in the middle of the block at `p`. The three coordinates are drawn from the level's random
+number generator before the game looks at the stack or at the game rule `block_drops`; then,
+if the stack is not empty and the rule is on, the entity is made (`addItemEntity`). -/
+def popResourceStack (p : Pos) (stack : ItemStack) : M Unit := do
   if (← get).blockDrops then
     -- `Mth.nextDouble(random, -0.25, 0.25)`
     let dx := (← nextRandomDouble) * 0.5 + (-0.25)
     let dy := (← nextRandomDouble) * 0.5 + (-0.25)
     let dz := (← nextRandomDouble) * 0.5 + (-0.25)
-    let stack := ItemStack.of item count
     -- `EntityTypes.ITEM.getHeight() / 2.0` is 0.125
     if !stack.isEmpty then
       addItemEntity
         ⟨Float.ofInt p.x + 0.5 + dx, Float.ofInt p.y + 0.5 + dy - 0.125, Float.ofInt p.z + 0.5 + dz⟩
         stack
   else modify fun l => { l with random := (·.nextDouble53.2)^[3] l.random }
+
+/-- `Block.popResource(level, pos, stack)` for a stack of `count` of `item` without data
+components. An explosion drops what it collected through this
+(`ServerExplosion.interactWithBlocks`). -/
+def popResource (p : Pos) (item : String) (count : ℕ) : M Unit :=
+  popResourceStack p (ItemStack.of item count)
+
+/-- `BeehiveBlock.dropHoneycomb(level, tool, state, blockEntity, entity, pos)`: the loot table
+`harvest/beehive` of a hive that is sheared (`Block.dropFromBlockInteractLootTable`), whose
+stack drops through `popResource`. The table has one pool with one entry, three honeycombs,
+without conditions: it draws nothing from its random sequence. -/
+def dropHoneycomb (p : Pos) : M Unit := popResource p "minecraft:honeycomb" 3
 
 /-! #### Experience -/
 
@@ -504,52 +804,117 @@ generator advances as in the game: by the three coordinates of every stack, and 
 `spawnAfterBreak` draws. -/
 def dropResources (state : Block) (p : Pos) (be : Option BlockEntity := none) : M Unit := do
   let drops ← getDrops state p be
-  if (← get).blockDrops then drops.forM fun stack => popResource p stack.id stack.count
+  if (← get).blockDrops then drops.forM fun stack => popResourceStack p stack
   else modify fun l => { l with random := (·.nextDouble53.2)^[3 * drops.length] l.random }
   spawnAfterBreak state p true
 
-/-- `BlockState.getDrops` as `BlockBehaviour.onExplosionHit` calls it: the stacks, as item and
-count, that the block `state` at `p` drops when an explosion destroys it, with the block entity
-it had. `p` and `be` are not used: loot that depends on them is not evaluated.
+/-- `BlockState.getDrops` as `BlockBehaviour.onExplosionHit` calls it: the stacks that the block
+`state` at `p` drops when an explosion destroys it, with the block entity it had.
 
 This is for an exploded block what `getDrops` is for a broken one: the explosion
-(`Entity.Tnt.onExplosionHit`) only calls it. The stacks come from `Entity.Tnt.explosionDrops`
-or, where they depend on chance, from the loot table (`Entity.Tnt.brokenChanceLoot`, which is
-the same for an explosion), drawing from the table's random sequence. A stack of the table
-that is empty is in the list, with count zero. A block whose drops neither can give (they
-depend on a block entity or on the neighbours) sets `Level.overflow` and gives no stack.
+(`Entity.Tnt.onExplosionHit`) only calls it. `thisEntity` says whether an entity exploded,
+which the loot context then has as `this` (`Explosion.getDirectSourceEntity`; an exploding
+block has none), and `decay` is the radius of an explosion that lets drops decay, in the form
+of `LootContext.decay`: the tables then draw from their random sequences for the conditions
+`survives_explosion` and the functions `explosion_decay`.
 
-Just before it asks for the drops, the game calls `spawnAfterBreak` without experience, which
-only matters for an infested block when blocks drop: its silverfish. The explosion does not
-make that call (`Level.spawnAfterBreak` is there for it), so this case sets `Level.overflow`
-here. -/
-def getExplosionDrops (state : Block) (_p : Pos) (_be : Option BlockEntity := none) :
-    M (List (String × ℕ)) := do
-  if (← get).blockDrops && Entity.Tnt.afterBreak state.id == .infested then setOverflow
-  match Entity.Tnt.explosionDrops state with
-  | some drops => pure drops
-  | none =>
+Where the block state alone decides the loot, the stacks are those of
+`Entity.Tnt.explosionDrops`, or of `Entity.Tnt.brokenDrops` without the entity. Otherwise the
+loot table is evaluated (`Entity.Tnt.brokenChanceLoot`, and `Entity.Tnt.decayLoot` for the
+tables that draw only when drops decay), as in `getDrops`. A stack of the table that is empty
+is in the list, with count zero. A block whose loot table the generator could not translate
+sets `Level.overflow` and gives no stack; there is none in the game's data. -/
+def getExplosionDrops (state : Block) (p : Pos) (be : Option BlockEntity := none)
+    (decay : Option ℕ := none) (thisEntity : Bool := true) : M (List ItemStack) := do
+  let table :=
     match Entity.Tnt.brokenChanceLoot state with
-    | some table => modifyGet fun l =>
+    | some table => some table
+    | none => if decay.isSome then Entity.Tnt.decayLoot state thisEntity else none
+  match table with
+  | some table =>
+    let found ← modifyGet fun l =>
       let sequence := (l.lootSequences.lookup table.key).getD table.newSequence
-      let (found, sequence) := table.drops sequence
+      let (found, sequence) := table.drops (lootContext l state p be decay) sequence
       (found, { l with
         lootSequences := (table.key, sequence) :: l.lootSequences.filter (·.1 != table.key) })
+    pure (found.map (lootStack state be))
+  | none =>
+    match if thisEntity then Entity.Tnt.explosionDrops state else Entity.Tnt.brokenDrops state with
+    | some drops => pure (drops.map fun (item, count) => ItemStack.of item count)
     | none => do
       setOverflow
       pure []
 
 /-! ### Operations that request updates -/
 
+/-- The level with the three fields of the neighbour updater replaced by what `f` makes of
+them: `{ l with updateStack := _, updatesAdded := _, updateCount := _ }` (`mapUpdater_eq`).
+
+This is for the Lean kernel, which evaluates lazily. A record update `{ l with a := v }` is
+the constructor applied to `v` and to the *projections* of the expression `l`, so after `n`
+updates a field that none of them touched is `n` projections away from its value, and the
+kernel walks that way again from every new level (`docs/proof-feasibility.md`). The updater
+changes the level several times for each update it delivers: in the game tick that switches
+15 pieces of redstone dust off that made 11,054 layers, which the comparison of the level at
+the end of the tick walked through once for each of its fields. Here the level is taken apart
+and put together again from its parts, so the other fields stay the terms they were. -/
+def mapUpdater (l : Level)
+    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
+      List NeighborUpdate × List NeighborUpdate × ℕ) : Level :=
+  match l with
+  | ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers, tickingBlockEntities,
+      handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount, blockEvents, entities,
+      nextEntityIndex, gameTime, random, lootSequences, updateStack, updatesAdded, updateCount,
+      overflow, recentTorchToggles, dayTime, advanceTime, weather, lightWorld, playerMenu,
+      fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops, randomTickBox,
+      randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩ =>
+    match f updateStack updatesAdded updateCount with
+    | (stack, added, count) =>
+      ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers, tickingBlockEntities,
+        handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount, blockEvents, entities,
+        nextEntityIndex, gameTime, random, lootSequences, stack, added, count,
+        overflow, recentTorchToggles, dayTime, advanceTime, weather, lightWorld, playerMenu,
+        fluidTicks, fluidTicksToRun, randValue, randomTickSpeed, blockDrops, randomTickBox,
+        randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩
+
+theorem mapUpdater_eq (l : Level)
+    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
+      List NeighborUpdate × List NeighborUpdate × ℕ) :
+    l.mapUpdater f =
+      { l with
+        updateStack := (f l.updateStack l.updatesAdded l.updateCount).1
+        updatesAdded := (f l.updateStack l.updatesAdded l.updateCount).2.1
+        updateCount := (f l.updateStack l.updatesAdded l.updateCount).2.2 } := by
+  cases l
+  rfl
+
 /-- Adds an update to the neighbour updater (the first half of `addAndRun`). Returns whether
-the updater was idle, in which case the caller has to run it. -/
+the updater was idle, in which case the caller has to run it. The position of the update is
+written out first (`NeighborUpdate.strict`), and the level is changed through
+`Level.mapUpdater`. -/
 def enqueueUpdate (u : NeighborUpdate) : M Bool :=
   modifyGet fun l =>
-    let idle := l.updateCount == 0
-    let l' := { l with updateCount := l.updateCount + 1 }
-    if l.updateCount ≥ maxChainedNeighborUpdates then (idle, l')
-    else if idle then (idle, { l' with updateStack := u :: l'.updateStack })
-    else (idle, { l' with updatesAdded := l'.updatesAdded ++ [u] })
+    u.strict fun u => Strict.bool (l.updateCount == 0) fun idle =>
+      (idle, l.mapUpdater fun stack added count =>
+        if count ≥ maxChainedNeighborUpdates then (stack, added, count + 1)
+        else if idle then (u :: stack, added, count + 1)
+        else (stack, added ++ [u], count + 1))
+
+/-- `enqueueUpdate` without the order of evaluation: what it is as a function. -/
+theorem enqueueUpdate_eq (u : NeighborUpdate) :
+    enqueueUpdate u = modifyGet fun l =>
+      let idle := l.updateCount == 0
+      let l' := { l with updateCount := l.updateCount + 1 }
+      if l.updateCount ≥ maxChainedNeighborUpdates then (idle, l')
+      else if idle then (idle, { l' with updateStack := u :: l'.updateStack })
+      else (idle, { l' with updatesAdded := l'.updatesAdded ++ [u] }) := by
+  unfold enqueueUpdate
+  congr 1
+  funext l
+  simp only [NeighborUpdate.strict_eq, Strict.bool_eq, mapUpdater_eq]
+  split
+  · rfl
+  · split <;> rfl
 
 namespace Core
 
@@ -634,9 +999,14 @@ def setBlockInChunk (p : Pos) (state : Block) (flags : ℕ) : M (Option Block) :
         if newB.ticksBlockEntity then addBlockEntityTicker p
   return some old
 
-/-- `Level.setBlock(pos, state, flags, limit)`. Returns whether the block was changed. -/
+/-- `Level.setBlock(pos, state, flags, limit)`. Returns whether the block was changed.
+
+The position and the state are written out first (`Strict.pos`, `Block.strict`): the state is
+compared with the block that is there, stored, and compared again by whatever reads it
+later. -/
 def setBlock (p : Pos) (state : Block) (flags : ℕ := UpdateFlag.all) (limit : ℕ := 512) :
-    M Bool := do
+    M Bool :=
+  Strict.pos p fun p => state.strict fun state => do
   let some old ← setBlockInChunk p state flags | return false
   if (← getBlock p) = state then
     if flags.testBit UpdateFlag.neighbors then
@@ -675,16 +1045,18 @@ def updateOrDestroy (state newState : Block) (p : Pos) (flags limit : ℕ) : M U
       -- `flags & ~UPDATE_SUPPRESS_DROPS`
       discard <| setBlock kick p newState (flags &&& 0x3df) limit
 
-/-- `NeighborUpdater.executeShapeUpdate`: delivers a shape update. -/
+/-- `NeighborUpdater.executeShapeUpdate`: delivers a shape update. The state the block answers
+with is written out (`Block.strict`) before it is compared with the state that is there. -/
 def executeShapeUpdate (dir : Direction) (p neighborPos : Pos) (neighborState : Block)
     (flags limit : ℕ) : M Unit := do
   let cur ← getBlock p
   if flags.testBit UpdateFlag.skipShapeUpdateOnWire && cur.is .redstone_wire then return
   let new ← (← behaviour cur).updateShape p dir neighborPos neighborState
-  updateOrDestroy kick cur new p flags limit
+  new.strict fun new => updateOrDestroy kick cur new p flags limit
 
 /-- `NeighborUpdates.runNext`: runs the next step of an update. Returns the update with which
-to continue, or `none` when it is finished. -/
+to continue, or `none` when it is finished. The position that is told and the index to go on
+with are written out (`Strict`): the reactions of the blocks compute with that position. -/
 def runNext : NeighborUpdate → M (Option NeighborUpdate)
   | .shape dir neighborState p neighborPos flags limit => do
     executeShapeUpdate kick dir p neighborPos neighborState flags limit
@@ -697,34 +1069,24 @@ def runNext : NeighborUpdate → M (Option NeighborUpdate)
     return none
   | .multi source block skip idx => do
     let some d := Direction.updateOrder[idx]? | return none
-    let q := source.step d
+    Strict.pos (source.step d) fun q => do
     (← behaviour (← getBlock q)).neighborChanged q block false
     let idx := idx + 1
     let idx := if skip.isSome && Direction.updateOrder[idx]? = skip then idx + 1 else idx
-    if idx < Direction.updateOrder.length then return some (.multi source block skip idx)
-    else return none
+    Strict.nat idx fun idx =>
+      if idx < Direction.updateOrder.length then pure (some (.multi source block skip idx))
+      else pure none
 
 end Core
 
 /-! ### The updater's loop -/
 
-/-- The level itself (`pinWorld_eq`), with its world evaluated as far as its constructor.
-
-This is for the Lean kernel, which evaluates lazily: a change to another field of the level,
-`{ l with updateCount := _ }`, leaves the world as the unevaluated `l.world`, and after `n` such
-changes a read of a block goes back through all `n` of them, every time. The updater's loop
-changes the level several times for each update it delivers, so without this the cost of a
-run of updates that changes no block grows with the square of its length (12000 updates in
-empty air: no end within a minute; see `docs/proof-feasibility.md`). -/
-def pinWorld (l : Level) : Level :=
-  match l.world with
-  | ⟨cells, noAir⟩ => { l with world := ⟨cells, noAir⟩ }
-
-theorem pinWorld_eq (l : Level) : l.pinWorld = l := rfl
-
 /-- The loop of `CollectingNeighborUpdater.runUpdates`, bounded by `fuel` steps. Each step
 moves the updates added meanwhile to the top of the stack, first added on top, and runs the
-next step of the update that is then on top. -/
+next step of the update that is then on top.
+
+The level is changed through `Level.mapUpdater`, which leaves the other fields the terms they
+were: the loop runs several thousand times in a game tick in which redstone dust switches. -/
 def runUpdatesLoop : ℕ → M Unit
   | 0 =>
     modify fun l =>
@@ -732,12 +1094,26 @@ def runUpdatesLoop : ℕ → M Unit
   | fuel + 1 => do
     let l ← get
     match l.updatesAdded ++ l.updateStack with
-    | [] => set { l with updateStack := [], updatesAdded := [], updateCount := 0 }
+    | [] => set (l.mapUpdater fun _ _ _ => ([], [], 0))
     | u :: rest =>
-      set { l.pinWorld with updateStack := u :: rest, updatesAdded := [] }
+      set (l.mapUpdater fun _ _ count => (u :: rest, [], count))
       let next ← Core.runNext setOverflow u
-      modify fun l => { l with updateStack := next.toList ++ rest }
+      modify fun l => l.mapUpdater fun _ added count => (next.toList ++ rest, added, count)
       runUpdatesLoop fuel
+
+/-- One step of `runUpdatesLoop` without `Level.mapUpdater`: what it is as a function. -/
+theorem runUpdatesLoop_succ (fuel : ℕ) :
+    runUpdatesLoop (fuel + 1) = (do
+      let l ← get
+      match l.updatesAdded ++ l.updateStack with
+      | [] => set { l with updateStack := [], updatesAdded := [], updateCount := 0 }
+      | u :: rest =>
+        set { l with updateStack := u :: rest, updatesAdded := [] }
+        let next ← Core.runNext setOverflow u
+        modify fun l => { l with updateStack := next.toList ++ rest }
+        runUpdatesLoop fuel) := by
+  rw [runUpdatesLoop]
+  simp only [mapUpdater_eq]
 
 /-- Runs the neighbour updater until nothing is left. Every update takes at most six steps and
 at most `maxChainedNeighborUpdates` updates are accepted, so the bound is never reached. -/

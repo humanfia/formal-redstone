@@ -64,11 +64,21 @@ method of `BlockBehaviour` does nothing for an explosion that triggers blocks. T
 it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and does the work of
 `BlockBehaviour` for every other.
 
+## Wind charges
+
+The burst of a wind charge (`Redstone.Entity.Projectile`) is an explosion of this kind
+(`Level.ExplosionInteraction.TRIGGER`, with the calculator `windChargeCalculator`). Its rays are
+stopped by nothing but barriers and bedrock, it destroys nothing and hurts nothing: the blocks it
+reaches are told (`Behaviour.onExplosionHit`), and the entities are pushed. It leaves alone what
+the game calls block-like entities (`ServerExplosion.shouldAffectBlocklikeEntities`: items, item
+frames, paintings, leash knots and armour stands).
+
 ## What is left out
 
 * Living entities: damage needs health, which the model does not keep. A mob, a boat, an end
   crystal or any other entity not listed above within reach sets `Level.overflow`; so do
-  projectiles other than arrows, item frames, experience orbs and lightning bolts.
+  projectiles other than arrows, fireballs and wind charges (and, for a wind burst, snowballs
+  and eggs), item frames, experience orbs and lightning bolts.
 * An armour stand is taken to be visible and to carry nothing (the model keeps neither the flag
   `Invisible` nor the equipment): it breaks and drops nothing. A marker armour stand, which is
   not hurt but pushed, sets `Level.overflow`.
@@ -76,38 +86,21 @@ it for an explosion that triggers blocks (`ExplosionInteraction.trigger`) and do
   resistant, or make it drop what it holds when it is destroyed.
 * The flag `Invulnerable` of an entity, custom names of minecarts (the dropped item carries the
   name), and passengers.
-* Explosions caused by wind charges, which leave items and armour stands alone
-  (`shouldAffectBlocklikeEntities`) and push with another strength: the calculator has the
-  fields for it, but nothing makes such an explosion yet.
+* The game rule `mob_griefing` has its default value: the burst of a wind charge of a breeze
+  triggers blocks (`canTriggerBlocks`).
+* The owner that an explosion gives to a fireball or a wind charge it reaches
+  (`REDIRECTABLE_PROJECTILE`).
 * The collision context of a falling block in powder snow (`Level.overflow` when the line of
   sight to one crosses powder snow).
-* Drops: an exploded block drops nothing, as in a world where the game rule `block_drops` is
-  off, which is how the tests run. The game still evaluates the loot table of every exploded
-  block and draws the position of every stack from the level's generator, so the number of
-  stacks is modelled (`Level.getExplosionDrops`, `addOrAppendStack`, `Level.popResource`). With
-  the game rule on, `Level.popResource` sets `Level.overflow`. A block whose drops depend on
-  chance, on its block entity or on its neighbours (leaves, glowstone, some ores, banners,
-  shulker boxes, heads, ...) sets `Level.overflow` when it explodes. Experience and silverfish
-  (`spawnAfterBreak`) are not modelled.
-* Decay: an explosion of a block or of a mob (`ExplosionInteraction.block`, `mob`) lets only
-  some of the drops survive, by the generator of each loot table. `Level.getExplosionDrops` does
-  not evaluate that, so a block that would drop something sets `Level.overflow` there.
+* Drops: what an exploded block drops is `Level.getExplosionDrops`, also when the explosion
+  lets drops decay (that of a block or of a mob, `ExplosionInteraction.block`, `mob`: only some
+  of the drops survive, by the generator of each loot table). The silverfish of an infested
+  block (`Level.spawnAfterBreak`) is a mob and sets `Level.overflow`.
 * The overrides of `onExplosionHit` of the beehive and the creaking heart, which act on mobs.
 * Two exploded positions with the same hash in a tree bucket of the hash set, which Java orders
   by identity hash code, set `Level.overflow`; this needs positions 31 blocks apart.
 * The build limits are those of the overworld (y from -64 to 319). The game rules that decide
   what an explosion does to blocks have their default values.
-
-## Scenarios that wait
-
-In `tests/pending/scenarios`:
-
-* `analog/anchor-explode-soul`, `anchor-explode-stone-floor` and the `analog/adv-fuzz-*`
-  scenarios in which a respawn anchor explodes: the explosion of a respawn anchor lets the
-  drops decay, and the floor it destroys drops something, so the model sets `Level.overflow`
-  (see Decay above); the draws the game makes for the decay also move the fires that
-  `createFire` lights afterwards. What a fire does once it is placed is
-  `Redstone.Component.Fire`.
 -/
 
 @[expose] public section
@@ -180,6 +173,11 @@ structure DamageCalculator where
   shouldDamageEntity : Bool := true
   /-- `getKnockbackMultiplier(entity)`, for an entity that is not a flying player. -/
   knockbackMultiplier : Float32 := 1.0
+  /-- `ServerExplosion.shouldAffectBlocklikeEntities()`, which belongs to the explosion and not
+  to its calculator in the game: with the game rule `mob_griefing` on, it holds unless a wind
+  charge explodes. Items, item frames, paintings, leash knots and armour stands ignore an
+  explosion for which it does not hold (`Entity.ignoreExplosion`). -/
+  affectsBlocklikeEntities : Bool := true
 
 /-- The calculator of an explosion whose source is a TNT minecart
 (`MinecartTNT.getBlockExplosionResistance` and `shouldBlockExplode`): while the minecart is
@@ -189,6 +187,21 @@ def minecartTntCalculator (primed : Bool) : DamageCalculator where
     (blockExplosionResistance b).map fun r =>
       if primed && (b.isRail || (l.blockAt (p.step .up)).isRail) then 0.0 else r
   shouldBlockExplode l p b := !(primed && (b.isRail || (l.blockAt (p.step .up)).isRail))
+
+/-- The block tag `minecraft:blocks_wind_charge_explosions`. -/
+def blocksWindChargeExplosions (b : Block) : Bool := b.is .barrier || b.is .bedrock
+
+/-- The calculator of the burst of a wind charge (`SimpleExplosionDamageCalculator(true, false,
+knockback, BLOCKS_WIND_CHARGE_EXPLOSIONS)`): a block of the tag stops a ray, no other block or
+fluid weakens it, every block reached is told, and entities are pushed but not hurt. `knockback`
+is 1.22 for the wind charge that is thrown (`WindCharge.EXPLOSION_DAMAGE_CALCULATOR`) and 1 for
+the wind charge of a breeze (`AbstractWindCharge.EXPLOSION_DAMAGE_CALCULATOR`). -/
+def windChargeCalculator (knockback : Float32) : DamageCalculator where
+  getBlockExplosionResistance _ _ b :=
+    if blocksWindChargeExplosions b then some 3600000.0 else none
+  shouldDamageEntity := false
+  knockbackMultiplier := knockback
+  affectsBlocklikeEntities := false
 
 /-- The inner loop of `calculateExplodedPositions`, bounded by `fuel` steps: follows one ray
 from `pos` in steps of 0.3 along `dir` while it has power left, and collects what it reaches. -/
@@ -277,6 +290,9 @@ def getSeenPercent (center : Vec3) (bb : AABB) (clip : Vec3 → Vec3 → Bool ×
         count := count + 1
   return (Float32.ofNat hits / Float32.ofNat count, bad)
 
+/-- The entity types of the class `AbstractWindCharge`. -/
+def windChargeTypes : List String := ["minecraft:wind_charge", "minecraft:breeze_wind_charge"]
+
 /-- What `hurtEntities` needs to know of an entity before it looks at its kind. -/
 structure Target where
   /-- `Entity.getBoundingBox()`. -/
@@ -362,6 +378,7 @@ def dropItemStack (p : Pos) (stack : ItemStack) (actor : ℕ) : M Unit := do
       let vy ← ItemDrop.triangle 0.2 0.11485000171139836
       let vz ← ItemDrop.triangle 0.0 0.11485000171139836
       discard <| Item.spawnStack ⟨x, y, z⟩ ⟨vx, vy, vz⟩ stack.id n stack.hasComponents actor
+        (components := stack.components)
       loop fuel (stack.withCount (stack.count - n))
   loop stack.count stack
 
@@ -448,6 +465,17 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
   for found in found.foldl (fun acc e => insertBySection e acc) [] do
     let l ← get
     let some e := l.entity? found.index | continue
+    -- `Entity.ignoreExplosion(explosion)`
+    let blocklike :=
+      match e.data with
+      | .item _ | .itemFrame _ _ => true
+      | .other type _ =>
+        type == "minecraft:armor_stand" || type == "minecraft:painting" ||
+          type == "minecraft:leash_knot"
+      | _ => false
+    if blocklike && !rules.affectsBlocklikeEntities then continue
+    -- `AbstractWindCharge.push` does nothing, and `AbstractHurtingProjectile.hurtServer` neither
+    if windChargeTypes.contains e.data.typeName then continue
     let some t := target? e
       | Level.setOverflow
     let pos := e.base.pos
@@ -479,6 +507,12 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
       if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" then
         -- `AbstractArrow.push`
         if !d.inGround then push
+      else if type == "minecraft:fireball" || type == "minecraft:small_fireball" then
+        -- `AbstractHurtingProjectile.hurtServer` does nothing
+        push
+      else if !rules.shouldDamageEntity &&
+          (type == "minecraft:snowball" || type == "minecraft:egg") then
+        push
       else Level.setOverflow
     | .other "minecraft:armor_stand" d =>
       if d.marker || !rules.shouldDamageEntity then Level.setOverflow
@@ -499,24 +533,26 @@ def shuffle (ps : Array Pos) (r : JavaRandom) : Array Pos × JavaRandom :=
       (ps.swapIfInBounds (i - 1) swapTo, r))
     (ps, r)
 
-/-- `ServerExplosion.addOrAppendStack`: adds a stack of `count` of `item`, dropped by the block at
-`p`, to the ones collected so far (`ServerExplosion.StackCollector`: where the stack will be
-dropped, the item, the count). It is merged into the collected ones of the same item, which
-take up to 16 and keep their position (`StackCollector.tryMerge`, `ItemEntity.merge`), and what
-is left becomes a new stack at `p`. An empty stack is kept only if it is the first. -/
-def addOrAppendStack (collected : Array (Pos × String × ℕ)) (p : Pos) (item : String)
-    (count : ℕ) : Array (Pos × String × ℕ) :=
-  if count == 0 then (if collected.isEmpty then collected.push (p, item, 0) else collected)
+/-- `ServerExplosion.addOrAppendStack`: adds a stack, dropped by the block at `p`, to the ones
+collected so far (`ServerExplosion.StackCollector`: where the stack will be dropped, and the
+stack). It is merged into the collected ones of the same item with the same data components,
+which take up to 16 and keep their position (`StackCollector.tryMerge`,
+`ItemEntity.areMergable`, `ItemEntity.merge`), and what is left becomes a new stack at `p`. An
+empty stack is kept only if it is the first. -/
+def addOrAppendStack (collected : Array (Pos × ItemStack)) (p : Pos) (stack : ItemStack) :
+    Array (Pos × ItemStack) :=
+  if stack.count == 0 then (if collected.isEmpty then collected.push (p, stack) else collected)
   else
-    let size : ℤ := itemMaxStackSize item
+    let size : ℤ := itemMaxStackSize stack.id
     let (collected, rest) := collected.foldl
-      (fun ((acc, n) : Array (Pos × String × ℕ) × ℤ) (q, it, c) =>
-        if n > 0 && c > 0 && it == item && n + c ≤ size then
-          let delta := min (min size 16 - c) n
-          (acc.push (q, it, (c + delta).toNat), n - delta)
-        else (acc.push (q, it, c), n))
-      (#[], (count : ℤ))
-    if rest > 0 then collected.push (p, item, rest.toNat) else collected
+      (fun ((acc, n) : Array (Pos × ItemStack) × ℤ) (q, s) =>
+        if n > 0 && s.count > 0 && s.id == stack.id && s.components == stack.components &&
+            n + s.count ≤ size then
+          let delta := min (min size 16 - s.count) n
+          (acc.push (q, { s with count := (s.count + delta).toNat }), n - delta)
+        else (acc.push (q, s), n))
+      (#[], (stack.count : ℤ))
+    if rest > 0 then collected.push (p, { stack with count := rest.toNat }) else collected
 
 /-- `Explosion.BlockInteraction`: what an explosion does to the blocks it reaches. -/
 inductive BlockInteraction
@@ -545,27 +581,46 @@ def ExplosionInteraction.blockInteraction : ExplosionInteraction → BlockIntera
   | .tnt => .destroy
   | .trigger => .triggerBlock
 
+/-- `LootContextParams.EXPLOSION_RADIUS` of an explosion with the given radius, as the loot
+tables use it (`ExplosionCondition`, `ApplyExplosionDecay`: `random.nextFloat() <= 1.0F /
+radius`), in the form of `LootContext.decay`: the number of values `v` of a draw
+`nextFloat() = v / 2 ^ 24` that pass. The product with `2 ^ 24` is exact. -/
+def decayThreshold (radius : Float32) : ℕ :=
+  ((1.0 / radius) * 16777216).floor.toUInt64.toNat + 1
+
 /-- `BlockState.onExplosionHit(level, pos, explosion, onHit)`.
 
 An explosion that triggers blocks runs the block's own reaction, the hook
-`Behaviour.onExplosionHit`, and nothing else. For every other explosion this is the method of
-`BlockBehaviour`: the drops of a block that is not air (`Level.getExplosionDrops`) are added to
-`collected`, the block is replaced by air, and then told so (`Block.wasExploded`). Only TNT
-reacts to that, and it drops nothing (`dropFromExplosion`): it becomes a primed TNT with a short
-fuse (`TntBlock.wasExploded`). Drops that decay are not evaluated: a block that would drop
-something then sets `Level.overflow`. -/
-def onExplosionHit (interaction : BlockInteraction) (collected : Array (Pos × String × ℕ))
-    (p : Pos) : M (Array (Pos × String × ℕ)) := do
+`Behaviour.onExplosionHit`, and nothing else (the candle of a cake is put out here, as a
+burning projectile lights a candle in `Redstone.Entity.Projectile.onHitBlock`). For every
+other explosion this is the method of `BlockBehaviour`: a block that is not air releases what it does besides its loot
+(`Level.spawnAfterBreak`, without experience: the explosion is not a player's), its drops
+(`Level.getExplosionDrops`) are added to `collected`, the block is replaced by air, and then
+told so (`Block.wasExploded`). Only TNT reacts to that, and it drops nothing
+(`dropFromExplosion`): it becomes a primed TNT with a short fuse (`TntBlock.wasExploded`).
+
+`radius` is the radius of the explosion, which the loot tables are given when the drops decay,
+and `thisEntity` says whether an entity exploded (`Explosion.getDirectSourceEntity`). -/
+def onExplosionHit (interaction : BlockInteraction) (radius : Float32) (thisEntity : Bool)
+    (collected : Array (Pos × ItemStack)) (p : Pos) : M (Array (Pos × ItemStack)) := do
   let state ← Level.getBlock p
   if interaction == .triggerBlock then
-    (← Level.behaviour state).onExplosionHit p
+    match state with
+    | .candleCake id s =>
+      -- `AbstractCandleBlock.onExplosionHit` for the candle of a cake (`extinguish`)
+      if s.lit then
+        discard <| Level.setBlock p (.candleCake id { s with lit := false }) 11
+        Level.gameEvent "minecraft:block_change" p
+    | _ => (← Level.behaviour state).onExplosionHit p
     return collected
   if state.isAir then return collected
   let mut collected := collected
   if !state.is .tnt then
-    let drops ← Level.getExplosionDrops state p (← Level.peekBlockEntity p)
-    if interaction == .destroyWithDecay && !drops.isEmpty then Level.setOverflow
-    collected := drops.foldl (fun s (item, count) => addOrAppendStack s p item count) collected
+    let be ← Level.peekBlockEntity p
+    let decay := if interaction == .destroyWithDecay then some (decayThreshold radius) else none
+    Level.spawnAfterBreak state p false
+    let drops ← Level.getExplosionDrops state p be decay thisEntity
+    collected := drops.foldl (fun s stack => addOrAppendStack s p stack) collected
   discard <| Level.setBlock p .AIR 3
   if state.is .tnt then discard <| addPrimedTnt p randomShortFuse
   return collected
@@ -575,11 +630,11 @@ explosion hit it, and drops what was collected, every stack where the first bloc
 that item was (`Level.popResource`). What the blocks drop and what dropping a stack does are not
 decided here: both are in `Redstone.Mechanics.Update`, next to `Level.getDrops`. Returns the
 positions as shuffled. -/
-def interactWithBlocks (ps : List Pos) (interaction : BlockInteraction := .destroy) :
-    M (List Pos) := do
+def interactWithBlocks (ps : List Pos) (interaction : BlockInteraction) (radius : Float32)
+    (thisEntity : Bool) : M (List Pos) := do
   let ps := (← drawRandom (shuffle ps.toArray)).toList
-  let collected ← ps.foldlM (onExplosionHit interaction) #[]
-  collected.forM fun (p, item, count) => Level.popResource p item count
+  let collected ← ps.foldlM (onExplosionHit interaction radius thisEntity) #[]
+  collected.forM fun (p, stack) => Level.popResourceStack p stack
   return ps
 
 /-- `BaseFireBlock.getState(level, pos)` above a block that is solid all through
@@ -603,7 +658,14 @@ def createFire (ps : List Pos) : M Unit := do
 interactionType)` and `ServerExplosion.explode`: an explosion of the given power at `center`.
 `source` is the index of the entity that explodes, which the explosion leaves alone, and
 `calculator` what that entity or the caller has to say about blocks; `actor` is as in
-`Entity.Item.spawnAtLocation`. -/
+`Entity.Item.spawnAtLocation`.
+
+Whether the explosion has an entity as its source (`Explosion.getDirectSourceEntity`, which the
+loot tables of the blocks it destroys see as `this`) is read off its kind: the explosions of
+kind `block` that the model has are those of a bed and of a respawn anchor, which have none,
+and every other explosion is that of an entity (which may have been removed already, as a
+primed TNT is, so that `source` does not say). An end crystal, an entity that explodes as a
+block does, is not modelled. -/
 def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : ExplosionInteraction)
     (calculator : DamageCalculator := {}) (source : Option ℕ := none) (actor : ℕ := 0) :
     M Unit := do
@@ -615,7 +677,8 @@ def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : Expl
   hurtEntities center radius calculator source actor
   let blockInteraction := interaction.blockInteraction
   let toBlow ←
-    if blockInteraction != .keep then interactWithBlocks toBlow blockInteraction
+    if blockInteraction != .keep then
+      interactWithBlocks toBlow blockInteraction radius (interaction != .block)
     else pure toBlow
   if fire then createFire toBlow
 

@@ -1,0 +1,17 @@
+{
+  "name": "piston-structure-honey-structure--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-16, -14, -15], "max": [15, 17, 15]},
+  "blocks": [
+    {"pos": [-2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [1, 0, -1], "state": "minecraft:stone"},
+    {"pos": [1, 1, -1], "state": "minecraft:slime_block"},
+    {"pos": [1, 1, 0], "state": "minecraft:honey_block"},
+    {"pos": [1, 1, 1], "state": "minecraft:stone"},
+    {"pos": [1, 2, 0], "state": "minecraft:honey_block"},
+    {"pos": [1, 2, 1], "state": "minecraft:white_glazed_terracotta[facing=north]"},
+    {"pos": [1, 3, 0], "state": "minecraft:stone"}
+  ]
+}

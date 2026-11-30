@@ -1,0 +1,19 @@
+{
+  "name": "logic-nor--circuit--reverse",
+  "ticks": 12,
+  "box": {"min": [-2, -1, -1], "max": [3, 3, 1]},
+  "blocks": [
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=west,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 2, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 4, "type": "use", "pos": [0, 2, 0], "face": "up"},
+    {"tick": 7, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 10, "type": "use", "pos": [0, 2, 0], "face": "up"}
+  ]
+}

@@ -7,11 +7,15 @@ import Redstone.Theorems.Analog.CopperBulb
 import Redstone.Theorems.Analog.Delay
 import Redstone.Theorems.Analog.FadingLoop
 import Redstone.Theorems.Analog.Inverter
+import Redstone.Theorems.Analog.Ladder
+import Redstone.Theorems.Analog.Max
+import Redstone.Theorems.Analog.MaxLines
 import Redstone.Theorems.Analog.MemoryCell
 import Redstone.Theorems.Analog.SideInput
 import Redstone.Theorems.Analog.Sources
 import Redstone.Theorems.Analog.Stored
 import Redstone.Theorems.Analog.SubtractionChain
+import Redstone.Theorems.Analog.Thermometer
 import Redstone.Theorems.Analog.ThroughBlock
 
 /-!
@@ -65,19 +69,36 @@ ever" where the level comes to rest.
 * `SubtractionChain.lean`: two subtract comparators in a row give `(14 - a) - b`, cut off at
   zero; the delays add up.
 
+* `Thermometer.lean`: four comparators read one cake, three of them with the constants 3, 7
+  and 11 at the side (respawn anchors): each is on exactly when the strength is at least its
+  constant, for the strengths 14, 12, ..., 0.
+* `Max.lean`: two comparators point at one piece of dust from opposite sides; its power is the
+  maximum of the two strengths, for fifteen pairs.
+* `MaxLines.lean`: two *lines* of dust of different length that meet, and a third that leads
+  away: where they meet the power is `max (a - 2) (b - 1)`, for nine pairs of strengths, with
+  now the one and now the other line the stronger.
+* `Ladder.lean`: the signal-strength ladder. A comparator, fifteen pieces of dust and fifteen
+  lamps under them: for every strength `s` from 0 to 15 exactly the first `s` lamps are lit,
+  for ever. The strength is set by one of fifteen levers along an input line.
+
 ## What is not yet proved
 
 * **Containers** (fullness of chests, hoppers, droppers, furnaces; item-count thresholds):
   they belong to the hopper and container theorems, with
   `Redstone/Lemmas/ContainerSignal.lean`.
-* **The signal-strength ladder** (fifteen comparators, each with a constant at its side, the
-  `k`-th on exactly when the input is at least `k`) and the conversion of a strength to four
-  binary bits: not written. Each stage is an instance of `Comparator.output_compare`; a
-  concrete level needs fifteen side constants, and the only exact sources of an arbitrary
-  constant without long dust lines are a lectern (whose page no input of the model can turn)
-  and a record in a jukebox (which keeps the level from resting).
-* **The analog maximum by merging two dust lines**: not written; it is a statement about dust
-  (`Redstone/Theorems/Basics/DustDecay.lean`), not about the comparator.
+* **The signal-strength ladder made of comparators, and the conversion of a strength to four
+  binary bits.** `Ladder.lean` is the ladder made of a line of dust over lamps, for all sixteen
+  strengths. The ladder of fifteen comparators, each with a constant at its side, the `k`-th
+  on exactly when the input is at least `k`, is not written: `Thermometer.lean` has four such
+  detectors, for the thresholds 1, 3, 7 and 11 and the even strengths; each stage is an
+  instance of `Comparator.output_compare`, and the constants there are respawn anchors, which
+  give 3, 7, 11 and 15 only. The encoder that turns the thermometer code into four bits
+  (each bit an OR of differences of neighbouring stages) is not built; it would be about
+  thirty torches behind the ladder.
+* **The analog maximum of two dust lines for other lengths and strengths**: `MaxLines.lean` has
+  lines of two pieces and of one piece and nine pairs of even strengths. The statement for
+  every length is a statement about dust (`Redstone/Lemmas/Dust.lean`,
+  `Redstone/Theorems/Basics/DustDecay.lean`), not about these levels.
 * **Compare and subtract for all 256 pairs of inputs on a level**: the formula is proved for
   all inputs as a lemma; on levels it is checked for the pairs in `CompareSubtract.lean`,
   `Inverter.lean` and `SubtractionChain.lean`. A dust line that brings a low strength is long,

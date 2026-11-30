@@ -43,9 +43,8 @@ A block that holds water asks for a fluid tick in its own `updateShape`, so the 
 ticks of a scenario are only right once every block in it does. These scenarios wait under
 `tests/pending` for the component of the block named:
 
-* `fluid/into-kelp`, `fluid/flow-at-kelp`, and `extra/adv-sulfur-column-1` and `-2` (which
-  agreed with the server while fluid ticks were not compared): kelp asks for a tick of its
-  water (`KelpBlock.updateShape`, `Redstone.Component.Vine`).
+* `extra/adv-sulfur-column-2` (which agreed with the server while fluid ticks were not
+  compared): a fluid tick of water is missing late in the run.
 * `fluid/flow-at-oak_leaves`: leaves schedule the tick that recomputes their distance
   (`LeavesBlock.updateShape`, `Redstone.Component.Ground`).
 -/

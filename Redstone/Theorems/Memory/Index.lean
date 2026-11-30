@@ -8,6 +8,10 @@ import Redstone.Theorems.Memory.TorchRepeaterTFF
 import Redstone.Theorems.Memory.RippleCounter
 import Redstone.Theorems.Memory.AnalogMemory
 import Redstone.Theorems.Memory.PistonMemoryBit
+import Redstone.Theorems.Memory.RSNorCompact
+import Redstone.Theorems.Memory.Counter3
+import Redstone.Theorems.Memory.AnalogMemoryWrite
+import Redstone.Theorems.Memory.TwoPistonTFF
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -33,12 +37,35 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   toggles; holding the input does not.
 * `RippleCounter`: two copper-bulb flip-flops with a torch as the carry. 0, 1, 2, 3, 0 over
   four presses.
+* `ForeverCopperBulbTFF`, `ForeverPistonTFF`, `ForeverTorchRepeaterTFF`,
+  `ForeverRippleCounter` (not imported here): with the input of each of these four files
+  repeated for ever, every pulse toggles and the counter counts modulo four, in every round
+  (`toggles_for_ever`, `counts_for_ever`). One round of the input takes the level to itself,
+  moved on in time (`round`), and a run with inputs commutes with the time shift
+  (`ShiftInvariant.runSchedule_cycle` in `Redstone/Lemmas/ShiftInvariant.lean`). The piston
+  flip-flop has this up to the state of the random number generator, which its piston
+  advances.
 * `AnalogMemory`: two comparators in a loop through two blocks and two pieces of dust, with a
   reset line at the side of the subtracting one. It holds every strength 0 to 15 for ever;
   the write lever stores 15; the reset empties it from every strength.
 * `PistonMemoryBit`: two pistons facing each other with one block between them. A pulse on
   one piston moves the block to the other cell, where it stays for ever; the table of the two
   states against the two pulses.
+
+* `RSNorCompact`: two torches, each read by a repeater that points into the block of the other:
+  the latch without dust. The transition table for pulses of ten game ticks; and what happens
+  when it is not given the time: both levers released together, or a set pulse of four game
+  ticks, start an oscillation in which the torches burn out.
+* `Counter3`: three copper-bulb flip-flops with two torches as the carries. 0 to 7 and back to
+  0 over eight presses; the carry through all three bits.
+* `AnalogMemoryWrite`: the cell of `AnalogMemory` with a gated input line (a cake, a
+  subtracting comparator, and a torch and a repeater that close it). The strengths 14 and 8
+  are written and held with the line closed; a signal of 6 does not overwrite the stored 8.
+
+* `TwoPistonTFF`: two pistons facing each other across two cells, one block, and one input
+  that is sent into both cells: only the cell with the block passes it on, to the piston behind
+  the block. Every rising edge moves the block to the other cell, however long the input stays
+  on; pulses of two game ticks toggle too.
 
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
@@ -51,49 +78,61 @@ game ticks of `JKFlipFlop`, 40 to 50 s each for `RSNorLatch` and `DFlipFlop`, 60
 resets of `AnalogMemory`, 7 s for `PistonMemoryBit`), and a peak of 3.4 GB for `RSNorLatch`,
 whose dust line switches off several times; every other file stays under 2.7 GB. No file is
 heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put at the end of the chain
-of heavy files all the same. The model was not changed.
+of heavy files all the same. The model was not changed. The three files added later
+(`RSNorCompact`, `Counter3`, `AnalogMemoryWrite`) are not in these numbers: measured the same
+way they take about 200 s more (113 s for the 660 game ticks of `RSNorCompact`, 47 s for
+`Counter3`, 40 s for `AnalogMemoryWrite`) and stay under 2.3 GB.
 
 ## Designs that differ from the ones usually named
 
-Three of the circuits above have the state table of the classic circuit and another build.
+Several of the circuits above have the state table of the classic circuit and another build.
 The T flip-flop (`TorchRepeaterTFF`) and the JK flip-flop (`JKFlipFlop`) are the repeater D
 flip-flop with one torch or two comparators in front of it, not the designs made of torches
 only; the RS-NOR latch (`RSNorLatch`) is the one with a line of dust between the torches, not
-the compact one; and the analog memory cell (`AnalogMemory`) is the loop of two comparators,
-not a single comparator. What is missing is listed next.
+the compact one, and the compact one (`RSNorCompact`) has two repeaters where a layout of two
+torches would need dust; and the analog memory cell (`AnalogMemory`) is the loop of two
+comparators, not a single comparator. What is missing is listed next.
 
 ## Not yet proved
 
-* **The compact RS-NOR latch without a line of dust.** No layout with two torches and at most
-  two pieces of dust was found here; that is all that is known. One candidate was evaluated
-  (torch under block `A`, dust on block `B` next to `A`) and is not a latch: dust on a block
-  is powered by any strongly powered block next to it, so the set lever lights the dust on
-  `B` directly. No other layout was evaluated. The latch that is proved is the one with the
-  dust line.
-* **Writing a strength other than 15 into the analog memory cell.** `AnalogMemory` proves
-  hold and reset for every strength from the level loaded with that strength, and reaches
-  only 15 from the empty cell. An input line that brings a strength `s` to the cell (a lever
-  and `15 - s` pieces of dust) was not built: the line switches off after every write, at
-  the cost of a dust line in "What it costs".
-* **The two-piston T flip-flop.** Two sticky pistons facing each other with a block between
-  them, driven by one pulse, do not toggle in the model unless the pulse is as short as the
-  observer's, and then one piston suffices (`PistonTFF`). A canonical two-piston layout with
-  its wiring (the input line reaches both pistons through dust, and the block's position
-  selects which one fires) was not built here; it needs a dust line of five or more that
-  switches off at every pulse, about eight seconds of kernel time per pulse.
-* **The T and JK flip-flops made of torches only.** The classic designs are five or more
-  NOR gates joined by dust lines; every edge switches several lines off, at seven to fourteen
-  seconds and three to five gigabytes each (`Redstone/Proof/README.md`, "What it costs"),
-  which is beyond the budget of this directory. The flip-flops proved here have the same
+* **A compact RS-NOR latch of two torches and nothing else.** There is none: a torch powers
+  only the block above it, so two torches cannot power each other's blocks, and in a layout of
+  two blocks the two pieces of dust that would carry the signals lie side by side and join
+  (`RSNorCompact`, where the two repeaters stand in their place, has the argument). A compact
+  layout with dust on two levels was not looked for.
+* **Writing every strength into the analog memory cell.** `AnalogMemoryWrite` writes 14 and 8
+  through an input line whose source is a cake; the other strengths through that line are not
+  proved (15 is written with a lever in `AnalogMemory`). An input line of a lever and
+  `15 - s` pieces of dust was not built: the line switches off after every write, at the cost
+  of a dust line in "What it costs".
+* **The two-piston T flip-flop in other layouts, and under outside updates.** `TwoPistonTFF`
+  is one layout, this directory's own, in which the block's position selects the piston that
+  fires. While the input stays on, the piston on the side the block has arrived at is powered
+  without extending, because no block update reaches it; what a block update from outside
+  the circuit does in that state is not proved (it would push the block back). Two *sticky*
+  pistons facing each other with a block between them, driven by one pulse, do not toggle in
+  the model unless the pulse is as short as the observer's, and then one piston suffices
+  (`PistonTFF`).
+* **The T and JK flip-flops made of torches only.** Still not built. An edge-triggered
+  flip-flop of NOR gates needs six torches (the three-latch D flip-flop with its output fed
+  back) or nine (master and slave), with thirteen to seventeen connections between them, each
+  a line of dust unless a torch happens to stand under the block it feeds; the JK flip-flop
+  needs three torches more. No layout was found whose lines are short enough: every edge
+  switches most of them, and a line that goes off costs seconds and gigabytes
+  (`Redstone/Proof/README.md`, "What it costs"). The flip-flops proved here have the same
   tables and are built from repeater latches, one torch or two comparators, and at most two
-  pieces of dust.
+  pieces of dust; `Redstone/Theorems/Pulse/TorchFallingEdge.lean` is an edge detector made of
+  torches only.
+* **A counter of more than three bits, and a press while the carry is on its way.** `Counter3`
+  waits 22 game ticks between presses: the 20 game ticks of the button and two more for the
+  level to come to rest.
 * **The dropper and hopper T flip-flop** reads containers with a comparator and belongs to
   the directory of the container circuits.
-* **For ever, across inputs.** Every "for ever" above is between two inputs, by quiescence.
-  That a flip-flop toggles on *every* pulse for ever is stated as: after two (or four) pulses
-  the blocks and the block entities are those of the start, and the level is at rest
-  (`back_to_start`; `release_set_first` in `RSNorLatch`). The game time
-  and the counter that orders scheduled ticks have advanced, so the levels are not equal; the
-  step from "same blocks at rest" to "same behaviour" is the conditional periodicity theorem
-  of `Redstone/Proof/Quiescent.lean`, whose hypothesis is not proved for any component.
+* **For ever, across inputs, for every timing and for the other circuits.** The statements
+  for ever of the T flip-flops and of the counter are for the schedule of their files (an
+  input every 16, 28 or 12 game ticks), not for every timing of the input. For the latches,
+  the D and JK flip-flops, the analog memory and the piston memory bit every "for ever" is
+  between two inputs, by quiescence, with `back_to_start` (`release_set_first` in
+  `RSNorLatch`) saying that the blocks and block entities return; the step that gives the
+  flip-flops their statement for a periodic input is not taken for them.
 -/

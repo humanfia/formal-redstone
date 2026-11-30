@@ -1,0 +1,12 @@
+{
+  "name": "observer-doorbell--opened--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -14, -14], "max": [16, 16, 14]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:oak_door[facing=north,half=lower,hinge=left,open=true,powered=false]"},
+    {"pos": [0, 2, 0], "state": "minecraft:oak_door[facing=north,half=upper,hinge=left,open=true,powered=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [2, 1, 0], "state": "minecraft:note_block[instrument=harp,note=0,powered=false]"}
+  ]
+}

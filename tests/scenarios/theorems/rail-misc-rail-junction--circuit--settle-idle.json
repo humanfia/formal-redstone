@@ -1,0 +1,23 @@
+{
+  "name": "rail-misc-rail-junction--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-15, -14, -16], "max": [16, 15, 16]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [0, 0, -2], "state": "minecraft:stone"},
+    {"pos": [0, 0, -1], "state": "minecraft:stone"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 0, 1], "state": "minecraft:stone"},
+    {"pos": [0, 0, 2], "state": "minecraft:stone"},
+    {"pos": [0, 1, -2], "state": "minecraft:rail[shape=north_south,waterlogged=false]"},
+    {"pos": [0, 1, -1], "state": "minecraft:rail[shape=north_south,waterlogged=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:rail[shape=south_east,waterlogged=false]"},
+    {"pos": [0, 1, 1], "state": "minecraft:rail[shape=north_south,waterlogged=false]"},
+    {"pos": [0, 1, 2], "state": "minecraft:rail[shape=north_south,waterlogged=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:rail[shape=east_west,waterlogged=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:rail[shape=east_west,waterlogged=false]"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "piston-basic-double-extender--circuit--schedule-take-7-rest",
+  "ticks": 27,
+  "box": {"min": [-1, -1, -1], "max": [5, 2, 1]},
+  "blocks": [
+    {"pos": [0, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
+    {"pos": [1, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
+    {"pos": [2, 1, 0], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [0, 0, 0], "state": "minecraft:redstone_block", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [1, 0, 0], "state": "minecraft:redstone_block", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [2, 0, 0], "state": "minecraft:redstone_block", "flags": 3}
+  ]
+}

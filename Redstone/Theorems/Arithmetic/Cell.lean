@@ -3,8 +3,9 @@ import Redstone.Proof.Circuit
 /-!
 # The torch cell of the adders and the decoder
 
-Every circuit of this directory is built from one cell of redstone torches: two input blocks
-`A` and `B`, and four NOR gates that between them decode the two inputs. A redstone torch on a
+The adders and the line decoder of this directory are built from one cell of redstone torches
+(`SevenSegment.lean` has a layout of its own and shares only the helpers of this file): two
+input blocks `A` and `B`, and four NOR gates that between them decode the two inputs. A redstone torch on a
 block is a NOR gate of everything that powers the block.
 
 | torch | on the block | which is powered by | so the torch is lit when |
@@ -67,7 +68,10 @@ the lemma that extends a run that has come to rest (`runSchedule_first_of_quiesc
   circuit is at rest again. With the levers of both bits used before the same game tick it is
   proved for `3 + 0 + 1` only (`TwoBitAdder/AtOnce.lean`); one such run costs the kernel 20 to
   30 seconds.
-* **The 4-bit adder for all 512 inputs.** `FourBitAdder.lean` proves three of them. One input
+* **The 4-bit adder for all 512 inputs.** `FourBitAdder.lean` proves three of them,
+  `FourBitAdderMore.lean` three more and `FourBitAdderCells.lean` four more, chosen so that
+  every one of the four full adders sees each of its eight inputs in one of the ten runs;
+  that is still ten rows of 512, and the file says why it does not give the others. One input
   of the 4-bit adder costs the kernel between 25 and 80 seconds (a game tick in which nothing
   happens costs over a second in a level of 227 blocks, and the carry takes 30 game ticks), so
   all of them would be hours. A proof by composition (four proved full adders, joined) needs a frame
@@ -76,8 +80,10 @@ the lemma that extends a run that has come to rest (`runSchedule_first_of_quiesc
 * **Inputs that change while the circuit is not at rest, and changes back to zero**, except
   for the half adder (`HalfAdder.walk`). Every other run here starts from a circuit at rest
   and only switches levers on.
-* **Binary to 7-segment decoder, the comparator full adder and the analog (hex) adder** of the
-  catalogue: not built here.
+* **The binary to 7-segment decoder for four bits.** `SevenSegment.lean` is the decoder for a
+  2-bit input (the digits 0 to 3, seven lamps). For four bits each segment is a sum of products
+  of four inputs; neither the whole decoder nor one of its segments is built.
+* **The comparator full adder and the analog (hex) adder** of the catalogue: not built here.
 -/
 
 namespace Redstone.Theorems.Arithmetic

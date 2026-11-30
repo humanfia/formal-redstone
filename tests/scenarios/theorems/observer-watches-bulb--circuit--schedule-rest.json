@@ -1,0 +1,18 @@
+{
+  "name": "observer-watches-bulb--circuit--schedule-rest",
+  "ticks": 54,
+  "box": {"min": [-1, -1, -1], "max": [4, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:waxed_copper_bulb[lit=false,powered=false]"},
+    {"pos": [2, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [3, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 9, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 17, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 25, "type": "use", "pos": [0, 1, 0], "face": "up"}
+  ]
+}

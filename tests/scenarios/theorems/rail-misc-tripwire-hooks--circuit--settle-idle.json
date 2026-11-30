@@ -1,0 +1,13 @@
+{
+  "name": "rail-misc-tripwire-hooks--circuit--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-16, -13, -14], "max": [20, 15, 14]},
+  "blocks": [
+    {"pos": [-2, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"},
+    {"pos": [-1, 1, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:tripwire_hook[attached=false,facing=east,powered=false]"},
+    {"pos": [4, 1, 0], "state": "minecraft:tripwire_hook[attached=false,facing=west,powered=false]"},
+    {"pos": [5, 1, 0], "state": "minecraft:stone"},
+    {"pos": [6, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ]
+}

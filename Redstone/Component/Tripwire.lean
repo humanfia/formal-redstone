@@ -229,7 +229,8 @@ def entitySizeBits : EntityData → Option (UInt32 × UInt32)
   | .projectile type _ =>
     if type ∈ ["minecraft:arrow", "minecraft:spectral_arrow", "minecraft:trident"] then
       some (0x3f000000, 0x3f000000)
-    else if type ∈ ["minecraft:small_fireball", "minecraft:wind_charge"] then
+    else if type ∈ ["minecraft:small_fireball", "minecraft:wind_charge",
+        "minecraft:breeze_wind_charge"] then
       some (0x3ea00000, 0x3ea00000)
     else if type = "minecraft:fireball" then some (0x3f800000, 0x3f800000)
     else if type ∈ ["minecraft:snowball", "minecraft:egg", "minecraft:ender_pearl",

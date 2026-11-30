@@ -1,0 +1,17 @@
+{
+  "name": "observer-chain--circuit--schedule-rest",
+  "ticks": 35,
+  "box": {"min": [-1, -1, -1], "max": [6, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [2, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [3, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [4, 1, 0], "state": "minecraft:observer[facing=west,powered=false]"},
+    {"pos": [5, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, 0], "face": "up"}
+  ]
+}

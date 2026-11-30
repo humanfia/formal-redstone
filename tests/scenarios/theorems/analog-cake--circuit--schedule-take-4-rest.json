@@ -1,0 +1,15 @@
+{
+  "name": "analog-cake--circuit--schedule-take-4-rest",
+  "ticks": 24,
+  "box": {"min": [-1, -1, -1], "max": [3, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [2, 0, 0], "state": "minecraft:stone"},
+    {"pos": [2, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [0, 1, 0], "state": "minecraft:cake[bites=0]", "flags": 3}
+  ]
+}
