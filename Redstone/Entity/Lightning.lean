@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Entity.Still
+public import Redstone.Entity.Item
 public import Redstone.Block.Weathering
 public import Redstone.Component.Sensor
 public import Redstone.Component.Sculk
@@ -39,12 +40,8 @@ before the bolt was in the world at the end of its tick.
 
 `tests/scenarios/lightning`: the bolt is removed after its second tick, or (the `*-natural`
 scenarios, and `tests/scenarios/sensor/rod-lightning`) lives as long as its own numbers say and
-lights its fires. Still in `tests/pending/scenarios/lightning`:
-
-* `entity-in-box`: an item in the bolt's box, which sets `Level.overflow` (see below).
-* `sculk-hears`: the sensor hears the strike as the server does, but the vibration it keeps
-  names its source by the UUID of the bolt, which the model does not have
-  (`Redstone.Component.Sculk`).
+lights its fires; `entity-in-box` and `item-*` have items in the bolt's box, and in
+`sculk-hears` a sculk sensor hears the strike.
 
 ## What is assumed
 
@@ -55,10 +52,15 @@ lights its fires. Still in `tests/pending/scenarios/lightning`:
 ## What is left out
 
 * `Entity.baseTick` (the bolt does not burn, fall out of the world or use portals).
-* The entities in the bolt's box (3 blocks around it, 9 above): the bolt strikes them
-  (`Entity.thunderHit`: they burn and are hurt, and some change). When any entity but another
-  bolt is in the box the model sets `Level.overflow`. A bolt that is struck only starts to
-  burn, which has no effect.
+* The entities in the bolt's box (3 blocks around it, 9 above) other than items: the bolt
+  strikes them (`Entity.thunderHit`: they burn and are hurt, and some change). An item is
+  struck as in the game (`Entity.Item.thunderHit`). When any other entity but another bolt is
+  in the box the model sets `Level.overflow`. A bolt that is struck only starts to burn, which
+  has no effect.
+* The order in which the bolt strikes the items in its box is the order of the level's list of
+  entities, where the game has the order of its entity sections. Each strike is a game event
+  (`entity_damage`), so a sculk sensor that hears two items being struck in the same tick may
+  hear the other one first.
 * Sounds, the sky flash, the level event of cleaned copper (particles), advancements.
 -/
 
@@ -160,18 +162,30 @@ def damageBox (pos : Vec3) : AABB :=
   ⟨pos.x - 3.0, pos.y - 3.0, pos.z - 3.0, pos.x + 3.0, pos.y + 6.0 + 3.0, pos.z + 3.0⟩
 
 /-- An entity that the bolt with the given index would strike in a way the model does not
-have: any entity in the box but a bolt. An entity whose size the model does not know counts as
-being in the box. -/
+have: any entity in the box but a bolt or an item. An entity whose size the model does not know
+counts as being in the box. -/
 def strikesEntity (l : Level) (index : ℕ) (pos : Vec3) : Bool :=
   let box := damageBox pos
   l.entities.any fun e =>
     e.index != index &&
       match e.data with
       | .lightning _ => false
+      | .item _ => false
       | _ =>
         match Still.boundingBox? e with
         | some b => b.intersects box
         | none => true
+
+/-- The items in the box of the bolt at `pos`, by index. -/
+def struckItems (l : Level) (pos : Vec3) : List ℕ :=
+  let box := damageBox pos
+  l.entities.filterMap fun e =>
+    match e.data with
+    | .item _ =>
+      match Still.boundingBox? e with
+      | some b => if b.intersects box then some e.index else none
+      | none => none
+    | _ => none
 
 /-- `LightningBolt.tick()`. -/
 def tick (index : ℕ) : M Unit := do
@@ -202,7 +216,11 @@ def tick (index : ℕ) : M Unit := do
         spawnFire pos
       else d := { d with random := some r }
   Level.modifyEntity index fun e => { e with data := .lightning d }
-  if d.life ≥ 0 && strikesEntity (← get) index pos then Level.setOverflow
+  if d.life ≥ 0 then
+    -- `entity.thunderHit(level, this)` for the entities in the box
+    let l ← get
+    if strikesEntity l index pos then Level.setOverflow
+    for i in struckItems l pos do Item.thunderHit i
 
 /-- The behaviour of the entity. -/
 def behaviour : EntityBehaviour := ⟨tick⟩

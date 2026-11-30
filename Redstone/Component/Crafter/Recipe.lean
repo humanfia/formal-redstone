@@ -7,17 +7,20 @@ public import Redstone.Block.Entity.Components
 
 Java classes: `CraftingInput`, `ShapedRecipePattern`, `ShapelessRecipe`, and the recipes with
 code of their own: `FireworkRocketRecipe`, `FireworkStarRecipe`, `FireworkStarFadeRecipe`,
-`TransmuteRecipe`, `DyeRecipe`, `ImbueRecipe`, `DecoratedPotRecipe`, `RepairItemRecipe`.
+`TransmuteRecipe`, `DyeRecipe`, `ImbueRecipe`, `DecoratedPotRecipe`, `RepairItemRecipe`,
+`BannerDuplicateRecipe`, `BookCloningRecipe`, `ShieldDecorationRecipe`, `MapExtendingRecipe`.
 
 What a crafter needs of the crafting system: the trimmed crafting grid (`CraftingInput`), when
 a shaped or a shapeless recipe matches it (`ShapedRecipePattern.matches`,
 `ShapelessRecipe.matches`), and for the recipes with code of their own both `matches` and
-`assemble` (`Special.craft`). The recipes themselves are data of the game and are generated
-into `Redstone.Component.Crafter.Data`.
+`assemble` (`Special.craft`), and what the recipe leaves behind in the grid
+(`Special.remainingItems`: a banner that is copied and a book that is cloned stay). The recipes
+themselves are data of the game and are generated into `Redstone.Component.Crafter.Data`.
 
 Ingredients only look at the item of a stack, never at its components. The special recipes do
 read components: the colour of a dye, the explosion of a firework star, the damage and the
-curses of a tool, the potion of a bottle, the whole patch of a shulker box that is dyed.
+curses of a tool, the potion of a bottle, the whole patch of a shulker box that is dyed, the
+patterns of a banner, the generation of a written book.
 
 ## What is left out
 
@@ -28,8 +31,10 @@ curses of a tool, the potion of a bottle, the whole patch of a shulker box that 
   (`MapItem.onCraftedPostProcess` then makes a new map).
 * `ItemStack.validateStrict`, which empties an assembled stack with contradictory components,
   except for its check of the count against the maximal stack size.
-* Banner copying, book cloning, map extending and shield decoration (`Data.unmodelled`, with
-  `SpecialRecipe.mayMatch` as a necessary condition).
+* Map extending (`MapExtendingRecipe`) asks for the saved data of the map
+  (`MapItem.getSavedData`), which is data of the world that the model does not have. A grid of
+  eight sheets of paper around a map without `minecraft:map_id` is no match, as in the game;
+  around a map that has the component, `Special.craft` answers `unknown`.
 -/
 
 @[expose] public section
@@ -57,20 +62,6 @@ structure Recipe where
   result : String
   /-- How many of it. -/
   count : ℕ
-  deriving Repr
-
-/-- A crafting recipe with matching code of its own that the model does not follow, reduced to
-a necessary condition for a match: the grid holds exactly `count` stacks (any number if
-`count` is zero), some item of each of `required`, and no item outside `allowed`. -/
-structure SpecialRecipe where
-  /-- The identifier of the recipe. -/
-  name : String
-  /-- The number of stacks the recipe needs, or zero if it varies. -/
-  count : ℕ
-  /-- Sets of items of which the grid must hold one each. -/
-  required : List Ingredient
-  /-- The items the grid may hold. -/
-  allowed : Ingredient
   deriving Repr
 
 /-- `Ingredient.test`: the item `id` is accepted by the ingredient. `tags` lists the items of
@@ -142,13 +133,6 @@ def «matches» (tags : List (String × List String)) (r : Recipe) (input : Craf
 
 end Recipe
 
-/-- The necessary condition that a `SpecialRecipe` stands for. -/
-def SpecialRecipe.mayMatch (tags : List (String × List String)) (r : SpecialRecipe)
-    (input : CraftingInput) : Bool :=
-  (r.count == 0 || r.count == input.ingredientCount) &&
-    (r.required.all fun g => input.ids.any (Ingredient.test tags g)) &&
-    input.ids.all (Ingredient.test tags r.allowed)
-
 /-! ### Recipes with code of their own -/
 
 /-- The data of the game that the special recipes read (`Data.tables`). -/
@@ -192,6 +176,19 @@ inductive Special
   | decoratedPot (back left right front : Ingredient) (result : String)
   /-- `RepairItemRecipe`: two damaged items of a kind become one. -/
   | repair
+  /-- `BannerDuplicateRecipe`: a banner `banner` with patterns and one without become the item
+  `result` with the components of the former, which stays in the grid. -/
+  | bannerDuplicate (banner : Ingredient) (result : String)
+  /-- `BookCloningRecipe`: a written book `source` whose generation is from `minGeneration` to
+  `maxGeneration`, with any number of `material`, becomes as many items `result` of the next
+  generation; the book stays in the grid. -/
+  | bookCloning (source material : Ingredient) (minGeneration maxGeneration : ℤ)
+      (result : String)
+  /-- `ShieldDecorationRecipe`: a `target` without patterns and a banner `banner` become the
+  item `result` with the patterns and the colour of the banner. -/
+  | shieldDecoration (banner target : Ingredient) (result : String)
+  /-- `MapExtendingRecipe`: eight `material` around a `map` that the world knows. -/
+  | mapExtending (map material : Ingredient)
   deriving Repr
 
 /-- What a special recipe makes of a crafting grid. -/
@@ -584,6 +581,136 @@ def craftRepair (input : CraftingInput) : Crafted :=
       | _, _, _, _, _, _ => .unknown
   | _ => .noMatch
 
+/-- `stack.get(component)`: `some none` if the stack does not have the component, and `none`
+if it has it with a value the model does not know. -/
+def getComponent (s : ItemStack) (component : String) : Option (Option String) :=
+  match s.patched? component with
+  | some v => some (some v)
+  | none =>
+    if s.removes component then some none
+    else
+      match T.defaults.lookup s.id with
+      | none => none
+      | some d =>
+        match d.lookup component with
+        | none => some none
+        | some none => none
+        | some (some v) => some (some v)
+
+/-- `stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)`: the number
+of its layers. -/
+def patternCount (s : ItemStack) : Option ℕ :=
+  match getComponent T s "minecraft:banner_patterns" with
+  | none => none
+  | some none => some 0
+  | some (some v) =>
+    match Nbt.unrender v with
+    | some (.list l) => some l.length
+    | _ => none
+
+/-- `BannerItem.getColor()` by name, for the item `id` of a banner. -/
+def bannerColor (id : String) : Option String :=
+  (fireworkColors.map (·.1)).find? fun c => id == "minecraft:" ++ c ++ "_banner"
+
+/-- `BannerDuplicateRecipe`. Every stack that the ingredient accepts is a banner of the one
+colour of the ingredient (the generator of `Data` checks that it names a single banner). -/
+def craftBannerDuplicate (banner : Ingredient) (result : String) (input : CraftingInput) :
+    Crafted :=
+  let filled := input.items.filter (!·.isEmpty)
+  if input.ingredientCount != 2 || !filled.all (test T banner) then .noMatch
+  else
+    match filled.mapM (patternCount T) with
+    | none => .unknown
+    | some counts =>
+      if counts.any (· > 6) || counts.countP (· > 0) != 1 then .noMatch
+      else
+        match (filled.zip counts).find? (·.2 > 0) with
+        | some (source, _) => finish? (createWithOriginalComponents T result 1 source)
+        | none => .noMatch
+
+/-- `BookCloningRecipe`. -/
+def craftBookCloning (source material : Ingredient) (minGeneration maxGeneration : ℤ)
+    (result : String) (input : CraftingInput) : Crafted :=
+  let component := "minecraft:written_book_content"
+  let filled := input.items.filter (!·.isEmpty)
+  let materials := filled.filter fun s => !test T source s
+  if input.ingredientCount < 2 || materials.isEmpty || !materials.all (test T material) then
+    .noMatch
+  else
+    match filled.filter (test T source) with
+    | [book] =>
+      match getComponent T book component with
+      | none => .unknown
+      | some none => .noMatch
+      | some (some v) =>
+        match Nbt.unrender v with
+        | some (.compound fields) =>
+          -- `WrittenBookContent.CODEC`: a generation of 0 is left out
+          let generation : Option ℤ :=
+            match fields.lookup "generation" with
+            | none => some 0
+            | some (.int g) => some g
+            | some _ => none
+          match generation with
+          | none => .unknown
+          | some g =>
+            if g < minGeneration || g > maxGeneration then .noMatch
+            else
+              -- `WrittenBookContent.craftCopy`
+              let key := "generation"
+              let copied := Nbt.render <| .compound <|
+                fields.filter (·.1 < key) ++ [(key, .int (g + 1))] ++
+                  fields.filter (key < ·.1)
+              -- `createWithOriginalComponents(result, source, count - 1)`
+              match createWithOriginalComponents T result materials.length book with
+              | none => .unknown
+              | some r => finish? (set T r component copied)
+        | _ => .unknown
+    | _ => .noMatch
+
+/-- `ShieldDecorationRecipe`. Every stack that the ingredient `banner` accepts is a banner (the
+generator of `Data` checks this). -/
+def craftShieldDecoration (banner target : Ingredient) (result : String)
+    (input : CraftingInput) : Crafted :=
+  let component := "minecraft:banner_patterns"
+  let filled := input.items.filter (!·.isEmpty)
+  if input.ingredientCount != 2 then .noMatch
+  else
+    match filled.filter (test T banner), filled.filter fun s => !test T banner s with
+    | [bannerStack], [targetStack] =>
+      if !test T target targetStack then .noMatch
+      else
+        match patternCount T targetStack with
+        | none => .unknown
+        | some (_ + 1) => .noMatch
+        | some 0 =>
+          match getComponent T bannerStack component, bannerColor bannerStack.id,
+              createWithOriginalComponents T result 1 targetStack, T.defaults.lookup result with
+          | some patterns, some color, some r, some d =>
+            let r : Option ItemStack :=
+              match patterns with
+              | some v => set T r component v
+              -- `result.set(component, null)` removes the component.
+              | none =>
+                some (if (d.lookup component).isSome then r.removeComponent component
+                  else r.clearComponent component)
+            finish? (r.bind fun r => set T r "minecraft:base_color" color.quote)
+          | _, _, _, _ => .unknown
+    | _, _ => .noMatch
+
+/-- `MapExtendingRecipe`. `MapItem.getSavedData(map, level)` is `null` for a stack without
+`minecraft:map_id`, and then the recipe does not match; for a stack that has it the answer
+lies in the saved data of the world, which the model does not have. -/
+def craftMapExtending (map material : Ingredient) (input : CraftingInput) : Crafted :=
+  if input.width != 3 || input.height != 3 || input.ingredientCount != 9 ||
+      !((List.range 9).all fun i =>
+        test T (if i == 4 then map else material) (input.items.getItem i)) then .noMatch
+  else
+    -- `findFilledMap`: the first stack that has `minecraft:map_id`
+    match input.items.mapM fun s => getComponent T s "minecraft:map_id" with
+    | some ids => if ids.all (·.isNone) then .noMatch else .unknown
+    | none => .unknown
+
 /-- `matches(input, level)` and `assemble(input)` of a special recipe. -/
 def craft (r : Special) (input : CraftingInput) : Crafted :=
   match r with
@@ -599,6 +726,49 @@ def craft (r : Special) (input : CraftingInput) : Crafted :=
   | .decoratedPot back left right front result =>
     craftDecoratedPot T back left right front result input
   | .repair => craftRepair T input
+  | .bannerDuplicate banner result => craftBannerDuplicate T banner result input
+  | .bookCloning source material minGeneration maxGeneration result =>
+    craftBookCloning T source material minGeneration maxGeneration result input
+  | .shieldDecoration banner target result => craftShieldDecoration T banner target result input
+  | .mapExtending map material => craftMapExtending T map material input
+
+/-- `Item.getCraftingRemainder`: what an item leaves behind when it is used in a recipe. -/
+def craftingRemainder (id : String) : ItemStack :=
+  if id == "minecraft:water_bucket" || id == "minecraft:lava_bucket" ||
+      id == "minecraft:milk_bucket" then .of "minecraft:bucket"
+  else if id == "minecraft:dragon_breath" || id == "minecraft:honey_bottle" then
+    .of "minecraft:glass_bottle"
+  else .empty
+
+/-- `CraftingRecipe.defaultCraftingReminder(input)`: what every stack of the grid leaves
+behind, one entry per cell. -/
+def defaultRemainingItems (input : CraftingInput) : List ItemStack :=
+  input.items.map fun s => craftingRemainder s.item
+
+/-- The loop of `BookCloningRecipe.getRemainingItems`, which stops at the first stack with
+`minecraft:written_book_content`: that book stays, as a single item. -/
+def bookRemainingItems : List ItemStack → List ItemStack
+  | [] => []
+  | s :: rest =>
+    let remainder := craftingRemainder s.item
+    if !remainder.isEmpty then remainder :: bookRemainingItems rest
+    else if (getComponent T s "minecraft:written_book_content") matches some (some _) then
+      s.withCount 1 :: rest.map fun _ => .empty
+    else .empty :: bookRemainingItems rest
+
+/-- `getRemainingItems(input)` of a special recipe that matches the grid, one entry per cell.
+Banner copying and book cloning have their own: the banner with patterns and the written book
+stay, as single items. -/
+def remainingItems (r : Special) (input : CraftingInput) : List ItemStack :=
+  match r with
+  | .bannerDuplicate _ _ =>
+    input.items.map fun s =>
+      let remainder := craftingRemainder s.item
+      if !remainder.isEmpty then remainder
+      else if !s.isEmpty && (patternCount T s).getD 0 > 0 then s.withCount 1
+      else .empty
+  | .bookCloning _ _ _ _ _ => bookRemainingItems T input.items
+  | _ => defaultRemainingItems input
 
 end
 

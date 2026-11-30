@@ -4,6 +4,7 @@ public import Redstone.Mechanics.Tick
 public import Redstone.Block.Generated.Shapes
 public import Redstone.Entity.Touch
 public import Redstone.Entity.Push
+public import Redstone.Component.Sculk
 
 /-!
 # Entity physics
@@ -770,13 +771,16 @@ def finishMove (k : Entity.Kind) (i : ℕ) (delta movement : Vec3) (xCollision z
     if fall > 0 then
       if Entity.fallOnUnmodelled effectState then setOverflow
       k.causeFallDamage i (Entity.fallOnDistance effectState fall)
-      gameEvent "minecraft:hit_ground" e.base.pos.blockPos
+      -- `GameEvent.Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`
+      let l ← get
+      Component.Sculk.entityGameEvent "minecraft:hit_ground" i e.base.pos
+        (some ((e.phys.mainSupportingBlockPos.map l.blockAt).getD effectState))
     modifyEntity i fun e => e.modifyPhys fun p => { p with fallDistance := 0 }
   let some e ← getEntity i | return
   let movedVertically := delta.y.abs > 0
   if (movedVertically && e.phys.verticalCollision) || e.phys.horizontalCollision then
     let (motion, bounced) := Entity.restitute k effectState e xCollision zCollision movement
-    if bounced then gameEvent "minecraft:bounce" e.base.pos.blockPos
+    if bounced then Component.Sculk.entityGameEvent "minecraft:bounce" i e.base.pos
     modifyEntity i fun e => { e with base := { e.base with motion := motion } }
   let some e ← getEntity i | return
   let factor := Entity.getBlockSpeedFactor (← get) k e
@@ -890,7 +894,8 @@ entity stands on is told (`stepOn`), and so are the blocks it met (`entityInside
 movements for which the effects of blocks were last applied (`Entity.Touch`). Then the fluids
 it met act on it. An entity that was burning and was put out makes a sound, whose pitch takes
 two numbers from the entity's generator; an entity that does not burn and was not set on fire
-gets `remainingFireTicks` of `-1` (`getFireImmuneTicks`). -/
+gets `remainingFireTicks` of 0 (`-getFireImmuneTicks()`, which is 0 for every entity that is
+no player). -/
 def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit := do
   let some e ← getEntity i | return
   if e.phys.noPhysics then return
@@ -910,7 +915,7 @@ def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit 
   let wasIgnitedThisTick := e.phys.remainingFireTicks > previous
   setEntity <|
     if !e.isOnFire k && !wasIgnitedThisTick then
-      e.modifyPhys fun p => { p with remainingFireTicks := -1 }
+      e.modifyPhys fun p => { p with remainingFireTicks := 0 }
     else e
 
 /-- `Entity.applyEffectsFromBlocks()` for the entity with index `i`: the effects of blocks are
@@ -942,7 +947,7 @@ def updateFluidInteraction (k : Entity.Kind) (width : UInt32) (i : ℕ) (firstTi
     else e
   let e := e.modifyPhys fun p => { p with wasTouchingWater := inWater }
   setEntity { e with base := { e.base with motion := found.push e.base.motion } }
-  if splashes then gameEvent "minecraft:splash" e.base.pos.blockPos
+  if splashes then Component.Sculk.entityGameEvent "minecraft:splash" i e.base.pos
   return found
 
 end Level

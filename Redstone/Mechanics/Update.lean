@@ -47,15 +47,15 @@ by taking `kick := runUpdates`.
 
 In `tests/pending/scenarios/drops`:
 
-* `destroy-infested` waits for the silverfish.
+* `destroy-infested` waits for the silverfish, a mob.
 * `loot-anchor-entities`: a respawn anchor explodes among banners, pots, heads and shulker
   boxes with the game rule `block_drops` on. The stacks are those of the game, but they appear
   in the fire the explosion lights and burn, which the item entity does not model
-  (`Level.overflow`). `norule-anchor-entities` is the same world without drops.
-* `loot-anchor-resin`: the anchor explodes among resin clumps. A clump whose floor is blown
-  away first loses its face and is gone before the explosion reaches it
-  (`MultifaceBlock.updateShape`, `Redstone.Component.Vine`), which is not modelled yet, so the
-  model evaluates the loot of clumps that the game no longer has.
+  (`Level.overflow`, `Redstone.Entity.Touch`). `norule-anchor-entities` is the same world
+  without drops.
+* `loot-anchor-resin`: the anchor explodes among resin clumps. The clumps drop as in the game,
+  and seven game ticks later the first of the items falls into the fire the explosion lit, as
+  above.
 
 Also left out:
 
@@ -281,6 +281,10 @@ namespace Level
 
 /-- The block at `p`. -/
 def getBlock (p : Pos) : M Block := return (← get).blockAt p
+
+/-- `getBlockState(pos).isRedstoneConductor(level, pos)`: the block at `p` conducts
+(`Level.isRedstoneConductor`). -/
+def isRedstoneConductorAt (p : Pos) : M Bool := return (← get).isRedstoneConductor p
 
 /-- The closed behaviour of a block state. -/
 def behaviour (b : Block) : M (BehaviourOf (StateM Level)) := return (← read).block b
@@ -656,16 +660,16 @@ def orbSectionKey (e : Entity) (d : Entities.ExperienceOrb) : List ℤ :=
   [Phys.floor p.x / 16, (Phys.floor p.z / 16) % 2 ^ 22, (Phys.floor p.y / 16) % 2 ^ 20,
     d.phys.sectionEntry.1, d.phys.sectionEntry.2, e.index]
 
-/-- `ExperienceOrb.tryMergeToExisting(level, pos, value)` for the centre of the block at `p`:
+/-- `ExperienceOrb.tryMergeToExisting(level, pos, value)` for the point `c`:
 a number below 40 is drawn from the level's generator, and the first orb of the same value
 whose id differs from it by a multiple of 40 and whose box meets the cube of side 1 around the
-centre takes one more orb in (`count`) and is young again. Returns whether there was one. -/
-def tryMergeToExistingOrb (p : Pos) (value : ℕ) : M Bool := do
+point takes one more orb in (`count`) and is young again. Returns whether there was one. -/
+def tryMergeToExistingOrbAt (c : Vec3) (value : ℕ) : M Bool := do
   let id ← nextRandomInt 40
   let l ← get
-  let cx := Float.ofInt p.x + 0.5
-  let cy := Float.ofInt p.y + 0.5
-  let cz := Float.ofInt p.z + 0.5
+  let cx := c.x
+  let cy := c.y
+  let cz := c.z
   -- the box of an orb is 0.5 wide and high; `AABB.intersects` of it and `AABB.ofSize(pos, 1, 1, 1)`
   let meets (q : Vec3) : Bool :=
     q.x - 0.25 < cx + 0.5 && q.x + 0.25 > cx - 0.5 && q.y < cy + 0.5 && q.y + 0.5 > cy - 0.5 &&
@@ -689,6 +693,11 @@ def tryMergeToExistingOrb (p : Pos) (value : ℕ) : M Bool := do
       | _ => e
     return true
   | none => return false
+
+/-- `ExperienceOrb.tryMergeToExisting(level, pos, value)` for the centre of the block at `p`. -/
+def tryMergeToExistingOrb (p : Pos) (value : ℕ) : M Bool :=
+  tryMergeToExistingOrbAt
+    ⟨Float.ofInt p.x + 0.5, Float.ofInt p.y + 0.5, Float.ofInt p.z + 0.5⟩ value
 
 /-- `new ExperienceOrb(level, pos, Vec3.ZERO, value)` and `addFreshEntity`, for `pos` the centre
 of the block at `p`: an orb worth `value` with a random velocity, drawn like its rotation from
@@ -958,7 +967,7 @@ def updateNeighbourForOutputSignal (p : Pos) (block : BlockId) : M Unit :=
     let q := p.step d
     let s ← getBlock q
     if s.is .comparator then neighborChangedFor kick s q block false
-    else if s.isConductor then
+    else if ← isRedstoneConductorAt q then
       let q := q.step d
       let s ← getBlock q
       if s.is .comparator then neighborChangedFor kick s q block false

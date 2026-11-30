@@ -25,8 +25,12 @@ the game's `SignalGetter`), over an arbitrary level and an arbitrary environment
   (strong) signal it receives (`signalAt_of_conductor`); a block that is not a conductor gives
   its own signal only (`signalAt_of_not_conductor`). So a conductor that receives a direct
   signal of 15 from one side gives at least 15 to every side
-  (`fifteen_le_signalAt_of_strong`), and a conductor without a signal of its own that receives
-  no direct signal gives nothing (`signalAt_conductor_eq_zero`).
+  (`fifteen_le_signalAt_of_strong`), and a block without a signal of its own that receives
+  no direct signal gives nothing (`signalAt_conductor_eq_zero`). Whether a block conducts is
+  asked of the level (`Level.isRedstoneConductor`, the game's `isRedstoneConductor(level,
+  pos)`): a shulker box does not while its lid is up. For a block without properties it is the
+  attribute of the block (`isRedstoneConductor_of_plain`), and no block conducts in a level
+  whose state does not (`isRedstoneConductor_of_not_conductor`).
 * **Who gives strong power** (`Redstone.Conduction`): a lever and a button that are on, into
   the block they are attached to and nowhere else; a lit torch, into the block above it and
   nowhere else; a powered repeater and a powered observer, into the block at their output,
@@ -228,34 +232,57 @@ theorem hasNeighborSignalAt_iff_pos (env : Env) (l : Level) (p : Pos) :
 /-- **A conductor gives each neighbour the larger of its own signal and the strong power it
 receives.** -/
 theorem signalAt_of_conductor (env : Env) (l : Level) (p : Pos) (d : Direction)
-    (h : (l.blockAt p).isConductor = true) :
+    (h : l.isRedstoneConductor p = true) :
     l.signalAt env p d =
       max ((env.block (l.blockAt p)).signal l p d) (l.directSignalTo env p) := by
   simp only [signalAt, h, ite_true]
+
+/-- A block whose state is no conductor is no conductor in any level. -/
+theorem isRedstoneConductor_of_not_conductor (l : Level) (p : Pos)
+    (h : (l.blockAt p).isConductor = false) : l.isRedstoneConductor p = false := by
+  simp only [isRedstoneConductor, h, Bool.false_and]
+
+/-- A block without properties, such as stone, conducts in the level exactly when its state
+does: only a shulker box is asked for its block entity. -/
+theorem isRedstoneConductor_of_plain (l : Level) (p : Pos) (i)
+    (h : l.blockAt p = .plain i) : l.isRedstoneConductor p = (Block.plain i).isConductor := by
+  unfold isRedstoneConductor
+  rw [h]
+  exact Bool.and_true _
+
+/-- A conductor in the level has a block state that conducts. -/
+theorem isConductor_of_isRedstoneConductor (l : Level) (p : Pos)
+    (h : l.isRedstoneConductor p = true) : (l.blockAt p).isConductor = true := by
+  cases hc : (l.blockAt p).isConductor
+  · rw [isRedstoneConductor_of_not_conductor l p hc] at h; exact absurd h (by decide)
+  · rfl
 
 /-- A block that is not a conductor gives its own signal and nothing else: it passes nothing
 on. -/
 theorem signalAt_of_not_conductor (env : Env) (l : Level) (p : Pos) (d : Direction)
     (h : (l.blockAt p).isConductor = false) :
     l.signalAt env p d = (env.block (l.blockAt p)).signal l p d := by
-  simp only [signalAt, h, Bool.false_eq_true, ite_false]
+  simp only [signalAt, isRedstoneConductor_of_not_conductor l p h, Bool.false_eq_true, ite_false]
 
 /-- **A strongly powered conductor powers everything around it.** If the conductor at `p`
 receives a direct signal of 15 from its neighbour in direction `e`, it gives at least 15 to
 each of its six neighbours. -/
 theorem fifteen_le_signalAt_of_strong (env : Env) (l : Level) (p : Pos) (d e : Direction)
-    (h : (l.blockAt p).isConductor = true) (he : 15 ≤ l.directSignalAt env (p.step e) e) :
+    (h : l.isRedstoneConductor p = true) (he : 15 ≤ l.directSignalAt env (p.step e) e) :
     15 ≤ l.signalAt env p d := by
   rw [signalAt_of_conductor env l p d h]
   have := le_directSignalTo env l p e
   omega
 
-/-- A conductor without a signal of its own that receives no strong power gives nothing. -/
+/-- A block without a signal of its own that receives no strong power gives nothing, conductor
+or not. -/
 theorem signalAt_conductor_eq_zero (env : Env) (l : Level) (p : Pos) (d : Direction)
-    (h : (l.blockAt p).isConductor = true) (hs : (env.block (l.blockAt p)).signal l p d = 0)
+    (hs : (env.block (l.blockAt p)).signal l p d = 0)
     (hd : ∀ e, l.directSignalAt env (p.step e) e = 0) : l.signalAt env p d = 0 := by
-  rw [signalAt_of_conductor env l p d h, hs, (directSignalTo_eq_zero_iff env l p).mpr hd]
-  rfl
+  cases h : l.isRedstoneConductor p
+  · simp only [signalAt, h, Bool.false_eq_true, ite_false, hs]
+  · rw [signalAt_of_conductor env l p d h, hs, (directSignalTo_eq_zero_iff env l p).mpr hd]
+    rfl
 
 end Level
 

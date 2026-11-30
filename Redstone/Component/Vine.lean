@@ -3,6 +3,7 @@ module
 public import Redstone.Mechanics.Tick
 public import Redstone.Block.FaceShape
 public import Redstone.Entity.Geometry
+public import Redstone.Component.Sculk
 
 /-!
 # Columns of plants, vines and blocks that cover faces
@@ -59,21 +60,14 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
   `Level.supportAttrs` gives. A shulker box holds what lies on it as a closed box does; one
   that opens does not on its sides, but opening a shulker box sets `Level.overflow`
   (`Redstone.Component.Container`).
-* `entity_damage` is announced at the centre of the block the item is in. The game announces
-  it at the exact position of the item, which a sculk sensor can tell apart
-  (`Redstone.Component.Sculk` hears every game event at the centre of a block).
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-* `kelp-open-dry`, `lichen-waterlogged-open`: the water of kelp or of a waterlogged glow lichen
-  flows out once the block is updated, and in these two it flows out of the box of the
-  scenario, where the model has no world. `kelp-open-dry-wide` and
-  `lichen-waterlogged-open-wide` are the same scenarios in a box that holds the water, and they
-  agree.
-* `cactus-item-sensor`: a sculk sensor hears the damage of an item on a cactus from the exact
-  position of the item (see above).
-* `chorus-flower-arrow-sensor`: a sculk sensor beside an arrow that breaks a chorus flower hears
-  the shot (`projectile_shoot`) from the exact position of the arrow, for the same reason.
+(The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
+`tests/scenarios/vine/kelp-open-dry-wide` and `lichen-waterlogged-open-wide`. Their boxes hold
+the water; two earlier versions in which it left the box, where the test runner keeps no world,
+were removed.)
+
 * `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
   vine. It waits for the lid of the shulker box.
 -/
@@ -152,7 +146,9 @@ def cactusEntityInside (i : ℕ) : M Unit := do
     if dt.hasComponents then Level.setOverflow
     let health := dt.health - 1
     Level.modifyEntity i fun e => { e with data := .item { dt with health := health } }
-    Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
+    -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`: where the item is, and a
+    -- cactus is no entity
+    Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
     if health ≤ 0 then Level.removeEntity i
   | .fallingBlock _ | .tnt _ | .projectile _ _ | .lightning _ => pure ()
   | _ => Level.setOverflow

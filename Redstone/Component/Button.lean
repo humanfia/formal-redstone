@@ -109,15 +109,26 @@ def hasArrow (id : Blocks.Button.Id) (s : Blocks.Button) (l : Level) (p : Pos) :
   canButtonBeActivatedByArrows id &&
     l.entities.any fun e => arrowTypes.contains e.data.typeName && arrowTouches s p e.base.pos
 
+/-- `firstArrow` of `checkPressed`: the first arrow that `hasArrow` finds, taken in the order of
+the level's entities, where the game takes the first of its entity search. -/
+def firstArrow? (id : Blocks.Button.Id) (s : Blocks.Button) (l : Level) (p : Pos) : Option ℕ :=
+  if canButtonBeActivatedByArrows id then
+    (l.entities.find? fun e =>
+      arrowTypes.contains e.data.typeName && arrowTouches s p e.base.pos).map (·.index)
+  else none
+
 /-- `checkPressed`: the button is pressed exactly when an arrow touches it; while one does, the
-next check is scheduled. -/
+next check is scheduled. The game event of the click names the arrow
+(`level.gameEvent(firstArrow, ...)`), and no one when the button comes back. -/
 def checkPressed (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) : M Unit := do
-  let shouldBePressed := hasArrow id s (← get) p
+  let l ← get
+  let shouldBePressed := hasArrow id s l p
   if shouldBePressed != s.powered then
     discard <| Level.setBlock p (.button id { s with powered := shouldBePressed })
     updateNeighbours id s p
     Level.gameEvent
       (if shouldBePressed then "minecraft:block_activate" else "minecraft:block_deactivate") p
+      (if shouldBePressed then { sourceEntity := (firstArrow? id s l p).map .entity } else {})
   if shouldBePressed then Level.scheduleTick p id.toBlockId (ticksToStayPressed id)
 
 /-- The button's part of `onExplosionHit`, before `super.onExplosionHit`: an explosion that

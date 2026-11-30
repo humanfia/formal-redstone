@@ -108,7 +108,12 @@ theorem repeater_updateShape_inv (s : Blocks.Repeater) (p : Pos) (d : Direction)
     (neighbourState : Block) :
     InvM m dt dc (fun b => allowed b = true) (Repeater.updateShape s p d neighbourState) := by
   unfold Repeater.updateShape
-  inv [repeater_isLocked_inv s p]
+  split
+  · -- from below: whether the block there still carries the repeater is read off the blocks and
+    -- the block entities, which the shift leaves alone
+    refine InvM.get_bind' fun l g hl => ⟨rfl, ?_⟩
+    inv [repeater_isLocked_inv s p]
+  · inv [repeater_isLocked_inv s p]
 
 theorem allowed_repeater (s : Blocks.Repeater) : allowed (.repeater s) = true := rfl
 
@@ -284,7 +289,10 @@ theorem behOK_comparator (s : Blocks.Comparator) : BehOK m dt dc (Comparator.com
     affectNeighborsAfterRemoval := fun p _ =>
       InvM.ite (fun _ => comparator_updateNeighborsInFront_inv s p) fun _ => InvM.pure trivial
     updateShape := fun _ _ _ _ _ =>
-      InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_comparator s)
+      InvM.ite
+        (fun _ => InvM.get_bind' fun _ _ _ =>
+          ⟨rfl, InvM.ite (fun _ => InvM.pure rfl) fun _ => InvM.pure (allowed_comparator s)⟩)
+        fun _ => InvM.pure (allowed_comparator s)
     tick := fun p => comparator_refreshOutputState_inv s p
     useWithoutItem := fun p _ => comparator_useWithoutItem_inv s p }
 

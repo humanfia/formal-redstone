@@ -92,9 +92,28 @@ def hurtByFire (i : ℕ) (damage : ℤ) : M Bool := do
   if fireResistant dt.item then return false
   let health := dt.health - damage
   modifyData i fun dt => { dt with health := health }
-  Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
+  -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`: where the item is, and fire
+  -- is no entity
+  Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
   if health ≤ 0 then Level.removeEntity i
   return true
+
+/-- `Entity.thunderHit(level, lightningBolt)` for the item with index `i`: the item burns one
+tick longer (for eight seconds, if that makes the count zero), and the bolt takes 5 points of
+health (`ItemEntity.hurtServer` with the damage type `lightning_bolt`, which is not a fire: an
+item of netherite is hurt as well), which is a game event; an item with none left is destroyed.
+An item with data components sets `Level.overflow`, as in `hurtByFire`. -/
+def thunderHit (i : ℕ) : M Unit := do
+  let some (e, dt) ← get? i | return
+  if dt.hasComponents then Level.setOverflow
+  let fire := e.phys.remainingFireTicks + 1
+  -- `igniteForSeconds(8.0F)`
+  let fire := if fire == 0 then 160 else fire
+  Level.setEntity (e.modifyPhys fun p => { p with remainingFireTicks := fire })
+  let health := dt.health - 5
+  modifyData i fun dt => { dt with health := health }
+  Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
+  if health ≤ 0 then Level.removeEntity i
 
 /-- `Entity.lavaHurt()` for an item that is not immune to fire: lava takes 4 points of health.
 An item that is still there makes a sound every tenth tick (`shouldPlayLavaHurtSound`), whose
