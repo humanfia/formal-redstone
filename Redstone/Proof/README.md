@@ -202,10 +202,19 @@ committing.
   companions for it; a circuit driven by a periodic input has `runSchedule_cycle`.
   `Redstone/Theorems/Clock/RepeaterRing.lean`, `TorchRepeater.lean` and the files
   `Forever*.lean` of `Clock`, `Observer`, `PistonBasic` and `Memory` are proved for ever that
-  way (`Clock/ForeverTorchRing3.lean` is the shortest to copy). For hoppers, droppers and the
-  other containers the commutation is not proved (a hopper writes the game time into its block
-  entity, so it is false for `Level.shift` as it stands), and a clock with one of them has a
-  certificate only.
+  way (`Clock/ForeverTorchRing3.lean` is the shortest to copy). A hopper writes the game time
+  into its block entity, so for a level with hoppers the commutation is false for `Level.shift`
+  and is stated for `Level.shiftStamped`. It is proved for a second class of levels,
+  `ShiftInvariant.Depot` (`Redstone/Lemmas/ShiftInvariant/Hopper.lean`): **hoppers, chests,
+  barrels, droppers and dispensers among blocks without a block entity that are neither a
+  comparator nor a composter**, with nothing scheduled and no entity. A checkpoint is shown to
+  be in it by `ShiftInvariant.Depot.of_depot (by circuit_decide)`, and
+  `ShiftInvariant.Depot.steps_cycleStamped_take` reads the level after any number of game
+  ticks off the run of one period (`Hopper/ForeverBounce.lean` is the example). Redstone
+  components that have nothing to do may stand in such a level; a level in which one reacts
+  while there are containers (a comparator next to a hopper, a scheduled tick of a repeater)
+  is in neither class, and a clock like that has a certificate only; the top of `Hopper.lean`
+  says why the two classes cannot be joined as the model stands.
 * **A machine that moves** has the certificate `rules.Glide l v period dc`
   (`Redstone/Proof/Translate.lean`): after one period the level is itself moved by `v`,
   shifted in time, up to the random number generator. `Rules.blockAt_glide_for_ever` is the
@@ -416,10 +425,13 @@ On the cluster, give a build with heavy files `--mem 48G`.
 
 * Levels with entities (above).
 * Periodicity for ever beyond the levels of `Redstone/Lemmas/ShiftInvariant.lean` (plain
-  blocks, the redstone components and pistons; no containers, no entities): for every other
-  block only the conditional theorems. Extending it to a block means proving that its
-  reactions commute with the time shift (`BehOK` in that file); for hoppers and the other
-  containers the last section of that file says what is in the way.
+  blocks, the redstone components and pistons; no containers, no entities) and of
+  `Redstone/Lemmas/ShiftInvariant/Hopper.lean` (hoppers and containers among blocks that do
+  nothing): for every other level only the conditional theorems. Extending the first class
+  to a block means proving that its reactions commute with the time shift (`BehOK` in that
+  file); a level in which redstone components react next to containers is out of reach of
+  both, for the reason given at the top of `Hopper.lean` (what the model does at the bound of
+  the nesting depth).
 * Rest for ever for ticking block entities other than hoppers with nothing to do (a furnace
   that is not burning, a brewing stand without a recipe), and for hoppers next to the
   containers `QuiescentBE` does not read (the top of `QuiescentBE.lean`).
@@ -453,7 +465,7 @@ components are in `Redstone/Lemmas`, one file per component.
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | each file |
 | `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `Redstone/Contraption/PistonDoor.lean` |
 | `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter. | `Observer/Overview.lean` |
-| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item (cycle certificate), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
+| `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
 | `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
 | `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

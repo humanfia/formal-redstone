@@ -26,7 +26,7 @@ game tick 15 to game tick 29 take the level to itself, moved on in time by 14 ga
 time stamps of the two hoppers included (`Cycle`, `CycleStamps.lean`). The certificate of the
 foundation, which leaves those stamps alone, is false for this level
 (`not_cycle_without_stamps`). As for every clock, the certificate is one period, not a proof
-that the item goes back and forth for ever.
+that the item goes back and forth for ever; that proof is in `ForeverBounce.lean`.
 
 The level is loaded raw, with both hoppers off cooldown; a level with a hopper is never
 quiescent.
