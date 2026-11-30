@@ -74,12 +74,10 @@ in `Push.pushAndPickupEntities`); so does the model
 `tests/scenarios/minecart/fire-breaks-*`).
 
 Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` see
-`Redstone.Entity.Minecart.Container`. One waits in
-`tests/pending/scenarios/entity-fluid`: in `fuzz-cart-05` a TNT minecart explodes among water,
-the water runs out of the box of the scenario, and the test runner forgets the blocks outside
-the box after every tick, so the fluid ticks at the edge of the box come out differently. The
-same scenario inside a basin, `tests/scenarios/entity-fluid/fuzz-cart-05-basin`, agrees with
-the server.
+`Redstone.Entity.Minecart.Container`. In `tests/scenarios/entity-fluid/fuzz-cart-05` a TNT
+minecart explodes among water and the water runs out of the box of the scenario; it agrees with
+the server since the test runner keeps the model's blocks outside the box (`fuzz-cart-05-basin`
+is the same scenario inside a basin).
 
 Fluids are modelled: water slows a minecart and pushes it, lava pushes it, hurts it and breaks
 it (`updateFluidInteraction`, `lavaHurt`). So are pistons: a block that a piston moves pushes

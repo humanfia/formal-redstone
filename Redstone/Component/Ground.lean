@@ -58,11 +58,13 @@ decision: where one would be placed the model sets `Level.overflow`.
   such hook, and no mobs or players as entities.
 * Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
   the void, where it never rains.
-* Bone meal on grass, nylium and moss (world-generation features, above) and on netherrack,
-  which turns into a nylium found around it: `Level.overflow`. For moss and
-  netherrack, which are not blocks of this component, that is so for the bone meal of a
-  dispenser only; from a player's hand it does nothing (see the list of inert blocks below).
-  Bone meal on rooted dirt and on mangrove leaves is modelled (`growCrop`). Every other
+* Bone meal on grass, nylium and moss (world-generation features, above): `Level.overflow`.
+  For moss and netherrack, which are not blocks of this component, the bone meal of a
+  dispenser reaches `growCrop`; from a player's hand (`use_item`) it does nothing in the model,
+  although in the game it does the same as from a dispenser, and sets no `Level.overflow`
+  either: their behaviour stays `Behaviour.inert` (see the list of inert blocks below), so no
+  `useItemOn` of theirs can answer. Bone meal on rooted dirt, on mangrove leaves and on netherrack (which turns
+  into a nylium found around it) is modelled (`growCrop`). Every other
   `ItemStack.useOn` (a hoe, a shovel) is left out.
 * Placement (`getStateForPlacement`), particles and sounds.
 * An entity inside an end portal or an end gateway would travel to another dimension:
@@ -112,7 +114,8 @@ Each entry gives the Java class, its blocks, what it overrides, and why inert is
   on these blocks it does nothing in the model. They stay inert because the lemmas of
   `Redstone/Lemmas/ShiftInvariant` take moss and netherrack as blocks whose behaviour is
   `Behaviour.inert`.
-* `NetherrackBlock` (netherrack). Bone meal only, as above.
+* `NetherrackBlock` (netherrack). Bone meal only: from a dispenser it is modelled
+  (`growCrop`), from a player's hand it does nothing, as above.
 * `StructureVoidBlock` (structure_void). `getShape`, `getRenderShape`, `getShadeBrightness`:
   the shape is in `Attrs`.
 * `JigsawBlock` (jigsaw; block entity `jigsaw`, no ticker). `newBlockEntity`, `useWithoutItem`,
@@ -522,9 +525,15 @@ def pumpkin : Behaviour :=
 
 /-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
 a valid target of bone meal, having applied it if so. Rooted dirt grows hanging roots below it
-and mangrove leaves a hanging propagule, where there is air. Grass, nylium, moss and netherrack
-place world-generation features or look at what is around them: `Level.overflow`, where they
-are valid targets. -/
+and mangrove leaves a hanging propagule, where there is air. Netherrack beside nylium turns into
+that nylium (`NetherrackBlock.performBonemeal`; with both kinds around, a `nextBoolean()` of the
+level picks one). Grass, nylium and moss place world-generation features: `Level.overflow`,
+where they are valid targets.
+
+`propagatesSkylightDown` of the block above netherrack is read as a light dampening of 0: the
+default `getLightDampening` is 0 exactly for a block that propagates sky light down and is not
+`isSolidRender`, and the only override with another value (`LeavesBlock`, 1) is for blocks that
+do not propagate it. -/
 def growCrop (self : Block) (p : Pos) : M Bool := do
   let below := p.step .down
   match self with
@@ -549,15 +558,21 @@ def growCrop (self : Block) (p : Pos) : M Bool := do
       return true
     else return false
   | .plain .netherrack =>
-    -- `NetherrackBlock.isValidBonemealTarget`: nylium among the 27 blocks around, and a block
-    -- above that lets the light of the sky through, which the model does not ask
+    -- `NetherrackBlock.isValidBonemealTarget`: a block above that lets the light of the sky
+    -- through (`propagatesSkylightDown`, read as in the docstring) and nylium among the 27
+    -- blocks around
     let l ← get
+    if (l.blockAt (p.step .up)).attrs.lightDampening != 0 then return false
     let offsets : List ℤ := [-1, 0, 1]
-    if offsets.any fun dx => offsets.any fun dy => offsets.any fun dz =>
-        BlockTag.nylium (l.blockAt ⟨p.x + dx, p.y + dy, p.z + dz⟩).id then
-      Level.setOverflow
-      return true
-    else return false
+    let around := offsets.flatMap fun dx => offsets.flatMap fun dy => offsets.map fun dz =>
+      (l.blockAt ⟨p.x + dx, p.y + dy, p.z + dz⟩).id
+    let foundBlue := around.contains .warped_nylium
+    let foundRed := around.contains .crimson_nylium
+    if !foundBlue && !foundRed then return false
+    -- `isBonemealSuccess` is always true; `performBonemeal`
+    let warped ← if foundBlue && foundRed then Growth.nextBoolean else pure foundBlue
+    discard <| Level.setBlock p (.plain (if warped then .warped_nylium else .crimson_nylium))
+    return true
   | _ => return false
 
 /-- The block is one `growCrop` knows: a `BonemealableBlock` of this component, or moss or

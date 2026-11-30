@@ -270,8 +270,11 @@ compares it with their traces after every tick; without arguments it runs everyt
   (`Redstone.Mechanics.Input`). The entity of a `summon` is read from its `type`, its `pos` and
   its `nbt`, as the model reads an entity of a trace; what the game adds to a summoned entity
   beyond its saved data is not modelled.
-* The scheduled fluid ticks of frame 0 (`fluidTicks`) are loaded, but fluid ticks are not
-  compared yet (`compareFluidTicks` in `Difftest.lean`): fluids do not flow in the model.
+* The scheduled fluid ticks of frame 0 (`fluidTicks`) are loaded, and after every tick those
+  inside the box are compared (`compareFluidTicks` in `Difftest.lean`).
+* The model's own blocks and block entities outside the box are kept from tick to tick (water
+  that falls out of the box is still there for the next tick), but they are not compared: the
+  trace shows nothing outside the box.
 * After every tick it compares: `gameTime`; the block state and the block entity of every
   position in the box; `blockEntityTickers`; `scheduled`; `blockEvents`; and the entities.
   Block entities and entities are compared after decoding the server's NBT into the model's

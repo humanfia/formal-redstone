@@ -384,21 +384,15 @@ def Expected.apply (e : Expected) (f : Frame) : Expected :=
         | some be => m.insert (Pos.key p) be
         | none => m.erase (Pos.key p)) e.blockEntities }
 
-/-- Rebuilds the block and block entity maps of a level from its content in the box. Nothing
-outside the box is kept. -/
-def normalize (s : Scenario) (l : Level) : Level :=
-  let ps := boxPositions s
-  { l with
-    world := World.ofList (ps.filterMap fun p =>
-      let b := l.blockAt p
-      if b = .AIR then none else some (p, b))
-    blockEntities := PosMap.ofList (ps.filterMap fun p =>
-      (l.blockEntities p).map fun be => (p, be)) }
+/-! The runner keeps the whole level of the model from tick to tick, the blocks outside the box
+included: the trace shows nothing outside the box, so the blocks out there are the model's own,
+and water that falls out of the box, say, is still there when the block it left ticks again, as
+on the server. (The maps of a level are canonical, so there is nothing to rebuild.) -/
 
 /-- Whether the scheduled fluid ticks of the model are compared with the trace. A trace lists
 the ticks inside the box of the scenario, so those of the model outside it are not compared
-(nor is anything else out there: the runner forgets the blocks outside the box after every
-tick, so a scenario should keep its fluids inside). -/
+(nor is anything else out there: the runner keeps the model's own blocks outside the box, but
+the trace cannot show them, so a scenario should keep its fluids inside). -/
 def compareFluidTicks : Bool := true
 
 /-! ### The numbers of the entities
@@ -452,7 +446,7 @@ def initialLevel (s : Scenario) (f : Frame) : Level :=
       ((f.entities.zip places).map fun ((ent : Entity), i) => { ent with index := i },
         s.setup.length)
     | none => (f.entities, 0)
-  let l := normalize s { Level.empty with
+  let l : Level := { Level.empty with
     world := World.ofList (e.blocks.toList.map fun (k, b) => (posOfKey k, b))
     blockEntities := PosMap.ofList (e.blockEntities.toList.map fun (k, be) => (posOfKey k, be))
     blockEntityTickers := f.tickers
@@ -550,7 +544,7 @@ def runScenario (s : Scenario) (frames : List Frame) :
           | a => a
         l := (rules.run (applyAction a) l).2
         numbering := numbering.see l
-    l := normalize s l.step
+    l := l.step
     numbering := numbering.see l
     e := e.apply f
     let diffs := compare s l e f numbering

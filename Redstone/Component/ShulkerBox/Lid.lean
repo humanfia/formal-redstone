@@ -29,14 +29,13 @@ lives above the modules that move entities, which import `Component.Container`.
   against the open lid (`Level.shulkerBoxShape`). The movement stays recorded for the effects
   of the blocks in the entity's next tick, as in the game.
 * Minecarts (`Entity.Minecart.move`, which applies the effects of the blocks itself).
-* Primed TNT (`Entity.PrimedTnt.move`).
+* Primed TNT (`Entity.PrimedTnt.move`). The movement stays recorded
+  (`Entities.Tnt.movementThisTick`) for the effects of the blocks in the entity's next tick, as
+  in the game; a portal near the way sets `Level.overflow`, as in the entity's own tick.
 * An item frame in the way falls off, unless it is fixed (`Entity.Hanging.moved`).
 
 ## What is left out
 
-* Primed TNT does not keep the movements of a tick for the effects of the blocks in its next
-  tick (`Entity.PrimedTnt.tick` applies those of its own movement only). A primed TNT that the
-  lid pushes through a block other than air and shulker boxes sets `Level.overflow`.
 * The other entities the model does not move (mobs, armour stands, boats, projectiles; a
   shulker teleports away) set `Level.overflow` when the lid would push them. An entity of a type
   the model has no size for (a painting, a leash knot) sets `Level.overflow` when it is within
@@ -49,19 +48,6 @@ namespace Redstone.Component.ShulkerBox.Lid
 
 open Entity
 
-/-- The movement of a primed TNT from `old` to `new` crosses a block that is neither air nor a
-shulker box, the only blocks known to do nothing to an entity inside them. The effects of such
-a block on the way are not applied (see the head of the file). -/
-def tntSweepsBlocks (l : Level) (old new : Vec3) : Bool :=
-  let a := Tnt.entityBox old
-  let b := Tnt.entityBox new
-  let box : AABB :=
-    AABB.of (Phys.min a.minX b.minX) (Phys.min a.minY b.minY) (Phys.min a.minZ b.minZ)
-      (Phys.max a.maxX b.maxX) (Phys.max a.maxY b.maxY) (Phys.max a.maxZ b.maxZ)
-  (box.deflate 1.0e-5).blocks.any fun q =>
-    let s := l.blockAt q
-    !s.isAir && (ShulkerBox.facing? s).isNone
-
 /-- `entity.move(MoverType.SHULKER_BOX, delta)` for the entity with index `i`, which is in the
 way of a lid. -/
 def moveEntity (i : ℕ) (delta : Vec3) : M Unit := do
@@ -72,9 +58,11 @@ def moveEntity (i : ℕ) (delta : Vec3) : M Unit := do
     -- `ItemFrame.move`, `BlockAttachedEntity.move`: a frame that is not fixed falls off
     Hanging.moved e glow d
   | .tnt d =>
+    -- the movement stays recorded for the effects of the blocks in the entity's next tick
     let (base, d, made) ← PrimedTnt.move i e.base d delta
+    let d := { d with movementThisTick := d.movementThisTick ++ made.toList }
     Level.modifyEntity i fun e => { e with base := base, data := .tnt d }
-    if made.isSome && tntSweepsBlocks (← get) e.base.pos base.pos then Level.setOverflow
+    if PrimedTnt.touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
   | .minecart kind d =>
     -- `AbstractMinecart.move`: `Entity.move`, then the effects of the blocks
     let act : Minecart.CartM Unit := do
