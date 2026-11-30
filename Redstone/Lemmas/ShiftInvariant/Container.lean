@@ -177,6 +177,31 @@ theorem combine_shiftStamped (l : Level) (dt dc : ℕ) (state : Block) (p : Pos)
   simp only [combine, hasChestEntity_shiftStamped, Level.blockAt_shiftStamped, Bool.not_true,
     Bool.false_and]
 
+/-- Whether the block at `p` conducts does not depend on the time stamps (it is read off the
+block, and for a shulker box off its lid). -/
+theorem isRedstoneConductor_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
+    (l.shiftStamped dt dc).isRedstoneConductor p = l.isRedstoneConductor p := by
+  unfold Level.isRedstoneConductor Level.supportAttrs
+  rw [Level.blockEntities_shiftStamped, Level.blockAt_shiftStamped]
+  cases l.blockEntities p with
+  | none => rfl
+  | some be =>
+    cases be with
+    | hopper h =>
+      generalize l.blockAt p = b
+      cases b <;> rfl
+    | _ => rfl
+
+/-- Whether the block at `p` has the collision shape of a full block does not depend on the
+time stamps (it is read off the block, and for a moving block off its block entity). -/
+theorem isCollisionShapeFullBlock_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
+    (l.shiftStamped dt dc).isCollisionShapeFullBlock p = l.isCollisionShapeFullBlock p := by
+  unfold Level.isCollisionShapeFullBlock
+  rw [Level.blockEntities_shiftStamped, Level.blockAt_shiftStamped]
+  cases l.blockEntities p with
+  | none => rfl
+  | some be => cases be <;> rfl
+
 /-- The containers a hopper is given: the block entity at a position, or the two halves of a
 double chest. -/
 def refOK : ContainerRef → Bool
@@ -503,6 +528,11 @@ theorem modifyHopper_inv (p : Pos) (f : BlockEntities.Hopper → BlockEntities.H
 
 /-! ### The comparators around: there are none -/
 
+omit [WorldOK w] in
+theorem isRedstoneConductorAt_inv (p : Pos) :
+    DInv w dt dc T (Level.isRedstoneConductorAt p) :=
+  DInv.read fun l _ => ⟨isRedstoneConductor_shiftStamped l dt dc p, trivial⟩
+
 theorem updateNeighbourForOutputSignal_inv (p : Pos) (block : BlockId) :
     DInv w dt dc T (Level.updateNeighbourForOutputSignal p block) := by
   unfold Level.updateNeighbourForOutputSignal Level.Core.updateNeighbourForOutputSignal
@@ -513,6 +543,7 @@ theorem updateNeighbourForOutputSignal_inv (p : Pos) (block : BlockId) :
     rw [hs]
     exact WorldOK.comparator _
   refine DInv.ite (fun h => absurd (h1.symm.trans h) Bool.false_ne_true) fun _ => ?_
+  refine DInv.bind (isRedstoneConductorAt_inv _) fun conducts _ => ?_
   refine DInv.ite (fun _ => ?_) fun _ => DInv.pure trivial
   refine DInv.bind (getBlock_inv _) fun s' hs' => ?_
   have h2 : s'.is .comparator = false := by

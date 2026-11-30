@@ -164,6 +164,7 @@ theorem suckInItems_inv (p : Pos) : DInv w dt dc T (suckInItems p) := by
     dinv [slots_inv hc _, tryTakeInItemFromSlot_inv p hc _]
   | none =>
     refine DInv.bind (getBlock_inv _) fun state _ => ?_
+    refine DInv.get_bind fun l _ => ⟨by rw [isCollisionShapeFullBlock_shiftStamped], ?_⟩
     refine DInv.ite (fun _ => ?_) fun _ => DInv.pure trivial
     refine DInv.get_bind fun l hl => ?_
     rw [Level.getItemsAtAndAbove_of_empty l p hl.noEntities,
