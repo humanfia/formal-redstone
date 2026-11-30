@@ -14,6 +14,7 @@ file is the how-to.
 | `Quiescent.lean` | `Level.Quiescent` and "a level at rest stays as it is for ever"; the time shifts `Level.shift` and `Level.shiftStamped`, the cycle certificates `Rules.Cycle`, `Rules.CycleStamped` and `Rules.CycleUpToRandom`, and the conditional periodicity theorems. |
 | `QuiescentBE.lean` | `Level.QuiescentBE`: rest for levels with hoppers that have nothing to do, and "it stays as it is for ever" under the rules of the game. Not in `Circuit.lean`: import it too. |
 | `Translate.lean` | `Level.translate`, the certificate `Rules.Glide` for a machine that moves, and what is and is not known about a frame rule. |
+| `Frame.lean` | The frame rule for independent regions stated (`FrameConjecture`), refuted at distance 2 (`not_frameConjecture_one`), checked on one level at distance 3, and why it is not proved. Not in `Circuit.lean`. |
 | `Axioms.lean` | `assert_standard_axioms`. |
 | `Literals.lean` | The regression test of the literal machinery: the default state of every block is written out and read back. |
 | `Smoke.lean` | The regression guard of the model (one evaluation per theorem; not the method for new theorems). |
@@ -457,10 +458,23 @@ On the cluster, give a build with heavy files `--mem 48G`.
   parts is evaluated as a whole. What exists is the definition of a moved level
   (`Level.translate`), the fact that a level *at rest* can be put anywhere
   (`Rules.step_translate_of_quiescent`), and the conditional theorem for a machine that moves.
-  What a frame rule needs beyond that, translation invariance and locality of every reaction,
-  is spelled out at the top of `Translate.lean`.
+  `Frame.lean` states the rule for two regions of redstone components more than `r` blocks
+  apart (`FrameConjecture r`, comparing blocks only: the levels differ in the order numbers of
+  their scheduled ticks, `far_not_literal`), proves it **false at distance 2**
+  (`not_frameConjecture_one`: dust that changes sends neighbour updates two blocks away, and
+  wakes a lamp there that was not at rest; recorded on the server in `tests/scenarios/frame`),
+  and checks it on one level at distance 3. A proof needs locality of every reaction and a
+  simulation of the interleaved queues of a game tick, each about the size of
+  `Redstone/Lemmas/ShiftInvariant`; it is not written. Even proved it would not compose the
+  4-bit adder from full adders, whose cells share their carry wires: that needs an
+  assume-guarantee rule for regions joined by a wire.
 * Lemmas about a whole delay of a component over an arbitrary level, beyond those of
-  `Redstone/Lemmas`.
+  `Redstone/Lemmas`. For every length, `Redstone/Lemmas/DustWhole.lean` (a straight line of dust
+  is at rest exactly when its powers fall by one per block from 15) and
+  `Redstone/Lemmas/RepeaterWhole.lean` (a chain of repeaters is at rest exactly when all are in
+  the state of its input) prove the states of rest; the delay of a chain as a statement about a
+  run needs the locality of the engine that the frame rule needs, and is proved for concrete
+  chains only.
 
 ## The theorems
 
@@ -471,18 +485,19 @@ components are in `Redstone/Lemmas`, one file per component.
 | Directory | What is proved there | Read first |
 |---|---|---|
 | `Basics` | The eight worked examples of the method: lever and lamp, torch inverter, repeater delay, dust decay, RS latch, sticky piston, hopper pair, repeater clock. | `Basics/Overview.lean` (and this file) |
-| `Wire` | Signal transport: the range of dust, redirection and diagonal cuts, dust into a block, a lever on a block, repeater chains, the slab staircase, torch ladder and torch tower, the dot and the cross. | `Wire/Overview.lean` |
+| `Wire` | Signal transport: the range of dust, redirection and diagonal cuts, dust into a block, a lever on a block, repeater chains, the slab staircase, torch ladder and torch tower, the dot and the cross, the two-way repeater. | `Wire/Overview.lean` |
 | `Logic` | Gates with levers as inputs: NOT (two forms), AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, AND and OR of three inputs, the majority of three (all 24 switches of one lever), a multiplexer, the comparator XOR, AND and XOR made of pistons; full truth tables. | `Logic/Overview.lean` |
 | `Pulse` | Pulse circuits: button pulse, monostable, pulse limiters (comparator, repeater lock), pulse extenders (the fade-out loop in three lengths), dual-edge and falling-edge detectors, one of them made of torches only. | each file (`Pulse/Trace.lean` has the helper for traces) |
 | `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, the comparator fader clock, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
 | `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb), piston memory bit, analog memory, ripple counter; transition tables. | `Memory/Index.lean` |
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps for all sixteen strengths, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
 | `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs), a line decoder, the 7-segment decoder for a 2-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
-| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it). | `PistonBasic/Overview.lean` |
+| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
 | `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Contraption/PistonDoor.lean` |
-| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter. | `Observer/Overview.lean` |
+| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter, a pulse multiplier. | `Observer/Overview.lean` |
 | `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
-| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
+| `Misc` | The ABBA circuit, a sequencer, a comparator combination lock (full truth table), a hopper delay line. | `Misc/Overview.lean` |
+| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop, the randomizer (analog 2-RNG). | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
 | `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter (at any time, and locked for ever after), Etho's hopper clock (certificates), two hoppers that pass items to and fro read by a comparator (for ever; not Etho's clock, and the lamp blinks with one item only), dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

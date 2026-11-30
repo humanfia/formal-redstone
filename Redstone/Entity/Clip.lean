@@ -142,10 +142,19 @@ end Shape
 namespace Level
 
 /-- What `BlockGetter.clip` does at one block: the hit on the collision shape of the block at
-`p`. The flag tells that the shape of the block is not modelled. -/
+`p`. The shape of a block that a piston moves comes from its block entity
+(`Level.movingPistonShape`). Powder snow has no collision shape for the entities that clip, the
+projectiles (`PowderSnowBlock.getCollisionShape`: it carries an entity that has fallen more than
+two and a half blocks, a falling block and some mobs; a projectile falls only when pistons move
+it, and `Redstone.Entity.Projectile.tick` sets `Level.overflow` for one that has fallen that
+far). The flag tells that the shape of the block is not modelled. -/
 def clipBlock (l : Level) (start stop : Vec3) (p : Pos) : Option BlockHitResult × Bool :=
   let state := l.blockAt p
   if state.isAir then (none, false)
+  else if state.is .moving_piston then
+    let (shape, unmodelled) := l.movingPistonShape p
+    if unmodelled then (none, true) else (shape.clip start stop p, false)
+  else if state.is .powder_snow then (none, false)
   else if state.collisionUnmodelled then (none, true)
   else if state.attrs.collision == 0 then (none, false)
   else (state.collisionShape.clip start stop p, false)

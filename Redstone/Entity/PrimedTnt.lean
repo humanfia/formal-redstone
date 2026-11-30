@@ -31,8 +31,8 @@ because of the resistance of the fluid: see `Redstone.Entity.Tnt.Explosion`.)
 * The world border. The entities that stand in the way of
   others (boats, shulkers) are obstacles as far as `Redstone.Entity.Push` knows their boxes.
 * Collision shapes that do not depend on the block state alone; see
-  `Redstone.Entity.Tnt.Physics`: powder snow and scaffolding are modelled, shulker boxes are
-  not. The shape of a block that a piston is moving is modelled, and
+  `Redstone.Entity.Tnt.Physics`: powder snow, scaffolding and shulker boxes are modelled.
+  The shape of a block that a piston is moving is modelled, and
   pistons move primed TNT (`moveByPiston`, called from `Redstone.Entity.PistonPush`).
 * Of `Block.fallOn` only the draw from the level's random number generator that farmland makes;
   the other overrides do nothing to an entity that takes no fall damage.

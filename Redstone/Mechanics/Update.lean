@@ -468,11 +468,12 @@ what `CopyComponentsFunction` can put on a dropped stack.
 
 * A banner: its patterns if it has any, its name, and the components it keeps for the item.
 * A head: its profile, its note block sound and its name.
-* A shulker box: its contents, unless it is empty.
+* A shulker box: its contents, unless it is empty, its name, its lock, and the components it
+  keeps for the item.
 * A decorated pot: its decorations, unless they are four bricks, which is what the item has.
   A pot that was not placed from an item has none, and that differs.
 
-Custom names of containers are not kept by the model and are missing here. -/
+Custom names of the other containers are not kept by the model and are missing here. -/
 def blockEntityComponents : BlockEntity → List (String × String)
   | .banner d =>
     (d.patterns.map ("minecraft:banner_patterns", ·)).toList ++
@@ -483,7 +484,14 @@ def blockEntityComponents : BlockEntity → List (String × String)
     (d.profile.map ("minecraft:profile", ·)).toList ++
       (d.noteBlockSound.map fun s => ("minecraft:note_block_sound", s.quote)).toList ++
       (d.customNameTag.map ("minecraft:custom_name", ·)).toList
-  | .shulkerBox d => ((containerComponent d.items).map ("minecraft:container", ·)).toList
+  | .shulkerBox d =>
+    -- the kept components, with the contents, the name and a lock set over them
+    ((containerComponent d.items).map ("minecraft:container", ·)).toList ++
+      (d.customName.map ("minecraft:custom_name", ·)).toList ++
+      (d.lock.map ("minecraft:lock", ·)).toList ++
+      d.components.filter fun (k, _) =>
+        k != "minecraft:container" && k != "minecraft:custom_name" &&
+          !(k == "minecraft:lock" && d.lock.isSome)
   | .decoratedPot d =>
     let sides := [("back", d.back), ("front", d.front), ("left", d.left), ("right", d.right)]
     if sides.all (·.2 == some "minecraft:brick") then []

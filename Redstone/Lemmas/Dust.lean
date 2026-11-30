@@ -116,12 +116,14 @@ theorem wireSignal_wire (s : RedstoneWire) : wireSignal (.redstoneWire s) = s.po
 /-- The strongest dust that reaches the dust at `p` from the horizontal direction `d`: the
 dust next to it; the dust on top of the neighbour, if the neighbour is a conductor and no
 conductor covers `p`; the dust below the neighbour's place, if the neighbour is not a
-conductor. This is one round of the loop of `getIncomingWireSignal`. -/
+conductor. This is one round of the loop of `getIncomingWireSignal`. Whether a block conducts
+is asked of the level (`isConductorAt`: a shulker box with its lid up does not). -/
 def wireReach (l : Level) (p : Pos) (d : Direction) : ℕ :=
   max (wireSignal (l.blockAt (p.step d)))
-    (if (l.blockAt (p.step d)).isConductor && !(l.blockAt (p.step .up)).isConductor then
+    (if isConductorAt l (p.step d) (l.blockAt (p.step d)) &&
+        !isConductorAt l (p.step .up) (l.blockAt (p.step .up)) then
       wireSignal (l.blockAt ((p.step d).step .up))
-    else if !(l.blockAt (p.step d)).isConductor then
+    else if !isConductorAt l (p.step d) (l.blockAt (p.step d)) then
       wireSignal (l.blockAt ((p.step d).step .down))
     else 0)
 
@@ -142,16 +144,16 @@ theorem wireReach_le (l : Level) (p : Pos) (d : Direction) : wireReach l p d ≤
 direction `d` is a conductor, the dust on top of that neighbour does not reach `p`: only the
 block at the same level counts (and a conductor is not dust). -/
 theorem wireReach_of_covered (l : Level) (p : Pos) (d : Direction)
-    (hup : (l.blockAt (p.step .up)).isConductor = true)
-    (hn : (l.blockAt (p.step d)).isConductor = true) :
+    (hup : isConductorAt l (p.step .up) (l.blockAt (p.step .up)) = true)
+    (hn : isConductorAt l (p.step d) (l.blockAt (p.step d)) = true) :
     wireReach l p d = wireSignal (l.blockAt (p.step d)) := by
   simp [wireReach, hup, hn]
 
 /-- Up a step: the dust on top of a neighbouring conductor reaches `p` when no conductor
 covers `p`. -/
 theorem wireSignal_up_le_wireReach (l : Level) (p : Pos) (d : Direction)
-    (hup : (l.blockAt (p.step .up)).isConductor = false)
-    (hn : (l.blockAt (p.step d)).isConductor = true) :
+    (hup : isConductorAt l (p.step .up) (l.blockAt (p.step .up)) = false)
+    (hn : isConductorAt l (p.step d) (l.blockAt (p.step d)) = true) :
     wireSignal (l.blockAt ((p.step d).step .up)) ≤ wireReach l p d := by
   simp [wireReach, hup, hn]
 
@@ -159,7 +161,7 @@ theorem wireSignal_up_le_wireReach (l : Level) (p : Pos) (d : Direction)
 `p`. This is the direction in which a staircase of slabs or glass carries a signal: the upper
 dust reads the lower one, and not the other way round. -/
 theorem wireSignal_down_le_wireReach (l : Level) (p : Pos) (d : Direction)
-    (hn : (l.blockAt (p.step d)).isConductor = false) :
+    (hn : isConductorAt l (p.step d) (l.blockAt (p.step d)) = false) :
     wireSignal (l.blockAt ((p.step d).step .down)) ≤ wireReach l p d := by
   simp [wireReach, hn]
 
@@ -169,9 +171,10 @@ private theorem foldl_max_wireReach (l : Level) (p : Pos) (ds : List Direction) 
         let neighborPos := p.step d
         let neighbor := l.blockAt neighborPos
         let best := max best (wireSignal neighbor)
-        if neighbor.isConductor && !(l.blockAt (p.step .up)).isConductor then
+        if isConductorAt l neighborPos neighbor &&
+            !isConductorAt l (p.step .up) (l.blockAt (p.step .up)) then
           max best (wireSignal (l.blockAt (neighborPos.step .up)))
-        else if !neighbor.isConductor then
+        else if !isConductorAt l neighborPos neighbor then
           max best (wireSignal (l.blockAt (neighborPos.step .down)))
         else best) b =
       ds.foldl (fun best d => max best (wireReach l p d)) b := by

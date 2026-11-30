@@ -74,19 +74,16 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 * Placement (`getStateForPlacement` with a context, `canBeReplaced`,
   `MultifaceBlock.isValidStateForPlacement`): players place no blocks.
 * The shape of a `moving_piston` that a vine or a covering block hangs on is the one
-  `Level.supportAttrs` gives. A shulker box holds what lies on it as a closed box does; one
-  that opens does not on its sides, but opening a shulker box sets `Level.overflow`
-  (`Redstone.Component.Container`).
+  `Level.supportAttrs` gives. A shulker box whose lid is up holds a covering block or a vine
+  only along the axis of its lid (`canAttachTo`), as in the game.
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-(The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
+None waits now; `lichen-shulker`, a shulker box opening beside glow lichen, a sculk vein, a resin
+clump and a vine, agrees with the server since `canAttachTo` sees the lid. (The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
 `tests/scenarios/vine/kelp-open-dry-wide` and `lichen-waterlogged-open-wide`. Their boxes hold
 the water; two earlier versions in which it left the box, where the test runner keeps no world,
 were removed.)
-
-* `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
-  vine. It waits for the lid of the shulker box.
 -/
 
 @[expose] public section
@@ -266,8 +263,17 @@ def attachable (a : Attrs) (d : Direction) : Bool :=
   a.isFaceSturdy d.opposite || (FaceShape.ofIndex a.collision).isFaceFull d.opposite
 
 /-- `MultifaceBlock.canAttachTo(level, directionTowardsNeighbour, neighbourPos, state)` for the
-block at `q`. -/
-def canAttachTo (l : Level) (d : Direction) (q : Pos) : Bool := attachable (l.supportAttrs q) d
+block at `q`. A shulker box whose lid is up (`ShulkerBox.isFullBlock` is false) has the collision
+shape of its block entity, which reaches out of the block along the axis of the lid: its face
+shapes are full on that axis and larger than a block on the other faces (`getFaceShape`), so
+there only the sturdy face of its support shape holds. -/
+def canAttachTo (l : Level) (d : Direction) (q : Pos) : Bool :=
+  let a := l.supportAttrs q
+  match l.blockAt q, l.blockEntities q with
+  | .shulkerBox _ s, some (.shulkerBox e) =>
+    if e.isFullBlock then attachable a d
+    else a.isFaceSturdy d.opposite || d.axis == s.facing.axis
+  | _, _ => attachable a d
 
 /-! ### Chorus plant and flower -/
 
@@ -507,8 +513,8 @@ def multifaceUpdateShape (self : Block) (f : Faces) (waterlogged : Bool) (ofFace
   if waterlogged then Level.scheduleFluidTick p .water waterTickDelay
   if !f.any then return .AIR
   let l ← get
-  let attrs := if l.blockAt q = neighbour then l.supportAttrs q else neighbour.attrs
-  if f.get d && !attachable attrs d then
+  let holds := if l.blockAt q = neighbour then canAttachTo l d q else attachable neighbour.attrs d
+  if f.get d && !holds then
     let g := f.set d false
     if g.any then return ofFaces g else return .AIR
   else return self
