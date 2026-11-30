@@ -59,9 +59,12 @@ and a circuit under a periodic input does in a later round what it does in the f
   containers by asking, of everything that writes a block, that the position holds no
   container; for a piston that is a statement about the resolver (every position it lists
   held a block that can be pushed or destroyed, or air, when it was read, and a container is
-  none of these), which is not proved. So kinds with pistons have no containers
-  (`Kinds.solid`), and Etho's hopper clock, which moves a block of redstone over two hoppers
-  with two pistons, is in no class.
+  none of these), which is proved in `Redstone/Lemmas/ShiftInvariant/PistonResolve.lean`. A
+  piston that retracts also removes the block in front of it without the resolver, and which
+  piston does so, facing where, depends on the queue of block events, which the class does not
+  describe (the top of `PistonResolve.lean` says how this goes wrong). So kinds with pistons
+  still have no containers (`Kinds.solid`), and Etho's hopper clock, which moves a block of
+  redstone over two hoppers with two pistons, is in no class.
 * **Droppers and dispensers.** Their reactions are not followed (`NoDispensers`). A dropper
   that fires picks the slot by a random number, so with more than one filled slot only the
   statement with the same generator on both sides can hold; a dispenser, and a dropper that
