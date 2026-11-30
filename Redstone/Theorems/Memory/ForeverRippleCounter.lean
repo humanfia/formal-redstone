@@ -67,6 +67,8 @@ assert_standard_axioms round
 /-- `count` reads the blocks, which the time shift leaves alone. -/
 theorem count_shift (l : Level) (dt dc : ℕ) : count (l.shift dt dc) = count l := rfl
 
+assert_standard_axioms count_shift
+
 /-- **Every round is the second round.** After the first `k + 1` rounds of four presses, the
 count `j` game ticks into the next round is the count `j` game ticks into the second round;
 and so is whether the model has reached a bound. -/

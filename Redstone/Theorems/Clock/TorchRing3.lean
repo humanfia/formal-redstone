@@ -72,12 +72,13 @@ def circuit : Level :=
 def schedule : Schedule :=
   [[.set last (.redstoneWallTorch ⟨.west, true⟩)]] ++ Schedule.idle 71
 
-/-- Which of the torches are lit, in the order of the ring. -/
-def lit (l : Level) : List Bool :=
-  torches.map fun p =>
+/-- Which of the torches are lit, in the order of the ring; `none` unless all of them are in
+their places. -/
+def lit (l : Level) : Option (List Bool) :=
+  torches.mapM fun p =>
     match l.blockAt p with
-    | .redstoneWallTorch s => s.lit
-    | _ => false
+    | .redstoneWallTorch s => some s.lit
+    | _ => none
 
 checkpoints state := schedule from circuit
 
@@ -92,31 +93,31 @@ Every two game ticks the next torch in the ring switches; after game tick 13 the
 as after game tick 1, and after game tick 25 again. The model reaches no bound in 72 game
 ticks. -/
 theorem signal_goes_round :
-    lit (rules.runSchedule (schedule.take 1) circuit) = [true, false, true] ∧
-      lit (rules.runSchedule (schedule.take 2) circuit) = [false, false, true] ∧
-      lit (rules.runSchedule (schedule.take 3) circuit) = [false, false, true] ∧
-      lit (rules.runSchedule (schedule.take 4) circuit) = [false, true, true] ∧
-      lit (rules.runSchedule (schedule.take 5) circuit) = [false, true, true] ∧
-      lit (rules.runSchedule (schedule.take 6) circuit) = [false, true, false] ∧
-      lit (rules.runSchedule (schedule.take 7) circuit) = [false, true, false] ∧
-      lit (rules.runSchedule (schedule.take 8) circuit) = [true, true, false] ∧
-      lit (rules.runSchedule (schedule.take 9) circuit) = [true, true, false] ∧
-      lit (rules.runSchedule (schedule.take 10) circuit) = [true, false, false] ∧
-      lit (rules.runSchedule (schedule.take 11) circuit) = [true, false, false] ∧
-      lit (rules.runSchedule (schedule.take 12) circuit) = [true, false, true] ∧
-      lit (rules.runSchedule (schedule.take 13) circuit) = [true, false, true] ∧
-      lit (rules.runSchedule (schedule.take 14) circuit) = [false, false, true] ∧
-      lit (rules.runSchedule (schedule.take 15) circuit) = [false, false, true] ∧
-      lit (rules.runSchedule (schedule.take 16) circuit) = [false, true, true] ∧
-      lit (rules.runSchedule (schedule.take 17) circuit) = [false, true, true] ∧
-      lit (rules.runSchedule (schedule.take 18) circuit) = [false, true, false] ∧
-      lit (rules.runSchedule (schedule.take 19) circuit) = [false, true, false] ∧
-      lit (rules.runSchedule (schedule.take 20) circuit) = [true, true, false] ∧
-      lit (rules.runSchedule (schedule.take 21) circuit) = [true, true, false] ∧
-      lit (rules.runSchedule (schedule.take 22) circuit) = [true, false, false] ∧
-      lit (rules.runSchedule (schedule.take 23) circuit) = [true, false, false] ∧
-      lit (rules.runSchedule (schedule.take 24) circuit) = [true, false, true] ∧
-      lit (rules.runSchedule (schedule.take 25) circuit) = [true, false, true] ∧
+    lit (rules.runSchedule (schedule.take 1) circuit) = some [true, false, true] ∧
+      lit (rules.runSchedule (schedule.take 2) circuit) = some [false, false, true] ∧
+      lit (rules.runSchedule (schedule.take 3) circuit) = some [false, false, true] ∧
+      lit (rules.runSchedule (schedule.take 4) circuit) = some [false, true, true] ∧
+      lit (rules.runSchedule (schedule.take 5) circuit) = some [false, true, true] ∧
+      lit (rules.runSchedule (schedule.take 6) circuit) = some [false, true, false] ∧
+      lit (rules.runSchedule (schedule.take 7) circuit) = some [false, true, false] ∧
+      lit (rules.runSchedule (schedule.take 8) circuit) = some [true, true, false] ∧
+      lit (rules.runSchedule (schedule.take 9) circuit) = some [true, true, false] ∧
+      lit (rules.runSchedule (schedule.take 10) circuit) = some [true, false, false] ∧
+      lit (rules.runSchedule (schedule.take 11) circuit) = some [true, false, false] ∧
+      lit (rules.runSchedule (schedule.take 12) circuit) = some [true, false, true] ∧
+      lit (rules.runSchedule (schedule.take 13) circuit) = some [true, false, true] ∧
+      lit (rules.runSchedule (schedule.take 14) circuit) = some [false, false, true] ∧
+      lit (rules.runSchedule (schedule.take 15) circuit) = some [false, false, true] ∧
+      lit (rules.runSchedule (schedule.take 16) circuit) = some [false, true, true] ∧
+      lit (rules.runSchedule (schedule.take 17) circuit) = some [false, true, true] ∧
+      lit (rules.runSchedule (schedule.take 18) circuit) = some [false, true, false] ∧
+      lit (rules.runSchedule (schedule.take 19) circuit) = some [false, true, false] ∧
+      lit (rules.runSchedule (schedule.take 20) circuit) = some [true, true, false] ∧
+      lit (rules.runSchedule (schedule.take 21) circuit) = some [true, true, false] ∧
+      lit (rules.runSchedule (schedule.take 22) circuit) = some [true, false, false] ∧
+      lit (rules.runSchedule (schedule.take 23) circuit) = some [true, false, false] ∧
+      lit (rules.runSchedule (schedule.take 24) circuit) = some [true, false, true] ∧
+      lit (rules.runSchedule (schedule.take 25) circuit) = some [true, false, true] ∧
       (rules.runSchedule (schedule.take 72) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,

@@ -2,6 +2,7 @@ NO RUN in Redstone.Theorems.Analog.Common
 NO RUN in Redstone.Theorems.Analog.Index
 NO RUN in Redstone.Theorems.Arithmetic.Cell
 NO RUN in Redstone.Theorems.Arithmetic.TwoBitAdder.Layout
+NO RUN in Redstone.Theorems.Basics.Overview
 NO RUN in Redstone.Theorems.Clock.Overview
 NO RUN in Redstone.Theorems.ContainerSignal.Overview
 NO RUN in Redstone.Theorems.Dropper.Basic
@@ -15,10 +16,15 @@ NO RUN in Redstone.Theorems.Misc.Overview
 NO RUN in Redstone.Theorems.Observer.Overview
 NO RUN in Redstone.Theorems.PistonBasic.Cycle
 NO RUN in Redstone.Theorems.PistonBasic.Overview
+NO RUN in Redstone.Theorems.PistonDoor.Overview
 NO RUN in Redstone.Theorems.PistonDoor3x3
+NO RUN in Redstone.Theorems.PistonStructure.Overview
 NO RUN in Redstone.Theorems.Pulse.Trace
 NO RUN in Redstone.Theorems.RailMisc.Overview
+NO RUN in Redstone.Theorems.Wire.Overview
 SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
 SKIP Redstone.Theorems.Hopper.count_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.enabled_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.periodic_of_commute: a run with a bound variable that is not a Boolean, a number or in a Fin

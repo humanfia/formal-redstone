@@ -103,9 +103,13 @@ def itemTotal (l : Level) (ps : List Pos) : ℕ :=
 @[simp]
 theorem contents_advance (l : Level) (n : ℕ) : contents (l.advance n) = contents l := rfl
 
+assert_standard_axioms contents_advance
+
 /-- The game time does not matter for the number of items. -/
 @[simp]
 theorem itemTotal_advance (l : Level) (n : ℕ) : itemTotal (l.advance n) = itemTotal l := rfl
+
+assert_standard_axioms itemTotal_advance
 
 /-- The signal a comparator reads from the block at `p` (`getAnalogOutputSignal`), under the
 rules of the game. -/

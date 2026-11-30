@@ -34,13 +34,8 @@ The generic lemmas about the observer and the note block over an arbitrary level
 
 ## Not yet proved
 
-* **Runs with a door longer than five game ticks.** `Doorbell.lean` is proved by evaluating
-  up to five game ticks at once from the level as built, because the command `checkpoints`
-  could not write the literal of a level that holds a door when the file was written:
-  `Redstone.Proof.parseRepr` parses what `Repr` prints, and the door's property was printed as
-  the field name `open`, a keyword (so for the trapdoor, the fence gate and the barrel). The
-  command quotes that field name now; `Doorbell.lean` has not been rewritten, and the opening
-  and the closing of the door are still two runs, each from a level as built.
+* **A door used more than twice.** `Doorbell.lean` follows one run of ten game ticks, the door
+  opened and closed again, with `checkpoints`; longer runs were not written.
 * **Chains of `n` observers for a variable `n`.** `Chain` and `VerticalChain` are the chains
   of four. A statement for every `n` needs a frame rule or an induction over levels, which
   the foundation still does not have: `Redstone/Proof/Translate.lean` defines the translation

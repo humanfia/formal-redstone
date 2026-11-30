@@ -128,6 +128,7 @@ theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some off := 
 
 assert_standard_axioms circuit_quiescent
 
+set_option synthInstance.maxSize 4096 in
 /-- **West to east, and back, without feedback.** The state after each of the 48 game ticks.
 West lever on (game ticks 1 to 12): the east end has power 12 from game tick 4 on, and the
 west-going comparator and repeater stay off. West lever off: everything is dark after game

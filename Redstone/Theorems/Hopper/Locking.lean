@@ -75,7 +75,7 @@ def counts (l : Level) : ℕ × ℕ × ℕ := (count l top, count l hopper, coun
 /-- At the start the three items are in the upper chest, the hopper is enabled and the lever
 is off. -/
 theorem start :
-    counts circuit = (3, 0, 0) ∧ enabled circuit hopper = true ∧
+    counts circuit = (3, 0, 0) ∧ enabled circuit hopper = some true ∧
       circuit.blockAt lever = .lever ⟨.floor, .north, false⟩ ∧
       circuit.blockEntityTickers = [hopper] := by
   circuit_decide
@@ -88,7 +88,7 @@ theorem runs_before :
     counts (rules.runSchedule (schedule.take 1) circuit) = (2, 1, 0) ∧
       counts (rules.runSchedule (schedule.take 2) circuit) = (2, 1, 0) ∧
       cooldown (rules.runSchedule (schedule.take 2) circuit) hopper = 7 ∧
-      enabled (rules.runSchedule (schedule.take 2) circuit) hopper = true := by
+      enabled (rules.runSchedule (schedule.take 2) circuit) hopper = some true := by
   rw [state_run_1, state_run_2]
   circuit_decide
 
@@ -99,7 +99,7 @@ on, the lever is on and the hopper's block state has `enabled = false`. -/
 theorem locks_at_once :
     (rules.runSchedule (schedule.take 3) circuit).blockAt lever =
         .lever ⟨.floor, .north, true⟩ ∧
-      enabled (rules.runSchedule (schedule.take 3) circuit) hopper = false ∧
+      enabled (rules.runSchedule (schedule.take 3) circuit) hopper = some false ∧
       (rules.runSchedule (schedule.take 3) circuit).blockAt hopper =
         .hopper ⟨false, .down⟩ := by
   rw [state_run_3]
@@ -121,7 +121,7 @@ theorem holds_while_locked :
       counts (rules.runSchedule (schedule.take 16) circuit) = (2, 1, 0) ∧
       counts (rules.runSchedule (schedule.take 22) circuit) = (2, 1, 0) ∧
       cooldown (rules.runSchedule (schedule.take 22) circuit) hopper = 0 ∧
-      enabled (rules.runSchedule (schedule.take 22) circuit) hopper = false := by
+      enabled (rules.runSchedule (schedule.take 22) circuit) hopper = some false := by
   rw [state_run_3, state_run_8, state_run_9, state_run_10, state_run_16, state_run_22]
   circuit_decide
 
@@ -142,7 +142,7 @@ theorem locked_for_ever (n : ℕ) :
     counts (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) = (2, 1, 0) ∧
       slots (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) hopper =
         [(0, redstone, 1)] ∧
-      enabled (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) hopper = false ∧
+      enabled (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) hopper = some false ∧
       (rules.steps n (rules.runSchedule (schedule.take 3) circuit)).overflow = false := by
   have h := locked_at_rest
   rw [counts, count_steps_of_hoppersLocked h, count_steps_of_hoppersLocked h,
@@ -157,7 +157,7 @@ was switched off (23) the hopper is enabled, and in that same game tick it has p
 into the lower chest and pulled the next from the upper one. The last two items follow in the
 game ticks 31 and 39. The model has not reached a bound. -/
 theorem resumes :
-    enabled (rules.runSchedule (schedule.take 23) circuit) hopper = true ∧
+    enabled (rules.runSchedule (schedule.take 23) circuit) hopper = some true ∧
       counts (rules.runSchedule (schedule.take 23) circuit) = (1, 1, 1) ∧
       cooldown (rules.runSchedule (schedule.take 23) circuit) hopper = 8 ∧
       counts (rules.runSchedule (schedule.take 30) circuit) = (1, 1, 1) ∧
