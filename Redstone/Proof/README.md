@@ -476,6 +476,74 @@ On the cluster, give a build with heavy files `--mem 48G`.
   run needs the locality of the engine that the frame rule needs, and is proved for concrete
   chains only.
 
+## Exhaustive theorems
+
+Without a frame rule, "for every input" means one run per input. Where that is hours of
+kernel time the theorems are not in `Redstone/Theorems` but in a second Lake library,
+`RedstoneExhaustive/`, which is **not a default target**: `lake build`, `lake test` and CI do
+not build it.
+
+```
+lake build RedstoneExhaustive                              # everything
+lake build RedstoneExhaustive.FourBitAdder.Table           # one part
+```
+
+It is checked by the same word check as every tracked `.lean` file, uses the same method
+(`checkpoints`, one kernel evaluation per game tick, `assert_standard_axioms` after every
+theorem), and imports the model and the circuit it is about from `Redstone`, so a change to
+the model or to that circuit makes all of it stale. The workflow
+`.github/workflows/exhaustive.yml` builds the row files in shards and runs only when started by
+hand; the two files that join the rows are built by the full build only.
+
+What is in it:
+
+| Directory | What is proved | Runs | Read first |
+|---|---|---|---|
+| `RedstoneExhaustive/FourBitAdder` | The 4-bit ripple-carry adder of `Redstone/Theorems/Arithmetic/FourBitAdder.lean` adds, **for all 512 inputs** (`adds`: the lamps show `a + b + c` from game tick 31 on, for ever, with no overflow); it comes to rest in a canonical level written down from the input alone (`settled`, `settles_canonical`); and one lever used on any of the 512 canonical levels, on or off, leads to the canonical level of the new input (`flips`). | 512 runs from rest (7940 game ticks), 4608 single levers (68224 game ticks) | `Table.lean`, `Flips.lean` |
+
+How its files are written: a row file is one line, `adder_row a c` or `flip_row a b c`. The
+command (`FourBitAdder/Case.lean`) asks compiled code after how many game ticks the run is at
+rest, follows the run with `checkpoints`, and proves the statement about that input; the
+files `Table.lean` and `Flips.lean` join the rows by case analysis. The row files are written
+by `python3 tools/exhaustive/gen_adder.py`. `tools/exhaustive/AdderScenarios.lean` writes a
+sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
+are in `tests/scenarios/exhaustive` and are part of `lake test`.
+
+What it costs, measured on the cluster: one node with 48 cores, 96 threads and 200 GB, 28
+files at once (`LEAN_NUM_THREADS=28`), transparent huge pages off (below), on the model and
+the checkpoints as they are on `main` at the time of writing:
+
+| Part | Files | Wall time | Processor time | Time of one file |
+|---|---|---|---|---|
+| 512 runs from rest, and `Table.lean` | 32 files of 16 runs | 17 min | 3.6 h | 213 to 770 s |
+| 4608 single levers, the sixteen `Flip/Axx.lean`, `Flips.lean` | 512 files of 9 runs | 89 min | 30.8 h | 87 to 346 s; `Flips.lean` 965 s |
+| the whole library, as one job | 563 files | 1 h 46 min | 34.4 h | |
+
+The files held 61 GB between them at the peak, a little over 2 GB a file, and the build
+output is 5.9 GB. A file on its own, on a quiet node, needs about **one second for a game
+tick** of this level of 227 blocks, the import and the canonical level of every run included
+(112 game ticks in 121 s, 155 in 149 s).
+
+The library was first built before checkpoints were written as they are now ("What it costs"
+above), and it was a different job then: 3.3 s for a game tick, 35 hours of processor time
+for the runs from rest and 118 for the single levers, 4 to 5 GB a file. Three things were
+learned there, and they are why the build is run as it is:
+
+* **Memory grows with the file.** The peak of a file is no longer the peak of its worst game
+  tick once it has hundreds of checkpoints: 26 files with 36 runs each (about 530 checkpoints)
+  ran out of 200 GB together, where a file with nine runs stayed under 6 GB. That is why a
+  file of single levers holds one input. It was not measured again with the checkpoints of
+  today.
+* **Switch transparent huge pages off for a parallel build.** With 28 or 32 files checked at
+  once on one machine, half to two thirds of the processor time went to the operating system,
+  and a file took four to five times as long as on its own. With transparent huge pages
+  switched off for the build that share was a tenth, as it is in the table above:
+  `python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive`
+  (`prctl(PR_SET_THP_DISABLE)`, which the processes Lake starts keep). The default build was
+  not measured with it.
+* **Do not start more files than the memory holds.** Lake starts as many files as the machine
+  has threads; `LEAN_NUM_THREADS=28 lake build RedstoneExhaustive` limits it to 28.
+
 ## The theorems
 
 Every directory of `Redstone/Theorems`, with what is proved in it. The file named in the last
@@ -491,7 +559,7 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, the comparator fader clock, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
 | `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb), piston memory bit, analog memory, ripple counter; transition tables. | `Memory/Index.lean` |
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps for all sixteen strengths, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
-| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs), a line decoder, the 7-segment decoder for a 2-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
+| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"), a line decoder, the 7-segment decoder for a 2-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
 | `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
 | `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Contraption/PistonDoor.lean` |
