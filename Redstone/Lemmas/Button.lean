@@ -166,6 +166,8 @@ theorem checkPressed_releases (id : Blocks.Button.Id) (s : Blocks.Button) (p : P
           Level.gameEvent
             (if hasArrow id s l p then "minecraft:block_activate"
               else "minecraft:block_deactivate") p
+            (if hasArrow id s l p then { sourceEntity := (firstArrow? id s l p).map .entity }
+              else {})
         if hasArrow id s l p then Level.scheduleTick p id.toBlockId (ticksToStayPressed id)
           : M Unit) env l := rfl
   rw [h, harrow, hs]
@@ -186,6 +188,8 @@ theorem checkPressed_holds (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos)
           Level.gameEvent
             (if hasArrow id s l p then "minecraft:block_activate"
               else "minecraft:block_deactivate") p
+            (if hasArrow id s l p then { sourceEntity := (firstArrow? id s l p).map .entity }
+              else {})
         if hasArrow id s l p then Level.scheduleTick p id.toBlockId (ticksToStayPressed id)
           : M Unit) env l := rfl
   rw [h, harrow, hs]

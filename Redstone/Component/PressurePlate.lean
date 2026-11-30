@@ -133,17 +133,23 @@ def updateNeighbours (k : Kind) (p : Pos) : M Unit := do
   Level.updateNeighborsAt (p.step .down) k.block
 
 /-- `checkPressed(sourceEntity, level, pos, state, oldSignal)`: counts the entities and takes
-the state that goes with them. A plate that is on afterwards asks to be ticked again. -/
-def checkPressed (k : Kind) (p : Pos) (oldSignal : ℕ) : M Unit := do
+the state that goes with them. A plate that is on afterwards asks to be ticked again. The game
+event of the click names the entity that touched the plate, which `context` holds. -/
+def checkPressedBy (context : GameEventContext) (k : Kind) (p : Pos) (oldSignal : ℕ) :
+    M Unit := do
   let signal := k.signalStrength (← get) p
   let wasPressed := oldSignal > 0
   let isPressed := signal > 0
   if oldSignal != signal then
     discard <| Level.setBlock p (k.setSignalForState signal) 2
     updateNeighbours k p
-  if !isPressed && wasPressed then Level.gameEvent "minecraft:block_deactivate" p
-  else if isPressed && !wasPressed then Level.gameEvent "minecraft:block_activate" p
+  if !isPressed && wasPressed then Level.gameEvent "minecraft:block_deactivate" p context
+  else if isPressed && !wasPressed then Level.gameEvent "minecraft:block_activate" p context
   if isPressed then Level.scheduleTick p k.block k.pressedTime
+
+/-- `checkPressed(null, level, pos, state, oldSignal)`, as the scheduled tick of a plate calls
+it: no entity is named. -/
+def checkPressed (k : Kind) (p : Pos) (oldSignal : ℕ) : M Unit := checkPressedBy {} k p oldSignal
 
 /-- The behaviour of `BasePressurePlateBlock`, for a state `self` of the kind `k`. -/
 def base (k : Kind) (self : Block) : Behaviour :=
@@ -156,8 +162,9 @@ def base (k : Kind) (self : Block) : Behaviour :=
       if d = .down && !canSurvive (← get) p then return .AIR else return self
     tick := fun p => do
       if k.signalForState > 0 then checkPressed k p k.signalForState
-    entityInside := fun p _ => do
-      if k.signalForState == 0 then checkPressed k p k.signalForState
+    entityInside := fun p i => do
+      if k.signalForState == 0 then
+        checkPressedBy { sourceEntity := some (.entity i) } k p k.signalForState
     affectNeighborsAfterRemoval := fun p moved => do
       if !moved && k.signalForState > 0 then updateNeighbours k p }
 

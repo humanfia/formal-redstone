@@ -125,8 +125,8 @@ def analogOutput (d : ItemFrame) : ℕ := if d.isEmpty then 0 else d.rotation % 
 /-- The size (width, height) of an item frame as `float` bits, which is what
 `Component.Tripwire.entitySize` asks for. `none`: the box of a frame is not the box of a width
 and a height around its position (`ItemFrame.calculateBoundingBox`: a slab a sixteenth of a
-block thick against the face it hangs on, around the position in all three directions), so
-tripwire that looks for entities while a frame exists sets `Level.overflow`. -/
+block thick against the face it hangs on, around the position in all three directions).
+Tripwire asks `Entity.Hanging.boundingBox` for the box of a frame. -/
 def sizeBits (_d : ItemFrame) : Option (UInt32 × UInt32) := none
 
 /-- Whether a minecart and an item frame whose boxes meet act on each other, which is what

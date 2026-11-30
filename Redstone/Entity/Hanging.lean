@@ -2,6 +2,7 @@ module
 
 public import Redstone.Entity.Physics
 public import Redstone.Entity.ItemDrop
+public import Redstone.Component.Sculk
 
 /-!
 # Item frames
@@ -41,15 +42,10 @@ the same block faces the same way.
   are hanging entities too, and one of them in the box of a frame facing the same way makes the
   frame fall off (`HangingEntity.canCoexist`). The model does not know their boxes, so a frame
   that checks whether it can stay while one exists sets `Level.overflow`.
-* Frames pressing things. Block triggers do not find frames
-  (`Entity.Still.getTriggeringEntities`), although the game's search does: a frame in the block
-  of a pressure plate keeps the plate down once something pressed it. Tripwire that looks for
-  entities while a frame exists sets `Level.overflow` (`Entities.ItemFrame.sizeBits`).
 * The world border, and the void (`Entity.checkBelowWorld`).
 * Sounds.
 
-One of these gaps is silent, in that the model goes on without setting `Level.overflow`: a
-frame in the block of a pressure plate. The pending scenarios
+The pending scenarios
 `comparator/frame-negative-rotation-*` and `comparator/frame-summon-raw-*` hold frames the
 model cannot read (`Entities.ItemFrame.ofNbt?`).
 -/
@@ -126,7 +122,8 @@ change is announced (`GameEvent.BLOCK_CHANGE`). The game rule `entity_drops` is 
 def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool := false) :
     M Unit := do
   Level.removeEntity e.index
-  if killed then Level.gameEvent "minecraft:entity_die" d.pos
+  -- `BlockAttachedEntity.kill`: `this.gameEvent(GameEvent.ENTITY_DIE, this)`, where the frame is
+  if killed then Component.Sculk.entityGameEvent "minecraft:entity_die" e.index e.base.pos
   Level.updateNeighbourForOutputSignal d.pos .air
   let n := ItemDrop.stepVec d.facing
   let reach := Phys.f 0x3e19999a
@@ -138,7 +135,8 @@ def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool 
     if chance ≥ 1.0 then
       discard <| Entity.Item.spawnAtLocation pos d.item (e.index + 1) 1 d.hasComponents
     else if !(chance ≤ 0.0) then Level.setOverflow
-  Level.gameEvent "minecraft:block_change" d.pos
+  -- `this.gameEvent(GameEvent.BLOCK_CHANGE, causedBy)`, with no one who caused it
+  Component.Sculk.onGameEventAt "minecraft:block_change" e.base.pos {}
 
 /-- `ItemFrame.move(moverType, delta)` for a movement that is not zero, which is what a piston
 does to a frame in the way of a block it moves (`BlockAttachedEntity.move`): a frame that is not

@@ -74,12 +74,20 @@ def facing? : Block → Option Direction
 /-- `DiodeBlock.isDiode(state)`: the block is a repeater or a comparator. -/
 def isDiode (b : Block) : Bool := (facing? b).isSome
 
-/-- `canSurviveOn(level, pos, state)`: the top face of `state` is sturdy with
-`SupportType.RIGID`. -/
-def canSurviveOn (below : Block) : Bool := below.attrs.isFaceSturdyRigid .up
+/-- `canSurviveOn(level, pos, state)`: the top face of the block `below`, which is at `q`, is
+sturdy with `SupportType.RIGID`
+(`state.isFaceSturdy(level, pos, Direction.UP, SupportType.RIGID)`). The faces of a shulker box
+and of a block that a piston is moving depend on their block entity, so for these the level is
+asked (`Level.supportAttrs`); every other block answers from its state, at the cost of one look
+at which block it is. -/
+def canSurviveOn (l : Level) (q : Pos) (below : Block) : Bool :=
+  match below with
+  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdyRigid .up
+  | _ => below.attrs.isFaceSturdyRigid .up
 
 /-- `canSurvive`: the diode can lie on the block below it. -/
-def canSurvive (l : Level) (p : Pos) : Bool := canSurviveOn (l.blockAt (p.step .down))
+def canSurvive (l : Level) (p : Pos) : Bool :=
+  canSurviveOn l (p.step .down) (l.blockAt (p.step .down))
 
 /-- `DiodeBlock.getInputSignal`: the signal the diode with the given `facing` at `p` receives at
 its input. Redstone wire counts with its power even when it does not point at the diode. -/
