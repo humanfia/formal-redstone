@@ -56,7 +56,8 @@ theorem level_for_ever (n : ℕ) :
 assert_standard_axioms level_for_ever
 
 /-- The counts of the two hoppers do not depend on the time stamps. -/
-theorem counts_shiftStamped (l : Level) (dt dc : ℕ) : counts (l.shiftStamped dt dc) = counts l := by
+theorem counts_shiftStamped (l : Level) (dt dc : ℕ) :
+    counts (l.shiftStamped dt dc) = counts l := by
   unfold counts count
   rw [ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped]
 
@@ -66,7 +67,7 @@ assert_standard_axioms counts_shiftStamped
 that no bound of the model is reached. -/
 theorem period (i : ℕ) (hi : i < 14) :
     counts (rules.runSchedule (schedule.take (15 + i)) circuit) =
-        (if i < 7 then (0, 1) else (1, 0)) ∧
+        some (if i < 7 then (0, 1) else (1, 0)) ∧
       (rules.runSchedule (schedule.take (15 + i)) circuit).overflow = false := by
   interval_cases i
   · change counts (rules.runSchedule (schedule.take 15) circuit) = _ ∧
@@ -132,7 +133,7 @@ assert_standard_axioms period
 it is in the right hopper if `n % 14 < 7`, and in the left hopper otherwise. -/
 theorem counts_for_ever (n : ℕ) :
     counts (rules.steps n (rules.runSchedule (schedule.take 15) circuit)) =
-      if n % 14 < 7 then (0, 1) else (1, 0) := by
+      some (if n % 14 < 7 then (0, 1) else (1, 0)) := by
   rw [level_for_ever, counts_shiftStamped]
   exact (period (n % 14) (Nat.mod_lt n (by decide))).1
 

@@ -89,15 +89,16 @@ checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with every piece of dust at power 0. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ line.map circuit.dustPower = List.replicate 15 0 := by circuit_decide
+    circuit.Quiescent ∧ line.mapM circuit.dustPower = some (List.replicate 15 0) := by
+  circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
 /-- **Fifteen blocks.** In the game tick in which the lever is switched on, the power falls
 from 15 at the first piece to 1 at the fifteenth. -/
 theorem range :
-    line.map (rules.runSchedule (schedule.take 1) circuit).dustPower =
-        [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
+    line.mapM (rules.runSchedule (schedule.take 1) circuit).dustPower =
+        some [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -123,9 +124,9 @@ lit. -/
 theorem repeater_refreshes :
     (rules.runSchedule (schedule.take 1) circuit).blockAt repeater = repeaterState false ∧
       (rules.runSchedule (schedule.take 1) circuit).pending = [(repeater, .repeater, 1, .high)] ∧
-      behind.map (rules.runSchedule (schedule.take 1) circuit).dustPower = [0, 0] ∧
+      behind.mapM (rules.runSchedule (schedule.take 1) circuit).dustPower = some [0, 0] ∧
       (rules.runSchedule (schedule.take 2) circuit).blockAt repeater = repeaterState true ∧
-      behind.map (rules.runSchedule (schedule.take 2) circuit).dustPower = [15, 14] ∧
+      behind.mapM (rules.runSchedule (schedule.take 2) circuit).dustPower = some [15, 14] ∧
       (rules.runSchedule (schedule.take 2) circuit).blockAt lamp = .redstoneLamp ⟨true⟩ ∧
       (rules.runSchedule (schedule.take 2) circuit).overflow = false := by
   rw [state_run_1, state_run_2]
@@ -136,9 +137,9 @@ assert_standard_axioms repeater_refreshes
 /-- With the lever on, the level is at rest after game tick 3 and keeps these powers for
 ever: 15 down to 1 along the line, 0 at the sixteenth piece, 15 and 14 behind the repeater. -/
 theorem stays (n : ℕ) :
-    (line ++ sixteenth :: behind).map
+    (line ++ sixteenth :: behind).mapM
         (rules.steps n (rules.runSchedule (schedule.take 3) circuit)).dustPower =
-        [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 15, 14] ∧
+        some [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 15, 14] ∧
       (rules.steps n (rules.runSchedule (schedule.take 3) circuit)).blocksAt
           [sixteenth, darkLamp, lamp] =
         [sixteenthState, .redstoneLamp ⟨false⟩, .redstoneLamp ⟨true⟩] ∧

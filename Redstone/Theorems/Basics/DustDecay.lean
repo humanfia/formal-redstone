@@ -52,8 +52,8 @@ assert_standard_axioms circuit_quiescent
 /-- **The power falls from 15 to 1 along the line**, in the game tick in which the lever is
 switched on. -/
 theorem decay :
-    dust.map (rules.runSchedule (schedule.take 1) circuit).dustPower =
-        [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
+    dust.mapM (rules.runSchedule (schedule.take 1) circuit).dustPower =
+        some [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -62,8 +62,8 @@ assert_standard_axioms decay
 
 /-- With the lever on, the line keeps these powers for ever: the level is at rest. -/
 theorem stays_on (n : ℕ) :
-    dust.map (rules.steps n (rules.runSchedule (schedule.take 1) circuit)).dustPower =
-        [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
+    dust.mapM (rules.steps n (rules.runSchedule (schedule.take 1) circuit)).dustPower =
+        some [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] ∧
       (rules.steps n (rules.runSchedule (schedule.take 1) circuit)).overflow = false := by
   rw [state_run_1, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.dustPower_advance, Level.overflow_advance]
@@ -74,7 +74,8 @@ assert_standard_axioms stays_on
 /-- **The whole line goes dark in the game tick in which the lever is switched off**, and the
 blocks are then those the circuit started with. -/
 theorem switches_off :
-    dust.map (rules.runSchedule (schedule.take 3) circuit).dustPower = List.replicate 15 0 ∧
+    dust.mapM (rules.runSchedule (schedule.take 3) circuit).dustPower =
+        some (List.replicate 15 0) ∧
       (rules.runSchedule (schedule.take 3) circuit).world = circuit.world ∧
       (rules.runSchedule (schedule.take 3) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 3) circuit).overflow = false := by

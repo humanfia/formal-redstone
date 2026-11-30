@@ -79,8 +79,8 @@ def circuit : Level :=
 lit; `none` unless the comparator and all fifteen lamps are in their places, so that a dark
 lamp or a strength of 0 is never read off a missing block. -/
 def observe (l : Level) : Option (ℕ × List Bool) :=
-  match l.blockAt cmp, lampStates l lamps with
-  | .comparator _, some lit => some (emitted l cmp, lit)
+  match emitted l cmp, lampStates l lamps with
+  | some e, some lit => some (e, lit)
   | _, _ => none
 
 theorem observe_advance (l : Level) (n : ℕ) : observe (l.advance n) = observe l := rfl

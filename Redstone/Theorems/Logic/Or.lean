@@ -95,10 +95,10 @@ def circuit : Level :=
       blk% "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]")]
 
 /-- The output: the power of the dust at `out`. -/
-def output (l : Level) : ℕ := l.dustPower out
+def output (l : Level) : Option ℕ := l.dustPower out
 
 /-- OR: the power of the output dust for the inputs `a` and `b`. -/
-def expected (a b : Bool) : ℕ := if a || b then 13 else 0
+def expected (a b : Bool) : Option ℕ := some (if a || b then 13 else 0)
 
 /-- The states of the levers, in the order A, B. -/
 def inputs (l : Level) : List Block := l.blocksAt [leverA, leverB]
@@ -201,7 +201,7 @@ in the game tick of the lever. -/
 theorem a_on_from_00 :
     inputs (rules.runSchedule (schedule.take 1) circuit) = [leverAState true, leverBState false] ∧
       [output (rules.runSchedule (schedule.take 1) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -214,7 +214,7 @@ in the game tick of the lever. -/
 theorem b_on_from_10 :
     inputs (rules.runSchedule (schedule.take 2) circuit) = [leverAState true, leverBState true] ∧
       [output (rules.runSchedule (schedule.take 2) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (schedule.take 2) circuit).overflow = false := by
   rw [state_run_2]
   circuit_decide
@@ -227,7 +227,7 @@ in the game tick of the lever. -/
 theorem a_off_from_11 :
     inputs (rules.runSchedule (schedule.take 3) circuit) = [leverAState false, leverBState true] ∧
       [output (rules.runSchedule (schedule.take 3) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (schedule.take 3) circuit).overflow = false := by
   rw [state_run_3]
   circuit_decide
@@ -240,7 +240,7 @@ in the game tick of the lever. -/
 theorem b_off_from_01 :
     inputs (rules.runSchedule (schedule.take 4) circuit) = [leverAState false, leverBState false] ∧
       [output (rules.runSchedule (schedule.take 4) circuit)] =
-        [0] ∧
+        [some 0] ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_4]
   circuit_decide
@@ -253,7 +253,7 @@ in the game tick of the lever. -/
 theorem b_on_from_00 :
     inputs (rules.runSchedule (reverse.take 1) circuit) = [leverAState false, leverBState true] ∧
       [output (rules.runSchedule (reverse.take 1) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (reverse.take 1) circuit).overflow = false := by
   rw [back_run_1]
   circuit_decide
@@ -266,7 +266,7 @@ in the game tick of the lever. -/
 theorem a_on_from_01 :
     inputs (rules.runSchedule (reverse.take 2) circuit) = [leverAState true, leverBState true] ∧
       [output (rules.runSchedule (reverse.take 2) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (reverse.take 2) circuit).overflow = false := by
   rw [back_run_2]
   circuit_decide
@@ -279,7 +279,7 @@ in the game tick of the lever. -/
 theorem b_off_from_11 :
     inputs (rules.runSchedule (reverse.take 3) circuit) = [leverAState true, leverBState false] ∧
       [output (rules.runSchedule (reverse.take 3) circuit)] =
-        [13] ∧
+        [some 13] ∧
       (rules.runSchedule (reverse.take 3) circuit).overflow = false := by
   rw [back_run_3]
   circuit_decide
@@ -292,7 +292,7 @@ in the game tick of the lever. -/
 theorem a_off_from_10 :
     inputs (rules.runSchedule (reverse.take 4) circuit) = [leverAState false, leverBState false] ∧
       [output (rules.runSchedule (reverse.take 4) circuit)] =
-        [0] ∧
+        [some 0] ∧
       (rules.runSchedule (reverse.take 4) circuit).overflow = false := by
   rw [back_run_4]
   circuit_decide

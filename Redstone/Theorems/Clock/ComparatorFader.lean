@@ -84,12 +84,12 @@ def schedule : Schedule :=
   [[.set torch (.redstoneWallTorch ⟨.north, true⟩)]] ++ Schedule.idle 72
 
 /-- What is observed: is the torch lit, and the power of the output. -/
-def observe (l : Level) : Bool × ℕ := (torchLit l torch, l.dustPower out)
+def observe (l : Level) : Option (Bool × ℕ) := do return (← torchLit l torch, ← l.dustPower out)
 
 checkpoints state := schedule from circuit
 
 /-- The loop without its torch is at rest and dark. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ circuit.dustPower out = 0 := by circuit_decide
+theorem circuit_quiescent : circuit.Quiescent ∧ circuit.dustPower out = some 0 := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
@@ -99,9 +99,9 @@ then 12, 10, 8, 6, 4 and 2 for four game ticks each, nothing after the game tick
 after game tick 72 the torch is lit again. -/
 theorem one_period :
     after observe schedule circuit (List.range' 37 36) =
-        [(true, 0), (true, 14), (true, 14), (false, 14), (false, 14)] ++
-          [12, 10, 8, 6, 4, 2].flatMap (fun s => List.replicate 4 (false, s)) ++
-          List.replicate 6 (false, 0) ++ [(true, 0)] ∧
+        [some (true, 0), some (true, 14), some (true, 14), some (false, 14), some (false, 14)] ++
+          [12, 10, 8, 6, 4, 2].flatMap (fun s => List.replicate 4 (some (false, s))) ++
+          List.replicate 6 (some (false, 0)) ++ [some (true, 0)] ∧
       (rules.runSchedule (schedule.take 72) circuit).overflow = false := by
   rw [show List.range' 37 36 = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
     53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72] from by

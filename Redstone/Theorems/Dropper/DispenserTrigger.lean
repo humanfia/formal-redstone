@@ -46,7 +46,7 @@ def schedule : Schedule := .first [.use lever .up] 6 ++ Schedule.first [.use lev
 checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, and the dispenser is empty. -/
-theorem start : circuit.Quiescent ∧ contents circuit dispenser = [] := by
+theorem start : circuit.Quiescent ∧ contents circuit dispenser = some [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -73,7 +73,7 @@ rest, and stays as it is for ever. -/
 theorem stays_triggered (n : ℕ) :
     (rules.steps n (rules.runSchedule (schedule.take 4) circuit)).blockAt dispenser =
         .dispenser ⟨.east, true⟩ ∧
-      contents (rules.steps n (rules.runSchedule (schedule.take 4) circuit)) dispenser = [] ∧
+      contents (rules.steps n (rules.runSchedule (schedule.take 4) circuit)) dispenser = some [] ∧
       (rules.steps n (rules.runSchedule (schedule.take 4) circuit)).overflow = false := by
   rw [state_run_4, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blockAt_advance, Level.overflow_advance, contents_advance]

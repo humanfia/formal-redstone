@@ -48,7 +48,7 @@ open Redstone.Theorems.Pulse
 def circuit : Level := And.circuit
 
 /-- Is the output torch lit? -/
-def lit (l : Level) : Bool := torchLit l And.out
+def lit (l : Level) : Option Bool := torchLit l And.out
 
 /-- Both levers, `A` first. -/
 def both : List Input := [.use And.leverA .up, .use And.leverB .up]
@@ -77,7 +77,8 @@ theorem trace :
     after lit schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
       20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
       43, 44, 45, 46, 47, 48] =
-        List.replicate 3 false ++ List.replicate 8 true ++ List.replicate 37 false ∧
+        List.replicate 3 (some false) ++ List.replicate 8 (some true) ++
+          List.replicate 37 (some false) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 48

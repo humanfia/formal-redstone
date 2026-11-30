@@ -66,12 +66,14 @@ checkpoints oakState := oakSchedule from oak
 checkpoints againState := againSchedule from stone
 
 /-- What is observed: is the button down, and the power of the dust. -/
-def observe (l : Level) : Bool × ℕ := (buttonPressed l button, l.dustPower dust)
+def observe (l : Level) : Option (Bool × ℕ) := do
+  return (← buttonPressed l button, ← l.dustPower dust)
 
 /-- Before the button is pressed, both circuits are at rest, the button is up and the dust is
 dark. -/
 theorem circuit_quiescent :
-    stone.Quiescent ∧ oak.Quiescent ∧ observe stone = (false, 0) ∧ observe oak = (false, 0) := by
+    stone.Quiescent ∧ oak.Quiescent ∧ observe stone = some (false, 0) ∧
+      observe oak = some (false, 0) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -81,7 +83,7 @@ button is down and the dust has power 15; after the game ticks 20 and 21 the but
 the dust is dark. -/
 theorem stone_pulse :
     after observe stoneSchedule stone (List.range' 1 21) =
-        List.replicate 19 (true, 15) ++ List.replicate 2 (false, 0) ∧
+        List.replicate 19 (some (true, 15)) ++ List.replicate 2 (some (false, 0)) ∧
       (rules.runSchedule stoneSchedule stone).overflow = false := by
   rw [show List.range' 1 21 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     19, 20, 21] from by decide]
@@ -96,7 +98,7 @@ assert_standard_axioms stone_pulse
 level is at rest: the button stays up and the dust dark for ever. -/
 theorem stone_back_to_rest (n : ℕ) :
     (rules.runSchedule stoneSchedule stone).world = stone.world ∧
-      observe (rules.steps n (rules.runSchedule stoneSchedule stone)) = (false, 0) ∧
+      observe (rules.steps n (rules.runSchedule stoneSchedule stone)) = some (false, 0) ∧
       (rules.steps n (rules.runSchedule stoneSchedule stone)).overflow = false := by
   rw [stoneState_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, buttonPressed, Level.blockAt_advance, Level.dustPower_advance,
@@ -110,7 +112,7 @@ the oak button is down and the dust has power 15; after the game ticks 30 and 31
 up and the dust is dark. -/
 theorem oak_pulse :
     after observe oakSchedule oak (List.range' 1 31) =
-        List.replicate 29 (true, 15) ++ List.replicate 2 (false, 0) ∧
+        List.replicate 29 (some (true, 15)) ++ List.replicate 2 (some (false, 0)) ∧
       (rules.runSchedule oakSchedule oak).overflow = false := by
   rw [show List.range' 1 31 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31] from by decide]
@@ -125,7 +127,7 @@ assert_standard_axioms oak_pulse
 level is at rest: the button stays up and the dust dark for ever. -/
 theorem oak_back_to_rest (n : ℕ) :
     (rules.runSchedule oakSchedule oak).world = oak.world ∧
-      observe (rules.steps n (rules.runSchedule oakSchedule oak)) = (false, 0) ∧
+      observe (rules.steps n (rules.runSchedule oakSchedule oak)) = some (false, 0) ∧
       (rules.steps n (rules.runSchedule oakSchedule oak)).overflow = false := by
   rw [oakState_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, buttonPressed, Level.blockAt_advance, Level.dustPower_advance,
@@ -139,7 +141,7 @@ used again at time 10. The pulse is the same 20 game ticks: the second use does 
 count again. -/
 theorem stone_pressed_again :
     after observe againSchedule stone (List.range' 1 21) =
-        List.replicate 19 (true, 15) ++ List.replicate 2 (false, 0) ∧
+        List.replicate 19 (some (true, 15)) ++ List.replicate 2 (some (false, 0)) ∧
       (rules.runSchedule againSchedule stone).overflow = false := by
   rw [show List.range' 1 21 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     19, 20, 21] from by decide]

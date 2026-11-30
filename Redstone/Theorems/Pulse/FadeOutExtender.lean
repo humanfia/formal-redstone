@@ -78,20 +78,20 @@ def schedule : Schedule := .first [.use lever .up] 6 ++ .first [.use lever .up] 
 checkpoints state := schedule from circuit
 
 /-- What is observed: is the lever on, and the powers of the dust at `a`, `b`, `c`, `d`. -/
-def observe (l : Level) : Bool × ℕ × ℕ × ℕ × ℕ :=
-  (leverOn l lever, l.dustPower a, l.dustPower b, l.dustPower c, l.dustPower d)
+def observe (l : Level) : Option (Bool × ℕ × ℕ × ℕ × ℕ) := do
+  return (← leverOn l lever, ← l.dustPower a, ← l.dustPower b, ← l.dustPower c, ← l.dustPower d)
 
 /-- Has the output dust power? -/
-def outputOn (l : Level) : Bool := decide (0 < l.dustPower b)
+def outputOn (l : Level) : Option Bool := (l.dustPower b).map (0 < ·)
 
 /-- One lap of four game ticks in which the output `b` has power `s`: for two game ticks the
 second comparator still gives `s + 1`, then it has followed and `a` reads `s - 2`. -/
-def lap (s : ℕ) : List (Bool × ℕ × ℕ × ℕ × ℕ) :=
-  [(false, s, s, s - 1, s + 1), (false, s, s, s - 1, s + 1),
-    (false, s - 2, s, s - 1, s - 1), (false, s - 2, s, s - 1, s - 1)]
+def lap (s : ℕ) : List (Option (Bool × ℕ × ℕ × ℕ × ℕ)) :=
+  [some (false, s, s, s - 1, s + 1), some (false, s, s, s - 1, s + 1),
+    some (false, s - 2, s, s - 1, s - 1), some (false, s - 2, s, s - 1, s - 1)]
 
 /-- The circuit as built is at rest, with everything off. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (false, 0, 0, 0, 0) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (false, 0, 0, 0, 0) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -101,7 +101,7 @@ on in game tick 2 and the output has power 15 from then on; after game tick 6 th
 rest at full strength. -/
 theorem charge :
     after observe schedule circuit [1, 2, 3, 4, 5, 6] =
-        [(true, 15, 0, 0, 14)] ++ List.replicate 5 (true, 15, 15, 14, 14) ∧
+        [some (true, 15, 0, 0, 14)] ++ List.replicate 5 (some (true, 15, 15, 14, 14)) ∧
       (rules.runSchedule (schedule.take 6) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 6) circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -113,7 +113,7 @@ assert_standard_axioms charge
 /-- **While the input is on the loop keeps its strength**, for ever. -/
 theorem charged_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 6) circuit)) =
-        (true, 15, 15, 14, 14) ∧
+        some (true, 15, 15, 14, 14) ∧
       (rules.steps n (rules.runSchedule (schedule.take 6) circuit)).overflow = false := by
   rw [state_run_6, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, Level.blockAt_advance, Level.dustPower_advance,
@@ -128,8 +128,8 @@ four game ticks in which the output has the powers 13, 11, 9, 7, 5, 3, 1; after 
 all four pieces of dust are dark. -/
 theorem fade_out :
     after observe schedule circuit (List.range' 7 34) =
-        [(false, 13, 15, 14, 14)] ++ [13, 11, 9, 7, 5, 3, 1].flatMap lap ++
-          List.replicate 5 (false, 0, 0, 0, 0) ∧
+        [some (false, 13, 15, 14, 14)] ++ [13, 11, 9, 7, 5, 3, 1].flatMap lap ++
+          List.replicate 5 (some (false, 0, 0, 0, 0)) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 7 34 = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
     24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] from by decide]
@@ -145,7 +145,7 @@ to 6. The output dust has power after each of the game ticks 2 to 35, and none a
 ticks 36 to 40. -/
 theorem output_trace :
     after outputOn schedule circuit (List.range' 1 40) =
-      [false] ++ List.replicate 34 true ++ List.replicate 5 false := by
+      [some false] ++ List.replicate 34 (some true) ++ List.replicate 5 (some false) := by
   rw [show List.range' 1 40 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]
     from by decide]
@@ -159,7 +159,7 @@ assert_standard_axioms output_trace
 rest: the output stays dark for ever. -/
 theorem back_to_rest (n : ℕ) :
     (rules.runSchedule schedule circuit).world = circuit.world ∧
-      observe (rules.steps n (rules.runSchedule schedule circuit)) = (false, 0, 0, 0, 0) ∧
+      observe (rules.steps n (rules.runSchedule schedule circuit)) = some (false, 0, 0, 0, 0) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, Level.blockAt_advance, Level.dustPower_advance,

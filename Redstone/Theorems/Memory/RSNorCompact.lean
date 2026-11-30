@@ -98,7 +98,7 @@ def circuit : Level :=
     (⟨1, 2, 1⟩, blk% "minecraft:lever[face=floor,facing=north,powered=false]")]
 
 /-- The bit and its complement: is the torch `Q` lit, is the torch `not Q` lit. -/
-def outputs (l : Level) : Bool × Bool := (torchLit l q, torchLit l notQ)
+def outputs (l : Level) : Option (Bool × Bool) := do return (← torchLit l q, ← torchLit l notQ)
 
 /-- A pulse of ten game ticks on a lever, and ten game ticks after it. -/
 def pulse (p : Pos) : Schedule := .first [.use p .up] 10 ++ Schedule.first [.use p .up] 10
@@ -135,7 +135,7 @@ checkpoints setFirst := setFirstSchedule from circuit
 checkpoints resetFirst := resetFirstSchedule from circuit
 
 /-- The latch as built is at rest, with `Q` off and `not Q` lit. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ outputs circuit = (false, true) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ outputs circuit = some (false, true) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -145,7 +145,7 @@ outputs are read twenty game ticks after each lever was switched on, ten after i
 off; the level is at rest each time, and in the end it has the blocks it started with. -/
 theorem transitions :
     after outputs schedule circuit [20, 40, 60, 80] =
-        [(false, true), (true, false), (true, false), (false, true)] ∧
+        [some (false, true), some (true, false), some (true, false), some (false, true)] ∧
       (rules.runSchedule (schedule.take 20) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 40) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 60) circuit).Quiescent ∧
@@ -163,7 +163,7 @@ assert_standard_axioms transitions
 theorem reset_at_zero_trace :
     after outputs schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20] =
-        List.replicate 20 (false, true) := by
+        List.replicate 20 (some (false, true)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 20
   circuit_decide
@@ -175,7 +175,8 @@ lever is switched on before game tick 21 and off before game tick 31. -/
 theorem set_trace :
     after outputs schedule circuit [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
       37, 38, 39, 40] =
-        [(false, true)] ++ List.replicate 4 (false, false) ++ List.replicate 15 (true, false) := by
+        [some (false, true)] ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 15 (some (true, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 21 40
   circuit_decide
@@ -187,7 +188,7 @@ assert_standard_axioms set_trace
 theorem set_at_one_trace :
     after outputs schedule circuit [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
       57, 58, 59, 60] =
-        List.replicate 20 (true, false) := by
+        List.replicate 20 (some (true, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 41 60
   circuit_decide
@@ -199,7 +200,8 @@ reset lever is switched on before game tick 61 and off before game tick 71. -/
 theorem reset_trace :
     after outputs schedule circuit [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
       77, 78, 79, 80] =
-        [(true, false)] ++ List.replicate 4 (false, false) ++ List.replicate 15 (false, true) := by
+        [some (true, false)] ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 15 (some (false, true)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 61 80
   circuit_decide
@@ -234,7 +236,7 @@ assert_standard_axioms holds_zero
 
 /-- **Both levers on**: both torches are out, and the level is at rest. -/
 theorem both_on :
-    outputs (rules.runSchedule (bothSchedule.take 10) circuit) = (false, false) ∧
+    outputs (rules.runSchedule (bothSchedule.take 10) circuit) = some (false, false) ∧
       (rules.runSchedule (bothSchedule.take 10) circuit).Quiescent ∧
       (rules.runSchedule (bothSchedule.take 10) circuit).overflow = false := by
   rw [both_run_10]
@@ -250,14 +252,15 @@ theorem release_together_oscillates :
       26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
       49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
       72, 73, 74, 75] =
-        [(false, false)] ++ List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) := by
+        [some (false, false)] ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs both 11 75
   circuit_decide
@@ -275,7 +278,7 @@ theorem release_together_dark :
       180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197,
       198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215,
       216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230,
-      231] = List.replicate 160 (false, false) := by
+      231] = List.replicate 160 (some (false, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs both 72 231
   circuit_decide
@@ -290,14 +293,15 @@ theorem release_together_again :
       261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278,
       279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296,
       297, 298, 299, 300] =
-        [(false, false)] ++ List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 4 (false, false) ++
-          List.replicate 4 (true, true) ++ List.replicate 9 (false, false) := by
+        [some (false, false)] ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++ List.replicate 9 (some (false, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs both 231 300
   circuit_decide
@@ -321,14 +325,15 @@ theorem short_pulse_oscillates :
       18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
       41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
       64, 65, 66, 67, 68, 69, 70] =
-        [(false, true)] ++ List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 4 (true, true) ++
-          List.replicate 4 (false, false) ++ List.replicate 9 (true, false) := by
+        [some (false, true)] ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 4 (some (false, false)) ++ List.replicate 9 (some (true, false)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs short 1 70
   circuit_decide
@@ -339,7 +344,7 @@ assert_standard_axioms short_pulse_oscillates
 and not before, with `Q` lit, and stays so for ever. -/
 theorem short_pulse_settles (n : ℕ) :
     after atRest shortSchedule circuit [217, 218] = [false, true] ∧
-      outputs (rules.runSchedule shortSchedule circuit) = (true, false) ∧
+      outputs (rules.runSchedule shortSchedule circuit) = some (true, false) ∧
       (rules.steps n (rules.runSchedule shortSchedule circuit)).blockAt q =
         .redstoneWallTorch ⟨.south, true⟩ ∧
       (rules.steps n (rules.runSchedule shortSchedule circuit)).blockAt notQ =
@@ -356,7 +361,7 @@ assert_standard_axioms short_pulse_settles
 outputs ten game ticks after each of the three steps; the level is at rest in the end. -/
 theorem release_set_first :
     after outputs setFirstSchedule circuit [10, 20, 30] =
-        [(false, false), (false, true), (false, true)] ∧
+        [some (false, false), some (false, true), some (false, true)] ∧
       (rules.runSchedule setFirstSchedule circuit).Quiescent ∧
       (rules.runSchedule setFirstSchedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -368,7 +373,7 @@ assert_standard_axioms release_set_first
 /-- **Both on, the reset lever released first**: the set lever wins. -/
 theorem release_reset_first :
     after outputs resetFirstSchedule circuit [10, 20, 30] =
-        [(false, false), (true, false), (true, false)] ∧
+        [some (false, false), some (true, false), some (true, false)] ∧
       (rules.runSchedule resetFirstSchedule circuit).Quiescent ∧
       (rules.runSchedule resetFirstSchedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]

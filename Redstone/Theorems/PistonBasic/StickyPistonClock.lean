@@ -182,19 +182,19 @@ assert_standard_axioms runs
 game ticks 6 and 12 the dust has power 15; after every other game tick from 1 to 13 it has
 none. -/
 theorem dust_flashes :
-    (rules.runSchedule (schedule.take 1) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 2) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 3) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 4) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 5) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 6) circuit).dustPower dust = 15 ∧
-      (rules.runSchedule (schedule.take 7) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 8) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 9) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 10) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 11) circuit).dustPower dust = 0 ∧
-      (rules.runSchedule (schedule.take 12) circuit).dustPower dust = 15 ∧
-      (rules.runSchedule (schedule.take 13) circuit).dustPower dust = 0 := by
+    (rules.runSchedule (schedule.take 1) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 2) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 3) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 4) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 5) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 6) circuit).dustPower dust = some 15 ∧
+      (rules.runSchedule (schedule.take 7) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 8) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 9) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 10) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 11) circuit).dustPower dust = some 0 ∧
+      (rules.runSchedule (schedule.take 12) circuit).dustPower dust = some 15 ∧
+      (rules.runSchedule (schedule.take 13) circuit).dustPower dust = some 0 := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13]
   circuit_decide
@@ -245,26 +245,27 @@ theorem climbing_runs :
 assert_standard_axioms climbing_runs
 
 /-- The powers of the lower and the upper dust of the variant. -/
-def climbingPowers (l : Level) : ℕ × ℕ := (l.dustPower lowDust, l.dustPower highDust)
+def climbingPowers (l : Level) : Option (ℕ × ℕ) := do
+  return (← l.dustPower lowDust, ← l.dustPower highDust)
 
 /-- **The two pieces of dust are lit only while the block of redstone rests in front of the
 piston**: after game ticks 6 and 12 the lower dust has power 15 and the upper dust 14; after
 every other game tick from 1 to 13 neither has any. In game ticks 1, 7 and 13 they go up and,
 in thirteen steps, down again within the game tick. -/
 theorem climbing_dust :
-    climbingPowers (rules.runSchedule (schedule.take 1) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 2) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 3) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 4) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 5) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 6) climbing) = (15, 14) ∧
-      climbingPowers (rules.runSchedule (schedule.take 7) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 8) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 9) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 10) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 11) climbing) = (0, 0) ∧
-      climbingPowers (rules.runSchedule (schedule.take 12) climbing) = (15, 14) ∧
-      climbingPowers (rules.runSchedule (schedule.take 13) climbing) = (0, 0) := by
+    climbingPowers (rules.runSchedule (schedule.take 1) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 2) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 3) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 4) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 5) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 6) climbing) = some (15, 14) ∧
+      climbingPowers (rules.runSchedule (schedule.take 7) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 8) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 9) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 10) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 11) climbing) = some (0, 0) ∧
+      climbingPowers (rules.runSchedule (schedule.take 12) climbing) = some (15, 14) ∧
+      climbingPowers (rules.runSchedule (schedule.take 13) climbing) = some (0, 0) := by
   rw [climb_run_1, climb_run_2, climb_run_3, climb_run_4, climb_run_5, climb_run_6, climb_run_7,
     climb_run_8, climb_run_9, climb_run_10, climb_run_11, climb_run_12, climb_run_13]
   circuit_decide

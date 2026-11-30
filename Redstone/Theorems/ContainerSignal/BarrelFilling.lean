@@ -85,16 +85,17 @@ def circuit : Level :=
 /-- Twenty game ticks without input. -/
 def schedule : Schedule := .idle 20
 
-/-- The number of items in the container at `p`; zero if there is none. -/
-def count (l : Level) (p : Pos) : ℕ := (((l.containerItems p).getD []).map (·.count)).sum
+/-- The number of items in the container at `p`; `none` if there is none. -/
+def count (l : Level) (p : Pos) : Option ℕ :=
+  (l.containerItems p).map fun items => (items.map (·.count)).sum
 
 /-- The number of items in the barrel and the power of the dust. -/
-def observe (l : Level) : ℕ × ℕ := (count l barrel, l.dustPower dust)
+def observe (l : Level) : Option (ℕ × ℕ) := do return (← count l barrel, ← l.dustPower dust)
 
 checkpoints state := schedule from circuit
 
 /-- The level as loaded: 122 items in the barrel, three in the hopper, the dust at 1. -/
-theorem start : observe circuit = (122, 1) ∧ count circuit hopper = 3 := by
+theorem start : observe circuit = some (122, 1) ∧ count circuit hopper = some 3 := by
   circuit_decide
 
 assert_standard_axioms start
@@ -103,8 +104,8 @@ assert_standard_axioms start
 (items in the barrel, power of the dust) after each of the game ticks 1 to 20. -/
 theorem fills_and_reads :
     after observe schedule circuit (List.range' 1 20) =
-        List.replicate 8 (123, 1) ++ List.replicate 2 (124, 1) ++ List.replicate 6 (124, 2) ++
-          List.replicate 4 (125, 2) ∧
+        List.replicate 8 (some (123, 1)) ++ List.replicate 2 (some (124, 1)) ++
+          List.replicate 6 (some (124, 2)) ++ List.replicate 4 (some (125, 2)) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 1 20 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
     19, 20] from by decide]
@@ -119,8 +120,8 @@ assert_standard_axioms fills_and_reads
 level is at rest but for the ticking of the hopper, and after any number of further game ticks
 the barrel holds 125 items, the dust has power 2 and the model has reached no bound. -/
 theorem full_reading_for_ever (n : ℕ) :
-    count (rules.steps n (rules.runSchedule schedule circuit)) barrel = 125 ∧
-      count (rules.steps n (rules.runSchedule schedule circuit)) hopper = 0 ∧
+    count (rules.steps n (rules.runSchedule schedule circuit)) barrel = some 125 ∧
+      count (rules.steps n (rules.runSchedule schedule circuit)) hopper = some 0 ∧
       (rules.steps n (rules.runSchedule schedule circuit)).blockAt dust =
         blk% "minecraft:redstone_wire[east=side,north=none,power=2,south=none,west=side]" ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by

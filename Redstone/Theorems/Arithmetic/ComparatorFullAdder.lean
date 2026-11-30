@@ -173,15 +173,15 @@ assert_standard_axioms rows_complete
 /-- What a full adder gives for a row: the three inputs, the sum `a xor b xor c`, the carry
 (at least two inputs on), and the count. -/
 def adder (r : Bool × Bool × Bool) : Option Bool × Option Bool × Option Bool × Option Bool ×
-    Option Bool × ℕ :=
+    Option Bool × Option ℕ :=
   let (a, b, c) := r
   (some a, some b, some c, some (xor a (xor b c)),
-    some ((a && b) || (c && (a || b))), a.toNat + b.toNat + c.toNat)
+    some ((a && b) || (c && (a || b))), some (a.toNat + b.toNat + c.toNat))
 
 /-- What is read off a level: the three levers, the sum lamp, whether `W` (the carry) is on,
 and the count that `I` emits. -/
 def reading (l : Level) : Option Bool × Option Bool × Option Bool × Option Bool ×
-    Option Bool × ℕ :=
+    Option Bool × Option ℕ :=
   (leverAt? l leverA, leverAt? l leverB, leverAt? l leverC, lampAt? l sumLamp,
     comparatorAt? l carry, emitted l count)
 

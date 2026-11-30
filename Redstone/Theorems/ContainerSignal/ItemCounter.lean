@@ -95,19 +95,20 @@ def schedule : Schedule := .idle 24
 /-- Four game ticks without input. -/
 def restSchedule : Schedule := .idle 4
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
 /-- What is observed: the numbers of items in the source and in the counting hopper, the
 output of the comparator, the power of the two pieces of dust, and whether the lamp is lit;
-`none` unless the comparator, the dust and the lamp are in their places. -/
+`none` unless the two hoppers, the comparator, the dust and the lamp are in their places. -/
 def observe (l : Level) : Option (ℕ × ℕ × ℕ × ℕ × ℕ × Bool) :=
   match l.blockAt comparator, l.blockAt dust1, l.blockAt dust2, l.blockAt lamp with
-  | .comparator _, .redstoneWire a, .redstoneWire b, .redstoneLamp s =>
-    some (l.itemCount source, l.itemCount counter, output l, a.power.val, b.power.val, s.lit)
+  | .comparator _, .redstoneWire a, .redstoneWire b, .redstoneLamp s => do
+    return (← l.itemCount source, ← l.itemCount counter, ← output l, a.power.val, b.power.val,
+      s.lit)
   | _, _, _, _ => none
 
 checkpoints rest := restSchedule from resting

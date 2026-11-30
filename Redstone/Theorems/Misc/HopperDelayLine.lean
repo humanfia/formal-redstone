@@ -85,20 +85,22 @@ def circuit : Level :=
 /-- The lever on before game tick 1; 50 game ticks. -/
 def schedule : Schedule := .first [.use lever .up] 50
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
-/-- The number of items in each container of the line, from the dropper to the chest. -/
-def counts (l : Level) : List ℕ := line.map fun p => itemTotal l [p]
+/-- The number of items in each container of the line, from the dropper to the chest; `none`
+unless every container is there. -/
+def counts (l : Level) : Option (List ℕ) := line.mapM fun p => itemTotal l [p]
 
 /-- The line with the item in its `i`-th container (0: the dropper, 6: the chest). -/
 def at_ (i : ℕ) : List ℕ := (List.range 7).map fun j => if j = i then 1 else 0
 
 /-- What is observed: where the item is, the comparator's output, and the lamp. -/
-def observe (l : Level) : List ℕ × ℕ × Block := (counts l, output l, l.blockAt lamp)
+def observe (l : Level) : Option (List ℕ × ℕ × Block) := do
+  return (← counts l, ← output l, l.blockAt lamp)
 
 /-- A dark lamp. -/
 abbrev dark : Block := .redstoneLamp ⟨false⟩
@@ -109,7 +111,7 @@ abbrev lit : Block := .redstoneLamp ⟨true⟩
 checkpoints state := schedule from circuit
 
 /-- At the start the item is in the dropper and the lamp is dark. -/
-theorem start : observe circuit = (at_ 0, 0, dark) := by
+theorem start : observe circuit = some (at_ 0, 0, dark) := by
   circuit_decide
 
 assert_standard_axioms start
@@ -120,10 +122,10 @@ and 32, in the chest from game tick 39; the lamp lit from game tick 41. At the e
 at rest with nothing for its hoppers to do. -/
 theorem delay :
     after observe schedule circuit (List.range' 1 50) =
-        List.replicate 3 (at_ 0, 0, dark) ++ List.replicate 7 (at_ 1, 0, dark) ++
-          List.replicate 7 (at_ 2, 0, dark) ++ List.replicate 7 (at_ 3, 0, dark) ++
-          List.replicate 7 (at_ 4, 0, dark) ++ List.replicate 7 (at_ 5, 0, dark) ++
-          List.replicate 2 (at_ 6, 0, dark) ++ List.replicate 10 (at_ 6, 1, lit) ∧
+        List.replicate 3 (some (at_ 0, 0, dark)) ++ List.replicate 7 (some (at_ 1, 0, dark)) ++
+          List.replicate 7 (some (at_ 2, 0, dark)) ++ List.replicate 7 (some (at_ 3, 0, dark)) ++
+          List.replicate 7 (some (at_ 4, 0, dark)) ++ List.replicate 7 (some (at_ 5, 0, dark)) ++
+          List.replicate 2 (some (at_ 6, 0, dark)) ++ List.replicate 10 (some (at_ 6, 1, lit)) ∧
       (rules.runSchedule schedule circuit).QuiescentBE ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 1 50 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,

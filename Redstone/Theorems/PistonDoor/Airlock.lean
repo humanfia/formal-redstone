@@ -108,17 +108,18 @@ def circuit : Level :=
 /-- The lever is switched on before game tick 1 and off before game tick 6; ten game ticks. -/
 def schedule : Schedule := .first [.use lever .up] 5 ++ .first [.use lever .up] 5
 
-/-- Is the door whose lower half is at `p` open? Both halves have to say so. -/
-def isOpen (l : Level) (p : Pos) : Bool :=
+/-- Is the door whose lower half is at `p` open? Both halves have to say so. `none` unless
+both halves are there, so that a door that is not open is never read off a missing one. -/
+def isOpen (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p, l.blockAt ⟨p.x, p.y + 1, p.z⟩ with
-  | .door _ a, .door _ b => a.«open» && b.«open»
-  | _, _ => false
+  | .door _ a, .door _ b => some (a.«open» && b.«open»)
+  | _, _ => none
 
-/-- Is there a door at `p` (both halves) that is closed? -/
-def isClosed (l : Level) (p : Pos) : Bool :=
+/-- Is the door at `p` (both halves) closed? `none` unless both halves are there. -/
+def isClosed (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p, l.blockAt ⟨p.x, p.y + 1, p.z⟩ with
-  | .door _ a, .door _ b => !a.«open» && !b.«open»
-  | _, _ => false
+  | .door _ a, .door _ b => some (!a.«open» && !b.«open»)
+  | _, _ => none
 
 checkpoints bareState := schedule from bare
 
@@ -127,8 +128,8 @@ checkpoints state := schedule from circuit
 /-- Both levels are at rest as loaded, with the outer door closed and the inner door open. -/
 theorem circuit_quiescent :
     bare.Quiescent ∧ circuit.Quiescent ∧
-      (isClosed bare outerBare, isOpen bare inner) = (true, true) ∧
-      (isClosed circuit outer, isOpen circuit inner) = (true, true) := by
+      (isClosed bare outerBare, isOpen bare inner) = (some true, some true) ∧
+      (isClosed circuit outer, isOpen circuit inner) = (some true, some true) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -138,8 +139,10 @@ after each of the game ticks 1 to 10: both after game tick 1; then the outer doo
 game tick 6 neither, and from game tick 7 the inner door alone. -/
 theorem bare_overlap :
     after (fun l => (isOpen l outerBare, isOpen l inner)) schedule bare (List.range' 1 10) =
-        [(true, true), (true, false), (true, false), (true, false), (true, false),
-          (false, false), (false, true), (false, true), (false, true), (false, true)] ∧
+        [(some true, some true), (some true, some false), (some true, some false),
+          (some true, some false), (some true, some false), (some false, some false),
+          (some false, some true), (some false, some true), (some false, some true),
+          (some false, some true)] ∧
       (rules.runSchedule schedule bare).overflow = false := by
   rw [show List.range' 1 10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] from by decide]
   simp only [after, List.map_cons, List.map_nil]
@@ -155,12 +158,16 @@ and after game tick 7, and after every game tick one of them is open and the oth
 closed. -/
 theorem never_both_open :
     after (fun l => (isOpen l outer, isOpen l inner)) schedule circuit (List.range' 1 10) =
-        [(false, true), (true, false), (true, false), (true, false), (true, false),
-          (true, false), (false, true), (false, true), (false, true), (false, true)] ∧
+        [(some false, some true), (some true, some false), (some true, some false),
+          (some true, some false), (some true, some false), (some true, some false),
+          (some false, some true), (some false, some true), (some false, some true),
+          (some false, some true)] ∧
       after (fun l => (isClosed l outer, isClosed l inner)) schedule circuit
           (List.range' 1 10) =
-        [(true, false), (false, true), (false, true), (false, true), (false, true),
-          (false, true), (true, false), (true, false), (true, false), (true, false)] ∧
+        [(some true, some false), (some false, some true), (some false, some true),
+          (some false, some true), (some false, some true), (some false, some true),
+          (some true, some false), (some true, some false), (some true, some false),
+          (some true, some false)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 1 10 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] from by decide]
   simp only [after, List.map_cons, List.map_nil]
@@ -172,8 +179,8 @@ assert_standard_axioms never_both_open
 
 /-- With the lever on, the outer door stays open and the inner door closed for ever. -/
 theorem rest_open (n : ℕ) :
-    isOpen (rules.steps n (rules.runSchedule (schedule.take 5) circuit)) outer = true ∧
-      isClosed (rules.steps n (rules.runSchedule (schedule.take 5) circuit)) inner = true ∧
+    isOpen (rules.steps n (rules.runSchedule (schedule.take 5) circuit)) outer = some true ∧
+      isClosed (rules.steps n (rules.runSchedule (schedule.take 5) circuit)) inner = some true ∧
       (rules.steps n (rules.runSchedule (schedule.take 5) circuit)).overflow = false := by
   rw [state_run_5, rules.steps_of_quiescent (by circuit_decide)]
   simp only [isOpen, isClosed, Level.blockAt_advance, Level.overflow_advance]
@@ -185,8 +192,8 @@ assert_standard_axioms rest_open
 closed and the inner door open for ever. -/
 theorem rest_closed (n : ℕ) :
     (rules.runSchedule schedule circuit).world = circuit.world ∧
-      isClosed (rules.steps n (rules.runSchedule schedule circuit)) outer = true ∧
-      isOpen (rules.steps n (rules.runSchedule schedule circuit)) inner = true ∧
+      isClosed (rules.steps n (rules.runSchedule schedule circuit)) outer = some true ∧
+      isOpen (rules.steps n (rules.runSchedule schedule circuit)) inner = some true ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [isOpen, isClosed, Level.blockAt_advance, Level.overflow_advance]

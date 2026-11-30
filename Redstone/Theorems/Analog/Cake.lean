@@ -64,22 +64,22 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the block at the place of the cake, the comparator, and the power of the
 dust at the output. -/
-def observe (l : Level) : Block × (Bool × ℕ) × ℕ :=
-  (l.blockAt cake, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (Block × (Bool × ℕ) × ℕ) := do
+  return (l.blockAt cake, ← comparator l cmp, ← l.dustPower out)
 
 /-- **The signal of a cake is `(7 - bites) * 2`.** Four game ticks after the cake is placed and
 after each bite, the level is at rest and shows 14, 12, 10, 8, 6, 4, 2, and nothing once the
 cake is eaten up. -/
 theorem signal_table :
-    observe circuit = (.AIR, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = (.cake ⟨0⟩, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = (.cake ⟨1⟩, (true, 12), 12) ∧
-      observe (rules.runSchedule (schedule.take 12) circuit) = (.cake ⟨2⟩, (true, 10), 10) ∧
-      observe (rules.runSchedule (schedule.take 16) circuit) = (.cake ⟨3⟩, (true, 8), 8) ∧
-      observe (rules.runSchedule (schedule.take 20) circuit) = (.cake ⟨4⟩, (true, 6), 6) ∧
-      observe (rules.runSchedule (schedule.take 24) circuit) = (.cake ⟨5⟩, (true, 4), 4) ∧
-      observe (rules.runSchedule (schedule.take 28) circuit) = (.cake ⟨6⟩, (true, 2), 2) ∧
-      observe (rules.runSchedule (schedule.take 32) circuit) = (.AIR, (false, 0), 0) ∧
+    observe circuit = some (.AIR, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some (.cake ⟨0⟩, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some (.cake ⟨1⟩, (true, 12), 12) ∧
+      observe (rules.runSchedule (schedule.take 12) circuit) = some (.cake ⟨2⟩, (true, 10), 10) ∧
+      observe (rules.runSchedule (schedule.take 16) circuit) = some (.cake ⟨3⟩, (true, 8), 8) ∧
+      observe (rules.runSchedule (schedule.take 20) circuit) = some (.cake ⟨4⟩, (true, 6), 6) ∧
+      observe (rules.runSchedule (schedule.take 24) circuit) = some (.cake ⟨5⟩, (true, 4), 4) ∧
+      observe (rules.runSchedule (schedule.take 28) circuit) = some (.cake ⟨6⟩, (true, 2), 2) ∧
+      observe (rules.runSchedule (schedule.take 32) circuit) = some (.AIR, (false, 0), 0) ∧
       (rules.runSchedule (schedule.take 32) circuit).overflow = false := by
   rw [state_run_4, state_run_8, state_run_12, state_run_16, state_run_20, state_run_24,
     state_run_28, state_run_32]
@@ -109,12 +109,12 @@ before game tick 5: after game tick 5 the cake has one bite and the comparator s
 after game tick 6 it emits 12. The last bite is taken before game tick 29: the cake is gone at
 once, and the comparator is off after game tick 30. -/
 theorem delay :
-    observe (rules.runSchedule (schedule.take 1) circuit) = (.cake ⟨0⟩, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 2) circuit) = (.cake ⟨0⟩, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 5) circuit) = (.cake ⟨1⟩, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 6) circuit) = (.cake ⟨1⟩, (true, 12), 12) ∧
-      observe (rules.runSchedule (schedule.take 29) circuit) = (.AIR, (true, 2), 2) ∧
-      observe (rules.runSchedule (schedule.take 30) circuit) = (.AIR, (false, 0), 0) := by
+    observe (rules.runSchedule (schedule.take 1) circuit) = some (.cake ⟨0⟩, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 2) circuit) = some (.cake ⟨0⟩, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 5) circuit) = some (.cake ⟨1⟩, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 6) circuit) = some (.cake ⟨1⟩, (true, 12), 12) ∧
+      observe (rules.runSchedule (schedule.take 29) circuit) = some (.AIR, (true, 2), 2) ∧
+      observe (rules.runSchedule (schedule.take 30) circuit) = some (.AIR, (false, 0), 0) := by
   rw [state_run_1, state_run_2, state_run_5, state_run_6, state_run_29, state_run_30]
   circuit_decide
 
@@ -124,7 +124,7 @@ assert_standard_axioms delay
 and the comparator emits 14. -/
 theorem whole_cake_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 4) circuit)) =
-        (.cake ⟨0⟩, (true, 14), 14) ∧
+        some (.cake ⟨0⟩, (true, 14), 14) ∧
       (rules.steps n (rules.runSchedule (schedule.take 4) circuit)).overflow = false := by
   rw [state_run_4, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, comparator_advance, Level.blockAt_advance, Level.dustPower_advance,

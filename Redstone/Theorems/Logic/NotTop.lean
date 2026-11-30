@@ -67,10 +67,10 @@ def circuit : Level :=
       blk% "minecraft:redstone_wire[east=side,north=none,power=15,south=none,west=side]")]
 
 /-- The output: the power of the dust at `out`. -/
-def output (l : Level) : ℕ := l.dustPower out
+def output (l : Level) : Option ℕ := l.dustPower out
 
 /-- NOT: the power of the output dust for the input `a`. -/
-def expected (a : Bool) : ℕ := if a then 0 else 15
+def expected (a : Bool) : Option ℕ := some (if a then 0 else 15)
 
 /-- The states of the levers, in the order A. -/
 def inputs (l : Level) : List Block := l.blocksAt [leverA]
@@ -136,7 +136,7 @@ theorem a_on_from_0 :
       [output (rules.runSchedule (schedule.take 1) circuit),
         output (rules.runSchedule (schedule.take 2) circuit),
         output (rules.runSchedule (schedule.take 3) circuit)] =
-        [15, 0, 0] ∧
+        [some 15, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 3) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3]
   circuit_decide
@@ -150,7 +150,7 @@ theorem a_off_from_1 :
       [output (rules.runSchedule (schedule.take 4) circuit),
         output (rules.runSchedule (schedule.take 5) circuit),
         output (rules.runSchedule (schedule.take 6) circuit)] =
-        [0, 15, 15] ∧
+        [some 0, some 15, some 15] ∧
       (rules.runSchedule (schedule.take 6) circuit).overflow = false := by
   rw [state_run_4, state_run_5, state_run_6]
   circuit_decide

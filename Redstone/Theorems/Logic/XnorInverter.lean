@@ -108,7 +108,8 @@ def expected (a b : Bool) : Block := .redstoneWallTorch ⟨.south, a == b⟩
 def inputs (l : Level) : List Block := l.blocksAt [leverA, leverB]
 
 /-- What the trace shows: is the XOR torch lit, and is the XNOR torch lit. -/
-def observe (l : Level) : Bool × Bool := (torchLit l xorOut, torchLit l out)
+def observe (l : Level) : Option (Bool × Bool) := do
+  return (← torchLit l xorOut, ← torchLit l out)
 
 /-- One lever at a time, twelve game ticks apart: the inputs go from 00 through 10, 11 and 01
 back to 00. -/
@@ -197,11 +198,11 @@ theorem round :
     after observe schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
       42, 43, 44, 45, 46, 47, 48] =
-        List.replicate 3 (false, true) ++ List.replicate 4 (true, true) ++
-          List.replicate 10 (true, false) ++ List.replicate 4 (false, false) ++
-          List.replicate 8 (false, true) ++ List.replicate 4 (true, true) ++
-          List.replicate 6 (true, false) ++ List.replicate 4 (false, false) ++
-          List.replicate 5 (false, true) ∧
+        List.replicate 3 (some (false, true)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 10 (some (true, false)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 8 (some (false, true)) ++ List.replicate 4 (some (true, true)) ++
+          List.replicate 6 (some (true, false)) ++ List.replicate 4 (some (false, false)) ++
+          List.replicate 5 (some (false, true)) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 48

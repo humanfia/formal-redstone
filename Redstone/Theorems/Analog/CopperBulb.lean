@@ -66,21 +66,21 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the bulb, the comparator, and the power of the dust at the output. -/
-def observe (l : Level) : Block × (Bool × ℕ) × ℕ :=
-  (l.blockAt bulb, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (Block × (Bool × ℕ) × ℕ) := do
+  return (l.blockAt bulb, ← comparator l cmp, ← l.dustPower out)
 
 /-- **The comparator reads 15 from a lit bulb and nothing from a dark one**, over four changes
 of the lever: the bulb switches on the first and the third. -/
 theorem toggles :
-    observe circuit = (bulbBlock false false, (false, 0), 0) ∧
+    observe circuit = some (bulbBlock false false, (false, 0), 0) ∧
       observe (rules.runSchedule (schedule.take 4) circuit) =
-        (bulbBlock true true, (true, 15), 15) ∧
+        some (bulbBlock true true, (true, 15), 15) ∧
       observe (rules.runSchedule (schedule.take 8) circuit) =
-        (bulbBlock true false, (true, 15), 15) ∧
+        some (bulbBlock true false, (true, 15), 15) ∧
       observe (rules.runSchedule (schedule.take 12) circuit) =
-        (bulbBlock false true, (false, 0), 0) ∧
+        some (bulbBlock false true, (false, 0), 0) ∧
       observe (rules.runSchedule (schedule.take 16) circuit) =
-        (bulbBlock false false, (false, 0), 0) ∧
+        some (bulbBlock false false, (false, 0), 0) ∧
       (rules.runSchedule (schedule.take 4) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 8) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 12) circuit).Quiescent ∧
@@ -95,13 +95,13 @@ assert_standard_axioms toggles
 /-- **The bulb switches at once, the comparator two game ticks later.** -/
 theorem delay :
     observe (rules.runSchedule (schedule.take 1) circuit) =
-        (bulbBlock true true, (false, 0), 0) ∧
+        some (bulbBlock true true, (false, 0), 0) ∧
       observe (rules.runSchedule (schedule.take 2) circuit) =
-        (bulbBlock true true, (true, 15), 15) ∧
+        some (bulbBlock true true, (true, 15), 15) ∧
       observe (rules.runSchedule (schedule.take 9) circuit) =
-        (bulbBlock false true, (true, 15), 15) ∧
+        some (bulbBlock false true, (true, 15), 15) ∧
       observe (rules.runSchedule (schedule.take 10) circuit) =
-        (bulbBlock false true, (false, 0), 0) := by
+        some (bulbBlock false true, (false, 0), 0) := by
   rw [state_run_1, state_run_2, state_run_9, state_run_10]
   circuit_decide
 

@@ -158,11 +158,11 @@ def circuit : Level :=
     (⟨2, 2, 0⟩, .redstoneTorch ⟨true⟩)]
 
 /-- The output: the power of the dust at `out`. -/
-def output (l : Level) : ℕ := l.dustPower out
+def output (l : Level) : Option ℕ := l.dustPower out
 
 /-- The multiplexer: the power of the output dust for the inputs `a`, `b` and the select input `s`.
 -/
-def expected (a b s : Bool) : ℕ := if (if s then a else b) then 15 else 0
+def expected (a b s : Bool) : Option ℕ := some (if (if s then a else b) then 15 else 0)
 
 /-- The states of the levers, in the order A, B, S. -/
 def inputs (l : Level) : List Block := l.blocksAt [leverA, leverB, leverS]
@@ -355,7 +355,7 @@ theorem a_on_from_000 :
         output (rules.runSchedule (schedule.take 3) circuit),
         output (rules.runSchedule (schedule.take 4) circuit),
         output (rules.runSchedule (schedule.take 5) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 5) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5]
   circuit_decide
@@ -372,7 +372,7 @@ theorem b_on_from_100 :
         output (rules.runSchedule (schedule.take 8) circuit),
         output (rules.runSchedule (schedule.take 9) circuit),
         output (rules.runSchedule (schedule.take 10) circuit)] =
-        [0, 0, 0, 15, 15] ∧
+        [some 0, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (schedule.take 10) circuit).overflow = false := by
   rw [state_run_6, state_run_7, state_run_8, state_run_9, state_run_10]
   circuit_decide
@@ -390,7 +390,7 @@ theorem a_off_from_110 :
         output (rules.runSchedule (schedule.take 13) circuit),
         output (rules.runSchedule (schedule.take 14) circuit),
         output (rules.runSchedule (schedule.take 15) circuit)] =
-        [15, 15, 15, 15, 15] ∧
+        [some 15, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (schedule.take 15) circuit).overflow = false := by
   rw [state_run_11, state_run_12, state_run_13, state_run_14, state_run_15]
   circuit_decide
@@ -407,7 +407,7 @@ theorem s_on_from_010 :
         output (rules.runSchedule (schedule.take 18) circuit),
         output (rules.runSchedule (schedule.take 19) circuit),
         output (rules.runSchedule (schedule.take 20) circuit)] =
-        [15, 0, 0, 0, 0] ∧
+        [some 15, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 20) circuit).overflow = false := by
   rw [state_run_16, state_run_17, state_run_18, state_run_19, state_run_20]
   circuit_decide
@@ -424,7 +424,7 @@ theorem a_on_from_011 :
         output (rules.runSchedule (schedule.take 23) circuit),
         output (rules.runSchedule (schedule.take 24) circuit),
         output (rules.runSchedule (schedule.take 25) circuit)] =
-        [0, 0, 0, 15, 15] ∧
+        [some 0, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (schedule.take 25) circuit).overflow = false := by
   rw [state_run_21, state_run_22, state_run_23, state_run_24, state_run_25]
   circuit_decide
@@ -442,7 +442,7 @@ theorem b_off_from_111 :
         output (rules.runSchedule (schedule.take 28) circuit),
         output (rules.runSchedule (schedule.take 29) circuit),
         output (rules.runSchedule (schedule.take 30) circuit)] =
-        [15, 15, 15, 15, 15] ∧
+        [some 15, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (schedule.take 30) circuit).overflow = false := by
   rw [state_run_26, state_run_27, state_run_28, state_run_29, state_run_30]
   circuit_decide
@@ -459,7 +459,7 @@ theorem a_off_from_101 :
         output (rules.runSchedule (schedule.take 33) circuit),
         output (rules.runSchedule (schedule.take 34) circuit),
         output (rules.runSchedule (schedule.take 35) circuit)] =
-        [15, 15, 15, 0, 0] ∧
+        [some 15, some 15, some 15, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 35) circuit).overflow = false := by
   rw [state_run_31, state_run_32, state_run_33, state_run_34, state_run_35]
   circuit_decide
@@ -477,7 +477,7 @@ theorem s_off_from_001 :
         output (rules.runSchedule (schedule.take 38) circuit),
         output (rules.runSchedule (schedule.take 39) circuit),
         output (rules.runSchedule (schedule.take 40) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 40) circuit).overflow = false := by
   rw [state_run_36, state_run_37, state_run_38, state_run_39, state_run_40]
   circuit_decide
@@ -494,7 +494,7 @@ theorem b_on_from_000 :
         output (rules.runSchedule (others.take 3) circuit),
         output (rules.runSchedule (others.take 4) circuit),
         output (rules.runSchedule (others.take 5) circuit)] =
-        [0, 0, 0, 15, 15] ∧
+        [some 0, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (others.take 5) circuit).overflow = false := by
   rw [rest_run_1, rest_run_2, rest_run_3, rest_run_4, rest_run_5]
   circuit_decide
@@ -511,7 +511,7 @@ theorem b_off_from_010 :
         output (rules.runSchedule (others.take 8) circuit),
         output (rules.runSchedule (others.take 9) circuit),
         output (rules.runSchedule (others.take 10) circuit)] =
-        [15, 15, 15, 0, 0] ∧
+        [some 15, some 15, some 15, some 0, some 0] ∧
       (rules.runSchedule (others.take 10) circuit).overflow = false := by
   rw [rest_run_6, rest_run_7, rest_run_8, rest_run_9, rest_run_10]
   circuit_decide
@@ -529,7 +529,7 @@ theorem s_on_from_000 :
         output (rules.runSchedule (others.take 13) circuit),
         output (rules.runSchedule (others.take 14) circuit),
         output (rules.runSchedule (others.take 15) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (others.take 15) circuit).overflow = false := by
   rw [rest_run_11, rest_run_12, rest_run_13, rest_run_14, rest_run_15]
   circuit_decide
@@ -547,7 +547,7 @@ theorem b_on_from_001 :
         output (rules.runSchedule (others.take 18) circuit),
         output (rules.runSchedule (others.take 19) circuit),
         output (rules.runSchedule (others.take 20) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (others.take 20) circuit).overflow = false := by
   rw [rest_run_16, rest_run_17, rest_run_18, rest_run_19, rest_run_20]
   circuit_decide
@@ -565,7 +565,7 @@ theorem b_off_from_011 :
         output (rules.runSchedule (others.take 23) circuit),
         output (rules.runSchedule (others.take 24) circuit),
         output (rules.runSchedule (others.take 25) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (others.take 25) circuit).overflow = false := by
   rw [rest_run_21, rest_run_22, rest_run_23, rest_run_24, rest_run_25]
   circuit_decide
@@ -582,7 +582,7 @@ theorem a_on_from_001 :
         output (rules.runSchedule (others.take 28) circuit),
         output (rules.runSchedule (others.take 29) circuit),
         output (rules.runSchedule (others.take 30) circuit)] =
-        [0, 0, 0, 15, 15] ∧
+        [some 0, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (others.take 30) circuit).overflow = false := by
   rw [rest_run_26, rest_run_27, rest_run_28, rest_run_29, rest_run_30]
   circuit_decide
@@ -599,7 +599,7 @@ theorem s_off_from_101 :
         output (rules.runSchedule (others.take 33) circuit),
         output (rules.runSchedule (others.take 34) circuit),
         output (rules.runSchedule (others.take 35) circuit)] =
-        [15, 15, 15, 0, 0] ∧
+        [some 15, some 15, some 15, some 0, some 0] ∧
       (rules.runSchedule (others.take 35) circuit).overflow = false := by
   rw [rest_run_31, rest_run_32, rest_run_33, rest_run_34, rest_run_35]
   circuit_decide
@@ -616,7 +616,7 @@ theorem s_on_from_100 :
         output (rules.runSchedule (others.take 38) circuit),
         output (rules.runSchedule (others.take 39) circuit),
         output (rules.runSchedule (others.take 40) circuit)] =
-        [0, 0, 0, 15, 15] ∧
+        [some 0, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (others.take 40) circuit).overflow = false := by
   rw [rest_run_36, rest_run_37, rest_run_38, rest_run_39, rest_run_40]
   circuit_decide
@@ -634,7 +634,7 @@ theorem b_on_from_101 :
         output (rules.runSchedule (others.take 43) circuit),
         output (rules.runSchedule (others.take 44) circuit),
         output (rules.runSchedule (others.take 45) circuit)] =
-        [15, 15, 15, 15, 15] ∧
+        [some 15, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (others.take 45) circuit).overflow = false := by
   rw [rest_run_41, rest_run_42, rest_run_43, rest_run_44, rest_run_45]
   circuit_decide
@@ -652,7 +652,7 @@ theorem s_off_from_111 :
         output (rules.runSchedule (others.take 48) circuit),
         output (rules.runSchedule (others.take 49) circuit),
         output (rules.runSchedule (others.take 50) circuit)] =
-        [15, 15, 15, 15, 15] ∧
+        [some 15, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (others.take 50) circuit).overflow = false := by
   rw [rest_run_46, rest_run_47, rest_run_48, rest_run_49, rest_run_50]
   circuit_decide
@@ -669,7 +669,7 @@ theorem s_on_from_110 :
         output (rules.runSchedule (others.take 53) circuit),
         output (rules.runSchedule (others.take 54) circuit),
         output (rules.runSchedule (others.take 55) circuit)] =
-        [15, 0, 0, 15, 15] ∧
+        [some 15, some 0, some 0, some 15, some 15] ∧
       (rules.runSchedule (others.take 55) circuit).overflow = false := by
   rw [rest_run_51, rest_run_52, rest_run_53, rest_run_54, rest_run_55]
   circuit_decide
@@ -686,7 +686,7 @@ theorem a_off_from_111 :
         output (rules.runSchedule (others.take 58) circuit),
         output (rules.runSchedule (others.take 59) circuit),
         output (rules.runSchedule (others.take 60) circuit)] =
-        [15, 15, 15, 0, 0] ∧
+        [some 15, some 15, some 15, some 0, some 0] ∧
       (rules.runSchedule (others.take 60) circuit).overflow = false := by
   rw [rest_run_56, rest_run_57, rest_run_58, rest_run_59, rest_run_60]
   circuit_decide
@@ -703,7 +703,7 @@ theorem s_off_from_011 :
         output (rules.runSchedule (others.take 63) circuit),
         output (rules.runSchedule (others.take 64) circuit),
         output (rules.runSchedule (others.take 65) circuit)] =
-        [0, 15, 15, 15, 15] ∧
+        [some 0, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (others.take 65) circuit).overflow = false := by
   rw [rest_run_61, rest_run_62, rest_run_63, rest_run_64, rest_run_65]
   circuit_decide
@@ -721,7 +721,7 @@ theorem a_on_from_010 :
         output (rules.runSchedule (others.take 68) circuit),
         output (rules.runSchedule (others.take 69) circuit),
         output (rules.runSchedule (others.take 70) circuit)] =
-        [15, 15, 15, 15, 15] ∧
+        [some 15, some 15, some 15, some 15, some 15] ∧
       (rules.runSchedule (others.take 70) circuit).overflow = false := by
   rw [rest_run_66, rest_run_67, rest_run_68, rest_run_69, rest_run_70]
   circuit_decide
@@ -738,7 +738,7 @@ theorem b_off_from_110 :
         output (rules.runSchedule (others.take 73) circuit),
         output (rules.runSchedule (others.take 74) circuit),
         output (rules.runSchedule (others.take 75) circuit)] =
-        [15, 15, 15, 0, 0] ∧
+        [some 15, some 15, some 15, some 0, some 0] ∧
       (rules.runSchedule (others.take 75) circuit).overflow = false := by
   rw [rest_run_71, rest_run_72, rest_run_73, rest_run_74, rest_run_75]
   circuit_decide
@@ -756,7 +756,7 @@ theorem a_off_from_100 :
         output (rules.runSchedule (others.take 78) circuit),
         output (rules.runSchedule (others.take 79) circuit),
         output (rules.runSchedule (others.take 80) circuit)] =
-        [0, 0, 0, 0, 0] ∧
+        [some 0, some 0, some 0, some 0, some 0] ∧
       (rules.runSchedule (others.take 80) circuit).overflow = false := by
   rw [rest_run_76, rest_run_77, rest_run_78, rest_run_79, rest_run_80]
   circuit_decide

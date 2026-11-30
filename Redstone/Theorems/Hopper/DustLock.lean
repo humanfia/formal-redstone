@@ -94,19 +94,23 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- The items in the upper chest, the hopper and the lower chest of pipe `A`. -/
-def countsA (l : Level) : ℕ × ℕ × ℕ := (count l ⟨0, 3, 0⟩, count l hopperA, count l ⟨0, 1, 0⟩)
+def countsA (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← count l ⟨0, 3, 0⟩, ← count l hopperA, ← count l ⟨0, 1, 0⟩)
 
 /-- The items in the upper chest, the hopper and the lower chest of pipe `B`. -/
-def countsB (l : Level) : ℕ × ℕ × ℕ := (count l ⟨2, 3, 1⟩, count l hopperB, count l ⟨2, 1, 1⟩)
+def countsB (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← count l ⟨2, 3, 1⟩, ← count l hopperB, ← count l ⟨2, 1, 1⟩)
 
 /-- **Only the hopper the line points at is locked**, and at once: after the game tick in which
 the lever is switched on the dust is at 15, 14 and 13, hopper `A` is disabled and hopper `B`
 is not. After the game tick in which the lever is switched off both are enabled. -/
 theorem locks_at_once :
-    dust.map (rules.runSchedule (schedule.take 3) circuit).dustPower = [15, 14, 13] ∧
+    dust.map (rules.runSchedule (schedule.take 3) circuit).dustPower =
+        [some 15, some 14, some 13] ∧
       enabled (rules.runSchedule (schedule.take 3) circuit) hopperA = some false ∧
       enabled (rules.runSchedule (schedule.take 3) circuit) hopperB = some true ∧
-      dust.map (rules.runSchedule (schedule.take 43) circuit).dustPower = [0, 0, 0] ∧
+      dust.map (rules.runSchedule (schedule.take 43) circuit).dustPower =
+        [some 0, some 0, some 0] ∧
       enabled (rules.runSchedule (schedule.take 43) circuit) hopperA = some true ∧
       enabled (rules.runSchedule (schedule.take 43) circuit) hopperB = some true := by
   simp only [dust, List.map_cons, List.map_nil]
@@ -119,13 +123,13 @@ assert_standard_axioms locks_at_once
 hopper, lower chest) of each pipe after each of the 72 game ticks. -/
 theorem a_waits_b_runs :
     after countsA schedule circuit (List.range' 1 72) =
-        List.replicate 42 (3, 1, 0) ++ List.replicate 8 (2, 1, 1) ++
-          List.replicate 8 (1, 1, 2) ++ List.replicate 8 (0, 1, 3) ++
-          List.replicate 6 (0, 0, 4) ∧
+        List.replicate 42 (some (3, 1, 0)) ++ List.replicate 8 (some (2, 1, 1)) ++
+          List.replicate 8 (some (1, 1, 2)) ++ List.replicate 8 (some (0, 1, 3)) ++
+          List.replicate 6 (some (0, 0, 4)) ∧
       after countsB schedule circuit (List.range' 1 72) =
-        List.replicate 8 (3, 1, 0) ++ List.replicate 8 (2, 1, 1) ++
-          List.replicate 8 (1, 1, 2) ++ List.replicate 8 (0, 1, 3) ++
-          List.replicate 40 (0, 0, 4) ∧
+        List.replicate 8 (some (3, 1, 0)) ++ List.replicate 8 (some (2, 1, 1)) ++
+          List.replicate 8 (some (1, 1, 2)) ++ List.replicate 8 (some (0, 1, 3)) ++
+          List.replicate 40 (some (0, 0, 4)) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   unfold_ticks 1 72
   simp only [after, List.map_cons, List.map_nil]
@@ -139,8 +143,8 @@ assert_standard_axioms a_waits_b_runs
 and the chest above it its three, whatever the number of game ticks; pipe `B` has run empty
 before. -/
 theorem locked_for_ever (n : ℕ) :
-    countsA (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = (3, 1, 0) ∧
-      countsB (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = (0, 0, 4) ∧
+    countsA (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = some (3, 1, 0) ∧
+      countsB (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) = some (0, 0, 4) ∧
       enabled (rules.steps n (rules.runSchedule (schedule.take 40) circuit)) hopperA = some false ∧
       (rules.steps n (rules.runSchedule (schedule.take 40) circuit)).overflow = false := by
   have h : state_40.QuiescentBE := by circuit_decide

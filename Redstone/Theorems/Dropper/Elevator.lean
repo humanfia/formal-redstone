@@ -77,8 +77,8 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- What the bottom, middle and top dropper and the chest hold, in this order. -/
-def column (l : Level) : List (List (ℕ × String × ℕ)) :=
-  [bottom, middle, top, chest].map (contents l)
+def column (l : Level) : Option (List (List (ℕ × String × ℕ))) :=
+  [bottom, middle, top, chest].mapM (contents l)
 
 /-- The three droppers when none is triggered. -/
 def idleDroppers : List Block :=
@@ -90,7 +90,7 @@ def triggeredDroppers : List Block :=
 
 /-- The circuit as built is at rest, with both items in the lowest dropper. -/
 theorem start :
-    circuit.Quiescent ∧ column circuit = [[(0, "minecraft:redstone", 2)], [], [], []] := by
+    circuit.Quiescent ∧ column circuit = some [[(0, "minecraft:redstone", 2)], [], [], []] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -116,9 +116,9 @@ assert_standard_axioms press
 after the press and not before. -/
 theorem first_pulse :
     column (rules.runSchedule (schedule.take 3) circuit) =
-        [[(0, "minecraft:redstone", 2)], [], [], []] ∧
+        some [[(0, "minecraft:redstone", 2)], [], [], []] ∧
       column (rules.runSchedule (schedule.take 4) circuit) =
-        [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
+        some [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_3, state_run_4]
   circuit_decide
@@ -139,7 +139,7 @@ theorem pulse_ends :
         idleDroppers ∧
       (rules.runSchedule (schedule.take 20) circuit).pending = [] ∧
       column (rules.runSchedule (schedule.take 24) circuit) =
-        [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
+        some [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
       (rules.runSchedule (schedule.take 24) circuit).overflow = false := by
   rw [state_run_19, state_run_20, state_run_24]
   circuit_decide
@@ -153,9 +153,9 @@ theorem second_pulse :
     (rules.runSchedule (schedule.take 25) circuit).blocksAt [bottom, middle, top] =
         triggeredDroppers ∧
       column (rules.runSchedule (schedule.take 27) circuit) =
-        [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
+        some [[(0, "minecraft:redstone", 1)], [(0, "minecraft:redstone", 1)], [], []] ∧
       column (rules.runSchedule (schedule.take 28) circuit) =
-        [[], [(0, "minecraft:redstone", 1)], [], [(0, "minecraft:redstone", 1)]] ∧
+        some [[], [(0, "minecraft:redstone", 1)], [], [(0, "minecraft:redstone", 1)]] ∧
       (rules.runSchedule (schedule.take 28) circuit).overflow = false := by
   rw [state_run_25, state_run_27, state_run_28]
   circuit_decide
@@ -166,9 +166,9 @@ assert_standard_axioms second_pulse
 game ticks after the third press (game tick 52). -/
 theorem third_pulse :
     column (rules.runSchedule (schedule.take 51) circuit) =
-        [[], [(0, "minecraft:redstone", 1)], [], [(0, "minecraft:redstone", 1)]] ∧
+        some [[], [(0, "minecraft:redstone", 1)], [], [(0, "minecraft:redstone", 1)]] ∧
       column (rules.runSchedule (schedule.take 52) circuit) =
-        [[], [], [], [(0, "minecraft:redstone", 2)]] ∧
+        some [[], [], [], [(0, "minecraft:redstone", 2)]] ∧
       (rules.runSchedule (schedule.take 52) circuit).overflow = false := by
   rw [state_run_51, state_run_52]
   circuit_decide
@@ -176,12 +176,12 @@ theorem third_pulse :
 assert_standard_axioms third_pulse
 
 /-- The items in the three droppers and the chest, together, after `k` game ticks. -/
-def total (k : ℕ) : ℕ :=
+def total (k : ℕ) : Option ℕ :=
   itemTotal (rules.runSchedule (schedule.take k) circuit) [bottom, middle, top, chest]
 
 /-- **No item is lost or made**: at the start and after every one of the 72 game ticks the
 droppers and the chest hold two items together. -/
-theorem conservation (k : ℕ) (hk : k ≤ 72) : total k = 2 := by
+theorem conservation (k : ℕ) (hk : k ≤ 72) : total k = some 2 := by
   unfold total
   interval_cases k
   · rw [List.take_zero, Rules.runSchedule_nil]
@@ -270,7 +270,7 @@ theorem final (n : ℕ) :
       (rules.steps n (rules.runSchedule schedule circuit)).blockAt button =
         .button .stone_button ⟨.wall, .east, false⟩ ∧
       column (rules.steps n (rules.runSchedule schedule circuit)) =
-        [[], [], [], [(0, "minecraft:redstone", 2)]] ∧
+        some [[], [], [], [(0, "minecraft:redstone", 2)]] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blocksAt_advance, Level.blockAt_advance, Level.overflow_advance, column,

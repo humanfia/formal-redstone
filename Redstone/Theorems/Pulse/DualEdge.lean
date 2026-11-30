@@ -63,11 +63,11 @@ checkpoints state := schedule from circuit
 
 /-- What is observed: is the lever on, the power of the watched dust, is the observer on, and
 the power of the output dust. -/
-def observe (l : Level) : Bool × ℕ × Bool × ℕ :=
-  (leverOn l lever, l.dustPower dust, observerOn l observer, l.dustPower out)
+def observe (l : Level) : Option (Bool × ℕ × Bool × ℕ) := do
+  return (← leverOn l lever, ← l.dustPower dust, ← observerOn l observer, ← l.dustPower out)
 
 /-- The circuit as built is at rest, with everything off. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (false, 0, false, 0) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (false, 0, false, 0) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -79,11 +79,11 @@ game ticks the output is off. In the end the level is at rest, with the blocks i
 with. -/
 theorem both_edges :
     after observe schedule circuit [1, 2, 3, 4, 5, 6, 7, 8] =
-        [(true, 15, false, 0)] ++ List.replicate 2 (true, 15, true, 15) ++
-          List.replicate 5 (true, 15, false, 0) ∧
+        [some (true, 15, false, 0)] ++ List.replicate 2 (some (true, 15, true, 15)) ++
+          List.replicate 5 (some (true, 15, false, 0)) ∧
       after observe schedule circuit [9, 10, 11, 12, 13, 14, 15, 16] =
-        [(false, 0, false, 0)] ++ List.replicate 2 (false, 0, true, 15) ++
-          List.replicate 5 (false, 0, false, 0) ∧
+        [some (false, 0, false, 0)] ++ List.replicate 2 (some (false, 0, true, 15)) ++
+          List.replicate 5 (some (false, 0, false, 0)) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by
@@ -98,7 +98,7 @@ assert_standard_axioms both_edges
 output stays off for as long as the lever is on. -/
 theorem rests_on (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) =
-        (true, 15, false, 0) ∧
+        some (true, 15, false, 0) ∧
       (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).overflow = false := by
   rw [state_run_8, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, observerOn, Level.blockAt_advance, Level.dustPower_advance,

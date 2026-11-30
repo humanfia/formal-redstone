@@ -80,17 +80,20 @@ def circuit : Level :=
     (⟨8, 1, 0⟩, blk% "minecraft:redstone_wall_torch[facing=east,lit=true]"),
     (⟨9, 1, 0⟩, blk% "minecraft:waxed_copper_bulb[lit=false,powered=true]")]
 
-/-- 1 if the copper bulb at `p` is lit, otherwise 0. -/
-def bit (l : Level) (p : Pos) : ℕ :=
+/-- 1 if the copper bulb at `p` is lit, 0 if it is not; `none` if there is no copper bulb at
+`p`, so that a bit 0 is never read off a missing bulb. -/
+def bit (l : Level) (p : Pos) : Option ℕ :=
   match bulbAt? l p with
-  | some (true, _) => 1
-  | _ => 0
+  | some (true, _) => some 1
+  | some (false, _) => some 0
+  | none => none
 
 /-- The three bits: worth 4, 2 and 1. -/
-def bits (l : Level) : ℕ × ℕ × ℕ := (bit l high, bit l mid, bit l low)
+def bits (l : Level) : Option (ℕ × ℕ × ℕ) := do return (← bit l high, ← bit l mid, ← bit l low)
 
 /-- The count. -/
-def count (l : Level) : ℕ := 4 * bit l high + 2 * bit l mid + bit l low
+def count (l : Level) : Option ℕ := do
+  return 4 * (← bit l high) + 2 * (← bit l mid) + (← bit l low)
 
 /-- Is the level at rest? -/
 def atRest (l : Level) : Bool := decide l.Quiescent
@@ -104,7 +107,7 @@ def schedule : Schedule := press ++ press ++ press ++ press ++ press ++ press ++
 checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, at count 0. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ count circuit = 0 := by
+theorem circuit_quiescent : circuit.Quiescent ∧ count circuit = some 0 := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -112,7 +115,8 @@ assert_standard_axioms circuit_quiescent
 /-- **Counting.** The count 22 game ticks after each of the eight presses is 1, 2, 3, 4, 5, 6, 7
 and 0, and the level is at rest each time. -/
 theorem counts :
-    after count schedule circuit [22, 44, 66, 88, 110, 132, 154, 176] = [1, 2, 3, 4, 5, 6, 7, 0] ∧
+    after count schedule circuit [22, 44, 66, 88, 110, 132, 154, 176] =
+        [some 1, some 2, some 3, some 4, some 5, some 6, some 7, some 0] ∧
       after atRest schedule circuit [22, 44, 66, 88, 110, 132, 154, 176] = List.replicate 8 true ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -127,8 +131,8 @@ assert_standard_axioms counts
 theorem carry_into_four :
     after bits schedule circuit [67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82,
       83, 84, 85, 86, 87, 88] =
-        List.replicate 3 (0, 1, 0) ++ List.replicate 4 (0, 0, 0) ++ List.replicate 15 (1, 0,
-          0) := by
+        List.replicate 3 (some (0, 1, 0)) ++ List.replicate 4 (some (0, 0, 0)) ++
+          List.replicate 15 (some (1, 0, 0)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 67 88
   circuit_decide
@@ -140,8 +144,8 @@ assert_standard_axioms carry_into_four
 theorem carry_out :
     after bits schedule circuit [155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167,
       168, 169, 170, 171, 172, 173, 174, 175, 176] =
-        List.replicate 3 (1, 1, 0) ++ List.replicate 4 (1, 0, 0) ++ List.replicate 15 (0, 0,
-          0) := by
+        List.replicate 3 (some (1, 1, 0)) ++ List.replicate 4 (some (1, 0, 0)) ++
+          List.replicate 15 (some (0, 0, 0)) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 155 176
   circuit_decide
@@ -150,7 +154,7 @@ assert_standard_axioms carry_out
 
 /-- **The count 5 holds for ever** while the button is not pressed. -/
 theorem holds_five (n : ℕ) :
-    count (rules.steps n (rules.runSchedule (schedule.take 110) circuit)) = 5 ∧
+    count (rules.steps n (rules.runSchedule (schedule.take 110) circuit)) = some 5 ∧
       (rules.steps n (rules.runSchedule (schedule.take 110) circuit)).overflow = false := by
   rw [state_run_110, rules.steps_of_quiescent (by circuit_decide)]
   simp only [count, bit, bulbAt?, Level.blockAt_advance, Level.overflow_advance]

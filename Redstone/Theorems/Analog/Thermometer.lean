@@ -96,13 +96,13 @@ def circuit : Level :=
     (⟨1, 1, 0⟩, .comparator { output := 14 })]
 
 /-- What the four detectors emit. -/
-def detectors (l : Level) : List ℕ := detectorPositions.map (emitted l)
+def detectors (l : Level) : Option (List ℕ) := detectorPositions.mapM (emitted l)
 
 /-- Which of the four detectors are on. -/
-def lights (l : Level) : List Bool := detectorPositions.map (comparatorOn l)
+def lights (l : Level) : Option (List Bool) := detectorPositions.mapM (comparatorOn l)
 
 /-- What the three constant comparators emit. -/
-def constants (l : Level) : List ℕ := constantPositions.map (emitted l)
+def constants (l : Level) : Option (List ℕ) := constantPositions.mapM (emitted l)
 
 /-- What the detectors emit for the strength `s`: each passes `s` on if `s` is at least its
 constant. -/
@@ -122,7 +122,8 @@ checkpoints state := schedule from circuit
 
 /-- The level as built is at rest, with the constants 3, 7 and 11 and all detectors at 14. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ constants circuit = [3, 7, 11] ∧ detectors circuit = thermometer 14 := by
+    circuit.Quiescent ∧ constants circuit = some [3, 7, 11] ∧
+      detectors circuit = some (thermometer 14) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -132,9 +133,10 @@ assert_standard_axioms circuit_quiescent
 are unchanged, and after the seventh bite the cake is gone. -/
 theorem table :
     after detectors schedule circuit [4, 8, 12, 16, 20, 24, 28] =
-        [1, 2, 3, 4, 5, 6, 7].map (fun b => thermometer (14 - 2 * b)) ∧
+        [1, 2, 3, 4, 5, 6, 7].map (fun b => some (thermometer (14 - 2 * b))) ∧
       after atRest schedule circuit [4, 8, 12, 16, 20, 24, 28] = List.replicate 7 true ∧
-      after constants schedule circuit [4, 8, 12, 16, 20, 24, 28] = List.replicate 7 [3, 7, 11] ∧
+      after constants schedule circuit [4, 8, 12, 16, 20, 24, 28] =
+        List.replicate 7 (some [3, 7, 11]) ∧
       (rules.runSchedule schedule circuit).blockAt cake = .AIR ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -149,11 +151,11 @@ ticks 1, 5, 9, 13, 17, 21 and 25. -/
 theorem lights_trace :
     after lights schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24, 25, 26, 27, 28] =
-        List.replicate 5 ([true, true, true, true]) ++
-          List.replicate 8 ([true, true, true, false]) ++
-          List.replicate 8 ([true, true, false, false]) ++
-          List.replicate 4 ([true, false, false, false]) ++
-          List.replicate 3 ([false, false, false, false]) := by
+        List.replicate 5 (some [true, true, true, true]) ++
+          List.replicate 8 (some [true, true, true, false]) ++
+          List.replicate 8 (some [true, true, false, false]) ++
+          List.replicate 4 (some [true, false, false, false]) ++
+          List.replicate 3 (some [false, false, false, false]) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 28
   circuit_decide
