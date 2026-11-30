@@ -71,18 +71,18 @@ theorem circuit_quiescent :
 
 assert_standard_axioms circuit_quiescent
 
-/-- What is observed: is the repeater powered, and is the lamp lit. -/
-def observe (l : Level) : Bool × Bool :=
-  (match l.blockAt repeater with
-    | .repeater s => s.powered
-    | _ => false,
-   l.blockAt lamp == .redstoneLamp ⟨true⟩)
+/-- What is observed: is the repeater powered, and is the lamp lit; `none` unless both are in
+their places. -/
+def observe (l : Level) : Option (Bool × Bool) :=
+  match l.blockAt repeater, l.blockAt lamp with
+  | .repeater s, .redstoneLamp t => some (s.powered, t.lit)
+  | _, _ => none
 
 /-- **Delay 1: two game ticks.** After game tick 1 the repeater is off; after game tick 2 it is
 on and the lamp is lit; the level is then at rest. -/
 theorem delay_one :
-    observe (rules.runSchedule (schedule1.take 1) circuit1) = (false, false) ∧
-      observe (rules.runSchedule (schedule1.take 2) circuit1) = (true, true) ∧
+    observe (rules.runSchedule (schedule1.take 1) circuit1) = some (false, false) ∧
+      observe (rules.runSchedule (schedule1.take 2) circuit1) = some (true, true) ∧
       (rules.runSchedule schedule1 circuit1).Quiescent ∧
       (rules.runSchedule schedule1 circuit1).overflow = false := by
   rw [one_run_1, one_run_2, one_run]
@@ -93,8 +93,8 @@ assert_standard_axioms delay_one
 /-- **Delay 2: four game ticks.** After game tick 3 the repeater is off; after game tick 4 it
 is on and the lamp is lit. -/
 theorem delay_two :
-    observe (rules.runSchedule (schedule2.take 3) circuit2) = (false, false) ∧
-      observe (rules.runSchedule (schedule2.take 4) circuit2) = (true, true) ∧
+    observe (rules.runSchedule (schedule2.take 3) circuit2) = some (false, false) ∧
+      observe (rules.runSchedule (schedule2.take 4) circuit2) = some (true, true) ∧
       (rules.runSchedule schedule2 circuit2).Quiescent ∧
       (rules.runSchedule schedule2 circuit2).overflow = false := by
   rw [two_run_3, two_run_4, two_run]
@@ -105,8 +105,8 @@ assert_standard_axioms delay_two
 /-- **Delay 3: six game ticks.** After game tick 5 the repeater is off; after game tick 6 it is
 on and the lamp is lit. -/
 theorem delay_three :
-    observe (rules.runSchedule (schedule3.take 5) circuit3) = (false, false) ∧
-      observe (rules.runSchedule (schedule3.take 6) circuit3) = (true, true) ∧
+    observe (rules.runSchedule (schedule3.take 5) circuit3) = some (false, false) ∧
+      observe (rules.runSchedule (schedule3.take 6) circuit3) = some (true, true) ∧
       (rules.runSchedule schedule3 circuit3).Quiescent ∧
       (rules.runSchedule schedule3 circuit3).overflow = false := by
   rw [three_run_5, three_run_6, three_run]
@@ -117,8 +117,8 @@ assert_standard_axioms delay_three
 /-- **Delay 4: eight game ticks.** After game tick 7 the repeater is off; after game tick 8 it
 is on and the lamp is lit. -/
 theorem delay_four :
-    observe (rules.runSchedule (schedule4.take 7) circuit4) = (false, false) ∧
-      observe (rules.runSchedule (schedule4.take 8) circuit4) = (true, true) ∧
+    observe (rules.runSchedule (schedule4.take 7) circuit4) = some (false, false) ∧
+      observe (rules.runSchedule (schedule4.take 8) circuit4) = some (true, true) ∧
       (rules.runSchedule schedule4 circuit4).Quiescent ∧
       (rules.runSchedule schedule4 circuit4).overflow = false := by
   rw [four_run_7, four_run_8, four_run]

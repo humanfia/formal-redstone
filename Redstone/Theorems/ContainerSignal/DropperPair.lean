@@ -177,6 +177,8 @@ assert_standard_axioms pulse_from_below
 /-- The observation does not depend on the clocks. -/
 theorem observe_advance (l : Level) (n : ℕ) : observe (l.advance n) = observe l := rfl
 
+assert_standard_axioms observe_advance
+
 /-- **A second pulse does not move the item back.** The same pulse again, on the level the
 first pulse left when the item started above: the item is in the lower dropper after the game
 tick in which the droppers tick, and at the end. -/

@@ -64,14 +64,18 @@ def schedule : Schedule := .first [.use lever .west] 10 ++ .first [.use lever .w
 checkpoints state := schedule from circuit
 
 /-- What is observed: which of the four torches are lit, from the bottom up, and whether the
-lamp is lit. -/
-def observe (l : Level) : List Bool × Bool :=
-  (torches.map fun p => l.blockAt p == .redstoneTorch ⟨true⟩,
-   l.blockAt lamp == .redstoneLamp ⟨true⟩)
+lamp is lit; `none` unless the torches and the lamp are in their places. -/
+def observe (l : Level) : Option (List Bool × Bool) :=
+  match torches.mapM (fun p =>
+      match l.blockAt p with
+      | .redstoneTorch s => some s.lit
+      | _ => none), l.blockAt lamp with
+  | some ts, .redstoneLamp s => some (ts, s.lit)
+  | _, _ => none
 
 /-- **Lever off.** The torches are lit, out, lit, out and the lamp is dark, for ever. -/
 theorem off_state (n : ℕ) :
-    observe (rules.steps n circuit) = ([true, false, true, false], false) ∧
+    observe (rules.steps n circuit) = some ([true, false, true, false], false) ∧
       (rules.steps n circuit).overflow = false := by
   rw [rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, Level.blockAt_advance, Level.overflow_advance]
@@ -85,21 +89,21 @@ tick 1. The torch `k` is unchanged after game tick `2 k - 1` and changed after g
 the fourth lights in 8, and the lamp with it. -/
 theorem climbs :
     observe (rules.runSchedule (schedule.take 1) circuit) =
-        ([true, false, true, false], false) ∧
+        some ([true, false, true, false], false) ∧
       observe (rules.runSchedule (schedule.take 2) circuit) =
-        ([false, false, true, false], false) ∧
+        some ([false, false, true, false], false) ∧
       observe (rules.runSchedule (schedule.take 3) circuit) =
-        ([false, false, true, false], false) ∧
+        some ([false, false, true, false], false) ∧
       observe (rules.runSchedule (schedule.take 4) circuit) =
-        ([false, true, true, false], false) ∧
+        some ([false, true, true, false], false) ∧
       observe (rules.runSchedule (schedule.take 5) circuit) =
-        ([false, true, true, false], false) ∧
+        some ([false, true, true, false], false) ∧
       observe (rules.runSchedule (schedule.take 6) circuit) =
-        ([false, true, false, false], false) ∧
+        some ([false, true, false, false], false) ∧
       observe (rules.runSchedule (schedule.take 7) circuit) =
-        ([false, true, false, false], false) ∧
+        some ([false, true, false, false], false) ∧
       observe (rules.runSchedule (schedule.take 8) circuit) =
-        ([false, true, false, true], true) ∧
+        some ([false, true, false, true], true) ∧
       (rules.runSchedule (schedule.take 8) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6,
     state_run_7, state_run_8]
@@ -111,7 +115,7 @@ assert_standard_axioms climbs
 and the lamp is lit, for ever. -/
 theorem on_state (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 9) circuit)) =
-        ([false, true, false, true], true) ∧
+        some ([false, true, false, true], true) ∧
       (rules.steps n (rules.runSchedule (schedule.take 9) circuit)).overflow = false := by
   rw [state_run_9, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, Level.blockAt_advance, Level.overflow_advance]
@@ -124,25 +128,25 @@ game ticks 12, 14, 16 and 18, that is 2, 4, 6 and 8 game ticks later; the lamp, 
 four game ticks, is dark after game tick 22. -/
 theorem climbs_back :
     observe (rules.runSchedule (schedule.take 11) circuit) =
-        ([false, true, false, true], true) ∧
+        some ([false, true, false, true], true) ∧
       observe (rules.runSchedule (schedule.take 12) circuit) =
-        ([true, true, false, true], true) ∧
+        some ([true, true, false, true], true) ∧
       observe (rules.runSchedule (schedule.take 13) circuit) =
-        ([true, true, false, true], true) ∧
+        some ([true, true, false, true], true) ∧
       observe (rules.runSchedule (schedule.take 14) circuit) =
-        ([true, false, false, true], true) ∧
+        some ([true, false, false, true], true) ∧
       observe (rules.runSchedule (schedule.take 15) circuit) =
-        ([true, false, false, true], true) ∧
+        some ([true, false, false, true], true) ∧
       observe (rules.runSchedule (schedule.take 16) circuit) =
-        ([true, false, true, true], true) ∧
+        some ([true, false, true, true], true) ∧
       observe (rules.runSchedule (schedule.take 17) circuit) =
-        ([true, false, true, true], true) ∧
+        some ([true, false, true, true], true) ∧
       observe (rules.runSchedule (schedule.take 18) circuit) =
-        ([true, false, true, false], true) ∧
+        some ([true, false, true, false], true) ∧
       observe (rules.runSchedule (schedule.take 21) circuit) =
-        ([true, false, true, false], true) ∧
+        some ([true, false, true, false], true) ∧
       observe (rules.runSchedule (schedule.take 22) circuit) =
-        ([true, false, true, false], false) ∧
+        some ([true, false, true, false], false) ∧
       (rules.runSchedule (schedule.take 22) circuit).overflow = false := by
   rw [state_run_11, state_run_12, state_run_13, state_run_14, state_run_15, state_run_16,
     state_run_17, state_run_18, state_run_21, state_run_22]

@@ -29,6 +29,8 @@ open ComparatorFader
 /-- `observe` reads the blocks, which the time shift leaves alone. -/
 theorem observe_shift (l : Level) (dt dc : ℕ) : observe (l.shift dt dc) = observe l := rfl
 
+assert_standard_axioms observe_shift
+
 /-- The level the certificate `cycle` starts from is in the class of levels on which a game
 tick commutes with the time shift. -/
 theorem calm : ShiftInvariant.Calm (rules.runSchedule (schedule.take 37) circuit) := by

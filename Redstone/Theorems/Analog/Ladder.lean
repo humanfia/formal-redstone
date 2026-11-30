@@ -49,7 +49,7 @@ set_option Elab.async false
 
 namespace Redstone.Theorems.Analog.Ladder
 
-open Redstone.Theorems.Arithmetic (lampLit lamp runSchedule_first_of_quiescent)
+open Redstone.Theorems.Arithmetic (lampStates lamp runSchedule_first_of_quiescent)
 
 /-- The lever that sets the strength `j`: next to the `j`-th piece of the input line. -/
 def lever (j : ℕ) : Pos := ⟨j, 1, 1⟩
@@ -76,10 +76,16 @@ def circuit : Level :=
     ((List.range 15).map fun j => (lever (j + 1), Block.lever ⟨.floor, .north, false⟩)))
 
 /-- What is observed: the strength the comparator emits, and which of the fifteen lamps are
-lit. -/
-def observe (l : Level) : ℕ × List Bool := (emitted l cmp, lamps.map (lampLit l))
+lit; `none` unless the comparator and all fifteen lamps are in their places, so that a dark
+lamp or a strength of 0 is never read off a missing block. -/
+def observe (l : Level) : Option (ℕ × List Bool) :=
+  match l.blockAt cmp, lampStates l lamps with
+  | .comparator _, some lit => some (emitted l cmp, lit)
+  | _, _ => none
 
 theorem observe_advance (l : Level) (n : ℕ) : observe (l.advance n) = observe l := rfl
+
+assert_standard_axioms observe_advance
 
 /-- The thermometer code of the strength `s`: the first `s` of fifteen lamps. -/
 def thermometer (s : ℕ) : List Bool := (List.range 15).map fun k => decide (k < s)
@@ -146,7 +152,7 @@ checkpoints run14 := schedule14 from circuit
 checkpoints run15 := schedule15 from circuit
 
 /-- The circuit as built is at rest; the strength is 0 and all lamps are dark. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (0, thermometer 0) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (0, thermometer 0) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -154,7 +160,7 @@ assert_standard_axioms circuit_quiescent
 /-- **Strength 0.** With no lever used the comparator emits nothing and all lamps are dark,
 for ever. -/
 theorem dark_for_ever (n : ℕ) :
-    observe (rules.steps n circuit) = (0, thermometer 0) ∧
+    observe (rules.steps n circuit) = some (0, thermometer 0) ∧
       (rules.steps n circuit).overflow = false := by
   rw [rules.steps_of_quiescent circuit_quiescent.1, observe_advance, Level.overflow_advance]
   circuit_decide
@@ -165,7 +171,7 @@ assert_standard_axioms dark_for_ever
 and the first `s` lamps are lit, and the model has reached no bound. -/
 def Shows (s n : ℕ) : Prop :=
   observe (rules.runSchedule (.first [.use (lever s) .up] (3 + n)) circuit) =
-      (s, thermometer s) ∧
+      some (s, thermometer s) ∧
     (rules.runSchedule (.first [.use (lever s) .up] (3 + n)) circuit).overflow = false
 
 theorem shows1 (n : ℕ) : Shows 1 n := by
@@ -174,11 +180,15 @@ theorem shows1 (n : ℕ) : Shows 1 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows1
+
 theorem shows2 (n : ℕ) : Shows 2 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run2_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows2
 
 theorem shows3 (n : ℕ) : Shows 3 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run3_run (by circuit_decide)
@@ -186,11 +196,15 @@ theorem shows3 (n : ℕ) : Shows 3 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows3
+
 theorem shows4 (n : ℕ) : Shows 4 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run4_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows4
 
 theorem shows5 (n : ℕ) : Shows 5 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run5_run (by circuit_decide)
@@ -198,11 +212,15 @@ theorem shows5 (n : ℕ) : Shows 5 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows5
+
 theorem shows6 (n : ℕ) : Shows 6 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run6_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows6
 
 theorem shows7 (n : ℕ) : Shows 7 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run7_run (by circuit_decide)
@@ -210,11 +228,15 @@ theorem shows7 (n : ℕ) : Shows 7 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows7
+
 theorem shows8 (n : ℕ) : Shows 8 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run8_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows8
 
 theorem shows9 (n : ℕ) : Shows 9 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run9_run (by circuit_decide)
@@ -222,11 +244,15 @@ theorem shows9 (n : ℕ) : Shows 9 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows9
+
 theorem shows10 (n : ℕ) : Shows 10 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run10_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows10
 
 theorem shows11 (n : ℕ) : Shows 11 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run11_run (by circuit_decide)
@@ -234,11 +260,15 @@ theorem shows11 (n : ℕ) : Shows 11 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows11
+
 theorem shows12 (n : ℕ) : Shows 12 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run12_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows12
 
 theorem shows13 (n : ℕ) : Shows 13 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run13_run (by circuit_decide)
@@ -246,11 +276,15 @@ theorem shows13 (n : ℕ) : Shows 13 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows13
+
 theorem shows14 (n : ℕ) : Shows 14 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run14_run (by circuit_decide)
   unfold Shows
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms shows14
 
 theorem shows15 (n : ℕ) : Shows 15 n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run15_run (by circuit_decide)
@@ -258,12 +292,14 @@ theorem shows15 (n : ℕ) : Shows 15 n := by
   rw [h, observe_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms shows15
+
 /-- **The ladder, for every strength from 1 to 15.** When the lever `s` is used on the circuit
 at rest, then after three game ticks, and after any number of game ticks more, the comparator
 emits the strength `s` and exactly the first `s` of the fifteen lamps are lit. -/
 theorem ladder (s : ℕ) (h1 : 1 ≤ s) (h15 : s ≤ 15) (n : ℕ) :
     observe (rules.runSchedule (.first [.use (lever s) .up] (3 + n)) circuit) =
-        (s, thermometer s) ∧
+        some (s, thermometer s) ∧
       (rules.runSchedule (.first [.use (lever s) .up] (3 + n)) circuit).overflow = false := by
   interval_cases s
   exacts [shows1 n, shows2 n, shows3 n, shows4 n, shows5 n, shows6 n, shows7 n, shows8 n,

@@ -128,12 +128,12 @@ def bit (l : Level) : Option Bool :=
   else if l.blocksAt [near, far] = [.plain .air, .plain .stone] then some true
   else none
 
-/-- The two pistons, extended or not. -/
-def extended (l : Level) : List Bool :=
-  [piston1, piston2].map fun p =>
+/-- The two pistons, extended or not; `none` unless both are in their places. -/
+def extended (l : Level) : Option (List Bool) :=
+  [piston1, piston2].mapM fun p =>
     match l.blockAt p with
-    | .pistonBase _ s => s.extended
-    | _ => false
+    | .pistonBase _ s => some s.extended
+    | _ => none
 
 /-- The lever is switched on before game tick 1, off before game tick 11, on before game tick
 17 and off before game tick 27; 32 game ticks. -/
@@ -152,7 +152,11 @@ checkpoints quick := short from circuit
 
 theorem bit_advance (l : Level) (n : ℕ) : bit (l.advance n) = bit l := rfl
 
+assert_standard_axioms bit_advance
+
 theorem extended_advance (l : Level) (n : ℕ) : extended (l.advance n) = extended l := rfl
+
+assert_standard_axioms extended_advance
 
 /-- The circuit as built is at rest, with the bit 0. -/
 theorem circuit_quiescent : circuit.Quiescent ∧ bit circuit = some false := by circuit_decide
@@ -183,7 +187,7 @@ theorem held_for_ever (n : ℕ) :
     leverOn (rules.runSchedule (held.take 10) circuit) lever = true ∧
       (rules.runSchedule (held.take 10) circuit).dustPower farDust = 15 ∧
       bit (rules.steps n (rules.runSchedule (held.take 10) circuit)) = some true ∧
-      extended (rules.steps n (rules.runSchedule (held.take 10) circuit)) = [false, false] ∧
+      extended (rules.steps n (rules.runSchedule (held.take 10) circuit)) = some [false, false] ∧
       (rules.steps n (rules.runSchedule (held.take 10) circuit)).overflow = false := by
   rw [state_run_10, rules.steps_of_quiescent (by circuit_decide), bit_advance,
     extended_advance, Level.overflow_advance]

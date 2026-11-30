@@ -117,12 +117,15 @@ theorem rising_edge_no_pulse :
 
 assert_standard_axioms rising_edge_no_pulse
 
-/-- **While the lever stays on the output stays out**, for ever. -/
+/-- **While the lever stays on the output stays out**, for ever. The output torch stays in its
+place, out. -/
 theorem on_for_ever (n : ℕ) :
     lit (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) = false ∧
+      (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).blocksAt [out] =
+        [blk% "minecraft:redstone_torch[lit=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).overflow = false := by
   rw [state_run_8, rules.steps_of_quiescent (by circuit_decide)]
-  simp only [lit, torchLit, Level.blockAt_advance, Level.overflow_advance]
+  simp only [lit, torchLit, Level.blockAt_advance, Level.blocksAt_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms on_for_ever

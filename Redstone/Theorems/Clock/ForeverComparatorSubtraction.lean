@@ -37,6 +37,8 @@ assert_standard_axioms calm
 /-- `look` reads the blocks and the block entities, which the time shift leaves alone. -/
 theorem look_shift (l : Level) (dt dc : ℕ) : look (l.shift dt dc) = look l := rfl
 
+assert_standard_axioms look_shift
+
 /-- **The clock runs for ever.** For every `n`, the stored output of the comparator and the
 power of the dust `n` game ticks after game tick 6 are as they are after game tick
 `6 + n % 4` of the run; and the model reaches no bound. -/
