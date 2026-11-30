@@ -9,7 +9,7 @@ file is the how-to.
 |---|---|
 | `Circuit.lean` | The one import: everything below. |
 | `Build.lean` | `Level.ofCells` (a level from a list of blocks) and the observations: `blocksAt`, `powered`, `signalTo`, `emits`, `dustPower`, `pending`, `itemCount`. |
-| `Checkpoint.lean` | `Level.beqBlocks` with `Level.eq_of_beqBlocks` (the comparison of two levels, and its soundness), and the lemmas that join per-tick equations into a run. |
+| `Checkpoint.lean` | `Level.beqBlocks` with `Level.eq_of_beqBlocks` (the comparison of two levels, and its soundness), the form of a checkpoint (`Level.withWorlds`, `World.ofTree`, `Level.eq_withWorlds`), and the lemmas that join per-tick equations into a run. |
 | `Tactic.lean` | `circuit_decide`, `lit%`, `blk%`, the command `checkpoints`, and `check_literals`. |
 | `Quiescent.lean` | `Level.Quiescent` and "a level at rest stays as it is for ever"; the time shifts `Level.shift` and `Level.shiftStamped`, the cycle certificates `Rules.Cycle`, `Rules.CycleStamped` and `Rules.CycleUpToRandom`, and the conditional periodicity theorems. |
 | `QuiescentBE.lean` | `Level.QuiescentBE`: rest for levels with hoppers that have nothing to do, and "it stays as it is for ever" under the rules of the game. Not in `Circuit.lean`: import it too. |
@@ -25,10 +25,12 @@ table at the end of this file lists every directory of theorems.
 
 ## The method in one paragraph
 
-Compiled code plays the schedule and prints the level after every game tick; each printed
-level becomes a definition (a *checkpoint*). The kernel then checks, one game tick at a time,
-that a tick takes each checkpoint to the next (`decide +kernel` on `Level.beqBlocks`, turned
-into an equation by `Level.eq_of_beqBlocks`). The per-tick equations are joined into equations
+Compiled code plays the schedule and gives the level after every game tick; each of these
+levels becomes a definition, written out (a *checkpoint*). The kernel then checks, one game
+tick at a time, that a tick takes each checkpoint to the next: it evaluates the tick and
+compares the result with the checkpoint, part by part (`Level.eq_withWorlds`; for two levels
+you compare yourself, `Level.beqBlocks` with `Level.eq_of_beqBlocks`). The per-tick equations
+are joined into equations
 about the run by lemmas applied to the *names* of the checkpoints. A theorem about the circuit
 rewrites the run to a checkpoint and lets the kernel read the fact off the literal. Compiled
 code is never trusted: it only proposes the right-hand sides.
@@ -82,6 +84,29 @@ and adds, for `k` from 1 to the length `n` of the schedule:
   initial level in place of `state_0`: one game tick, checked by the kernel;
 * `state_run_k : rules.runSchedule (schedule.take k) circuit = state_k`;
 * `state_run : rules.runSchedule schedule circuit = state_n`.
+
+* `state_length : schedule.length = n`.
+
+A checkpoint is not printed as one term. It is `Level.withWorlds rest world lightWorld`
+(`Checkpoint.lean`): the blocks, and the blocks as the light engine last saw them, are
+constants of their own, `state_world_1`, `state_world_2`, ..., each the trie of its cells
+written out in constructors, and all the checkpoints with the same blocks share one. `rest`
+is every other field written out. The kernel reads a block from such a world as it is
+written; and a game tick that changes no block adds no world and compares none (the kernel
+finds the world after the tick to be the constant it was before). The command also writes
+out, once,
+
+* the schedule: `state_inputs`, with `state_inputs_eq : schedule = state_inputs`, when no
+  input of it is a `summon`;
+* the level the run starts from, unless that is a checkpoint already: `state_start`, with
+  `state_start_eq : circuit = state_start`. A later `checkpoints` from the same level, in
+  this file or in one that imports it, starts from that literal, and `circuit_decide`
+  rewrites the level to it in the statements it proves. So a level given as
+  `Level.ofCells [...]` is built by the kernel once in a file, not once for every run and
+  every theorem that comes after the first `checkpoints`.
+
+None of this changes what the lemmas say: `state_step_k`, `state_run_k` and `state_run` are
+about `schedule` and `circuit` as the file defines them.
 
 It checks its lemmas one after the other, fails if a level along the run has an entity, and
 fails unless `state_run` depends on the standard axioms only. `checkpoints (timing) state :=
@@ -218,9 +243,27 @@ the line of 15 dust was measured with a probe file of its own, not with the file
 table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
 switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
-**The table is for small levels. The step grows with the level.** The units that proved the
-circuits of `Redstone/Theorems` reported, each for its own files (the numbers are theirs, and
-were not measured again for this table):
+**The table above was measured before checkpoints were written as they are now**
+(`Level.withWorlds`, world constants as tries; "A complete example" above). What changed, and
+what every file costs today, is in `docs/theorem-build-times.md`; in short:
+
+| What happens in the tick | Step, level of 30 blocks | Step, level of 227 blocks (the 4-bit adder) |
+|---|---|---|
+| nothing | 5 to 10 ms | 9 to 11 ms (was 0.9 to 1.1 s) |
+| a torch or two switch, a few pieces of dust change | 0.1 to 0.4 s | 0.7 to 1.6 s (was 1.8 to 3 s) |
+| writing the checkpoint (not the kernel) | 3 to 25 ms | 30 to 160 ms (was 0.5 s) |
+
+A game tick in which nothing happens no longer costs anything worth budgeting, whatever the
+size of the level: the kernel used to build both worlds of both checkpoints from their lists
+of cells, in every lemma, and that was the second or so. What is left of a tick is the
+evaluation of what happens in it, and of that, dust is still the expensive part.
+
+**The step still grows with the level in a tick that changes blocks**: the world after the
+tick is compared with the new constant node by node (about 80 ms for 227 blocks), and the new
+constant is checked to be a world when it is defined (about 65 ms). The units that proved the
+circuits of `Redstone/Theorems` reported, each for its own files and before this change (the
+numbers are theirs; the first row no longer holds, the others are lower now by what the
+table of `docs/theorem-build-times.md` shows):
 
 | What | Reported |
 |---|---|
@@ -277,7 +320,10 @@ changed for it and what is left is in `docs/proof-feasibility.md`.
 
 **Memory is per tick, and files build in parallel.** The kernel frees its cache between
 declarations, so the peak of a file is the peak of its worst tick. Lake builds independent
-files at once, as many as the machine has cores, and the CI runner has 4 cores and 16 GB. The
+files at once, as many as the machine has cores, and the CI runner has 4 cores and 16 GB. CI
+checks the proof files in several jobs at once, each a group of files of about the same cost
+(`.github/workflows/ci.yml`, `tools/theorem_times.py shard`); files linked on the heavy chain
+are always in one group, so the rule below holds in each job as it does in `lake build`. The
 rule is for the whole repository, not for one directory:
 
 * A file is *heavy* if one of its ticks needs more than about 4 GB (the peak resident
@@ -298,7 +344,9 @@ rule is for the whole repository, not for one directory:
   `-- Heavy chain:` comment is not followed by an import, when two files import the same file
   under that comment (two heavy files side by side), or when the files so linked form more
   than one chain. It cannot know that a file is heavy and has no comment: measure
-  (`/usr/bin/time -v lake env lean File.lean`), and mark the file if it is.
+  (`python3 tools/theorem_times.py measure --out x.jsonl Redstone/Theorems/Dir/File.lean`
+  prints the CPU time and the peak memory of the file checked alone;
+  `docs/theorem-build-times.md` has every file), and mark the file if it is.
 * A new heavy file imports the end of the chain and becomes the end. Two branches written at
   the same time will both import the same end; whoever merges second moves its first heavy
   file behind the end that is then on `main`. This is part of merging a branch with proofs.
@@ -315,6 +363,10 @@ On the cluster, give a build with heavy files `--mem 48G`.
   `Rules.runSchedule_andThen` if needed.
 * Look at the model first: `#eval` the observations along the schedule in a scratch file
   (compiled code is fast), then write the theorem.
+* Put the theorems about the level a run starts from (`circuit.Quiescent`, what `circuit`
+  shows) after the first `checkpoints` of the file: `circuit_decide` then reads the level
+  written out. Before it, the kernel builds the level from `Level.ofCells`, which costs two
+  seconds for 227 blocks.
 * Keep statements about checkpoints, joined to the run by `rw`.
 * Put generic facts about one component in `Redstone/Lemmas/<Component>.lean`: attribute
   lemmas (the block state alone) and single-reaction lemmas (one reaction on an arbitrary

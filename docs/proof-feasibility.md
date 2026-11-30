@@ -784,3 +784,15 @@ fewer unfoldings, so it is not proportional to them.
   two stored expressions. Look for a state that a component computes from the level and
   passes to `Level.setBlock` or returns from `updateShape`, and give its block a case in
   `Block.strict`.
+
+## The cost of a checkpoint, measured again
+
+After the theorem files had grown to 236, every proof file was measured alone
+(`docs/theorem-build-times.md`). A game tick in which nothing happens cost a second in a level
+of 227 blocks, and the game tick was 2 ms of it: the rest was the kernel building the worlds
+of two checkpoints from their lists of cells, in every lemma, and comparing them. Checkpoints
+are now written with their worlds as constants, tries in constructors, shared between the
+checkpoints with the same blocks (`Level.withWorlds`, `World.ofTree` in
+`Redstone/Proof/Checkpoint.lean`), and such a tick costs 10 ms. The numbers of this file for
+ticks in which something happens still hold: that cost is the evaluation of the model, and
+redstone dust is still what is expensive in it.
