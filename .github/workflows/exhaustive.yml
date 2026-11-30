@@ -1,0 +1,101 @@
+name: Exhaustive theorems
+
+# The library `RedstoneExhaustive` (Redstone/Proof/README.md, "Exhaustive theorems") is hours of
+# kernel time and is not built by CI. This workflow builds it, and runs only when someone starts
+# it by hand: never on a push or a pull request.
+#
+# One hosted runner cannot build all of it within the six hours of a job, so the work is cut into
+# shards that share nothing but the model: four shards with the 512 runs of the 4-bit adder from
+# rest (eight row files each), and sixteen with the 288 single-lever runs of one value of `a`
+# each. Every kernel evaluation of the library is in one of the shards. The two files that join
+# the rows by case analysis (`FourBitAdder/Table.lean` and `Flips.lean`) import all of them and
+# are built only by `lake build RedstoneExhaustive` on a machine that can build everything.
+#
+# A file needs up to 6 GB, so two are checked at a time (LEAN_NUM_THREADS).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No sorry, admit, native_decide or axiom
+        run: |
+          if git grep -nwE 'sorry|admit|native_decide' -- '*.lean' \
+              || git grep -nE '^[[:space:]]*(private |protected )?axiom ' -- '*.lean'; then
+            echo "::error::unfinished or unchecked proofs found"; exit 1
+          fi
+      - name: The generated files are what the generator writes
+        run: |
+          python3 tools/exhaustive/gen_adder.py
+          git diff --exit-code -- RedstoneExhaustive
+          test -z "$(git status --porcelain -- RedstoneExhaustive)"
+
+  build:
+    needs: words
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      LEAN_NUM_THREADS: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: rows 0 to 3
+            targets: RedstoneExhaustive.FourBitAdder.Row00C0 RedstoneExhaustive.FourBitAdder.Row00C1 RedstoneExhaustive.FourBitAdder.Row01C0 RedstoneExhaustive.FourBitAdder.Row01C1 RedstoneExhaustive.FourBitAdder.Row02C0 RedstoneExhaustive.FourBitAdder.Row02C1 RedstoneExhaustive.FourBitAdder.Row03C0 RedstoneExhaustive.FourBitAdder.Row03C1
+          - name: rows 4 to 7
+            targets: RedstoneExhaustive.FourBitAdder.Row04C0 RedstoneExhaustive.FourBitAdder.Row04C1 RedstoneExhaustive.FourBitAdder.Row05C0 RedstoneExhaustive.FourBitAdder.Row05C1 RedstoneExhaustive.FourBitAdder.Row06C0 RedstoneExhaustive.FourBitAdder.Row06C1 RedstoneExhaustive.FourBitAdder.Row07C0 RedstoneExhaustive.FourBitAdder.Row07C1
+          - name: rows 8 to 11
+            targets: RedstoneExhaustive.FourBitAdder.Row08C0 RedstoneExhaustive.FourBitAdder.Row08C1 RedstoneExhaustive.FourBitAdder.Row09C0 RedstoneExhaustive.FourBitAdder.Row09C1 RedstoneExhaustive.FourBitAdder.Row10C0 RedstoneExhaustive.FourBitAdder.Row10C1 RedstoneExhaustive.FourBitAdder.Row11C0 RedstoneExhaustive.FourBitAdder.Row11C1
+          - name: rows 12 to 15
+            targets: RedstoneExhaustive.FourBitAdder.Row12C0 RedstoneExhaustive.FourBitAdder.Row12C1 RedstoneExhaustive.FourBitAdder.Row13C0 RedstoneExhaustive.FourBitAdder.Row13C1 RedstoneExhaustive.FourBitAdder.Row14C0 RedstoneExhaustive.FourBitAdder.Row14C1 RedstoneExhaustive.FourBitAdder.Row15C0 RedstoneExhaustive.FourBitAdder.Row15C1
+          - name: levers a=0
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A00
+          - name: levers a=1
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A01
+          - name: levers a=2
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A02
+          - name: levers a=3
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A03
+          - name: levers a=4
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A04
+          - name: levers a=5
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A05
+          - name: levers a=6
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A06
+          - name: levers a=7
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A07
+          - name: levers a=8
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A08
+          - name: levers a=9
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A09
+          - name: levers a=10
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A10
+          - name: levers a=11
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A11
+          - name: levers a=12
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A12
+          - name: levers a=13
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A13
+          - name: levers a=14
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A14
+          - name: levers a=15
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+          build-args: ${{ matrix.targets }}
