@@ -49,13 +49,10 @@ In `tests/pending/scenarios/drops`:
 
 * `destroy-infested` waits for the silverfish, a mob.
 * `loot-anchor-entities`: a respawn anchor explodes among banners, pots, heads and shulker
-  boxes with the game rule `block_drops` on. The stacks are those of the game, but they appear
-  in the fire the explosion lights and burn, which the item entity does not model
-  (`Level.overflow`, `Redstone.Entity.Touch`). `norule-anchor-entities` is the same world
+  boxes with the game rule `block_drops` on. The stacks are those of the game, and those that
+  appear in the fire the explosion lights burn as in the game; the model agrees with the
+  server but sets `Level.overflow` on the way. `norule-anchor-entities` is the same world
   without drops.
-* `loot-anchor-resin`: the anchor explodes among resin clumps. The clumps drop as in the game,
-  and seven game ticks later the first of the items falls into the fire the explosion lit, as
-  above.
 
 Also left out:
 

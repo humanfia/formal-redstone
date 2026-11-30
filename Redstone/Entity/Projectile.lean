@@ -276,6 +276,12 @@ def fluidEffects (i : ℕ) (effects : List Entity.Touch.FluidEffect) : M Unit :=
     | .extinguish => modifyData i fun d => { d with fire := min 0 d.fire }
     | .lavaIgnite => modifyData i fun d => { d with fire := max d.fire 300 }
     | .lavaHurt => pure ()
+    -- a block of fire sets `Level.overflow` for a projectile (`Component.Fire.entityInside`)
+    | .fireIgnite | .fireHurt _ => Level.setOverflow
+    -- a burning projectile destroys the powder snow it is in (`PowderSnowBlock.entityInside`)
+    | .meltPowderSnow p =>
+      if let some (_, _, d) ← get? i then
+        if d.fire > 0 then discard <| Level.destroyBlock p false
   let some (e, type, d) ← get? i | return
   if before.fire > 0 && d.fire ≤ 0 &&
       !(type == "minecraft:fireball" || type == "minecraft:small_fireball") then

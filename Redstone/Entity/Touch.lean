@@ -27,31 +27,33 @@ rest is here.
 
 The shape a block is touched by (`getEntityInsideCollisionShape`) is the full cube for every
 block but a few: tripwire and the end portal are touched by their outline, a filled cauldron by
-its hollow shape, powder snow by its collision shape if it has one.
+its hollow shape, powder snow by its collision shape for the entity if it has one
+(`insideShape`).
 
 A block that holds a fluid is also told as a fluid, if the entity meets the box of the fluid
 (`Entity.collidedWithFluid`, `FluidState.entityInside`). Fluids do not act at once: water asks
 for the entity to be put out and lava for it to be set on fire and hurt, and these effects are
 collected (`InsideBlockEffectApplier.StepBasedCollector`) and applied when all the movements
-have been gone through, in the order of the steps of the walk and, inside a step, lava before
-water. What an effect does depends on the kind of entity, so the unit passes it in
-(`applyEffectsFromBlocks`); a unit that passes nothing sets `Level.overflow` when its entity
-meets lava.
+have been gone through, in the order of the steps of the walk and, inside a step, fire before
+lava before water. Two kinds of block act through the same collector (`Collector.blockInside`):
+fire and soul fire set the entity on fire and hurt it, and powder snow puts it out after a
+burning entity has melted it. What an effect does depends on the kind of entity, so the unit
+passes it in (`applyEffectsFromBlocks`); a unit that passes nothing sets `Level.overflow` when
+its entity meets lava or fire.
+
+A bubble column pushes the entities that are precisely inside it up or down
+(`bubbleColumnInside`), which is how an item elevator works.
 
 ## What is left out
 
-* The effects that blocks, as opposed to fluids, ask for through the `InsideBlockEffectApplier`
-  (fire, freezing, the extinguishing of a filled cauldron), and rain putting out a burning
-  entity. The steps that such blocks make in the collector are kept. An entity that lava has set
-  on fire and that then meets a block that reacts to a burning entity (a cauldron of water or
-  powder snow, powder snow) sets `Level.overflow`.
-* Bubble columns, which push every entity inside them (`BubbleColumnBlock.entityInside`): an
-  entity that meets one sets `Level.overflow`.
-* The shapes of filled cauldrons and of powder snow, which are taken as full cubes. No reaction
-  of a cauldron is modelled, so this changes nothing there. Powder snow slows an entity down
-  (`Redstone.Component.SpecialBlock`), and the full cube is its shape only as long as its
-  collision shape for the entity is empty; `Redstone.Entity.Physics` sets `Level.overflow` when
-  a moving entity comes near powder snow, so the difference cannot be seen yet.
+* Freezing (`FREEZE`, `CLEAR_FREEZE`: the ticks an entity has been in powder snow), the
+  extinguishing of a filled cauldron, and rain putting out a burning entity. The steps that such
+  blocks make in the collector are kept. A burning entity that meets a cauldron of water or
+  powder snow, which would put it out and lose a level, sets `Level.overflow`.
+* What a bubble column does to projectiles and boats, which have rules of their own, and to
+  mobs: such an entity in a column sets `Level.overflow`.
+* The shapes of filled cauldrons, which are taken as full cubes. No reaction of a cauldron is
+  modelled, so this changes nothing there.
 -/
 
 @[expose] public section
@@ -215,19 +217,40 @@ def blocksIntersectedBetween (start stop : Vec3) (box : AABB) : List (Pos × ℕ
 
 /-! ### The shape a block is touched by -/
 
+/-- `Entity.fallDistance` of an entity of a kind that keeps it. -/
+def fallDistance (e : Entity) : Float :=
+  match e.data with
+  | .item d => d.phys.fallDistance
+  | .fallingBlock d => d.phys.fallDistance
+  | .experienceOrb d => d.phys.fallDistance
+  | .tnt d => d.fallDistance
+  | .minecart _ d => d.fallDistance
+  | _ => 0.0
+
 /-- `BlockState.getEntityInsideCollisionShape`: the boxes of the shape by which an entity
 touches the block, in the coordinates of the block; `none` stands for the full cube
 (`Shapes.block()`), which every entity that visits the block touches. Tripwire and the end
 portal are touched by their outline. -/
-def insideShape (b : Block) : Option (List AABB) :=
+def insideShape (b : Block) (e : Option Entity := none) : Option (List AABB) :=
   if b.is .tripwire || b.is .end_portal then
     some (AABB.listOfBits (Block.shapeBits.getD b.attrs.outline #[]).toList)
+  else if b.is .powder_snow then
+    -- `PowderSnowBlock.getEntityInsideCollisionShape`: the collision shape for the entity, or
+    -- the full cube where that is empty. An entity that has fallen more than two and a half
+    -- blocks is carried by nine tenths of the block; otherwise the shape is the full cube for
+    -- a falling block and empty for the other entities of the model
+    match e with
+    | some e =>
+      if fallDistance e > 2.5 then some [⟨0.0, 0.0, 0.0, 1.0, Phys.f 0x3f666666, 1.0⟩]
+      else none
+    | none => none
   else none
 
 /-- `Entity.collidedWithShapeMovingFrom(from, to, aabbs)` for the shape of the block at `p`: the
-entity of size `dims`, going from `start` to `stop`, meets the block. -/
-def collidedWithBlock (dims : Dimensions) (b : Block) (p : Pos) (start stop : Vec3) : Bool :=
-  match insideShape b with
+entity `e` of size `dims`, going from `start` to `stop`, meets the block. -/
+def collidedWithBlock (dims : Dimensions) (b : Block) (p : Pos) (start stop : Vec3)
+    (e : Option Entity := none) : Bool :=
+  match insideShape b e with
   | none => true
   | some parts =>
     (dims.box start).collidedAlongVector (stop.sub start) (parts.map (·.atBlock p))
@@ -249,6 +272,14 @@ inductive FluidEffect
   | lavaHurt
   /-- `InsideBlockEffectType.EXTINGUISH`: `Entity.clearFire`. -/
   | extinguish
+  /-- `InsideBlockEffectType.FIRE_IGNITE`: `BaseFireBlock.fireIgnite`. -/
+  | fireIgnite
+  /-- `Entity.hurt(damageSources().inFire(), damage)`, which a block of fire runs after
+  `FIRE_IGNITE`, once for every block of fire: 1 point for fire, 2 for soul fire. -/
+  | fireHurt (damage : ℕ)
+  /-- What powder snow runs before `EXTINGUISH`: an entity that burns destroys the powder snow
+  at the position. -/
+  | meltPowderSnow (p : Pos)
   deriving DecidableEq, Repr
 
 /-- `InsideBlockEffectApplier.StepBasedCollector`, for the effects of fluids. -/
@@ -257,19 +288,29 @@ structure Collector where
   lastStep : ℤ := -1
   /-- The blocks of lava met in the current step. -/
   lava : ℕ := 0
-  /-- Water was met in the current step. -/
+  /-- Water was met in the current step, or a block that asks for `EXTINGUISH` (powder snow). -/
   water : Bool := false
+  /-- The blocks of fire met in the current step: the damage of each, last first. -/
+  fire : List ℕ := []
+  /-- The blocks of powder snow met in the current step, last first. -/
+  snow : List Pos := []
   /-- `finalEffects`, last first. -/
   final : List FluidEffect := []
 
 namespace Collector
 
-/-- `flushStep`: the effects of the step are queued in the order of `InsideBlockEffectType`,
-`LAVA_IGNITE` with what runs after it before `EXTINGUISH`. -/
+/-- `flushStep`: the effects of the step are queued in the order of `InsideBlockEffectType`:
+`FIRE_IGNITE` with what runs after it, then `LAVA_IGNITE` with what runs after it, then what
+runs before `EXTINGUISH` and `EXTINGUISH` itself. -/
 def flushStep (c : Collector) : Collector :=
+  let fire :=
+    if c.fire.isEmpty then [] else .fireIgnite :: c.fire.reverse.map FluidEffect.fireHurt
   let lava := if c.lava > 0 then .lavaIgnite :: List.replicate c.lava FluidEffect.lavaHurt else []
-  let water := if c.water then [FluidEffect.extinguish] else []
-  { c with lava := 0, water := false, final := (lava ++ water).reverse ++ c.final }
+  let water :=
+    c.snow.reverse.map FluidEffect.meltPowderSnow ++
+      (if c.water then [FluidEffect.extinguish] else [])
+  { c with lava := 0, water := false, fire := [], snow := []
+           final := (fire ++ lava ++ water).reverse ++ c.final }
 
 /-- `advanceStep(step)`. -/
 def advanceStep (c : Collector) (step : ℤ) : Collector :=
@@ -282,30 +323,88 @@ def fluidInside (c : Collector) (s : FluidState) : Collector :=
   else if s.fluid.isLava then { c with lava := c.lava + 1 }
   else c
 
+/-- What the `entityInside` of the block `b` at `p` asks of the collector: fire and soul fire
+ask for `FIRE_IGNITE` and hurt the entity afterwards (`BaseFireBlock.entityInside`); powder snow
+asks for `EXTINGUISH`, before which an entity that burns destroys it
+(`PowderSnowBlock.entityInside`). (`FREEZE` and `CLEAR_FREEZE` are left out: freezing is not
+modelled.) -/
+def blockInside (c : Collector) (b : Block) (p : Pos) : Collector :=
+  if b.is .fire then { c with fire := 1 :: c.fire }
+  else if b.is .soul_fire then { c with fire := 2 :: c.fire }
+  else if b.is .powder_snow then { c with water := true, snow := p :: c.snow }
+  else c
+
 /-- The effects that `applyAndClear` applies, in order. -/
 def effects (c : Collector) : List FluidEffect := c.flushStep.final.reverse
 
 end Collector
 
-/-- What a unit that does not say what fluids do to its entity gets: lava, which would set the
-entity on fire and hurt it, sets `Level.overflow`; being put out by water does nothing to an
-entity that the model never sets on fire. -/
-def unmodelledFluidEffects (effects : List FluidEffect) : M Unit := do
-  if effects.any (· != .extinguish) then Level.setOverflow
-
-/-- The entity burns, as far as the model knows: `Entity.remainingFireTicks` is positive. Only
-lava sets an entity on fire in the model, and only the kinds that keep `Entities.Physics`. -/
+/-- The entity burns, as far as the model knows: `Entity.remainingFireTicks` is positive. Lava
+and fire set an entity on fire in the model, and only the kinds that keep the ticks. -/
 def burning (e : Entity) : Bool :=
   match e.data with
   | .item d => d.phys.remainingFireTicks > 0
   | .fallingBlock d => d.phys.remainingFireTicks > 0
+  | .experienceOrb d => d.phys.remainingFireTicks > 0
+  | .minecart _ d => d.remainingFireTicks > 0
+  | .projectile _ d => d.fire > 0
   | _ => false
 
+/-- What a unit that does not say what fluids and fire do to its entity with index `i` gets:
+lava and fire, which would set the entity on fire and hurt it, set `Level.overflow`. Being put
+out, and melting powder snow, do nothing to an entity that does not burn; for one that does
+(lava or fire lit it in its own tick) they set `Level.overflow` as well. -/
+def unmodelledFluidEffects (i : ℕ) (effects : List FluidEffect) : M Unit := do
+  let harmless : FluidEffect → Bool
+    | .extinguish | .meltPowderSnow _ => true
+    | _ => false
+  if effects.any (!harmless ·) then Level.setOverflow
+  else if !effects.isEmpty && (((← get).entity? i).any burning) then Level.setOverflow
+
 /-- The blocks whose `entityInside` does something to a burning entity that the model does not
-have: a cauldron of water or of powder snow puts it out and loses a level, and powder snow is
-destroyed by it. -/
+have: a cauldron of water or of powder snow puts it out and loses a level. -/
 def reactsToBurning (b : Block) : Bool :=
-  b.is .water_cauldron || b.is .powder_snow_cauldron || b.is .powder_snow
+  b.is .water_cauldron || b.is .powder_snow_cauldron
+
+/-! ### Bubble columns -/
+
+/-- `BubbleColumnBlock.entityInside` for an entity that is precisely inside the column at `p`
+(`isPrecise`), which pulls down if `dragDown` and pushes up otherwise.
+
+With nothing above the column (no collision shape and no fluid) the entity is at the surface
+(`Entity.onAboveBubbleColumn`): its vertical speed changes by `-0.03`, down to `-0.9`, or by
+`0.1`, up to `1.8`, and the splash takes eight numbers from the level's random number generator
+(`sendBubbleColumnParticles`). Otherwise it is inside (`onInsideBubbleColumn`): the speed
+changes by `-0.03`, down to `-0.3`, or by `0.06`, up to `0.7`, and its fall distance is reset.
+
+This is what `Entity` does, and so what items, falling blocks, experience orbs, primed TNT and
+minecarts do. Projectiles and boats do something else, and mobs are not moved by the model:
+any other entity sets `Level.overflow`. -/
+def bubbleColumnInside (i : ℕ) (dragDown : Bool) (p : Pos) : M Unit := do
+  let l ← get
+  let some e := l.entity? i | return
+  let modelled :=
+    match e.data with
+    | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _ => true
+    | _ => false
+  if !modelled then
+    Level.setOverflow
+    return
+  let above := l.blockAt (p.step .up)
+  -- the shape of a block that a piston is moving comes from its block entity
+  if above.is .moving_piston then Level.setOverflow
+  let nothingAbove := above.attrs.collision == 0 && above.fluidState.isEmpty
+  let m := e.base.motion
+  if nothingAbove then
+    let yd := if dragDown then Phys.max (-0.9) (m.y - 0.03) else Phys.min 1.8 (m.y + 0.1)
+    Level.modifyEntity i fun e => { e with base := { e.base with motion := ⟨m.x, yd, m.z⟩ } }
+    -- four particles, each at two random offsets (`nextDouble`)
+    for _ in List.range 8 do
+      modify fun l => { l with random := l.random.nextDouble53.2 }
+  else
+    let yd := if dragDown then Phys.max (-0.3) (m.y - 0.03) else Phys.min 0.7 (m.y + 0.06)
+    Level.modifyEntity i fun e =>
+      { e.resetFallDistance with base := { e.base with motion := ⟨m.x, yd, m.z⟩ } }
 
 /-! ### Telling the blocks -/
 
@@ -318,6 +417,10 @@ of steps made. -/
 def checkInsideBlocksBetween (dims : Dimensions) (i : ℕ) (start stop : Vec3) (visited : List Pos)
     (effects : Collector) (maxIterations : ℤ) : M (List Pos × Collector × ℤ) := do
   let box := (dims.box stop).deflate Phys.eps5f
+  -- `from.distanceToSqr(to) > Mth.square(0.9999900000002526)`
+  let travel := stop.sub start
+  let far := Phys.d 0x3fefffeb074a8000
+  let movedFar := travel.lengthSqr > far * far
   let mut visited := visited
   let mut effects := effects
   let mut iterations : ℕ := 0
@@ -327,15 +430,18 @@ def checkInsideBlocksBetween (dims : Dimensions) (i : ℕ) (start stop : Vec3) (
     iterations := iteration
     let state ← Level.getBlock p
     if !state.isAir then
-      let insideBlock := collidedWithBlock dims state p start stop
+      let insideBlock := collidedWithBlock dims state p start stop ((← get).entity? i)
       let fluid := state.fluidState
       let insideFluid := collidedWithFluid (← get) dims fluid p start stop
       if (insideBlock || insideFluid) && !visited.contains p then
         visited := p :: visited
         if insideBlock then
-          effects := effects.advanceStep iteration
-          if state.is .bubble_column then Level.setOverflow
+          effects := (effects.advanceStep iteration).blockInside state p
           if reactsToBurning state && (((← get).entity? i).any burning) then Level.setOverflow
+          if let .bubbleColumn column := state then
+            -- `isPrecise`: the entity came a long way, or its box at the end reaches the block
+            if movedFar || box.intersects (AABB.ofBlock p) then
+              bubbleColumnInside i column.drag p
           (← Level.behaviour state).entityInside p i
         if insideFluid then
           effects := (effects.advanceStep iteration).fluidInside fluid
@@ -399,7 +505,7 @@ them, and at the end the effects that the fluids on the way asked for are handed
 `fluidEffects`, which applies them to the entity (`insideEffectCollector.applyAndClear`). -/
 def applyEffectsFromBlocks (dims : Dimensions) (i : ℕ) (effectPos : Option Pos)
     (movements : List Movement)
-    (fluidEffects : List FluidEffect → M Unit := unmodelledFluidEffects) : M Unit := do
+    (fluidEffects : List FluidEffect → M Unit := unmodelledFluidEffects i) : M Unit := do
   if ((← get).entity? i).isNone then return
   if let some p := effectPos then
     (← Level.behaviour (← Level.getBlock p)).stepOn p i

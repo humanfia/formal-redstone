@@ -39,8 +39,10 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
 
 ## What is not modelled
 
-* `Block.pushEntitiesUp`: an entity inside the top sixteenth of farmland or of a path that turns
-  to dirt is lifted by the game. Here that sets `Level.overflow`.
+* `Block.pushEntitiesUp` for the entities the model does not move: a mob inside the top
+  sixteenth of farmland or of a path that turns to dirt is lifted by the game, and here sets
+  `Level.overflow`. (Items, falling blocks, experience orbs, primed TNT and minecarts are
+  lifted: `pushEntitiesUp`.)
 * `fallOn` (farmland trampled by a mob or a player, hay softening a fall): the model has no
   such hook, and no mobs or players as entities.
 * Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
@@ -59,13 +61,6 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   a random motion, from a loot table: `Level.overflow`.
 * The beacon's beam, its pyramid and its effects on players: none of it changes a block or
   draws from the level's random number generator, and the block entity's data is not kept.
-
-## Scenarios still pending
-
-`tests/pending/scenarios/ground` holds what the server does and the model does not yet:
-
-* `ground-item-pushed-up`: an item on a path and on farmland that turn to dirt
-  (`Block.pushEntitiesUp`); the model sets `Level.overflow`.
 
 ## The blocks that stay inert
 
@@ -151,15 +146,20 @@ farmland and of a path. -/
 def raisedBox (p : Pos) : AABB := (⟨0.0, 0.9375, 0.0, 1.0, 1.0, 1.0⟩ : AABB).atBlock p
 
 /-- `Block.pushEntitiesUp(state, newState, level, pos)` for farmland or a path that becomes a
-full block: the entities in the part that is added are moved up. The model does not move them:
-if there is one, or an entity whose box it does not know, `Level.overflow` is set. Without
-entities nothing happens. -/
+full block: the entities whose box meets the part that is added are lifted out of it
+(`Level.pushEntityUp`). That is done for the entities the model moves (items, falling blocks,
+experience orbs, primed TNT, minecarts); any other entity there, or one whose box the model does
+not know, sets `Level.overflow`. -/
 def pushEntitiesUp (p : Pos) : M Unit := do
-  let touched := (← get).entities.any fun e =>
+  for e in (← get).entities do
     match Entity.Still.boundingBox? e with
-    | some box => box.intersects (raisedBox p)
-    | none => true
-  if touched then Level.setOverflow
+    | some box =>
+      if box.intersects (raisedBox p) then
+        match e.data with
+        | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _ =>
+          Level.pushEntityUp e.index box p [⟨0.0, 0.9375, 0.0, 1.0, 1.0, 1.0⟩]
+        | _ => Level.setOverflow
+    | none => Level.setOverflow
 
 /-- `turnToBaseBlock(sourceEntity, state, level, pos)` of `FarmlandBlock` and `PathBlock`, whose
 base block is dirt: the block becomes dirt and `block_change` is announced. -/

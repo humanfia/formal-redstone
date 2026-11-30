@@ -39,16 +39,19 @@ longer a faithful image of the game, when it meets one of these:
   obstacle. A projectile or an entity of unknown size within four blocks sets the flag as well;
 * passengers: nothing rides a minecart in the model, and the entity that would be picked up
   sets the flag as above;
-* a block next to the minecart's path whose collision shape depends on the entity (scaffolding,
-  powder snow), or a block that a piston is moving whose own shape is not modelled;
+* a block that a piston is moving next to the minecart's path whose own shape is not modelled
+  (the shapes that depend on the entity, powder snow and scaffolding, are:
+  `Block.collisionShapeFor`);
 * a TNT minecart that lands on a turtle egg or on pointed dripstone (what `fallOn` of these
   blocks passes on is not modelled);
 * a movement of a block or more per tick while falling (the game then traces a ray to reset
   the fall distance).
 
 Left out silently: the hurt animation that an activator rail starts in a plain minecart, the
-world border, portals, fire and freezing, blocks that slow an entity inside them (cobweb, sweet
-berries, powder snow), damage (cactus, magma) and the collision shape of an open shulker box.
+world border, portals, freezing, and the collision shape of an open shulker box. A cobweb and
+powder snow slow a minecart down (`Entities.Minecart.stuckSpeedMultiplier`, used by `move`), a
+bubble column pushes it (`Redstone.Entity.Touch`), and fire and cactus hurt it until it breaks
+(`hurtByBlock`); magma, campfires and sweet berries only hurt living entities.
 Hooks of other blocks that act on an entity (`Block.stepOn` of slime and of redstone ore,
 `entityInside` of honey) are theirs to model: here they are only called, through
 `Redstone.Entity.Touch`.
@@ -61,8 +64,12 @@ The load of a minecart with a chest, a hopper or a command block, and what hoppe
 do with it, is in `Redstone.Entity.Minecart.Container`, with what is left out there (loot
 tables, the commands the oracle does not know).
 
-Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` and
-`fuzz-minecart-container-*` see `Redstone.Entity.Minecart.Container`. One waits in
+Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` see
+`Redstone.Entity.Minecart.Container`. Two wait in
+`tests/pending/scenarios/entity-leftovers-fuzz` (`fuzzents-entity-leftovers-fire-s11-021` and
+`-028`): fire breaks a minecart whose box meets that of another minecart, and the game goes on
+with the tick of the broken one, which still pushes the other (see `hurtByBlock`); the model
+sets `Level.overflow`. One waits in
 `tests/pending/scenarios/entity-fluid`: in `fuzz-cart-05` a TNT minecart explodes among water,
 the water runs out of the box of the scenario, and the test runner forgets the blocks outside
 the box after every tick, so the fluid ticks at the edge of the box come out differently. The
@@ -251,9 +258,11 @@ blocks that a piston is moving have the shape of their block entity
 (`AABB.intersects`); any other shape is joined with the box on a common grid, on which planes
 less than `1.0E-7` apart are one (`Shapes.joinIsNotEmpty`), so a box that reaches into a shape
 by less than that does not meet it. The shape is the one at the position
-(`Block.collisionShapeAt`), shifted for the blocks that stand off the middle of their block. -/
-def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none) :
-    List (Pos × List AABB) :=
+(`Block.collisionShapeAt`), shifted for the blocks that stand off the middle of their block;
+for powder snow and scaffolding it is the one for the entity of the context `ctx`
+(`Block.collisionShapeFor`). -/
+def blockCollisions (l : Level) (ctx : CollisionContext) (box : AABB)
+    (noClip : Option Direction := none) : List (Pos × List AABB) :=
   let x0 := floor (box.minX - 1.0E-7) - 1
   let x1 := floor (box.maxX + 1.0E-7) + 1
   let y0 := floor (box.minY - 1.0E-7) - 1
@@ -274,6 +283,15 @@ def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
           if shape.isBlock then box.intersects (AABB.ofBlock p)
           else (PlacedShape.mk shape p).intersectsBox box
         if type == 3 || shape.isEmpty || !meets then none
+        else some (p, shape.boxes.map (·.atBlock p))
+      else if b.collisionByEntity then
+        -- powder snow and scaffolding: the shape depends on the entity (`ctx`), and a block
+        -- with such a shape has no cached one, so it counts as large
+        let shape := b.collisionShapeFor ctx p
+        let meets :=
+          if shape.isBlock then box.intersects (AABB.ofBlock p)
+          else (PlacedShape.mk shape p).intersectsBox box
+        if type ≥ 2 || shape.isEmpty || !meets then none
         else some (p, shape.boxes.map (·.atBlock p))
       else if type ≥ 2 || (type == 1 && !hasLargeCollisionShape b) then none
       else
@@ -338,10 +356,13 @@ def gridTable : Array (Array Float × Array Float × Array Float) :=
 
 /-- The collision shape of the block at `p` (`VoxelShape.move`), shifted first for a block that
 stands off the middle of its block (`Block.shapeOffset?`). -/
-def solidAt (l : Level) (p : Pos) (noClip : Option Direction := none) : Solid :=
+def solidAt (l : Level) (ctx : CollisionContext) (p : Pos) (noClip : Option Direction := none) :
+    Solid :=
   let b := l.blockAt p
-  if b.id == .moving_piston then
-    let shape := (l.movingPistonShape p noClip).1
+  if b.id == .moving_piston || b.collisionByEntity then
+    let shape :=
+      if b.id == .moving_piston then (l.movingPistonShape p noClip).1
+      else b.collisionShapeFor ctx p
     { xs := shape.xs.map (· + ofInt p.x), ys := shape.ys.map (· + ofInt p.y)
       zs := shape.zs.map (· + ofInt p.z), boxes := shape.boxes.map (·.atBlock p) }
   else
@@ -360,19 +381,14 @@ def solidOfBox (box : AABB) : Solid :=
   { xs := #[box.minX, box.maxX], ys := #[box.minY, box.maxY], zs := #[box.minZ, box.maxZ]
     boxes := [box] }
 
-/-- The blocks whose collision shape the model does not have: scaffolding and powder snow carry
-some entities and not others. -/
-def hasDynamicShape (b : Block) : Bool :=
-  b.id == .scaffolding || b.id == .powder_snow
-
 /-- One of the blocks that `BlockCollisions` looks at for `box` has a shape that is not
-modelled; among them a block that a piston is moving whose own shape is not. -/
+modelled: a block that a piston is moving whose own shape is not. -/
 def dynamicShapeNear (l : Level) (box : AABB) : Bool :=
   (intRange (floor (box.minX - 1.0E-7) - 1) (floor (box.maxX + 1.0E-7) + 1)).any fun x =>
     (intRange (floor (box.minY - 1.0E-7) - 1) (floor (box.maxY + 1.0E-7) + 1)).any fun y =>
       (intRange (floor (box.minZ - 1.0E-7) - 1) (floor (box.maxZ + 1.0E-7) + 1)).any fun z =>
         let b := l.blockAt ⟨x, y, z⟩
-        hasDynamicShape b || (b.id == .moving_piston && (l.movingPistonShape ⟨x, y, z⟩).2)
+        b.id == .moving_piston && (l.movingPistonShape ⟨x, y, z⟩).2
 
 /-- `VoxelShape.collide(axis, moving, distance)`: how far `moving` can travel along `axis` before
 it meets the shape, at most `distance`. The game looks at the cells of the shape's grid beyond
@@ -433,11 +449,11 @@ def collideShapes (axis : Axis) (moving : AABB) (shapes : List Solid) (distance 
 boxes `entities` of the entities in its way, which come first, and the blocks. The vertical axis
 is resolved first, then the horizontal axis with the larger movement
 (`Direction.axisStepOrder`). -/
-def collideBoundingBox (l : Level) (entities : List AABB) (aabb : AABB) (movement : Vec3)
-    (noClip : Option Direction := none) : Vec3 :=
+def collideBoundingBox (l : Level) (ctx : CollisionContext) (entities : List AABB) (aabb : AABB)
+    (movement : Vec3) (noClip : Option Direction := none) : Vec3 :=
   let shapes :=
-    entities.map solidOfBox ++ (blockCollisions l (aabb.expandTowards movement) noClip).map
-      fun (p, _) => solidAt l p noClip
+    entities.map solidOfBox ++ (blockCollisions l ctx (aabb.expandTowards movement) noClip).map
+      fun (p, _) => solidAt l ctx p noClip
   if shapes.isEmpty then movement
   else
     let order : List Axis :=
@@ -460,7 +476,7 @@ def collideBoundingBox (l : Level) (entities : List AABB) (aabb : AABB) (movemen
 /-- `CollisionGetter.findSupportingBlock(entity, box)`: among the blocks whose collision shape
 meets `box`, the one whose centre is nearest to `pos`; of two equally near, the greater in the
 order of `Vec3i.compareTo` (y, then z, then x). -/
-def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
+def findSupportingBlock (l : Level) (ctx : CollisionContext) (pos : Vec3) (box : AABB)
     (noClip : Option Direction := none) : Option Pos :=
   let dist (p : Pos) : Float :=
     let dx := ofInt p.x + 0.5 - pos.x
@@ -469,7 +485,8 @@ def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
     dx * dx + dy * dy + dz * dz
   let less (a b : Pos) : Bool :=
     a.y < b.y || (a.y == b.y && (a.z < b.z || (a.z == b.z && a.x < b.x)))
-  ((blockCollisions l box noClip).foldl (init := (none : Option (Pos × Float))) fun best (p, _) =>
+  ((blockCollisions l ctx box noClip).foldl (init := (none : Option (Pos × Float)))
+      fun best (p, _) =>
     let d := dist p
     match best with
     | none => if d < Float.ofBits 0x7FEFFFFFFFFFFFFF then some (p, d) else none
@@ -582,6 +599,10 @@ minecart is `0.98F` wide and `0.7F` high. -/
 def boundingBox (pos : Vec3) : AABB :=
   dims.box pos
 
+/-- `CollisionContext.of(minecart)`: what the blocks whose collision shape depends on the entity
+ask of a minecart. -/
+def Cart.collisionContext (c : Cart) : CollisionContext := ⟨c.d.fallDistance, false, c.pos.y⟩
+
 /-- Writes the minecart back into the level. A minecart that has moved to another entity
 section since it was last written is put at the end of that section (`EntitySection.add`). -/
 def store : CartM Unit := do
@@ -665,13 +686,14 @@ def checkSupportingBlock (onGround : Bool) (movement : Option Vec3)
   if onGround then
     let bb := boundingBox c.pos
     let testArea : AABB := ⟨bb.minX, bb.minY - 1.0E-6, bb.minZ, bb.maxX, bb.minY, bb.maxZ⟩
-    let found := findSupportingBlock l c.pos testArea noClip
+    let found := findSupportingBlock l c.collisionContext c.pos testArea noClip
     if found.isSome || c.d.onGroundNoBlocks then
       modifyData fun d => { d with supportingPos := found, onGroundNoBlocks := found.isNone }
     else
       match movement with
       | some m =>
-        let found := findSupportingBlock l c.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip
+        let found := findSupportingBlock l c.collisionContext c.pos
+          (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip
         modifyData fun d => { d with supportingPos := found, onGroundNoBlocks := found.isNone }
       | none => modifyData fun d => { d with onGroundNoBlocks := found.isNone }
   else
@@ -726,6 +748,39 @@ def lavaHurt (index actor : ℕ) : M Unit := do
       { e with data := .minecart kind { d with random := some r.nextFloat24.2 } }
     | _ => e
 
+/-- `VehicleEntity.hurtServer(level, source, damage)` for the minecart with the given index and a
+source that is a block: fire (`fire`, a source that ignites TNT) or a cactus. The damage adds up
+and is announced; a minecart whose damage exceeds 40 breaks and drops itself and its load
+(`Tnt.hurtMinecart`). A TNT minecart is primed by fire at once (`shouldSourceDestroy`); a cactus
+breaks it like any other minecart, unless it is faster than a tenth of a block per tick, in
+which case it is primed (`MinecartTNT.destroy`). `actor` is as in `lavaHurt`, and so is what
+happens when the minecart breaks next to another one. -/
+def hurtByBlock (index actor : ℕ) (damage : Float32) (fire : Bool) : M Unit := do
+  let some e := (← get).entity? index | return
+  let .minecart kind d := e.data | return
+  if kind == .tnt && !fire then
+    let d := { d with damage := d.damage + damage * 10.0 }
+    -- `this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity())`, where the minecart is
+    Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
+    if d.damage > 40.0 then
+      if !(hdistSqr e.base.motion ≥ (0.01 : Float32).toFloat) then
+        Level.removeEntity index
+        Component.Sculk.entityGameEvent "minecraft:entity_die" index e.base.pos
+        discard <| Item.spawnAtLocation e.base.pos (Tnt.minecartDropItem kind) actor
+      else if d.fuse < 0 then
+        let r := d.random.getD (Entity.randomAfterUuid e.id)
+        let (a, r) := r.nextInt 20
+        let (b, r) := r.nextInt 20
+        Level.modifyEntity index fun e =>
+          { e with data := .minecart kind { d with fuse := (a : ℤ) + (b : ℤ), random := some r } }
+      else Level.modifyEntity index fun e => { e with data := .minecart kind d }
+    else Level.modifyEntity index fun e => { e with data := .minecart kind d }
+  else Tnt.hurtMinecart e kind d damage actor
+  let l ← get
+  if (l.entity? index).isNone &&
+      !(Push.getEntities l index (Push.hitbox e.base.pos) Push.minecartBox?).isEmpty then
+    Level.setOverflow
+
 /-- `Entity.getRemainingFireTicks()` of the minecart with the given index, or 0 when it is no
 longer there. -/
 def remainingFireTicks (index : ℕ) : M ℤ := do
@@ -759,6 +814,21 @@ def fluidEffects (index actor : ℕ) (effects : List Touch.FluidEffect) : M Unit
     match effect with
     | .lavaIgnite => lavaIgnite index
     | .lavaHurt => lavaHurt index actor
+    | .fireIgnite =>
+      -- `BaseFireBlock.fireIgnite`: a minecart that does not burn yet burns for 8 seconds
+      Level.modifyEntity index fun e =>
+        match e.data with
+        | .minecart kind d =>
+          let ticks := if d.remainingFireTicks < 0 then d.remainingFireTicks + 1
+            else d.remainingFireTicks
+          let ticks := if ticks ≥ 0 && ticks < 160 then 160 else ticks
+          { e with data := .minecart kind { d with remainingFireTicks := ticks } }
+        | _ => e
+    | .fireHurt damage => hurtByBlock index actor (Float32.ofNat damage) true
+    | .meltPowderSnow p =>
+      -- a burning minecart destroys the powder snow it is in
+      if (← remainingFireTicks index) > 0 && ((← get).entity? index).isSome then
+        discard <| Level.destroyBlock p false
     | .extinguish =>
       Level.modifyEntity index fun e =>
         match e.data with
@@ -1047,6 +1117,17 @@ def move (delta : Vec3) (onRails : Bool) (piston : Option Direction := none) : C
     -- `Entity.move` returns; `AbstractMinecart.move` still applies the effects of the blocks
     applyEffectsFromBlocks
     return
+  -- `stuckSpeedMultiplier`: a block that holds the minecart (a cobweb, powder snow) scales the
+  -- movement, unless a piston makes it, and stops the minecart
+  let stuck := (← getThe Cart).d.stuckSpeedMultiplier
+  let delta ←
+    if lengthSqr stuck > 1.0E-7 then do
+      modifyThe Cart fun c =>
+        { c with
+          motion := ⟨0.0, 0.0, 0.0⟩
+          d := { c.d with stuckSpeedMultiplier := ⟨0.0, 0.0, 0.0⟩ } }
+      pure (if piston.isSome then delta else vmul delta stuck.x stuck.y stuck.z)
+    else pure delta
   let c ← getThe Cart
   let l ← level
   -- Entity.collide
@@ -1060,7 +1141,7 @@ def move (delta : Vec3) (onRails : Bool) (piston : Option Direction := none) : C
   if unknown then unmodelled
   let movement :=
     if lengthSqr delta == 0.0 then delta
-    else collideBoundingBox l entities (boundingBox c.pos) delta piston
+    else collideBoundingBox l c.collisionContext entities (boundingBox c.pos) delta piston
   let movementLength := lengthSqr movement
   if movementLength > 1.0E-7 || lengthSqr delta - movementLength < 1.0E-7 then
     if c.d.fallDistance != 0.0 && movementLength ≥ 1.0 then unmodelled
@@ -1306,7 +1387,7 @@ What hoppers, droppers and crafters do with a minecart that has a container is m
 `Redstone.Component.Container.getEntityContainer`), and what remains left out of that sets
 `Level.overflow` where it happens (`Redstone.Entity.Minecart.Slots`). -/
 def containerGuard (l : Level) (c : Cart) : Bool :=
-  MinecartContainer.detectorUnknown l c.index c.kind c.d c.pos
+  MinecartContainer.detectorUnknown l c.kind c.d c.pos
 
 /-- The model's check for what it leaves out around the minecart: another entity in its reach
 (`entityGuard`), or a load that a detector rail cannot be read from (`containerGuard`). It is
