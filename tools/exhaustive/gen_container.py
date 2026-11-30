@@ -11,8 +11,8 @@ RedstoneExhaustive/HopperClock:
   into `pulses_<a>`.
 * DropperTFF/AllPulses.lean: every pulse below `TFF_PULSES`, joined.
 * HopperClock/Periods<k>/P<a>.lean: the periods of Etho's hopper clock with k items
-  (`Period clock<k> j`, one `checkpoints` run of one period each, and what `observe` sees in
-  each of its game ticks), joined in HopperClock/AllPeriods<k>.lean; HopperClock/Runs.lean
+  (`Period clock<k> j`, one `checkpoints` run of one period each, what `observe` sees in each
+  of its game ticks and that none of them sets `overflow`), joined in HopperClock/AllPeriods<k>.lean; HopperClock/Runs.lean
   (written by hand) states the result.
 
 The shards of .github/workflows/exhaustive.yml name every file of Rounds/, Pulses/ and
@@ -165,9 +165,10 @@ def clock():
                 ck = f"c{items}p{j}"
                 cases = ["  · circuit_decide"]
                 for i in range(1, period):
+                    lv = f"(rules.runSchedule (List.take {i} sched{items}) start_{items}_{j})"
                     cases.append(
-                        f"  · change observe (rules.runSchedule (List.take {i} sched{items}) "
-                        f"start_{items}_{j}) = _\n    rw [{ck}_run_{i}]\n    circuit_decide")
+                        f"  · change observe {lv} = _ ∧\n      {lv}.overflow = false\n"
+                        f"    rw [{ck}_run_{i}]\n    circuit_decide")
                 body.append(
                     f"/-- The clock with {items} item{'s' if items > 1 else ''} at the start of"
                     f" period {j}. -/\n"

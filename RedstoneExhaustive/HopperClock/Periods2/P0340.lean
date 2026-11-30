@@ -22,61 +22,80 @@ theorem period_2_340 : Period clock2 340 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_340).overflow = false
     rw [c2p340_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_340).overflow = false
     rw [c2p340_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_340).overflow = false
     rw [c2p340_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_340).overflow = false
     rw [c2p340_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_340).overflow = false
     rw [c2p340_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_340).overflow = false
     rw [c2p340_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_340).overflow = false
     rw [c2p340_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_340).overflow = false
     rw [c2p340_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_340).overflow = false
     rw [c2p340_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_340).overflow = false
     rw [c2p340_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_340).overflow = false
     rw [c2p340_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_340).overflow = false
     rw [c2p340_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_340).overflow = false
     rw [c2p340_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_340).overflow = false
     rw [c2p340_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_340).overflow = false
     rw [c2p340_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_340).overflow = false
     rw [c2p340_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_340).overflow = false
     rw [c2p340_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_340).overflow = false
     rw [c2p340_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_340) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_340) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_340).overflow = false
     rw [c2p340_run_19]
     circuit_decide
 
@@ -94,61 +113,80 @@ theorem period_2_341 : Period clock2 341 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_341).overflow = false
     rw [c2p341_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_341).overflow = false
     rw [c2p341_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_341).overflow = false
     rw [c2p341_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_341).overflow = false
     rw [c2p341_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_341).overflow = false
     rw [c2p341_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_341).overflow = false
     rw [c2p341_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_341).overflow = false
     rw [c2p341_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_341).overflow = false
     rw [c2p341_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_341).overflow = false
     rw [c2p341_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_341).overflow = false
     rw [c2p341_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_341).overflow = false
     rw [c2p341_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_341).overflow = false
     rw [c2p341_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_341).overflow = false
     rw [c2p341_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_341).overflow = false
     rw [c2p341_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_341).overflow = false
     rw [c2p341_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_341).overflow = false
     rw [c2p341_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_341).overflow = false
     rw [c2p341_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_341).overflow = false
     rw [c2p341_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_341) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_341) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_341).overflow = false
     rw [c2p341_run_19]
     circuit_decide
 
@@ -166,61 +204,80 @@ theorem period_2_342 : Period clock2 342 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_342).overflow = false
     rw [c2p342_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_342).overflow = false
     rw [c2p342_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_342).overflow = false
     rw [c2p342_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_342).overflow = false
     rw [c2p342_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_342).overflow = false
     rw [c2p342_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_342).overflow = false
     rw [c2p342_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_342).overflow = false
     rw [c2p342_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_342).overflow = false
     rw [c2p342_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_342).overflow = false
     rw [c2p342_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_342).overflow = false
     rw [c2p342_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_342).overflow = false
     rw [c2p342_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_342).overflow = false
     rw [c2p342_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_342).overflow = false
     rw [c2p342_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_342).overflow = false
     rw [c2p342_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_342).overflow = false
     rw [c2p342_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_342).overflow = false
     rw [c2p342_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_342).overflow = false
     rw [c2p342_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_342).overflow = false
     rw [c2p342_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_342) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_342) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_342).overflow = false
     rw [c2p342_run_19]
     circuit_decide
 
@@ -238,61 +295,80 @@ theorem period_2_343 : Period clock2 343 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_343).overflow = false
     rw [c2p343_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_343).overflow = false
     rw [c2p343_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_343).overflow = false
     rw [c2p343_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_343).overflow = false
     rw [c2p343_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_343).overflow = false
     rw [c2p343_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_343).overflow = false
     rw [c2p343_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_343).overflow = false
     rw [c2p343_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_343).overflow = false
     rw [c2p343_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_343).overflow = false
     rw [c2p343_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_343).overflow = false
     rw [c2p343_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_343).overflow = false
     rw [c2p343_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_343).overflow = false
     rw [c2p343_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_343).overflow = false
     rw [c2p343_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_343).overflow = false
     rw [c2p343_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_343).overflow = false
     rw [c2p343_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_343).overflow = false
     rw [c2p343_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_343).overflow = false
     rw [c2p343_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_343).overflow = false
     rw [c2p343_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_343) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_343) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_343).overflow = false
     rw [c2p343_run_19]
     circuit_decide
 
@@ -310,61 +386,80 @@ theorem period_2_344 : Period clock2 344 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_344).overflow = false
     rw [c2p344_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_344).overflow = false
     rw [c2p344_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_344).overflow = false
     rw [c2p344_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_344).overflow = false
     rw [c2p344_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_344).overflow = false
     rw [c2p344_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_344).overflow = false
     rw [c2p344_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_344).overflow = false
     rw [c2p344_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_344).overflow = false
     rw [c2p344_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_344).overflow = false
     rw [c2p344_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_344).overflow = false
     rw [c2p344_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_344).overflow = false
     rw [c2p344_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_344).overflow = false
     rw [c2p344_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_344).overflow = false
     rw [c2p344_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_344).overflow = false
     rw [c2p344_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_344).overflow = false
     rw [c2p344_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_344).overflow = false
     rw [c2p344_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_344).overflow = false
     rw [c2p344_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_344).overflow = false
     rw [c2p344_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_344) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_344) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_344).overflow = false
     rw [c2p344_run_19]
     circuit_decide
 
@@ -382,61 +477,80 @@ theorem period_2_345 : Period clock2 345 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_345).overflow = false
     rw [c2p345_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_345).overflow = false
     rw [c2p345_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_345).overflow = false
     rw [c2p345_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_345).overflow = false
     rw [c2p345_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_345).overflow = false
     rw [c2p345_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_345).overflow = false
     rw [c2p345_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_345).overflow = false
     rw [c2p345_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_345).overflow = false
     rw [c2p345_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_345).overflow = false
     rw [c2p345_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_345).overflow = false
     rw [c2p345_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_345).overflow = false
     rw [c2p345_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_345).overflow = false
     rw [c2p345_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_345).overflow = false
     rw [c2p345_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_345).overflow = false
     rw [c2p345_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_345).overflow = false
     rw [c2p345_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_345).overflow = false
     rw [c2p345_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_345).overflow = false
     rw [c2p345_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_345).overflow = false
     rw [c2p345_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_345) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_345) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_345).overflow = false
     rw [c2p345_run_19]
     circuit_decide
 
@@ -454,61 +568,80 @@ theorem period_2_346 : Period clock2 346 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_346).overflow = false
     rw [c2p346_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_346).overflow = false
     rw [c2p346_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_346).overflow = false
     rw [c2p346_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_346).overflow = false
     rw [c2p346_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_346).overflow = false
     rw [c2p346_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_346).overflow = false
     rw [c2p346_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_346).overflow = false
     rw [c2p346_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_346).overflow = false
     rw [c2p346_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_346).overflow = false
     rw [c2p346_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_346).overflow = false
     rw [c2p346_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_346).overflow = false
     rw [c2p346_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_346).overflow = false
     rw [c2p346_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_346).overflow = false
     rw [c2p346_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_346).overflow = false
     rw [c2p346_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_346).overflow = false
     rw [c2p346_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_346).overflow = false
     rw [c2p346_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_346).overflow = false
     rw [c2p346_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_346).overflow = false
     rw [c2p346_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_346) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_346) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_346).overflow = false
     rw [c2p346_run_19]
     circuit_decide
 
@@ -526,61 +659,80 @@ theorem period_2_347 : Period clock2 347 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_347).overflow = false
     rw [c2p347_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_347).overflow = false
     rw [c2p347_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_347).overflow = false
     rw [c2p347_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_347).overflow = false
     rw [c2p347_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_347).overflow = false
     rw [c2p347_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_347).overflow = false
     rw [c2p347_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_347).overflow = false
     rw [c2p347_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_347).overflow = false
     rw [c2p347_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_347).overflow = false
     rw [c2p347_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_347).overflow = false
     rw [c2p347_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_347).overflow = false
     rw [c2p347_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_347).overflow = false
     rw [c2p347_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_347).overflow = false
     rw [c2p347_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_347).overflow = false
     rw [c2p347_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_347).overflow = false
     rw [c2p347_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_347).overflow = false
     rw [c2p347_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_347).overflow = false
     rw [c2p347_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_347).overflow = false
     rw [c2p347_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_347) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_347) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_347).overflow = false
     rw [c2p347_run_19]
     circuit_decide
 
@@ -598,61 +750,80 @@ theorem period_2_348 : Period clock2 348 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_348).overflow = false
     rw [c2p348_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_348).overflow = false
     rw [c2p348_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_348).overflow = false
     rw [c2p348_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_348).overflow = false
     rw [c2p348_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_348).overflow = false
     rw [c2p348_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_348).overflow = false
     rw [c2p348_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_348).overflow = false
     rw [c2p348_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_348).overflow = false
     rw [c2p348_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_348).overflow = false
     rw [c2p348_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_348).overflow = false
     rw [c2p348_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_348).overflow = false
     rw [c2p348_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_348).overflow = false
     rw [c2p348_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_348).overflow = false
     rw [c2p348_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_348).overflow = false
     rw [c2p348_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_348).overflow = false
     rw [c2p348_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_348).overflow = false
     rw [c2p348_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_348).overflow = false
     rw [c2p348_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_348).overflow = false
     rw [c2p348_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_348) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_348) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_348).overflow = false
     rw [c2p348_run_19]
     circuit_decide
 
@@ -670,61 +841,80 @@ theorem period_2_349 : Period clock2 349 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_349).overflow = false
     rw [c2p349_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_349).overflow = false
     rw [c2p349_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_349).overflow = false
     rw [c2p349_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_349).overflow = false
     rw [c2p349_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_349).overflow = false
     rw [c2p349_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_349).overflow = false
     rw [c2p349_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_349).overflow = false
     rw [c2p349_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_349).overflow = false
     rw [c2p349_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_349).overflow = false
     rw [c2p349_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_349).overflow = false
     rw [c2p349_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_349).overflow = false
     rw [c2p349_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_349).overflow = false
     rw [c2p349_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_349).overflow = false
     rw [c2p349_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_349).overflow = false
     rw [c2p349_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_349).overflow = false
     rw [c2p349_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_349).overflow = false
     rw [c2p349_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_349).overflow = false
     rw [c2p349_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_349).overflow = false
     rw [c2p349_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_349) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_349) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_349).overflow = false
     rw [c2p349_run_19]
     circuit_decide
 
@@ -742,61 +932,80 @@ theorem period_2_350 : Period clock2 350 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_350).overflow = false
     rw [c2p350_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_350).overflow = false
     rw [c2p350_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_350).overflow = false
     rw [c2p350_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_350).overflow = false
     rw [c2p350_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_350).overflow = false
     rw [c2p350_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_350).overflow = false
     rw [c2p350_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_350).overflow = false
     rw [c2p350_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_350).overflow = false
     rw [c2p350_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_350).overflow = false
     rw [c2p350_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_350).overflow = false
     rw [c2p350_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_350).overflow = false
     rw [c2p350_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_350).overflow = false
     rw [c2p350_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_350).overflow = false
     rw [c2p350_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_350).overflow = false
     rw [c2p350_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_350).overflow = false
     rw [c2p350_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_350).overflow = false
     rw [c2p350_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_350).overflow = false
     rw [c2p350_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_350).overflow = false
     rw [c2p350_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_350) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_350) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_350).overflow = false
     rw [c2p350_run_19]
     circuit_decide
 
@@ -814,61 +1023,80 @@ theorem period_2_351 : Period clock2 351 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_351).overflow = false
     rw [c2p351_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_351).overflow = false
     rw [c2p351_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_351).overflow = false
     rw [c2p351_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_351).overflow = false
     rw [c2p351_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_351).overflow = false
     rw [c2p351_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_351).overflow = false
     rw [c2p351_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_351).overflow = false
     rw [c2p351_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_351).overflow = false
     rw [c2p351_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_351).overflow = false
     rw [c2p351_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_351).overflow = false
     rw [c2p351_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_351).overflow = false
     rw [c2p351_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_351).overflow = false
     rw [c2p351_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_351).overflow = false
     rw [c2p351_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_351).overflow = false
     rw [c2p351_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_351).overflow = false
     rw [c2p351_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_351).overflow = false
     rw [c2p351_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_351).overflow = false
     rw [c2p351_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_351).overflow = false
     rw [c2p351_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_351) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_351) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_351).overflow = false
     rw [c2p351_run_19]
     circuit_decide
 
@@ -886,61 +1114,80 @@ theorem period_2_352 : Period clock2 352 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_352).overflow = false
     rw [c2p352_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_352).overflow = false
     rw [c2p352_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_352).overflow = false
     rw [c2p352_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_352).overflow = false
     rw [c2p352_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_352).overflow = false
     rw [c2p352_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_352).overflow = false
     rw [c2p352_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_352).overflow = false
     rw [c2p352_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_352).overflow = false
     rw [c2p352_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_352).overflow = false
     rw [c2p352_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_352).overflow = false
     rw [c2p352_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_352).overflow = false
     rw [c2p352_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_352).overflow = false
     rw [c2p352_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_352).overflow = false
     rw [c2p352_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_352).overflow = false
     rw [c2p352_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_352).overflow = false
     rw [c2p352_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_352).overflow = false
     rw [c2p352_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_352).overflow = false
     rw [c2p352_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_352).overflow = false
     rw [c2p352_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_352) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_352) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_352).overflow = false
     rw [c2p352_run_19]
     circuit_decide
 
@@ -958,61 +1205,80 @@ theorem period_2_353 : Period clock2 353 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_353).overflow = false
     rw [c2p353_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_353).overflow = false
     rw [c2p353_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_353).overflow = false
     rw [c2p353_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_353).overflow = false
     rw [c2p353_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_353).overflow = false
     rw [c2p353_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_353).overflow = false
     rw [c2p353_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_353).overflow = false
     rw [c2p353_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_353).overflow = false
     rw [c2p353_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_353).overflow = false
     rw [c2p353_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_353).overflow = false
     rw [c2p353_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_353).overflow = false
     rw [c2p353_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_353).overflow = false
     rw [c2p353_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_353).overflow = false
     rw [c2p353_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_353).overflow = false
     rw [c2p353_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_353).overflow = false
     rw [c2p353_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_353).overflow = false
     rw [c2p353_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_353).overflow = false
     rw [c2p353_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_353).overflow = false
     rw [c2p353_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_353) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_353) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_353).overflow = false
     rw [c2p353_run_19]
     circuit_decide
 
@@ -1030,61 +1296,80 @@ theorem period_2_354 : Period clock2 354 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_354).overflow = false
     rw [c2p354_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_354).overflow = false
     rw [c2p354_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_354).overflow = false
     rw [c2p354_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_354).overflow = false
     rw [c2p354_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_354).overflow = false
     rw [c2p354_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_354).overflow = false
     rw [c2p354_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_354).overflow = false
     rw [c2p354_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_354).overflow = false
     rw [c2p354_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_354).overflow = false
     rw [c2p354_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_354).overflow = false
     rw [c2p354_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_354).overflow = false
     rw [c2p354_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_354).overflow = false
     rw [c2p354_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_354).overflow = false
     rw [c2p354_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_354).overflow = false
     rw [c2p354_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_354).overflow = false
     rw [c2p354_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_354).overflow = false
     rw [c2p354_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_354).overflow = false
     rw [c2p354_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_354).overflow = false
     rw [c2p354_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_354) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_354) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_354).overflow = false
     rw [c2p354_run_19]
     circuit_decide
 
@@ -1102,61 +1387,80 @@ theorem period_2_355 : Period clock2 355 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_355).overflow = false
     rw [c2p355_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_355).overflow = false
     rw [c2p355_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_355).overflow = false
     rw [c2p355_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_355).overflow = false
     rw [c2p355_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_355).overflow = false
     rw [c2p355_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_355).overflow = false
     rw [c2p355_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_355).overflow = false
     rw [c2p355_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_355).overflow = false
     rw [c2p355_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_355).overflow = false
     rw [c2p355_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_355).overflow = false
     rw [c2p355_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_355).overflow = false
     rw [c2p355_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_355).overflow = false
     rw [c2p355_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_355).overflow = false
     rw [c2p355_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_355).overflow = false
     rw [c2p355_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_355).overflow = false
     rw [c2p355_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_355).overflow = false
     rw [c2p355_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_355).overflow = false
     rw [c2p355_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_355).overflow = false
     rw [c2p355_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_355) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_355) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_355).overflow = false
     rw [c2p355_run_19]
     circuit_decide
 
@@ -1174,61 +1478,80 @@ theorem period_2_356 : Period clock2 356 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_356).overflow = false
     rw [c2p356_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_356).overflow = false
     rw [c2p356_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_356).overflow = false
     rw [c2p356_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_356).overflow = false
     rw [c2p356_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_356).overflow = false
     rw [c2p356_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_356).overflow = false
     rw [c2p356_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_356).overflow = false
     rw [c2p356_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_356).overflow = false
     rw [c2p356_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_356).overflow = false
     rw [c2p356_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_356).overflow = false
     rw [c2p356_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_356).overflow = false
     rw [c2p356_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_356).overflow = false
     rw [c2p356_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_356).overflow = false
     rw [c2p356_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_356).overflow = false
     rw [c2p356_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_356).overflow = false
     rw [c2p356_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_356).overflow = false
     rw [c2p356_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_356).overflow = false
     rw [c2p356_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_356).overflow = false
     rw [c2p356_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_356) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_356) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_356).overflow = false
     rw [c2p356_run_19]
     circuit_decide
 
@@ -1246,61 +1569,80 @@ theorem period_2_357 : Period clock2 357 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_357).overflow = false
     rw [c2p357_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_357).overflow = false
     rw [c2p357_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_357).overflow = false
     rw [c2p357_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_357).overflow = false
     rw [c2p357_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_357).overflow = false
     rw [c2p357_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_357).overflow = false
     rw [c2p357_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_357).overflow = false
     rw [c2p357_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_357).overflow = false
     rw [c2p357_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_357).overflow = false
     rw [c2p357_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_357).overflow = false
     rw [c2p357_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_357).overflow = false
     rw [c2p357_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_357).overflow = false
     rw [c2p357_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_357).overflow = false
     rw [c2p357_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_357).overflow = false
     rw [c2p357_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_357).overflow = false
     rw [c2p357_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_357).overflow = false
     rw [c2p357_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_357).overflow = false
     rw [c2p357_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_357).overflow = false
     rw [c2p357_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_357) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_357) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_357).overflow = false
     rw [c2p357_run_19]
     circuit_decide
 
@@ -1318,61 +1660,80 @@ theorem period_2_358 : Period clock2 358 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_358).overflow = false
     rw [c2p358_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_358).overflow = false
     rw [c2p358_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_358).overflow = false
     rw [c2p358_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_358).overflow = false
     rw [c2p358_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_358).overflow = false
     rw [c2p358_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_358).overflow = false
     rw [c2p358_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_358).overflow = false
     rw [c2p358_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_358).overflow = false
     rw [c2p358_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_358).overflow = false
     rw [c2p358_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_358).overflow = false
     rw [c2p358_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_358).overflow = false
     rw [c2p358_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_358).overflow = false
     rw [c2p358_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_358).overflow = false
     rw [c2p358_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_358).overflow = false
     rw [c2p358_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_358).overflow = false
     rw [c2p358_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_358).overflow = false
     rw [c2p358_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_358).overflow = false
     rw [c2p358_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_358).overflow = false
     rw [c2p358_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_358) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_358) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_358).overflow = false
     rw [c2p358_run_19]
     circuit_decide
 
@@ -1390,61 +1751,80 @@ theorem period_2_359 : Period clock2 359 := by
   rw [steps_eq_take' (s := sched2) rfl (Nat.le_of_lt hi)]
   interval_cases i
   · circuit_decide
-  · change observe (rules.runSchedule (List.take 1 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 1 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 1 sched2) start_2_359).overflow = false
     rw [c2p359_run_1]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 2 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 2 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 2 sched2) start_2_359).overflow = false
     rw [c2p359_run_2]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 3 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 3 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 3 sched2) start_2_359).overflow = false
     rw [c2p359_run_3]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 4 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 4 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 4 sched2) start_2_359).overflow = false
     rw [c2p359_run_4]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 5 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 5 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 5 sched2) start_2_359).overflow = false
     rw [c2p359_run_5]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 6 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 6 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 6 sched2) start_2_359).overflow = false
     rw [c2p359_run_6]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 7 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 7 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 7 sched2) start_2_359).overflow = false
     rw [c2p359_run_7]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 8 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 8 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 8 sched2) start_2_359).overflow = false
     rw [c2p359_run_8]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 9 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 9 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 9 sched2) start_2_359).overflow = false
     rw [c2p359_run_9]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 10 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 10 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 10 sched2) start_2_359).overflow = false
     rw [c2p359_run_10]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 11 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 11 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 11 sched2) start_2_359).overflow = false
     rw [c2p359_run_11]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 12 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 12 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 12 sched2) start_2_359).overflow = false
     rw [c2p359_run_12]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 13 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 13 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 13 sched2) start_2_359).overflow = false
     rw [c2p359_run_13]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 14 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 14 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 14 sched2) start_2_359).overflow = false
     rw [c2p359_run_14]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 15 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 15 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 15 sched2) start_2_359).overflow = false
     rw [c2p359_run_15]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 16 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 16 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 16 sched2) start_2_359).overflow = false
     rw [c2p359_run_16]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 17 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 17 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 17 sched2) start_2_359).overflow = false
     rw [c2p359_run_17]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 18 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 18 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 18 sched2) start_2_359).overflow = false
     rw [c2p359_run_18]
     circuit_decide
-  · change observe (rules.runSchedule (List.take 19 sched2) start_2_359) = _
+  · change observe (rules.runSchedule (List.take 19 sched2) start_2_359) = _ ∧
+      (rules.runSchedule (List.take 19 sched2) start_2_359).overflow = false
     rw [c2p359_run_19]
     circuit_decide
 

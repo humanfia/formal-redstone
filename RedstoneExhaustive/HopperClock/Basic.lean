@@ -22,8 +22,9 @@ of the four piston strokes of a period draws one number for the pitch of its sou
 **The statement** (`Runs`, in `RedstoneExhaustive/HopperClock/Runs.lean`): for every game tick
 `n` of the checked periods, what `HopperClock.observe` sees (is the block of redstone over the
 left hopper, over the right hopper, how many items are in each hopper) is what it sees in game
-tick `n % period` of the first period (`c.table`), and the whole level at the start of every
-checked period is `canon c j`.
+tick `n % period` of the first period (`c.table`), the model has not hit one of its bounds in
+any of these game ticks (`overflow = false`), and the whole level at the start of every checked
+period is `canon c j` (whose `overflow` is that of `c.base`, `overflow_canon`, which is `false`).
 
 What this is not: the clock for ever. Every period is evaluated for its own `j`; a statement for
 every number of periods needs a game tick that commutes with the time shift on levels with
@@ -86,10 +87,15 @@ def canon (c : Clock) (j : ℕ) : Level :=
   later c.base (c.period * j) (6 * j) (advanceRandom c.base.random (4 * j))
 
 /-- What is checked of one period: the period takes `canon c j` to `canon c (j + 1)`, and in
-each of its game ticks `observe` sees what the table says. -/
+each of its game ticks `observe` sees what the table says and the model has not hit one of its
+bounds (`overflow = false`). -/
 def Period (c : Clock) (j : ℕ) : Prop :=
   rules.steps c.period (canon c j) = canon c (j + 1) ∧
-    ∀ i, i < c.period → observe (rules.steps i (canon c j)) = c.obs i
+    ∀ i, i < c.period → observe (rules.steps i (canon c j)) = c.obs i ∧
+      (rules.steps i (canon c j)).overflow = false
+
+/-- `canon c j` has the `overflow` of the level it is written down from. -/
+theorem overflow_canon (c : Clock) (j : ℕ) : (canon c j).overflow = c.base.overflow := rfl
 
 /-- `i` game ticks are the first `i` game ticks of a run without input that is longer. -/
 theorem steps_eq_take {i m : ℕ} (h : i ≤ m) (l : Level) :
@@ -114,11 +120,12 @@ def sched3 : Schedule := .idle 36
 
 /-- From the periods to the run: if every period `j < N` is right, then the level at the start
 of period `j ≤ N` is `canon c j`, and in every game tick `n < N * period` `observe` sees
-`c.obs (n % period)`. -/
+`c.obs (n % period)` and `overflow` is `false`. -/
 theorem runs_of_periods (c : Clock) (N : ℕ) (hc0 : canon c 0 = c.base)
     (h : ∀ j, j < N → Period c j) :
     (∀ j, j ≤ N → rules.steps (c.period * j) c.base = canon c j) ∧
-      ∀ n, n < N * c.period → observe (rules.steps n c.base) = c.obs (n % c.period) := by
+      ∀ n, n < N * c.period → observe (rules.steps n c.base) = c.obs (n % c.period) ∧
+        (rules.steps n c.base).overflow = false := by
   have hstart : ∀ j, j ≤ N → rules.steps (c.period * j) c.base = canon c j := by
     intro j hj
     induction j with
