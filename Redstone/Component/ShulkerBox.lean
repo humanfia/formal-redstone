@@ -57,9 +57,8 @@ pushes.
   their neighbour. `Level.supportAttrs` keeps the collision shape of a closed box, whose faces
   are all full; the collision shape of the box with its lid up has full faces only along the
   axis of the lid (`VoxelShape.getFaceShape`: the other faces are the whole shape, which is
-  larger than a block). So such a block on a side of the box survives in the model where it
-  falls off in the game, and `checkLid` sets `Level.overflow`; the scenario
-  `tests/pending/scenarios/vine/lichen-shulker` waits for this.
+  larger than a block). `Component.Vine.canAttachTo` asks the block entity for this, so
+  `checkLid` leaves these blocks alone (`readsLid`).
 
   Not caught: a change of this kind that comes and goes between two of these checks; the
   conductor test of `Entity.Minecart`.
@@ -220,6 +219,11 @@ def standIn (facing : Direction) : Block :=
     | .west => { s with «open» := true, facing := .west }
     | .east => { s with «open» := true, facing := .east }
 
+/-- The blocks whose `canSurvive` sees the lid of a shulker box beside them: the blocks that
+cover faces and vines, through `Component.Vine.canAttachTo`. -/
+def readsLid (b : Block) : Bool :=
+  b.is .glow_lichen || b.is .sculk_vein || b.is .resin_clump || b.is .vine
+
 /-- Sets `Level.overflow` when something around the box `self` at `p` reads it in a way that
 does not go through `Level.supportAttrs`, and so takes it for a closed box, while its lid is
 not closed or it does not conduct. See the head of the file. -/
@@ -234,7 +238,8 @@ def checkLid (self : Block) (p : Pos) : M Unit := do
       Direction.values.any fun dir =>
         let q := p.step dir
         let b := l.blockAt q
-        !b.isAir && (env.block b).canSurvive l q && !(env.block b).canSurvive other q
+        !b.isAir && !readsLid b && (env.block b).canSurvive l q &&
+          !(env.block b).canSurvive other q
   if unsupported then Level.setOverflow
 
 /-! ### The block entity -/
