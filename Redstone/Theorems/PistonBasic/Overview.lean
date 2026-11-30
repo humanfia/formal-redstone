@@ -5,6 +5,7 @@ import Redstone.Theorems.PistonBasic.DoubleExtender
 import Redstone.Theorems.PistonBasic.Downward
 import Redstone.Theorems.PistonBasic.Horizontal
 import Redstone.Theorems.PistonBasic.Immovable
+import Redstone.Theorems.PistonBasic.InstantWire
 import Redstone.Theorems.PistonBasic.PushLimit
 import Redstone.Theorems.PistonBasic.QuasiConnectivity
 import Redstone.Theorems.PistonBasic.RedstoneBlockLamp
@@ -44,6 +45,10 @@ it queues, the guards of that event, the progress of a moving block) are in
   arrives, not while it moves, and the lamp goes dark 4 game ticks after it leaves.
 * `DoubleExtender.lean`: two sticky pistons in a row. Extending two cells takes 6 game ticks;
   retracting takes three steps; the inputs are given.
+* `InstantWire.lean`: five sticky pistons in a row, each with a block of redstone that touches
+  the next piston when pushed (the wiki's piston repeater, chained). The rising edge takes 3
+  game ticks per stage; the falling edge crosses all fifteen blocks in one game tick, because
+  the retractions are block events of the same game tick.
 * `StickyPistonClock.lean`: one sticky piston and a block of redstone, a clock with a period
   of 6 game ticks, with a cycle certificate up to the random number generator; the same for
   the variant in which the dust is beside the block of redstone and climbs a block.

@@ -76,10 +76,14 @@ assert_standard_axioms every_round
 theorem blocksAt_moved (l : Level) (dt dc : ℕ) (g : JavaRandom) (ps : List Pos) :
     ((l.shift dt dc).withRandom g).blocksAt ps = l.blocksAt ps := rfl
 
+assert_standard_axioms blocksAt_moved
+
 /-- Whether a level moved on in time, with another state of the generator, has reached a
 bound. -/
 theorem overflow_moved (l : Level) (dt dc : ℕ) (g : JavaRandom) :
     ((l.shift dt dc).withRandom g).overflow = l.overflow := rfl
+
+assert_standard_axioms overflow_moved
 
 /-- **Every pulse toggles, for ever.** After any number `k` of rounds of four uses of the
 lever: twelve game ticks after the first and the third use of the next round the piston is

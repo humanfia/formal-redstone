@@ -119,6 +119,23 @@ def shouldConnectTo (b : Block) (direction : Option Direction) : Bool :=
   | .observer s => direction = some s.facing
   | _ => b.attrs.signalSource && direction.isSome
 
+/-- `state.isRedstoneConductor(level, pos)` of the block `b` at `q`. A shulker box conducts
+only while it has the collision shape of a block, which its block entity says
+(`Level.supportAttrs`, as `Level.isRedstoneConductor` has it); every other block answers from
+its state, at the cost of one look at which block it is. -/
+def isConductorAt (l : Level) (q : Pos) (b : Block) : Bool :=
+  match b with
+  | .shulkerBox _ _ => (l.supportAttrs q).conductor
+  | _ => b.isConductor
+
+/-- `state.isFaceSturdy(level, pos, d)` of the block `b` at `q`. The faces of a shulker box and
+of a block that a piston is moving depend on their block entity, and so for these the level is
+asked (`Level.supportAttrs`, as in `canSurviveOn`); every other block answers from its state. -/
+def isFaceSturdyAt (l : Level) (q : Pos) (b : Block) (d : Direction) : Bool :=
+  match b with
+  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdy d
+  | _ => b.attrs.isFaceSturdy d
+
 /-- `getConnectingSide(level, pos, direction, canConnectUp)`: how the dust at `p` connects
 towards `d`. -/
 def connectingSide (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) : RedstoneSide :=
@@ -126,12 +143,16 @@ def connectingSide (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) :
   let rel := l.blockAt relPos
   if canConnectUp && (isTrapDoor rel || canSurviveOn l relPos rel) &&
       shouldConnectTo (l.blockAt (relPos.step .up)) none then
-    if rel.attrs.isFaceSturdy d.opposite then .up else .side
+    if isFaceSturdyAt l relPos rel d.opposite then .up else .side
   else if !shouldConnectTo rel (some d) &&
-      (rel.isConductor || !shouldConnectTo (l.blockAt (relPos.step .down)) none) then .none
+      (isConductorAt l relPos rel || !shouldConnectTo (l.blockAt (relPos.step .down)) none) then
+    .none
   else .side
 
-/-- The block above `p` is not a conductor, so the dust at `p` can connect upwards. -/
+/-- The block above `p` is not a conductor, so the dust at `p` can connect upwards. The game
+asks the state above at the position of the dust (`isRedstoneConductor(level, pos)`, not
+`pos.above()`), where there is no block entity of a shulker box: a shulker box above dust counts
+as a conductor whatever its lid does, and the state alone answers. -/
 def canConnectUp (l : Level) (p : Pos) : Bool := !(l.blockAt (p.step .up)).isConductor
 
 /-- `getMissingConnections(level, state, pos)`: computes the sides of `s` that are not
@@ -216,9 +237,10 @@ def incomingWireSignal (l : Level) (p : Pos) : ℕ :=
       let neighborPos := p.step d
       let neighbor := l.blockAt neighborPos
       let best := max best (wireSignal neighbor)
-      if neighbor.isConductor && !(l.blockAt (p.step .up)).isConductor then
+      if isConductorAt l neighborPos neighbor &&
+          !isConductorAt l (p.step .up) (l.blockAt (p.step .up)) then
         max best (wireSignal (l.blockAt (neighborPos.step .up)))
-      else if !neighbor.isConductor then
+      else if !isConductorAt l neighborPos neighbor then
         max best (wireSignal (l.blockAt (neighborPos.step .down)))
       else best) 0
   best - 1
@@ -265,7 +287,7 @@ def updateNeighborsOfNeighboringWires (p : Pos) : M Unit := do
   Direction.horizontals.forM fun d => checkCornerChangeAt (p.step d)
   Direction.horizontals.forM fun d => do
     let target := p.step d
-    if (← Level.getBlock target).isConductor then checkCornerChangeAt (target.step .up)
+    if ← Level.isRedstoneConductorAt target then checkCornerChangeAt (target.step .up)
     else checkCornerChangeAt (target.step .down)
 
 /-- `onPlace`: when dust replaces another block, its power is updated, then come neighbour
@@ -311,7 +333,7 @@ def updatesOnShapeChange (p : Pos) (old new : RedstoneWire) : M Unit :=
   Direction.horizontals.forM fun d => do
     let relPos := p.step d
     if isConnected (side old d) != isConnected (side new d) &&
-        (← Level.getBlock relPos).isConductor then
+        (← Level.isRedstoneConductorAt relPos) then
       Level.updateNeighborsAtExceptFromFacing relPos .redstone_wire (some d.opposite)
 
 /-- `useWithoutItem`: a click turns a cross into a dot and a dot into a cross, when the

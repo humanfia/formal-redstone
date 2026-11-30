@@ -30,7 +30,7 @@ open Level Component
 
 shift_invariant_opaque
 
-variable {m : Bool} {dt dc : ℕ}
+variable {K : Kinds} {m : Bool} {dt dc : ℕ}
 
 /-! ### The structure resolver reads only the blocks -/
 
@@ -118,33 +118,42 @@ end Resolve
 
 /-! ### Allowed blocks among the blocks a piston handles -/
 
+/-- The kinds have pistons, and therefore no container: the hypothesis of every lemma of this
+file from here on. -/
+abbrev Pistons (K : Kinds) : Prop := Fact (K.pistons = true)
+
+variable [hP : Pistons K]
+
+/-- With pistons, no position holds a container. -/
+instance At.pistons (q : Pos) : At K none q := At.of_pistons hP.out q
+
 theorem allowed_pistonBase (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) :
-    allowed (.pistonBase id s) = true := rfl
+    allowed K (.pistonBase id s) = true := hP.out
 
-theorem allowed_pistonHead (s : Blocks.PistonHead) : allowed (.pistonHead s) = true := rfl
+theorem allowed_pistonHead (s : Blocks.PistonHead) : allowed K (.pistonHead s) = true := hP.out
 
-theorem allowed_moving (s : Blocks.MovingPiston) : allowed (.movingPiston s) = true := rfl
+theorem allowed_moving (s : Blocks.MovingPiston) : allowed K (.movingPiston s) = true := hP.out
 
 theorem allowed_of_mem_zip {ps : List Pos} {bs : List Block} {p : Pos} {b : Block}
-    (hz : (p, b) ∈ ps.zip bs) (h : AllOK bs) : allowed b = true :=
+    (hz : (p, b) ∈ ps.zip bs) (h : AllOK K bs) : allowed K b = true :=
   h b (List.of_mem_zip hz).2
 
 theorem allowed_of_mem_zip_reverse {ps : List Pos} {bs : List Block} {p : Pos} {b : Block}
-    (hz : (p, b) ∈ (ps.zip bs).reverse) (h : AllOK bs) : allowed b = true :=
+    (hz : (p, b) ∈ (ps.zip bs).reverse) (h : AllOK K bs) : allowed K b = true :=
   allowed_of_mem_zip (List.mem_reverse.1 hz) h
 
 theorem allowed_of_mem_filterMap_find {qs ps : List Pos} {bs : List Block} {p : Pos} {b : Block}
-    (hz : (p, b) ∈ qs.filterMap fun pos => (ps.zip bs).find? (·.1 == pos)) (h : AllOK bs) :
-    allowed b = true := by
+    (hz : (p, b) ∈ qs.filterMap fun pos => (ps.zip bs).find? (·.1 == pos)) (h : AllOK K bs) :
+    allowed K b = true := by
   obtain ⟨q, -, hq⟩ := List.mem_filterMap.1 hz
   exact allowed_of_mem_zip (List.mem_of_find?_eq_some hq) h
 
 /-- The moving block entity that was read, if there was one, moves an allowed block. -/
-@[reducible] def OptPistonOK (o : Option BlockEntities.Piston) : Prop :=
-  ∀ d, o = some d → allowed d.movedState = true
+@[reducible] def OptPistonOK (K : Kinds) (o : Option BlockEntities.Piston) : Prop :=
+  ∀ d, o = some d → allowed K d.movedState = true
 
-theorem OptPistonOK.get {d : BlockEntities.Piston} (h : OptPistonOK (some d)) :
-    allowed d.movedState = true := h d rfl
+theorem OptPistonOK.get {d : BlockEntities.Piston} (h : OptPistonOK K (some d)) :
+    allowed K d.movedState = true := h d rfl
 
 /-- Proves that a block a piston handles is allowed: by hypothesis, because it is one of the
 blocks the piston found allowed, because a moving block entity holds it, or by computation. -/
@@ -154,19 +163,27 @@ macro "ok" : tactic => `(tactic| first
   | exact allowed_of_mem_zip_reverse (by assumption) (by assumption)
   | exact allowed_of_mem_filterMap_find (by assumption) (by assumption)
   | exact OptPistonOK.get (by assumption)
+  | exact allowed_moving _
+  | exact allowed_pistonBase _ _
+  | exact allowed_pistonHead _
   | with_unfolding_all rfl)
 
 /-! ### The reactions -/
 
+/-- With pistons every block of the level is an allowed one. -/
+theorem getBlock_allowed (p : Pos) :
+    InvM K m dt dc (fun b => allowed K b = true) (getBlock p) :=
+  InvM.mono (fun _ h => h.allowed) (getBlock_inv p)
+
 theorem piston_resolve_inv (p : Pos) (direction : Direction) (extending : Bool) :
-    InvM m dt dc T (Piston.resolve p direction extending) := by
+    InvM K m dt dc T (Piston.resolve p direction extending) := by
   unfold Piston.resolve
   refine InvM.get_bind' fun l g hl =>
     ⟨by rw [resolve_congr (Level.blockAt_shiftR l dt dc g)], ?_⟩
   inv [setOverflow_inv]
 
 theorem movingBlockEntity_inv (p : Pos) :
-    InvM m dt dc OptPistonOK (Piston.movingBlockEntity? p) := by
+    InvM K m dt dc (OptPistonOK K) (Piston.movingBlockEntity? p) := by
   unfold Piston.movingBlockEntity?
   refine InvM.bind (getBlockEntity_inv p) fun o ho => ?_
   split
@@ -174,49 +191,49 @@ theorem movingBlockEntity_inv (p : Pos) :
   · exact InvM.pure fun _ hd' => nomatch hd'
 
 theorem piston_setBlockEntity_inv (p : Pos) {be : BlockEntities.Piston}
-    (hbe : allowed be.movedState = true) : InvM m dt dc T (Piston.setBlockEntity p be) := by
-  have hset := setBlockEntity_inv (m := m) (dt := dt) (dc := dc) p (be := .piston be) hbe
+    (hbe : allowed K be.movedState = true) : InvM K m dt dc T (Piston.setBlockEntity p be) := by
+  have hset := setBlockEntity_inv (K := K) (m := m) (dt := dt) (dc := dc) p (be := .piston be) hbe
   unfold Piston.setBlockEntity
   inv [getBlock_inv _, hset, addBlockEntityTicker_inv p]
 
-theorem updateFromNeighbourShapes_inv {state : Block} (hs : allowed state = true) (p : Pos) :
-    InvM m dt dc (fun b => allowed b = true) (Piston.updateFromNeighbourShapes state p) := by
+theorem updateFromNeighbourShapes_inv {state : Block} (hs : allowed K state = true) (p : Pos) :
+    InvM K m dt dc (fun b => allowed K b = true) (Piston.updateFromNeighbourShapes state p) := by
   unfold Piston.updateFromNeighbourShapes
   refine InvM.foldlM hs fun d _ s hs' => ?_
   refine InvM.bind (behaviour_inv hs') fun B hB => InvM.bind (getBlock_inv _) fun nb hnb => ?_
-  exact lift_updateShape hB hnb
+  exact InvM.mono (fun _ h => h.allowed) (lift_updateShape hB hnb.good' inferInstance)
 
-theorem nextFloat_inv : InvM m dt dc T Piston.nextFloat :=
+theorem nextFloat_inv : InvM K m dt dc T Piston.nextFloat :=
   InvM.modify_random fun r => r.nextFloat24.2
 
 attribute [local irreducible] Piston.resolve Piston.movingBlockEntity? Piston.setBlockEntity
   Piston.updateFromNeighbourShapes Piston.nextFloat
 
-theorem finalTick_inv (p : Pos) {d : BlockEntities.Piston} (hd : allowed d.movedState = true) :
-    InvM m dt dc T (Piston.finalTick p d) := by
+theorem finalTick_inv (p : Pos) {d : BlockEntities.Piston} (hd : allowed K d.movedState = true) :
+    InvM K m dt dc T (Piston.finalTick p d) := by
   unfold Piston.finalTick
   refine InvM.ite (fun _ => ?_) fun _ => InvM.pure trivial
   refine InvM.bind (Q := T) (removeBlockEntity_inv p) fun _ _ =>
     InvM.bind (getBlock_inv p) fun b _ => InvM.ite (fun _ => ?_) fun _ => InvM.pure trivial
   dsimp only
-  refine InvM.ite (fun _ => InvM.bind (Q := fun b => allowed b = true) (InvM.pure rfl) ?_)
+  refine InvM.ite (fun _ => InvM.bind (Q := fun b => allowed K b = true) (InvM.pure rfl) ?_)
     fun _ => InvM.bind (updateFromNeighbourShapes_inv hd p) ?_
   all_goals
     intro newState hnew
     inv [setBlock_inv p hnew _ _, neighborChanged_inv _ _]
 
-theorem piston_tick_inv (p : Pos) : InvM m dt dc T (Piston.tick p) := by
+theorem piston_tick_inv (p : Pos) : InvM K m dt dc T (Piston.tick p) := by
   unfold Piston.tick
   dsimp only
   refine InvM.bind (movingBlockEntity_inv p) fun o ho => ?_
   split
   · rename_i d
-    have hd : allowed d.movedState = true := ho.get
+    have hd : allowed K d.movedState = true := ho.get
     refine InvM.ite (fun _ => ?_) fun _ => ?_
     · refine InvM.bind (Q := T) (removeBlockEntity_inv p) fun _ _ =>
         InvM.bind (getBlock_inv p) fun b _ => InvM.ite (fun _ => ?_) fun _ => InvM.pure trivial
       refine InvM.bind (updateFromNeighbourShapes_inv hd p) fun newState hnew => ?_
-      have hclear : allowed newState.clearWaterlogged = true := by
+      have hclear : allowed K newState.clearWaterlogged = true := by
         rw [clearWaterlogged_of_allowed hnew]
         exact hnew
       inv [setBlock_inv p hd _ _, updateOrDestroy_inv _ hnew _ _ _, setBlock_inv p hclear _ _,
@@ -224,32 +241,32 @@ theorem piston_tick_inv (p : Pos) : InvM m dt dc T (Piston.tick p) := by
     · refine InvM.get_bind' fun l g hl => ⟨rfl, ?_⟩
       rw [hl.noEntities]
       dsimp only
-      have hset := setBlockEntity_inv (m := m) (dt := dt) (dc := dc) p
+      have hset := setBlockEntity_inv (K := K) (m := m) (dt := dt) (dc := dc) p
         (be := .piston { d with
           progressO := d.progress, progress := min (d.progress + 1 / 2) 1 }) hd
       inv [hset]
   · exact InvM.pure trivial
 
 theorem getNeighborSignal_inv (p : Pos) (pushDirection : Direction) :
-    InvM m dt dc T (Piston.getNeighborSignal p pushDirection) := by
+    InvM K m dt dc T (Piston.getNeighborSignal p pushDirection) := by
   unfold Piston.getNeighborSignal
   inv [hasSignal_inv _ _]
 
 attribute [local irreducible] Piston.finalTick Piston.tick Piston.getNeighborSignal
 
 theorem moveBlocks_inv (id : Blocks.PistonBase.Id) (pistonPos : Pos) (direction : Direction)
-    (extending : Bool) : InvM m dt dc T (Piston.moveBlocks id pistonPos direction extending) := by
+    (extending : Bool) : InvM K m dt dc T (Piston.moveBlocks id pistonPos direction extending) := by
   unfold Piston.moveBlocks
   dsimp only
-  inv [getBlock_inv _, setBlock_inv _ allowed_air _ _, piston_resolve_inv _ _ _,
-    InvM.mapM (fun _ _ => getBlock_inv _), peekBlockEntity_inv _,
+  inv [getBlock_allowed _, setBlock_inv _ allowed_air _ _, piston_resolve_inv _ _ _,
+    InvM.mapM (fun _ _ => getBlock_allowed _), peekBlockEntity_inv _,
     dropResources_inv (by assumption) _ _, gameEvent_inv _ _ _,
     setBlock_inv _ (allowed_moving _) _ _, piston_setBlockEntity_inv _ (by ok),
     setOverflow_inv, behaviour_inv allowed_air, behaviour_inv (by ok),
     updateNeighbourShapes_inv allowed_air _ _ _, updateNeighborsAt_inv _ _]
 
 theorem checkIfExtend_inv (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos) :
-    InvM m dt dc T (Piston.checkIfExtend id s p) := by
+    InvM K m dt dc T (Piston.checkIfExtend id s p) := by
   unfold Piston.checkIfExtend
   dsimp only
   inv [getNeighborSignal_inv _ _, piston_resolve_inv _ _ _, blockEvent_inv _ _ _ _,
@@ -258,7 +275,7 @@ theorem checkIfExtend_inv (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p
 attribute [local irreducible] Piston.moveBlocks Piston.checkIfExtend
 
 theorem piston_triggerEvent_inv (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos)
-    (b0 b1 : ℤ) : InvM m dt dc T (Piston.triggerEvent id s p b0 b1) := by
+    (b0 b1 : ℤ) : InvM K m dt dc T (Piston.triggerEvent id s p b0 b1) := by
   unfold Piston.triggerEvent
   dsimp only
   inv [getNeighborSignal_inv _ _, setBlock_inv _ (allowed_pistonBase _ _) _ _,
@@ -268,47 +285,48 @@ theorem piston_triggerEvent_inv (id : Blocks.PistonBase.Id) (s : Blocks.PistonBa
     updateNeighbourShapes_inv (allowed_moving _) _ _ _, getBlock_inv _, removeBlock_inv _ _]
 
 theorem behOK_pistonBase (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) :
-    BehOK m dt dc (Piston.base id s) :=
+    BehOK K m dt dc (Piston.base id s) :=
   { behOK_inert (allowed_pistonBase id s) with
-    neighborChanged := fun p _ _ => checkIfExtend_inv id s p
-    onPlace := fun p oldState _ => by
-      change InvM m dt dc T (do
+    neighborChanged := fun p _ _ _ => checkIfExtend_inv id s p
+    onPlace := fun p oldState _ _ => by
+      change InvM K m dt dc T (do
         if !oldState.is (Block.pistonBase id s).id then
           if (← Level.getBlockEntity p).isNone then Piston.checkIfExtend id s p)
       inv [getBlockEntity_inv _, checkIfExtend_inv id s p]
-    triggerEvent := fun p b0 b1 => piston_triggerEvent_inv id s p b0 b1 }
+    triggerEvent := fun p b0 b1 _ => piston_triggerEvent_inv id s p b0 b1 }
 
-theorem behOK_pistonHead (s : Blocks.PistonHead) : BehOK m dt dc (Piston.head s) :=
+theorem behOK_pistonHead (s : Blocks.PistonHead) : BehOK K m dt dc (Piston.head s) :=
   { behOK_inert (allowed_pistonHead s) with
-    affectNeighborsAfterRemoval := fun p _ => by
-      change InvM m dt dc T (do
+    affectNeighborsAfterRemoval := fun p _ _ => by
+      change InvM K m dt dc T (do
         let basePos := p.step s.facing.opposite
         if Piston.isFittingBase s (← Level.getBlock basePos) then
           discard <| Level.destroyBlock basePos true)
       dsimp only
       inv [getBlock_inv _, destroyBlock_inv _ _ _]
-    updateShape := fun p directionToNeighbour _ _ _ => by
-      change InvM m dt dc (fun b => allowed b = true) (do
+    updateShape := fun p directionToNeighbour _ _ _ _ => by
+      change InvM K m dt dc (fun b => allowed K b = true) (do
         if directionToNeighbour.opposite = s.facing && !Piston.headCanSurvive s (← get) p then
           return .AIR
         else return Block.pistonHead s)
-      inv
-    neighborChanged := fun p block _ => by
-      change InvM m dt dc T (do
+      inv [InvM.pure (allowed_pistonHead s)]
+    neighborChanged := fun p block _ _ => by
+      change InvM K m dt dc T (do
         if Piston.headCanSurvive s (← get) p then
           Level.neighborChanged (p.step s.facing.opposite) block)
       inv [neighborChanged_inv _ _] }
 
-theorem behOK_movingPiston (s : Blocks.MovingPiston) : BehOK m dt dc (Piston.moving s) :=
+theorem behOK_movingPiston (s : Blocks.MovingPiston) : BehOK K m dt dc (Piston.moving s) :=
   { behOK_inert (allowed_moving s) with
     newBlockEntity := rfl
-    blockEntityTick := fun p => piston_tick_inv p
+    blockEntityTick := fun p => fun _ => piston_tick_inv p
     preRemoveSideEffects := fun p => by
-      change InvM m dt dc T (do
+      intro _
+      change InvM K m dt dc T (do
         if let some d ← Piston.movingBlockEntity? p then Piston.finalTick p d)
       inv [movingBlockEntity_inv _, finalTick_inv _ (by ok)]
-    useWithoutItem := fun p _ => by
-      change InvM m dt dc T (do
+    useWithoutItem := fun p _ _ => by
+      change InvM K m dt dc T (do
         if (← Level.getBlockEntity p).isNone then
           discard <| Level.removeBlock p false
           return true

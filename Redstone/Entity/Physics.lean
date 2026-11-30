@@ -28,9 +28,10 @@ given by their bits.
 * The world border. The entities that stand in the way of others (boats, shulkers) are obstacles
   as far as `Redstone.Entity.Push` knows their boxes; see there for what sets `Level.overflow`.
 * Stepping up (`Entity.maxUpStep`), which is zero for the entities modelled here.
-* Collision shapes that come from a block entity: a shulker box whose lid is not shut. Meeting
-  one sets `Level.overflow`; a box whose lid is shut (`ShulkerBox.isFullBlock`) is a full
-  block. The shapes that depend on the entity (powder snow, scaffolding) are modelled
+* The collision shape of a shulker box comes from its block entity, with the lid
+  (`Level.shulkerBoxShape`), in `blockCollisions`; the other callers of `collisionUnmodelled`
+  still count a shulker box as a shape the model does not have. The shapes that depend on the
+  entity (powder snow, scaffolding) are modelled
   for the entity that asks (`Block.collisionShapeFor`, with the `CollisionContext` of the
   entity, or the empty one where the game asks without an entity). The shapes that are shifted
   by the position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
@@ -190,6 +191,7 @@ def Entity.collisionContext (e : Entity) : CollisionContext :=
   | .experienceOrb d => ⟨d.phys.fallDistance, false, y⟩
   | .tnt d => ⟨d.fallDistance, false, y⟩
   | .minecart _ d => ⟨d.fallDistance, false, y⟩
+  | .projectile _ d => ⟨d.phys.fallDistance, false, y⟩
   | _ => ⟨0.0, false, y⟩
 
 /-- The two axes other than `ax`. -/
@@ -464,14 +466,39 @@ def movingPistonShape (l : Level) (p : Pos) (noClip : Option Direction := none) 
           blockState.collisionUnmodelled)
   | _ => (Shape.ofBoxes [], false)
 
+/-- `ShulkerBoxBlock.getShape`, which is the collision shape of a shulker box at `p` whose lid
+opens to `facing`: `Shapes.create(blockEntity.getBoundingBox(state))`, the block grown by
+`0.5F * getProgress(1.0F)` on the side of the lid (`Shulker.getProgressAabb`). It is
+`Shapes.block()` while the box is within `1.0E-7` of the block (`ShulkerBox.isFullBlock`) and
+without a block entity; otherwise the box reaches out of the unit cube, and `Shapes.create`
+gives it one cell between its faces. -/
+def shulkerBoxShape (l : Level) (p : Pos) (facing : Direction) : Shape :=
+  match l.blockEntities p with
+  | some (.shulkerBox d) =>
+    if d.isFullBlock then Shape.block
+    else
+      let progress := Phys.ofRat (d.getProgress / 2)
+      let step := facing.stepVec
+      -- `new AABB(-0.5, 0, -0.5, 0.5, 1, 0.5).expandTowards(step * progress)`, moved by
+      -- `(0.5, 0, 0.5)`
+      let b : AABB := AABB.expandTowards ⟨-0.5, 0.0, -0.5, 0.5, 1.0, 0.5⟩
+        ⟨step.x * progress * 1.0, step.y * progress * 1.0, step.z * progress * 1.0⟩
+      Shape.ofBoxes [b.move ⟨0.5, 0.0, 0.5⟩]
+  | _ => Shape.block
+
 /-- `BlockState.isCollisionShapeFullBlock(level, pos)` for the block at `p`. A `moving_piston`
-is asked for the shape of its block entity (it has no cached shape). -/
+is asked for the shape of its block entity (it has no cached shape), and so is a shulker box,
+which is a full block unless its lid is up (`shulkerBoxShape`). -/
 def isCollisionShapeFullBlock (l : Level) (p : Pos) : Bool :=
   let state := l.blockAt p
   if state.is .moving_piston then
     match l.blockEntities p with
     | some (.piston e) => e.collisionFaceShape.isFullBlock
     | _ => false
+  else if state matches .shulkerBox .. then
+    match l.blockEntities p with
+    | some (.shulkerBox d) => d.isFullBlock
+    | _ => true
   else state.isCollisionShapeFullBlock
 
 /-- `BlockCollisions`: the blocks whose collision shape overlaps `box`, in the order in which
@@ -515,22 +542,18 @@ def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
           if shape.isBlock then
             if box.intersects (AABB.ofBlock p) then out := placed :: out
           else if placed.intersectsBox box then out := placed :: out
-      else if state.collisionByEntity then
-        -- a block with a dynamic shape has no cached shape either
-        let shape := state.collisionShapeFor ctx p
+      else if state.collisionByEntity || state matches .shulkerBox .. then
+        -- a block with a dynamic shape has no cached shape either; a shulker box has the
+        -- shape of its block entity
+        let shape :=
+          match state with
+          | .shulkerBox _ s => l.shulkerBoxShape p s.facing
+          | _ => state.collisionShapeFor ctx p
         if type ≤ 1 && !shape.isEmpty then
           let placed : PlacedShape := ⟨shape, p⟩
           if shape.isBlock then
             if box.intersects (AABB.ofBlock p) then out := placed :: out
           else if placed.intersectsBox box then out := placed :: out
-      else if state.id.name.endsWith "shulker_box" &&
-          !(match l.blockEntities p with
-            | some (.shulkerBox e) => !e.isFullBlock
-            | _ => false) then
-        -- `ShulkerBoxBlock.getShape`: a box whose lid is shut has the shape of the full block
-        -- (`ShulkerBox.isFullBlock`); its shape is dynamic, so it has no cached shape and
-        -- counts as large
-        if type ≤ 1 && box.intersects (AABB.ofBlock p) then out := ⟨Shape.block, p⟩ :: out
       else if state.collisionUnmodelled && !shifted then unmodelled := true
       else if state.attrs.collision != 0 then
         let shape := state.collisionShapeAt p
@@ -653,6 +676,7 @@ def phys (e : Entity) : Entities.Physics :=
   | .item dt => dt.phys
   | .fallingBlock dt => dt.phys
   | .experienceOrb dt => dt.phys
+  | .projectile _ dt => dt.phys
   | _ => {}
 
 /-- Replaces the state `Entity.move` works with. -/
@@ -661,6 +685,7 @@ def withPhys (e : Entity) (p : Entities.Physics) : Entity :=
   | .item dt => { e with data := .item { dt with phys := p } }
   | .fallingBlock dt => { e with data := .fallingBlock { dt with phys := p } }
   | .experienceOrb dt => { e with data := .experienceOrb { dt with phys := p } }
+  | .projectile type dt => { e with data := .projectile type { dt with phys := p } }
   | _ => e
 
 /-- Changes the state `Entity.move` works with. -/
@@ -971,14 +996,18 @@ entities inside them.
 
 The entities that move through `moveEntity` keep the multiplier in `Entities.Physics`; primed
 TNT and minecarts, which move by code of their own, keep it in their data, and their `move`
-uses it in the same way. The entities the model does not move at all (projectiles, mobs and the
-other kinds) are left as they are. -/
+uses it in the same way. A projectile keeps it for the one `Entity.move` it makes, when a piston
+moves it. The entities the model does not move at all (mobs and the other kinds) are left as
+they are. -/
 def makeStuckInBlock (i : ℕ) (multiplier : Vec3) : M Unit := do
   let some e ← getEntity i | return
   match e.data with
   | .item _ | .fallingBlock _ | .experienceOrb _ =>
     setEntity (e.resetFallDistance.modifyPhys fun p =>
       { p with stuckSpeedMultiplier := multiplier })
+  | .projectile _ _ =>
+    setEntity (e.modifyPhys fun p =>
+      { p with fallDistance := 0, stuckSpeedMultiplier := multiplier })
   | .tnt d =>
     setEntity { e with
       data := .tnt { d with fallDistance := 0, stuckSpeedMultiplier := multiplier } }
@@ -994,7 +1023,8 @@ def teleportUp (i : ℕ) (dy : Float) : M Unit := do
   let pos : Vec3 := ⟨e.base.pos.x, e.base.pos.y + dy, e.base.pos.z⟩
   let now := (← get).gameTime
   match e.data with
-  | .item _ | .fallingBlock _ | .experienceOrb _ => setEntity (setPos e pos now 0)
+  | .item _ | .fallingBlock _ | .experienceOrb _ | .projectile _ _ =>
+    setEntity (setPos e pos now 0)
   | .minecart kind d =>
     let d :=
       if sectionOf e.base.pos == sectionOf pos then d else { d with sectionEntry := (now, 0) }

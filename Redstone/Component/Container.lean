@@ -74,7 +74,7 @@ menu then has no active chest at all.
   (`Level.opensOtherMenu`).
 * A cat sitting on a chest, which blocks it.
 
-Scenarios that wait in `tests/pending/scenarios/lid`:
+## Scenarios that wait in `tests/pending/scenarios/lid`
 
 * `ender-removed`: the ender chest through which the player's menu was opened is destroyed
   while the menu is open (tick 5), which sets `Level.overflow` as said above.
@@ -142,7 +142,9 @@ def savedData : BlockEntity → BlockEntity
   | .brewingStand d =>
     .brewingStand { d with lastPotionCount := none, ingredient := d.loadedIngredient }
   | .creakingHeart d => .creakingHeart { d with ticker := 0, ticksExisted := 0 }
-  | .shulkerBox d => .shulkerBox { items := d.items }
+  | .shulkerBox d =>
+    .shulkerBox
+      { items := d.items, customName := d.customName, lock := d.lock, components := d.components }
   | .enderChest _ => .enderChest {}
   | be => be
 

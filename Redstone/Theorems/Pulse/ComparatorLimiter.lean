@@ -194,13 +194,18 @@ theorem limit_four :
 
 assert_standard_axioms limit_four
 
-/-- **The input may stay on for ever.** With the delay 2, once the pulse is over the limiter
-waits with its output off for as long as the lever is on. -/
+/-- **The input may stay on for ever.** With the delay 2, once the pulse is over the limiter waits
+with its output off for as long as the lever is on. The comparator and the output dust stay in their
+places, off. -/
 theorem limited_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule2.take 8) circuit2)) = limited ∧
+      (rules.steps n (rules.runSchedule (schedule2.take 8) circuit2)).blocksAt [comparator, out] =
+        [blk% "minecraft:comparator[facing=west,mode=subtract,powered=false]",
+          blk% "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"] ∧
       (rules.steps n (rules.runSchedule (schedule2.take 8) circuit2)).overflow = false := by
   rw [two_run_8, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, repeaterOn, comparatorOn, Level.blockAt_advance,
+    Level.blocksAt_advance,
     Level.dustPower_advance, Level.overflow_advance]
   circuit_decide
 

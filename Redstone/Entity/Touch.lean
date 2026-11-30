@@ -50,8 +50,8 @@ A bubble column pushes the entities that are precisely inside it up or down
   extinguishing of a filled cauldron, and rain putting out a burning entity. The steps that such
   blocks make in the collector are kept. A burning entity that meets a cauldron of water or
   powder snow, which would put it out and lose a level, sets `Level.overflow`.
-* What a bubble column does to projectiles and boats, which have rules of their own, and to
-  mobs: such an entity in a column sets `Level.overflow`.
+* What a bubble column does to boats, which have rules of their own, and to mobs: such an
+  entity in a column sets `Level.overflow`.
 * The shapes of filled cauldrons, which are taken as full cubes. No reaction of a cauldron is
   modelled, so this changes nothing there.
 -/
@@ -225,6 +225,7 @@ def fallDistance (e : Entity) : Float :=
   | .experienceOrb d => d.phys.fallDistance
   | .tnt d => d.fallDistance
   | .minecart _ d => d.fallDistance
+  | .projectile _ d => d.phys.fallDistance
   | _ => 0.0
 
 /-- `BlockState.getEntityInsideCollisionShape`: the boxes of the shape by which an entity
@@ -378,14 +379,18 @@ With nothing above the column (no collision shape and no fluid) the entity is at
 changes by `-0.03`, down to `-0.3`, or by `0.06`, up to `0.7`, and its fall distance is reset.
 
 This is what `Entity` does, and so what items, falling blocks, experience orbs, primed TNT and
-minecarts do. Projectiles and boats do something else, and mobs are not moved by the model:
-any other entity sets `Level.overflow`. -/
+minecarts do. A projectile (`Projectile.onAboveBubbleColumn`, `onInsideBubbleColumn`) gains the
+same speeds without the bounds, `-0.03` or `0.1` at the surface and `-0.03` or `0.06` inside;
+an arrow in the ground does not.
+Boats do something else, and mobs are not moved by the model: any other entity sets
+`Level.overflow`. -/
 def bubbleColumnInside (i : ℕ) (dragDown : Bool) (p : Pos) : M Unit := do
   let l ← get
   let some e := l.entity? i | return
   let modelled :=
     match e.data with
-    | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _ => true
+    | .item _ | .fallingBlock _ | .experienceOrb _ | .tnt _ | .minecart _ _
+    | .projectile _ _ => true
     | _ => false
   if !modelled then
     Level.setOverflow
@@ -395,6 +400,21 @@ def bubbleColumnInside (i : ℕ) (dragDown : Bool) (p : Pos) : M Unit := do
   if above.is .moving_piston then Level.setOverflow
   let nothingAbove := above.attrs.collision == 0 && above.fluidState.isEmpty
   let m := e.base.motion
+  if let .projectile type d := e.data then
+    -- `AbstractArrow.onInsideBubbleColumn`, `onAboveBubbleColumn`: not for an arrow in the ground
+    if d.inGround then return
+    let yd :=
+      if nothingAbove then (if dragDown then m.y + -0.03 else m.y + 0.1)
+      else if dragDown then m.y + -0.03 else m.y + 0.06
+    -- `resetFallDistance` inside the column
+    let d := if nothingAbove then d else { d with phys := { d.phys with fallDistance := 0 } }
+    Level.modifyEntity i fun e =>
+      { e with base := { e.base with motion := ⟨m.x + 0.0, yd, m.z + 0.0⟩ }
+               data := .projectile type d }
+    if nothingAbove then
+      for _ in List.range 8 do
+        modify fun l => { l with random := l.random.nextDouble53.2 }
+    return
   if nothingAbove then
     let yd := if dragDown then Phys.max (-0.9) (m.y - 0.03) else Phys.min 1.8 (m.y + 0.1)
     Level.modifyEntity i fun e => { e with base := { e.base with motion := ⟨m.x, yd, m.z⟩ } }

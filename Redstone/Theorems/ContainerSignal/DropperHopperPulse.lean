@@ -93,16 +93,20 @@ def output (l : Level) : ℕ :=
   | _ => 0
 
 /-- What is observed: the numbers of items in the dropper and in the hopper, the output of the
-comparator, and whether the lamp is lit. -/
-def observe (l : Level) : ℕ × ℕ × ℕ × Bool :=
-  (dropperCount l, l.itemCount hopper, output l, l.blockAt lamp == .redstoneLamp ⟨true⟩)
+comparator, and whether the lamp is lit; `none` unless the dropper, the hopper, the comparator
+and the lamp are in their places. -/
+def observe (l : Level) : Option (ℕ × ℕ × ℕ × Bool) :=
+  match l.blockAt dropper, l.blockAt hopper, l.blockAt comparator, l.blockAt lamp with
+  | .dropper _, .hopper _, .comparator _, .redstoneLamp s =>
+    some (dropperCount l, l.itemCount hopper, output l, s.lit)
+  | _, _, _, _ => none
 
 checkpoints short := shortPulse from circuit
 checkpoints long := longPulse from circuit
 
 /-- At the start the item is in the dropper, the hopper is empty, the comparator gives 0 and
 the lamp is dark; nothing is scheduled. -/
-theorem start : observe circuit = (1, 0, 0, false) ∧ circuit.pending = [] := by
+theorem start : observe circuit = some (1, 0, 0, false) ∧ circuit.pending = [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -113,26 +117,26 @@ lit. The block of redstone is there for game ticks 1 and 2. The item is in the h
 game tick 4 and back in the dropper after game tick 11; the comparator gives 1 after game ticks
 6 to 12; the lamp is lit after game ticks 6 to 16. -/
 theorem short_pulse :
-    observe (rules.runSchedule (shortPulse.take 1) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 2) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 3) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 4) circuit) = (0, 1, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 5) circuit) = (0, 1, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 6) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 7) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 8) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 9) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 10) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 11) circuit) = (1, 0, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 12) circuit) = (1, 0, 1, true) ∧
-      observe (rules.runSchedule (shortPulse.take 13) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (shortPulse.take 14) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (shortPulse.take 15) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (shortPulse.take 16) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (shortPulse.take 17) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 18) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 19) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (shortPulse.take 20) circuit) = (1, 0, 0, false) ∧
+    observe (rules.runSchedule (shortPulse.take 1) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 2) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 3) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 4) circuit) = some (0, 1, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 5) circuit) = some (0, 1, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 6) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 7) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 8) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 9) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 10) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 11) circuit) = some (1, 0, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 12) circuit) = some (1, 0, 1, true) ∧
+      observe (rules.runSchedule (shortPulse.take 13) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (shortPulse.take 14) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (shortPulse.take 15) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (shortPulse.take 16) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (shortPulse.take 17) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 18) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 19) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (shortPulse.take 20) circuit) = some (1, 0, 0, false) ∧
       (rules.runSchedule (shortPulse.take 20) circuit).overflow = false := by
   rw [short_run_1, short_run_2, short_run_3, short_run_4, short_run_5, short_run_6, short_run_7,
     short_run_8, short_run_9, short_run_10, short_run_11, short_run_12, short_run_13,
@@ -146,40 +150,40 @@ assert_standard_axioms short_pulse
 30. The lines after game ticks 1 to 20 are those of the short input; nothing more happens while
 the input stays on, nor when it is removed. -/
 theorem long_pulse :
-    observe (rules.runSchedule (longPulse.take 1) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 2) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 3) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 4) circuit) = (0, 1, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 5) circuit) = (0, 1, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 6) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 7) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 8) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 9) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 10) circuit) = (0, 1, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 11) circuit) = (1, 0, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 12) circuit) = (1, 0, 1, true) ∧
-      observe (rules.runSchedule (longPulse.take 13) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (longPulse.take 14) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (longPulse.take 15) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (longPulse.take 16) circuit) = (1, 0, 0, true) ∧
-      observe (rules.runSchedule (longPulse.take 17) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 18) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 19) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 20) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 21) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 22) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 23) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 24) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 25) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 26) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 27) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 28) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 29) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 30) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 31) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 32) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 33) circuit) = (1, 0, 0, false) ∧
-      observe (rules.runSchedule (longPulse.take 34) circuit) = (1, 0, 0, false) ∧
+    observe (rules.runSchedule (longPulse.take 1) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 2) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 3) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 4) circuit) = some (0, 1, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 5) circuit) = some (0, 1, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 6) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 7) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 8) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 9) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 10) circuit) = some (0, 1, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 11) circuit) = some (1, 0, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 12) circuit) = some (1, 0, 1, true) ∧
+      observe (rules.runSchedule (longPulse.take 13) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (longPulse.take 14) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (longPulse.take 15) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (longPulse.take 16) circuit) = some (1, 0, 0, true) ∧
+      observe (rules.runSchedule (longPulse.take 17) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 18) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 19) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 20) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 21) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 22) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 23) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 24) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 25) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 26) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 27) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 28) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 29) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 30) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 31) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 32) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 33) circuit) = some (1, 0, 0, false) ∧
+      observe (rules.runSchedule (longPulse.take 34) circuit) = some (1, 0, 0, false) ∧
       (rules.runSchedule (longPulse.take 34) circuit).overflow = false := by
   rw [long_run_1, long_run_2, long_run_3, long_run_4, long_run_5, long_run_6, long_run_7,
     long_run_8, long_run_9, long_run_10, long_run_11, long_run_12, long_run_13, long_run_14,

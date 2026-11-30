@@ -40,7 +40,9 @@ In such a level nothing the code of the hopper does reaches the reaction of anot
 `setChanged` tells the comparators around, and there are none. So no reaction is looked up in
 the environment, the neighbour updater never runs, and the blocks never change. That is what
 makes the proof independent of the environment (`DRel` holds for every `Env`) and of the bound
-on the nesting of reactions; `Hopper.lean` says why a level with a comparator is out of reach.
+on the nesting of reactions. A level with a comparator is not of this class; it is of the class
+of `Redstone/Lemmas/ShiftInvariant/Joint.lean`, where the same code is followed in the
+framework of `Basic.lean`.
 
 ## What is covered of `Component.Container`
 
@@ -59,24 +61,6 @@ open Component Component.Container QuiescentBE
 namespace ShiftInvariant.Stamped
 
 /-! ### The containers -/
-
-/-- The kind of container a block is, for the containers of this class. -/
-def kindOf : Block → Option BlockId
-  | .hopper _ => some .hopper
-  | .chest _ => some .chest
-  | .barrel _ => some .barrel
-  | .dropper _ => some .dropper
-  | .dispenser _ => some .dispenser
-  | _ => none
-
-/-- The kind of container a block entity belongs to. -/
-def beKind : BlockEntity → Option BlockId
-  | .hopper _ => some .hopper
-  | .chest _ => some .chest
-  | .barrel _ => some .barrel
-  | .dropper _ => some .dropper
-  | .dispenser _ => some .dispenser
-  | _ => none
 
 /-- The block entity is that of a container of this class. -/
 def kindBE (be : BlockEntity) : Bool := (beKind be).isSome
