@@ -156,7 +156,9 @@ whether it hatches.
 
 ## Scenarios that wait in `tests/pending/scenarios/projectile`
 
-* `egg-hatches-*`: the egg hatches, and the chicken is a mob.
+* `egg-hatches-floor` and `egg-hatches-target`: the egg hatches (its own generator decides,
+  one in eight) when it lands on the floor (tick 17) or on a target block (tick 3), and the
+  chicken is a mob, which the model leaves out: it sets `Level.overflow`.
 
 The scenarios of the fireballs and the wind charges in `tests/scenarios/projectile` are written
 by `tests/palettes/wind_charge_gen.py`; those of projectiles that pass through fire, hit
@@ -872,7 +874,8 @@ def hurtingOnHit (i : ℕ) (type : String) (hit : BlockHitResult) : M Unit := do
   else
     landed i hit
     let some (e, _, d) ← get? i | return
-    explode i e.base.pos (Float32.ofInt d.explosionPower) true .mob {}
+    explode i e.base.pos (Float32.ofInt d.explosionPower) true .mob
+      { directSourceInWater := d.wasTouchingWater }
     Level.removeEntity i
 
 /-- `onHitEntity` of a fireball or a wind charge with the rest of `Projectile.onHit` and of the

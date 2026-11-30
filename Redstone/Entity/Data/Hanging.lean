@@ -62,6 +62,10 @@ structure ItemFrame where
   dropChance : ℕ := 0x3f800000
   /-- `ItemFrame.fixed`, saved as `Fixed`: the frame never falls off. -/
   fixed : Bool := false
+  /-- `Entity.isInvulnerable()`, saved as `Invulnerable`: the frame is not hurt by what does not
+  bypass invulnerability (`Entity.isInvulnerableToBase`), an explosion for one. It is not
+  compared, as the game never changes it. -/
+  invulnerable : Bool := false
   /-- `BlockAttachedEntity.ticksSinceLastCheck`: the game ticks since the frame last checked
   that it can stay. Not saved; a frame that is loaded starts from 0. -/
   ticksSinceLastCheck : ℕ := 0
@@ -112,7 +116,8 @@ def ofNbt? (nbt : Nbt) : Option ItemFrame := do
     hasComponents := !empty && (stack.bind (·.get? "components")).isSome
     rotation := rotation.tmod 8
     dropChance
-    fixed := nbt.boolD "Fixed" false }
+    fixed := nbt.boolD "Fixed" false
+    invulnerable := nbt.boolD "Invulnerable" false }
 
 /-- `ItemFrame.getItem().isEmpty()`. -/
 def isEmpty (d : ItemFrame) : Bool := d.item == "minecraft:air"

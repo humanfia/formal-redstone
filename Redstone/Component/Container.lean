@@ -76,13 +76,15 @@ menu then has no active chest at all.
 
 ## Scenarios that wait in `tests/pending/scenarios/lid`
 
-* `ender-removed`: the ender chest through which the menu was opened is removed while the menu
-  is open, which sets `Level.overflow` (see above).
-* `ender-waterlogged-flow`: a waterlogged ender chest at the bottom of the box of the scenario,
-  open to the sides, whose water flows out at tick 12 in the game, while in the model its fluid
-  tick only schedules another one. The water may go to blocks outside the box, which the test
-  runner does not keep (as for the scenarios of `Component.Vine` that were removed for that
-  reason); this was not looked into further.
+* `ender-removed`: the ender chest through which the player's menu was opened is destroyed
+  while the menu is open (tick 5), which sets `Level.overflow` as said above.
+* `ender-waterlogged-flow`: a waterlogged ender chest at the bottom of the box lets its water
+  fall into the block under it, outside the box. The test runner forgets the blocks outside
+  the box after every tick (`Difftest.normalize`), so when the chest's water ticks again (tick
+  12) the model sees air under it where the server has the falling water, and the water falls
+  again instead of spreading to the sides. Nothing of the ender chest is involved:
+  `tests/scenarios/lid/ender-waterlogged-flow-basin` is the same scenario in a box that holds
+  the water, and it agrees with the server.
 -/
 
 @[expose] public section

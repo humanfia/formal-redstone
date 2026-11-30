@@ -36,6 +36,13 @@ id. Nothing draws from that generator between the constructor and the first tick
 the same. It is exact under the assumption of `Entity.id`: every entity that was created
 before the bolt was in the world at the end of its tick.
 
+## Explosions
+
+What an explosion does to a bolt is in `Redstone.Entity.Tnt.hurtEntities`: nothing hurts a bolt
+(`LightningBolt.hurtServer`), but the explosion pushes it like any entity, and the velocity it
+gets stays in the bolt (and in the trace) although the bolt never moves
+(`tests/scenarios/explosion-entities/tnt-lightning*`).
+
 ## Tests
 
 `tests/scenarios/lightning`: the bolt is removed after its second tick, or (the `*-natural`

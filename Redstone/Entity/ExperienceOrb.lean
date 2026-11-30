@@ -22,7 +22,9 @@ them through `Level.awardExperience` (`ExperienceOrb.award`), which is in
 * Players: an orb follows no player and is picked up by none (`followNearbyPlayer`,
   `playerTouch`). The player of the `use` actions is not in the world.
 * Fluids: an orb that touches water or lava sets `Level.overflow`.
-* Fire and damage (`hurtServer`): the health of an orb never changes.
+* Fire (`hurtServer` with a source of fire). The damage of an explosion is modelled
+  (`Entity.Tnt.hurtOrb`): the orb loses health and disappears when it has none left, and it is
+  pushed. The flag `Invulnerable`, which spares an orb that damage, is not kept.
 * Entities an orb can be stuck in. `Level.noCollision(box)` also looks for entities that can be
   collided with (boats, shulkers); the model only looks at blocks.
 * The order in which an orb meets the orbs it merges with is that of the game's entity sections

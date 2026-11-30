@@ -66,12 +66,15 @@ The load of a minecart with a chest, a hopper or a command block, and what hoppe
 do with it, is in `Redstone.Entity.Minecart.Container`, with what is left out there (loot
 tables, the commands the oracle does not know).
 
+A minecart that fire, a cactus or lava breaks, or that explodes, while it moves in its own tick
+is removed from the level, but the game goes on with its tick, and at the end of the movement it
+still pushes the minecarts next to it from where it was (`behaviorTick`, with the minecart as a ghost
+in `Push.pushAndPickupEntities`); so does the model
+(`tests/scenarios/entity-leftovers-fuzz/fuzzents-entity-leftovers-fire-s11-021` and `-028`,
+`tests/scenarios/minecart/fire-breaks-*`).
+
 Scenarios that wait in `tests/pending/scenarios/minecart`: for `container-*` see
-`Redstone.Entity.Minecart.Container`. Two wait in
-`tests/pending/scenarios/entity-leftovers-fuzz` (`fuzzents-entity-leftovers-fire-s11-021` and
-`-028`): fire breaks a minecart whose box meets that of another minecart, and the game goes on
-with the tick of the broken one, which still pushes the other (see `hurtByBlock`); the model
-sets `Level.overflow`. One waits in
+`Redstone.Entity.Minecart.Container`. One waits in
 `tests/pending/scenarios/entity-fluid`: in `fuzz-cart-05` a TNT minecart explodes among water,
 the water runs out of the box of the scenario, and the test runner forgets the blocks outside
 the box after every tick, so the fluid ticks at the edge of the box come out differently. The
@@ -732,17 +735,14 @@ being a source that ignites TNT). The sound of the burn then takes a number from
 own generator. `actor` tells what makes the items that a broken minecart drops, as in
 `Entity.Item.spawnAtLocation`.
 
-The game goes on with the tick of a minecart that broke, and such a minecart still pushes the
-minecarts next to it (`OldMinecartBehavior.pushAndPickupEntities`); the model ends the tick, and
-sets `Level.overflow` when another minecart is within reach of the one that broke. -/
+The game goes on with the tick of a minecart that broke. When it broke while it moved
+(`applyEffectsFromBlocks`), it still pushes the minecarts next to it at the end of the movement
+(`OldMinecartBehavior.pushAndPickupEntities`), and so does the model (`behaviorTick`); lava that
+breaks it in `updateFluidInteraction` comes after that push. -/
 def lavaHurt (index actor : ℕ) : M Unit := do
   let some e := (← get).entity? index | return
   let .minecart kind d := e.data | return
   Tnt.hurtMinecart e kind d 4.0 actor
-  let l ← get
-  if (l.entity? index).isNone &&
-      !(Push.getEntities l index (Push.hitbox e.base.pos) Push.minecartBox?).isEmpty then
-    Level.setOverflow
   Level.modifyEntity index fun e =>
     match e.data with
     | .minecart kind d =>
@@ -778,10 +778,6 @@ def hurtByBlock (index actor : ℕ) (damage : Float32) (fire : Bool) : M Unit :=
       else Level.modifyEntity index fun e => { e with data := .minecart kind d }
     else Level.modifyEntity index fun e => { e with data := .minecart kind d }
   else Tnt.hurtMinecart e kind d damage actor
-  let l ← get
-  if (l.entity? index).isNone &&
-      !(Push.getEntities l index (Push.hitbox e.base.pos) Push.minecartBox?).isEmpty then
-    Level.setOverflow
 
 /-- `Entity.getRemainingFireTicks()` of the minecart with the given index, or 0 when it is no
 longer there. -/
@@ -973,7 +969,8 @@ def explode (speedSqr : Float) : CartM Unit := do
   let power :=
     (c.d.explosionPower.toFloat + c.d.explosionSpeedFactor.toFloat * draw * 1.5 * speed).toFloat32
   modifyData fun d => { d with random := some r }
-  StateT.lift <| Tnt.explode c.pos power false .tnt (Tnt.minecartTntCalculator (c.d.fuse > -1))
+  StateT.lift <| Tnt.explode c.pos power false .tnt
+    { Tnt.minecartTntCalculator (c.d.fuse > -1) with directSourceInWater := c.d.wasTouchingWater }
     (some c.index) c.actor
   StateT.lift (Level.removeEntity c.index)
   modifyThe Cart fun c => { c with alive := false }
@@ -1433,7 +1430,13 @@ def behaviorTick (old : Vec3) (yRotO : Float32) : CartM Unit := do
   if rotDiff < -170.0 || rotDiff ≥ 170.0 then
     modifyData fun d => { d with yRot := d.yRot + 180.0, flipped := !d.flipped }
   modifyData fun d => { d with xRot := fmod360 d.xRot, yRot := fmod360 d.yRot }
-  withLevel (Push.pushAndPickupEntities (← getThe Cart).index)
+  let c ← getThe Cart
+  if c.alive then withLevel (Push.pushAndPickupEntities c.index)
+  else
+    -- a minecart that broke or exploded in this tick is no longer in the level, but its tick
+    -- goes on, and it still pushes the minecarts next to it (`Push.pushAndPickupEntities`)
+    StateT.lift <| Push.pushAndPickupEntities c.index
+      (ghost := some ⟨c.index, ⟨c.pos, c.motion, c.onGround⟩, .minecart c.kind c.d⟩)
 
 /-- What the subclasses add to `tick()` after `AbstractMinecart.tick()`: the fuse of a TNT
 minecart burns down and the minecart explodes when it runs out or when the minecart runs into
