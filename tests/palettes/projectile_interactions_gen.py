@@ -122,13 +122,13 @@ write("fire-arrow-water-tnt", 30,
 
 write("fire-dispenser-arrow-tnt", 40,
       [dispenser((1, 1, 3), "east", "arrow", 2), block((3, 1, 3), FIRE), block((4, 1, 3), FIRE),
-       block((9, 1, 3), "minecraft:tnt[unstable=false]")],
+       block((6, 1, 3), "minecraft:tnt[unstable=false]")],
       [], power((1, 2, 3), 1, 3) + power((1, 2, 3), 12, 14))
 
 write("fire-dispenser-arrow-tnt-minecart", 40,
       [dispenser((1, 1, 3), "east", "arrow", 2), block((3, 1, 3), FIRE), block((4, 1, 3), FIRE),
-       block((9, 1, 3), RAIL_EW)],
-      [entity("tnt_minecart", (9.5, 1.0, 3.5))], power((1, 2, 3), 1, 3))
+       block((6, 1, 3), RAIL_EW)],
+      [entity("tnt_minecart", (6.5, 1.0, 3.5))], power((1, 2, 3), 1, 3))
 
 write("fire-dispenser-fire-charge-east", 40,
       [dispenser((1, 1, 3), "east", "fire_charge", 3), block((9, 1, 3), "minecraft:obsidian")],
