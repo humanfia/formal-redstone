@@ -16,15 +16,16 @@ it through a shape update.
 
 Modelled: `neighborChanged`, `useWithoutItem`, `updateShape` and `canSurvive` of the three
 classes. Every sound draws one `nextFloat` from the level's random generator for its pitch; this
-is modelled, the sound itself is not. No block that works so far reads the generator, so the
-draws are not yet checked against the server; the scenario under `tests/pending/scenarios/door`
-will check them once droppers work.
+is modelled, the sound itself is not.
 
 Not modelled:
 
 * `randomTick` of the weathering copper variants (oxidation) is not here but in
   `Redstone.Component.Weathering`, which the random-tick engine calls for all copper.
-* `getStateForPlacement` and `setPlacedBy`: the model has no placement of blocks by items.
+* `getStateForPlacement` and `setPlacedBy`: the model has no placement of blocks by items
+  (`ItemStack.useOn`). An iron door or trapdoor passes a click with an item on to the item,
+  which places its block; the scenario `adv-use-item-iron-place` under
+  `tests/pending/scenarios/door` does that and stays there.
 * `onExplosionHit` is only the reaction to an explosion that can trigger blocks (the burst of
   a wind charge): `DoorBlock.explosionTrigger`, `TrapDoorBlock.explosionTrigger` and
   `FenceGateBlock.explosionTrigger`. What every other explosion does to a block is in

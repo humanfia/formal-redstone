@@ -65,11 +65,11 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-* `kelp-open-dry`, `lichen-waterlogged-open`: the water of kelp or of a waterlogged glow lichen
-  flows out once the block is updated, and in these two it flows out of the box of the
-  scenario, where the model has no world. `kelp-open-dry-wide` and
-  `lichen-waterlogged-open-wide` are the same scenarios in a box that holds the water, and they
-  agree.
+(The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
+`tests/scenarios/vine/kelp-open-dry-wide` and `lichen-waterlogged-open-wide`. Their boxes hold
+the water; two earlier versions in which it left the box, where the test runner keeps no world,
+were removed.)
+
 * `cactus-item-sensor`: a sculk sensor hears the damage of an item on a cactus from the exact
   position of the item (see above).
 * `chorus-flower-arrow-sensor`: a sculk sensor beside an arrow that breaks a chorus flower hears

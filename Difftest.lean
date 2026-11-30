@@ -424,7 +424,7 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
     let wantBe := e.blockEntities.get? (Pos.key p)
     -- A trace shows saved data only: the fields the game does not save are left out.
     let gotBe := (l.blockEntities p).map
-      (Component.Sculk.savedData ∘ Component.Container.savedData)
+      (Component.Sculk.savedData ∘ Component.Container.savedData ∘ Component.Ground.savedData)
     if wantBe ≠ gotBe then
       out := s!"block entity at {showPos p}: expected {repr wantBe}, got {repr gotBe}" :: out
   let tickers := l.blockEntityTickers ++ l.pendingBlockEntityTickers

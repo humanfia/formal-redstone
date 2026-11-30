@@ -49,9 +49,7 @@ the same block faces the same way.
 * Sounds.
 
 One of these gaps is silent, in that the model goes on without setting `Level.overflow`: a
-frame in the block of a pressure plate. The pending scenarios
-`comparator/frame-negative-rotation-*` and `comparator/frame-summon-raw-*` hold frames the
-model cannot read (`Entities.ItemFrame.ofNbt?`).
+frame in the block of a pressure plate.
 -/
 
 @[expose] public section

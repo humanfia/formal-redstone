@@ -890,7 +890,8 @@ entity stands on is told (`stepOn`), and so are the blocks it met (`entityInside
 movements for which the effects of blocks were last applied (`Entity.Touch`). Then the fluids
 it met act on it. An entity that was burning and was put out makes a sound, whose pitch takes
 two numbers from the entity's generator; an entity that does not burn and was not set on fire
-gets `remainingFireTicks` of `-1` (`getFireImmuneTicks`). -/
+gets `remainingFireTicks` of 0 (`-getFireImmuneTicks()`, which is 0 for every entity that is
+no player). -/
 def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit := do
   let some e ← getEntity i | return
   if e.phys.noPhysics then return
@@ -910,7 +911,7 @@ def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit 
   let wasIgnitedThisTick := e.phys.remainingFireTicks > previous
   setEntity <|
     if !e.isOnFire k && !wasIgnitedThisTick then
-      e.modifyPhys fun p => { p with remainingFireTicks := -1 }
+      e.modifyPhys fun p => { p with remainingFireTicks := 0 }
     else e
 
 /-- `Entity.applyEffectsFromBlocks()` for the entity with index `i`: the effects of blocks are

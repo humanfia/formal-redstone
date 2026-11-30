@@ -4,7 +4,8 @@
     python3 tools/gen/gen_recipe_scenarios.py tests/scenarios
 
 * `dispenser/crafter-special-*`: the crafting recipes with code of their own (fireworks, repair,
-  suspicious stew, shulker box and bundle dyeing, map cloning, tipped arrows, decorated pots).
+  suspicious stew, shulker box and bundle dyeing, map cloning, tipped arrows, decorated pots,
+  banner copying, book cloning, shield decoration, map extending).
   Every scenario is a row of crafters, each with a lever, its grid, and what is in front of it.
 * `hopper/brew-*`: brewing stands, alone and fed and emptied by hoppers.
 * `hopper/itemcomp-*`: stacks with data components in furnaces, as item entities that merge,
@@ -306,6 +307,75 @@ def recipes():
               tool("iron_boots", 20, curse)), "dropper"),
         (grid(("firework_star", 1, explosion("creeper", (), (5,), False, True)), "red_dye"),
          "dropper"),
+    ])
+
+    def patterns(n, color="red"):
+        names = ["stripe_top", "stripe_bottom", "cross", "border", "creeper", "skull", "flower"]
+        return comp("banner_patterns", "[" + ",".join(
+            f'{{pattern:"minecraft:{names[k % 7]}",color:"{color}"}}' for k in range(n)) + "]")
+
+    crafters("crafter-special-banner", [
+        (grid(("white_banner", 1, patterns(1)), "white_banner"), "dropper"),
+        (grid(("white_banner", 1, patterns(1)), ("white_banner", 1, patterns(2))), "dropper"),
+        (grid("white_banner", "white_banner"), "dropper"),
+        (grid(("red_banner", 1, patterns(1)), "white_banner"), "dropper"),
+        (grid(("blue_banner", 1, patterns(7)), "blue_banner"), "dropper"),
+        (grid(("blue_banner", 2), None, None, ("blue_banner", 2, patterns(6, "lime"))), "air"),
+        (grid(("white_banner", 1, patterns(1)), "white_banner", "stone"), "dropper"),
+        (grid("black_banner", ("black_banner", 1, patterns(3) + "," + comp("rarity", '"epic"'))),
+         "chest"),
+        (grid(("lime_banner", 1, '"!minecraft:banner_patterns":{}'),
+              ("lime_banner", 1, patterns(2))), "dropper"),
+        (grid(("pink_banner", 1, patterns(2)), ("pink_banner", 1, comp("banner_patterns", "[]"))),
+         [(k, "stone", 64) for k in range(8)]),
+    ])
+
+    def book(generation=None, count=1, pages='"page"', extra=None):
+        parts = ['title:"T"', 'author:"A"']
+        if generation is not None:
+            parts.append(f"generation:{generation}")
+        if pages:
+            parts.append(f"pages:[{pages}]")
+        content = comp("written_book_content", "{" + ",".join(parts) + "}")
+        return ("written_book", count, content + ("," + extra if extra else ""))
+
+    crafters("crafter-special-book", [
+        (grid(book(), "writable_book"), "dropper"),
+        (grid("writable_book", book(1), "writable_book", "writable_book"), "dropper"),
+        (grid(book(2), "writable_book"), "dropper"),
+        (grid("written_book", "writable_book"), "dropper"),
+        (grid(book(), book(1), "writable_book"), "dropper"),
+        (grid(book(), "writable_book", "stone"), "dropper"),
+        (grid(("writable_book", 2), None, book(0, 2, pages=None)), "air"),
+        (grid(*(["writable_book"] * 4 + [book(1, 1, '"a","b"', comp("rarity", '"rare"'))] +
+                ["writable_book"] * 4)), "chest"),
+        (grid(book(), "book"), "dropper"),
+        (grid(book()), "dropper"),
+    ])
+
+    crafters("crafter-special-shield", [
+        (grid("shield", "white_banner"), "dropper"),
+        (grid(("red_banner", 1, patterns(2, "blue")), "shield"), "dropper"),
+        (grid(("shield", 1, patterns(1)), "white_banner"), "dropper"),
+        (grid(tool("shield", 5), ("light_blue_banner", 1, patterns(6))), "chest"),
+        (grid("shield", "white_banner", "red_banner"), "dropper"),
+        (grid(("shield", 1, comp("base_color", '"red"')), "blue_banner"), "dropper"),
+        (grid(("gray_banner", 1, '"!minecraft:banner_patterns":{}'), "shield"), "air"),
+        (grid("shield", "white_banner", "stone"), "dropper"),
+        (grid("shield", "shield"), "dropper"),
+        (grid(("shield", 1, comp("base_color", '"red"') + "," + patterns(1)), "blue_banner"),
+         "dropper"),
+    ])
+
+    def around(center):
+        cells = ["paper"] * 9
+        cells[4] = center
+        return grid(*cells)
+
+    # A map without `map_id` has no saved data, so nothing is crafted.
+    crafters("crafter-special-map-extending", [
+        (around("filled_map"), "dropper"),
+        (around("map"), "dropper"),
     ])
 
 
