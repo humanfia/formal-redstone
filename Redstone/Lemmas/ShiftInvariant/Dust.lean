@@ -24,26 +24,30 @@ variable {m : Bool} {dt dc : ℕ}
 
 theorem allowed_wire (s : Blocks.RedstoneWire) : allowed (.redstoneWire s) = true := rfl
 
-/-! ### What dust reads of the level: its blocks -/
+/-! ### What dust reads of the level: its blocks, and the faces they have -/
 
 theorem dust_connectionState_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
+    (h' : l'.supportAttrs = l.supportAttrs)
     (s : Blocks.RedstoneWire) (p : Pos) :
     Dust.connectionState l' s p = Dust.connectionState l s p := by
   unfold Dust.connectionState Dust.missingConnections Dust.connectingSide Dust.canConnectUp
-  rw [h]
+    Dust.canSurviveOn
+  rw [h, h']
 
 theorem dust_signal_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
+    (h' : l'.supportAttrs = l.supportAttrs)
     (s : Blocks.RedstoneWire) (p : Pos) (d : Direction) :
     Dust.signal s l' p d = Dust.signal s l p d := by
   unfold Dust.signal
-  rw [dust_connectionState_congr h]
+  rw [dust_connectionState_congr h h']
 
 theorem dust_updateShape_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
+    (h' : l'.supportAttrs = l.supportAttrs)
     (s : Blocks.RedstoneWire) (p : Pos) (d : Direction) (neighbor : Block) :
     Dust.updateShape s l' p d neighbor = Dust.updateShape s l p d neighbor := by
   unfold Dust.updateShape Dust.connectionState Dust.missingConnections Dust.connectingSide
-    Dust.canConnectUp
-  rw [h]
+    Dust.canConnectUp Dust.canSurviveOn
+  rw [h, h']
 
 theorem dust_incomingWireSignal_congr {l l' : Level} (h : l'.blockAt = l.blockAt) (p : Pos) :
     Dust.incomingWireSignal l' p = Dust.incomingWireSignal l p := by
@@ -131,7 +135,8 @@ theorem dust_updateShape_inv (s : Blocks.RedstoneWire) (p : Pos) (d : Direction)
     InvM m dt dc (fun b => allowed b = true)
       (get >>= fun l : Level => (pure (Dust.updateShape s l p d neighbor) : M Block)) :=
   InvM.get_bind' fun l g _ =>
-    ⟨by rw [dust_updateShape_congr (Level.blockAt_shiftR l dt dc g)],
+    ⟨by rw [dust_updateShape_congr (Level.blockAt_shiftR l dt dc g)
+        (Level.supportAttrs_shiftR l dt dc g)],
       InvM.pure (allowed_dust_updateShape s l p d neighbor)⟩
 
 theorem dust_updatesOnShapeChange_inv (p : Pos) (old new : Blocks.RedstoneWire) :
@@ -145,15 +150,18 @@ theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) :
   dsimp only
   simp only [Strict.wire_eq]
   refine InvM.ite (fun _ => InvM.get_bind' fun l g hl =>
-    ⟨by rw [dust_connectionState_congr (Level.blockAt_shiftR l dt dc g)], ?_⟩)
+    ⟨by rw [dust_connectionState_congr (Level.blockAt_shiftR l dt dc g)
+        (Level.supportAttrs_shiftR l dt dc g)], ?_⟩)
     fun _ => InvM.pure trivial
   inv [setBlock_inv p (allowed_wire _) _ _, dust_updatesOnShapeChange_inv p _ _]
 
 theorem behOK_dust (s : Blocks.RedstoneWire) :
     BehOK m dt dc (Dust.behaviour (.redstoneWire s)) :=
   { behOK_inert (allowed_wire s) with
-    signal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g) s p d
-    directSignal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g) s p d
+    signal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g)
+      (Level.supportAttrs_shiftR l dt dc g) s p d
+    directSignal := fun l g p d => dust_signal_congr (Level.blockAt_shiftR l dt dc g)
+      (Level.supportAttrs_shiftR l dt dc g) s p d
     neighborChanged := fun p _ _ => dust_neighborChanged_inv s p
     onPlace := fun p old _ => dust_onPlace_inv s p old
     affectNeighborsAfterRemoval := fun p mv => dust_affectNeighborsAfterRemoval_inv s p mv

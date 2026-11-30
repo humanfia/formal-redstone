@@ -253,15 +253,18 @@ def entitySize (e : Entity) : Option (Float32 × Float32) :=
 /-- Whether the bounding box of the entity (`EntityDimensions.makeBoundingBox` at its position)
 intersects the shape of the string `state` at `p` (`AABB.intersects`, with strict inequalities).
 `none` if the size of the entity is not known. The shape is the full square of the cell, from
-`1/16` to `2.5/16` high for an attached string and from `0` to `1/2` otherwise. -/
+`1/16` to `2.5/16` high for an attached string and from `0` to `1/2` otherwise. An item frame
+has a box of its own, a slab against the face it hangs on (`Entity.Hanging.boundingBox`). -/
 def entityTouches (state : Blocks.TripWire) (p : Pos) (e : Entity) : Option Bool := do
-  let (width, height) ← entitySize e
-  let w := (width / 2).toFloat
-  let h := height.toFloat
   let x := Float.ofInt p.x
   let y := Float.ofInt p.y
   let z := Float.ofInt p.z
   let (minY, maxY) := if state.attached then (y + 0.0625, y + 0.15625) else (y, y + 0.5)
+  if let .itemFrame _ d := e.data then
+    return (Entity.Hanging.boundingBox d).intersects ⟨x, minY, z, x + 1, maxY, z + 1⟩
+  let (width, height) ← entitySize e
+  let w := (width / 2).toFloat
+  let h := height.toFloat
   let c := e.base.pos
   return c.x - w < x + 1 && c.x + w > x && c.y < maxY && c.y + h > minY
     && c.z - w < z + 1 && c.z + w > z

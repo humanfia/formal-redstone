@@ -149,7 +149,8 @@ the tick, for the entity `e`. A suspicious block (`BrushableBlock`) announces th
 destroyed, at the centre of the entity; the anvil and the speleothems only make a sound. -/
 def onBrokenAfterFall (block : Block) (e : Entity) : M Unit := do
   if block.is .suspicious_sand || block.is .suspicious_gravel then
-    Level.gameEvent "minecraft:block_destroy" (kind.dims.box e.base.pos).center.blockPos
+    Component.Sculk.onGameEventAt "minecraft:block_destroy" (kind.dims.box e.base.pos).center
+      { sourceEntity := some (.entity e.index) }
 
 /-- `spawnAtLocation(level, block)`: the falling block with index `i` drops as an item where it
 is. -/

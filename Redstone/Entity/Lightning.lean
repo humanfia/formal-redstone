@@ -42,9 +42,6 @@ scenarios, and `tests/scenarios/sensor/rod-lightning`) lives as long as its own 
 lights its fires. Still in `tests/pending/scenarios/lightning`:
 
 * `entity-in-box`: an item in the bolt's box, which sets `Level.overflow` (see below).
-* `sculk-hears`: the sensor hears the strike as the server does, but the vibration it keeps
-  names its source by the UUID of the bolt, which the model does not have
-  (`Redstone.Component.Sculk`).
 
 ## What is assumed
 

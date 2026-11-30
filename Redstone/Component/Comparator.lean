@@ -36,9 +36,8 @@ comparators, one on each side, give a comparator a negative side input, which it
 
 One more reader takes the signal as it is: a calibrated sculk sensor compares the signal at
 its back with the frequency of a vibration (`CalibratedSculkSensorBlockEntity.getBackSignal`),
-and a negative signal there equals no frequency, so the sensor hears nothing. The model's
-sensor (`Component.Sculk.canReceiveVibration`) reads 0 and hears everything; this is not
-reproduced. `controlInputBelow` is what that reader would need.
+and a negative signal there equals no frequency, so the sensor hears nothing
+(`Component.Sculk.signalBelowZero`).
 
 ## What is left out
 
@@ -105,11 +104,17 @@ which asks in the direction `FACING`. `getDirectSignal` is the same. -/
 def signal (s : Blocks.Comparator) (l : Level) (p : Pos) (d : Direction) : ℕ :=
   if facing s = d then ownSignal s l p else 0
 
-/-- `DiodeBlock.canSurviveOn`: the top face of the block below is sturdy (`SupportType.RIGID`). -/
-def canSurviveOn (below : Block) : Bool := below.attrs.isFaceSturdyRigid .up
+/-- `DiodeBlock.canSurviveOn`: the top face of the block `below`, which is at `q`, is sturdy
+(`SupportType.RIGID`). The faces of a shulker box and of a block that a piston is moving depend
+on their block entity, so for these the level is asked (`Level.supportAttrs`). -/
+def canSurviveOn (l : Level) (q : Pos) (below : Block) : Bool :=
+  match below with
+  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdyRigid .up
+  | _ => below.attrs.isFaceSturdyRigid .up
 
 /-- `DiodeBlock.canSurvive`. -/
-def canSurvive (l : Level) (p : Pos) : Bool := canSurviveOn (l.blockAt (p.step .down))
+def canSurvive (l : Level) (p : Pos) : Bool :=
+  canSurviveOn l (p.step .down) (l.blockAt (p.step .down))
 
 /-- The value of `RedstoneWireBlock.POWER` if the block is redstone wire, else 0. -/
 def wirePower : Block → ℕ
@@ -306,8 +311,10 @@ def comparator (s : Blocks.Comparator) : Behaviour :=
     onPlace := fun p _ _ => updateNeighborsInFront s p
     affectNeighborsAfterRemoval := fun p moved => do
       if !moved then updateNeighborsInFront s p
-    updateShape := fun _ d _ neighborState => do
-      if d = .down && !canSurviveOn neighborState then return .AIR else return self
+    updateShape := fun p d _ neighborState => do
+      if d = .down then
+        if !canSurviveOn (← get) (p.step .down) neighborState then return .AIR else return self
+      else return self
     tick := fun p => refreshOutputState s p
     useWithoutItem := fun p _ => useWithoutItem s p }
 

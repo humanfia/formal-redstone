@@ -23,10 +23,12 @@ entity, which is larger than a block, so it is no redstone conductor. The two ar
 same time: between the block event and the first step of the lid, and when the lid has stopped
 a few rounding errors short of closed, the box has the shape of a block but is not closed
 (`ShulkerBox.isFullBlock`). `Level.supportAttrs` says both, and the blocks that ask through it
-(torches,
-levers, buttons, rails, pressure plates, bells, tripwire hooks, the blocks of
-`Component.Supported`, chests under the box) see the box as the game does. The behaviour of the
-block itself, with the menu of the player, is `Component.Container.shulkerBox`.
+(torches, levers, buttons, rails, pressure plates, bells, tripwire hooks, the blocks of
+`Component.Supported`, chests under the box, and redstone dust, repeaters and comparators that
+lie on the box) see the box as the game does. So does every signal query: a box that does
+not conduct passes no strong power on (`Level.isRedstoneConductor`, `Level.signalAt`). The
+behaviour of the block itself, with the menu of the player, is
+`Component.Container.shulkerBox`.
 
 ## What is left out
 
@@ -39,15 +41,13 @@ block itself, with the menu of the player, is `Component.Container.shulkerBox`.
     while it does survive next to the box as the model shows it (found by asking its
     `canSurvive` in a level where a trapdoor with the same sturdy face stands in for the box:
     `standIn`);
-  * redstone wire next to a box that does not conduct, whose connections depend on that;
-  * a direct signal into a box that does not conduct, which a conductor would pass on
-    (`Level.signalAt`).
+  * redstone wire beside or under a box that does not conduct: the connections of the wire and the
+    power it takes from wire a level up or down depend on whether its neighbours conduct, and
+    `Component.Dust` asks the block state for that (scenario `wire-beside` in
+    `tests/pending/scenarios/lid`).
 
-  Not caught: a change of this kind that comes and goes between two of these checks; a
-  comparator that reads the box from the far side of a container next to it and is told of a
-  change of that container although the box does not conduct
-  (`Level.updateNeighbourForOutputSignal`), which only shows if that comparator had missed an
-  update before; the conductor test of `Entity.Minecart`.
+  Not caught: a change of this kind that comes and goes between two of these checks; the
+  conductor test of `Entity.Minecart`.
 * Entities and the lid. The lid pushes the entities in its way (`moveCollidedEntities`), and a
   boat or a shulker in its way keeps the box shut (`canOpen`). Neither is modelled: an entity
   that may reach into the block in front of the lid when the box is used or while the lid
@@ -197,8 +197,9 @@ def checkLid (self : Block) (p : Pos) : M Unit := do
         !b.isAir && (env.block b).canSurvive l q && !(env.block b).canSurvive other q
   let conductor :=
     !d.isFullBlock &&
-      ((Direction.values.any fun dir => (l.blockAt (p.step dir)).is .redstone_wire)
-        || l.directSignalTo env p > 0)
+      -- dust beside the box or under it asks whether the box conducts; dust on it does not
+      (Direction.values.any fun dir =>
+        dir != .up && (l.blockAt (p.step dir)).is .redstone_wire)
   if unsupported || conductor then Level.setOverflow
 
 /-! ### The block entity -/

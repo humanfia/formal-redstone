@@ -101,8 +101,9 @@ theorem signal_base_of_off (k : Kind) (self : Block) (h : k.signalForState = 0) 
 /-- **A plate that is off and measures nothing does nothing.** -/
 theorem checkPressed_of_off (k : Kind) (p : Pos) (env : Env) (l : Level)
     (h : k.signalStrength l p = 0) : checkPressed k p 0 env l = ((), l) := by
-  simp [checkPressed, bind, ReaderT.bind, StateT.bind, get, getThe, MonadStateOf.get, liftM,
-    monadLift, MonadLift.monadLift, StateT.get, pure, ReaderT.pure, StateT.pure, h]
+  simp [checkPressed, checkPressedBy, bind, ReaderT.bind, StateT.bind, get, getThe,
+    MonadStateOf.get, liftM, monadLift, MonadLift.monadLift, StateT.get, pure, ReaderT.pure,
+    StateT.pure, h]
 
 /-- **A plate that is on and measures nothing goes off.** It takes the state that stands for
 the signal zero, updates the neighbours around itself and around the block below, announces
@@ -116,8 +117,9 @@ theorem checkPressed_of_on (k : Kind) (p : Pos) (oldSignal : ℕ) (env : Env) (l
         Level.gameEvent "minecraft:block_deactivate" p
         pure () : M Unit) env l := by
   have hne : (oldSignal != 0) = true := by simpa using Nat.pos_iff_ne_zero.mp hold
-  simp [checkPressed, bind, ReaderT.bind, StateT.bind, get, getThe, MonadStateOf.get, liftM,
-    monadLift, MonadLift.monadLift, StateT.get, pure, ReaderT.pure, StateT.pure, h, hne, hold]
+  simp [checkPressed, checkPressedBy, bind, ReaderT.bind, StateT.bind, get, getThe,
+    MonadStateOf.get, liftM, monadLift, MonadLift.monadLift, StateT.get, pure, ReaderT.pure,
+    StateT.pure, h, hne, hold]
 
 /-- **The scheduled tick of a plate that is off does nothing.** -/
 theorem tick_of_off (k : Kind) (self : Block) (p : Pos) (h : k.signalForState = 0) :
