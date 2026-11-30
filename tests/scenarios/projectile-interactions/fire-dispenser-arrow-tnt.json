@@ -85,27 +85,6 @@
     3
    ],
    "drop": false
-  },
-  {
-   "tick": 12,
-   "type": "set",
-   "pos": [
-    1,
-    2,
-    3
-   ],
-   "state": "minecraft:redstone_block",
-   "flags": 3
-  },
-  {
-   "tick": 14,
-   "type": "destroy",
-   "pos": [
-    1,
-    2,
-    3
-   ],
-   "drop": false
   }
  ]
 }

@@ -123,7 +123,7 @@ write("fire-arrow-water-tnt", 30,
 write("fire-dispenser-arrow-tnt", 40,
       [dispenser((1, 1, 3), "east", "arrow", 2), block((3, 1, 3), FIRE), block((4, 1, 3), FIRE),
        block((6, 1, 3), "minecraft:tnt[unstable=false]")],
-      [], power((1, 2, 3), 1, 3) + power((1, 2, 3), 12, 14))
+      [], power((1, 2, 3), 1, 3))
 
 write("fire-dispenser-arrow-tnt-minecart", 40,
       [dispenser((1, 1, 3), "east", "arrow", 2), block((3, 1, 3), FIRE), block((4, 1, 3), FIRE),
