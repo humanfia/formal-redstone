@@ -9,7 +9,7 @@ file is the how-to.
 |---|---|
 | `Circuit.lean` | The one import: everything below. |
 | `Build.lean` | `Level.ofCells` (a level from a list of blocks) and the observations: `blocksAt`, `powered`, `signalTo`, `emits`, `dustPower`, `pending`, `itemCount`. |
-| `Checkpoint.lean` | `Level.beqBlocks` with `Level.eq_of_beqBlocks` (the comparison of two levels, and its soundness), and the lemmas that join per-tick equations into a run. |
+| `Checkpoint.lean` | `Level.beqBlocks` with `Level.eq_of_beqBlocks` (the comparison of two levels, and its soundness), the form of a checkpoint (`Level.withWorlds`, `World.ofTree`, `Level.eq_withWorlds`), and the lemmas that join per-tick equations into a run. |
 | `Tactic.lean` | `circuit_decide`, `lit%`, `blk%`, the command `checkpoints`, and `check_literals`. |
 | `Quiescent.lean` | `Level.Quiescent` and "a level at rest stays as it is for ever"; the time shifts `Level.shift` and `Level.shiftStamped`, the cycle certificates `Rules.Cycle`, `Rules.CycleStamped` and `Rules.CycleUpToRandom`, and the conditional periodicity theorems. |
 | `QuiescentBE.lean` | `Level.QuiescentBE`: rest for levels with hoppers that have nothing to do, and "it stays as it is for ever" under the rules of the game. Not in `Circuit.lean`: import it too. |
@@ -25,10 +25,12 @@ table at the end of this file lists every directory of theorems.
 
 ## The method in one paragraph
 
-Compiled code plays the schedule and prints the level after every game tick; each printed
-level becomes a definition (a *checkpoint*). The kernel then checks, one game tick at a time,
-that a tick takes each checkpoint to the next (`decide +kernel` on `Level.beqBlocks`, turned
-into an equation by `Level.eq_of_beqBlocks`). The per-tick equations are joined into equations
+Compiled code plays the schedule and gives the level after every game tick; each of these
+levels becomes a definition, written out (a *checkpoint*). The kernel then checks, one game
+tick at a time, that a tick takes each checkpoint to the next: it evaluates the tick and
+compares the result with the checkpoint, part by part (`Level.eq_withWorlds`; for two levels
+you compare yourself, `Level.beqBlocks` with `Level.eq_of_beqBlocks`). The per-tick equations
+are joined into equations
 about the run by lemmas applied to the *names* of the checkpoints. A theorem about the circuit
 rewrites the run to a checkpoint and lets the kernel read the fact off the literal. Compiled
 code is never trusted: it only proposes the right-hand sides.
@@ -82,6 +84,29 @@ and adds, for `k` from 1 to the length `n` of the schedule:
   initial level in place of `state_0`: one game tick, checked by the kernel;
 * `state_run_k : rules.runSchedule (schedule.take k) circuit = state_k`;
 * `state_run : rules.runSchedule schedule circuit = state_n`.
+
+* `state_length : schedule.length = n`.
+
+A checkpoint is not printed as one term. It is `Level.withWorlds rest world lightWorld`
+(`Checkpoint.lean`): the blocks, and the blocks as the light engine last saw them, are
+constants of their own, `state_world_1`, `state_world_2`, ..., each the trie of its cells
+written out in constructors, and all the checkpoints with the same blocks share one. `rest`
+is every other field written out. The kernel reads a block from such a world as it is
+written; and a game tick that changes no block adds no world and compares none (the kernel
+finds the world after the tick to be the constant it was before). The command also writes
+out, once,
+
+* the schedule: `state_inputs`, with `state_inputs_eq : schedule = state_inputs`, when no
+  input of it is a `summon`;
+* the level the run starts from, unless that is a checkpoint already: `state_start`, with
+  `state_start_eq : circuit = state_start`. A later `checkpoints` from the same level, in
+  this file or in one that imports it, starts from that literal, and `circuit_decide`
+  rewrites the level to it in the statements it proves. So a level given as
+  `Level.ofCells [...]` is built by the kernel once in a file, not once for every run and
+  every theorem that comes after the first `checkpoints`.
+
+None of this changes what the lemmas say: `state_step_k`, `state_run_k` and `state_run` are
+about `schedule` and `circuit` as the file defines them.
 
 It checks its lemmas one after the other, fails if a level along the run has an entity, and
 fails unless `state_run` depends on the standard axioms only. `checkpoints (timing) state :=
@@ -186,10 +211,19 @@ committing.
   be in it by `ShiftInvariant.Depot.of_depot (by circuit_decide)`, and
   `ShiftInvariant.Depot.steps_cycleStamped_take` reads the level after any number of game
   ticks off the run of one period (`Hopper/ForeverBounce.lean` is the example). Redstone
-  components that have nothing to do may stand in such a level; a level in which one reacts
+  components that have nothing to do may stand in such a level. A level in which one reacts
   while there are containers (a comparator next to a hopper, a scheduled tick of a repeater)
-  is in neither class, and a clock like that has a certificate only; the top of `Hopper.lean`
-  says why the two classes cannot be joined as the model stands.
+  is of a third class, `ShiftInvariant.Joint` (`Redstone/Lemmas/ShiftInvariant/Joint.lean`):
+  **hoppers, chests and barrels next to the blocks of the first class, pistons excepted**. A
+  checkpoint is brought into it by `have h : ShiftInvariant.joint state_k = true := by
+  circuit_decide`, then `haveI := ShiftInvariant.covered_of_joint h` and
+  `ShiftInvariant.Joint.of_joint h`; `ShiftInvariant.Joint.steps_cycleStamped_take` and its
+  companions read the level after any number of game ticks off the run of one period, and
+  `ShiftInvariant.Joint.runSchedule_shiftStamped` says that a run does the same at any time
+  (`ContainerSignal/ForeverHopperClock.lean` and `ForeverItemSorter.lean` are the examples).
+  A level with a piston next to a container, or with a dropper or dispenser that fires, is in
+  none of the three classes, and a clock like that has a certificate only; the top of
+  `Joint.lean` says what is missing.
 * **A machine that moves** has the certificate `rules.Glide l v period dc`
   (`Redstone/Proof/Translate.lean`): after one period the level is itself moved by `v`,
   shifted in time, up to the random number generator. `Rules.blockAt_glide_for_ever` is the
@@ -198,6 +232,12 @@ committing.
   (the top of `Translate.lean` says why). `PistonStructure/FlyingMachine.lean` (`glides`) is
   the example of the certificate.
 * Every theorem is followed by `assert_standard_axioms name`.
+* An observation never reads "off" off a missing block. The helpers that read a block's state
+  answer `none` when the block is not there (`Arithmetic/Cell.lean`: `lampState`,
+  `lampStates`, and `LampsShow`, which states the lamps of an adder block by block), or the
+  statement names the blocks themselves (`blocksAt`). The shared helpers of
+  `Pulse/Trace.lean` answer `false` for a missing block; a theorem built on them states the
+  blocks separately, as that file says.
 
 ## What it costs
 
@@ -227,9 +267,27 @@ the line of 15 dust was measured with a probe file of its own, not with the file
 table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
 switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
-**The table is for small levels. The step grows with the level.** The units that proved the
-circuits of `Redstone/Theorems` reported, each for its own files (the numbers are theirs, and
-were not measured again for this table):
+**The table above was measured before checkpoints were written as they are now**
+(`Level.withWorlds`, world constants as tries; "A complete example" above). What changed, and
+what every file costs today, is in `docs/theorem-build-times.md`; in short:
+
+| What happens in the tick | Step, level of 30 blocks | Step, level of 227 blocks (the 4-bit adder) |
+|---|---|---|
+| nothing | 5 to 10 ms | 9 to 11 ms (was 0.9 to 1.1 s) |
+| a torch or two switch, a few pieces of dust change | 0.1 to 0.4 s | 0.7 to 1.6 s (was 1.8 to 3 s) |
+| writing the checkpoint (not the kernel) | 3 to 25 ms | 30 to 160 ms (was 0.5 s) |
+
+A game tick in which nothing happens no longer costs anything worth budgeting, whatever the
+size of the level: the kernel used to build both worlds of both checkpoints from their lists
+of cells, in every lemma, and that was the second or so. What is left of a tick is the
+evaluation of what happens in it, and of that, dust is still the expensive part.
+
+**The step still grows with the level in a tick that changes blocks**: the world after the
+tick is compared with the new constant node by node (about 80 ms for 227 blocks), and the new
+constant is checked to be a world when it is defined (about 65 ms). The units that proved the
+circuits of `Redstone/Theorems` reported, each for its own files and before this change (the
+numbers are theirs; the first row no longer holds, the others are lower now by what the
+table of `docs/theorem-build-times.md` shows):
 
 | What | Reported |
 |---|---|
@@ -286,7 +344,10 @@ changed for it and what is left is in `docs/proof-feasibility.md`.
 
 **Memory is per tick, and files build in parallel.** The kernel frees its cache between
 declarations, so the peak of a file is the peak of its worst tick. Lake builds independent
-files at once, as many as the machine has cores, and the CI runner has 4 cores and 16 GB. The
+files at once, as many as the machine has cores, and the CI runner has 4 cores and 16 GB. CI
+checks the proof files in several jobs at once, each a group of files of about the same cost
+(`.github/workflows/ci.yml`, `tools/theorem_times.py shard`); files linked on the heavy chain
+are always in one group, so the rule below holds in each job as it does in `lake build`. The
 rule is for the whole repository, not for one directory:
 
 * A file is *heavy* if one of its ticks needs more than about 4 GB (the peak resident
@@ -307,7 +368,9 @@ rule is for the whole repository, not for one directory:
   `-- Heavy chain:` comment is not followed by an import, when two files import the same file
   under that comment (two heavy files side by side), or when the files so linked form more
   than one chain. It cannot know that a file is heavy and has no comment: measure
-  (`/usr/bin/time -v lake env lean File.lean`), and mark the file if it is.
+  (`python3 tools/theorem_times.py measure --out x.jsonl Redstone/Theorems/Dir/File.lean`
+  prints the CPU time and the peak memory of the file checked alone;
+  `docs/theorem-build-times.md` has every file), and mark the file if it is.
 * A new heavy file imports the end of the chain and becomes the end. Two branches written at
   the same time will both import the same end; whoever merges second moves its first heavy
   file behind the end that is then on `main`. This is part of merging a branch with proofs.
@@ -324,6 +387,10 @@ On the cluster, give a build with heavy files `--mem 48G`.
   `Rules.runSchedule_andThen` if needed.
 * Look at the model first: `#eval` the observations along the schedule in a scratch file
   (compiled code is fast), then write the theorem.
+* Put the theorems about the level a run starts from (`circuit.Quiescent`, what `circuit`
+  shows) after the first `checkpoints` of the file: `circuit_decide` then reads the level
+  written out. Before it, the kernel builds the level from `Level.ofCells`, which costs two
+  seconds for 227 blocks.
 * Keep statements about checkpoints, joined to the run by `rw`.
 * Put generic facts about one component in `Redstone/Lemmas/<Component>.lean`: attribute
   lemmas (the block state alone) and single-reaction lemmas (one reaction on an arbitrary
@@ -373,13 +440,15 @@ On the cluster, give a build with heavy files `--mem 48G`.
 
 * Levels with entities (above).
 * Periodicity for ever beyond the levels of `Redstone/Lemmas/ShiftInvariant.lean` (plain
-  blocks, the redstone components and pistons; no containers, no entities) and of
+  blocks, the redstone components and pistons; no containers, no entities), of
   `Redstone/Lemmas/ShiftInvariant/Hopper.lean` (hoppers and containers among blocks that do
-  nothing): for every other level only the conditional theorems. Extending the first class
+  nothing) and of `Redstone/Lemmas/ShiftInvariant/Joint.lean` (hoppers, chests and barrels
+  next to redstone components that react; no pistons): for every other level only the
+  conditional theorems. Extending the first class
   to a block means proving that its reactions commute with the time shift (`BehOK` in that
-  file); a level in which redstone components react next to containers is out of reach of
-  both, for the reason given at the top of `Hopper.lean` (what the model does at the bound of
-  the nesting depth).
+  file); a level in which redstone components react next to hoppers, chests and barrels is
+  covered by `Redstone/Lemmas/ShiftInvariant/Joint.lean`, unless it has a piston, a dropper
+  or a dispenser (the top of that file).
 * Rest for ever for ticking block entities other than hoppers with nothing to do (a furnace
   that is not burning, a brewing stand without a recipe), and for hoppers next to the
   containers `QuiescentBE` does not read (the top of `QuiescentBE.lean`).
@@ -426,37 +495,40 @@ by `python3 tools/exhaustive/gen_adder.py`. `tools/exhaustive/AdderScenarios.lea
 sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
 are in `tests/scenarios/exhaustive` and are part of `lake test`.
 
-What it costs, measured on the cluster (one node with 48 cores, 96 threads and 200 GB):
+What it costs, measured on the cluster: one node with 48 cores, 96 threads and 200 GB, 28
+files at once (`LEAN_NUM_THREADS=28`), transparent huge pages off (below), on the model and
+the checkpoints as they are on `main` at the time of writing:
 
-| Part | Files | How it was run | Wall time | Processor time | Memory |
-|---|---|---|---|---|---|
-| 512 runs from rest | 32 files of 16 runs | 32 files at once on 32 threads (16 cores), huge pages on | 89 min | 34.7 h, half of it in the operating system | 141 GB in all, 4.4 GB a file |
-| 4608 single levers | 512 files of 9 runs | 28 files at once on the whole node, huge pages off | 4 h 41 min (497 of the files; the other 15 came from an earlier attempt) | 117.8 h | about 110 GB in all, up to 5.4 GB a file |
-| the joins (`Table.lean`, `Flips.lean`, the sixteen `Flip/Axx.lean`) | 18 files | after the rows, one at a time | 25 min, 22 of them for `Flips.lean` | 0.4 h | under 4 GB |
+| Part | Files | Wall time | Processor time | Time of one file |
+|---|---|---|---|---|
+| 512 runs from rest, and `Table.lean` | 32 files of 16 runs | 17 min | 3.6 h | 213 to 770 s |
+| 4608 single levers, the sixteen `Flip/Axx.lean`, `Flips.lean` | 512 files of 9 runs | 89 min | 30.8 h | 87 to 346 s; `Flips.lean` 965 s |
+| the whole library, as one job | 563 files | 1 h 46 min | 34.4 h | |
 
-A file on its own, on a quiet node, needs **3.3 s for a game tick** of this level of 227 blocks
-(112 game ticks in 382 s, 155 in 490 s): 0.9 s for a game tick in which nothing happens, 2 to
-6 s for one in which torches and dust switch, 0.5 s for the literal of the checkpoint. At that
-rate the runs from rest are 7 hours of one core and the single levers 62 hours; the numbers of
-the table are higher because a machine that checks many files at once slows each of them
-down. The build output is 18 GB.
+The files held 61 GB between them at the peak, a little over 2 GB a file, and the build
+output is 5.9 GB. A file on its own, on a quiet node, needs about **one second for a game
+tick** of this level of 227 blocks, the import and the canonical level of every run included
+(112 game ticks in 121 s, 155 in 149 s).
 
-Three things to know before running it:
+The library was first built before checkpoints were written as they are now ("What it costs"
+above), and it was a different job then: 3.3 s for a game tick, 35 hours of processor time
+for the runs from rest and 118 for the single levers, 4 to 5 GB a file. Three things were
+learned there, and they are why the build is run as it is:
 
 * **Memory grows with the file.** The peak of a file is no longer the peak of its worst game
   tick once it has hundreds of checkpoints: 26 files with 36 runs each (about 530 checkpoints)
-  ran out of 200 GB together, and a file with nine runs stays under 6 GB. That is why a file
-  of single levers holds one input.
-* **Switch transparent huge pages off for a parallel build.** With many files checked at
-  once on one machine, two thirds of the processor time went to the operating system, and a
-  file took four to five times as long as on its own. With transparent huge pages switched
-  off for the build that share was a tenth:
+  ran out of 200 GB together, where a file with nine runs stayed under 6 GB. That is why a
+  file of single levers holds one input. It was not measured again with the checkpoints of
+  today.
+* **Switch transparent huge pages off for a parallel build.** With 28 or 32 files checked at
+  once on one machine, half to two thirds of the processor time went to the operating system,
+  and a file took four to five times as long as on its own. With transparent huge pages
+  switched off for the build that share was a tenth, as it is in the table above:
   `python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive`
-  (`prctl(PR_SET_THP_DISABLE)`, which the processes Lake starts keep). This was seen with this
-  library; the default build was not measured with it.
+  (`prctl(PR_SET_THP_DISABLE)`, which the processes Lake starts keep). The default build was
+  not measured with it.
 * **Do not start more files than the memory holds.** Lake starts as many files as the machine
-  has threads; `LEAN_NUM_THREADS=28 lake build RedstoneExhaustive` limits it to 28, which is
-  what 200 GB allow at up to 6 GB a file.
+  has threads; `LEAN_NUM_THREADS=28 lake build RedstoneExhaustive` limits it to 28.
 
 ## The theorems
 
@@ -466,19 +538,20 @@ components are in `Redstone/Lemmas`, one file per component.
 
 | Directory | What is proved there | Read first |
 |---|---|---|
-| `Basics` | The eight worked examples of the method: lever and lamp, torch inverter, repeater delay, dust decay, RS latch, sticky piston, hopper pair, repeater clock. | this file |
-| `Wire` | Signal transport: the range of dust, redirection and diagonal cuts, dust into a block, a lever on a block, repeater chains, the slab staircase, torch ladder and torch tower. | each file |
+| `Basics` | The eight worked examples of the method: lever and lamp, torch inverter, repeater delay, dust decay, RS latch, sticky piston, hopper pair, repeater clock. | `Basics/Overview.lean` (and this file) |
+| `Wire` | Signal transport: the range of dust, redirection and diagonal cuts, dust into a block, a lever on a block, repeater chains, the slab staircase, torch ladder and torch tower, the dot and the cross, the two-way repeater. | `Wire/Overview.lean` |
 | `Logic` | Gates with levers as inputs: NOT (two forms), AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, AND and OR of three inputs, the majority of three (all 24 switches of one lever), a multiplexer, the comparator XOR, AND and XOR made of pistons; full truth tables. | `Logic/Overview.lean` |
 | `Pulse` | Pulse circuits: button pulse, monostable, pulse limiters (comparator, repeater lock), pulse extenders (the fade-out loop in three lengths), dual-edge and falling-edge detectors, one of them made of torches only. | each file (`Pulse/Trace.lean` has the helper for traces) |
 | `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, the comparator fader clock, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
 | `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb), piston memory bit, analog memory, ripple counter; transition tables. | `Memory/Index.lean` |
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps for all sixteen strengths, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
 | `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"), a line decoder, the 7-segment decoder for a 2-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
-| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it). | `PistonBasic/Overview.lean` |
-| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | each file |
-| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `Redstone/Contraption/PistonDoor.lean` |
-| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter. | `Observer/Overview.lean` |
+| `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
+| `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
+| `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Contraption/PistonDoor.lean` |
+| `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter, a pulse multiplier. | `Observer/Overview.lean` |
 | `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
-| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop. | each file |
+| `Misc` | The ABBA circuit, a sequencer, a comparator combination lock (full truth table), a hopper delay line. | `Misc/Overview.lean` |
+| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop, the randomizer (analog 2-RNG). | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
-| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter, hopper clock, dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |
+| `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter (at any time, and locked for ever after), Etho's hopper clock (certificates), two hoppers that pass items to and fro read by a comparator (for ever; not Etho's clock, and the lamp blinks with one item only), dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

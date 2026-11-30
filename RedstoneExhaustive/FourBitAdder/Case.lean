@@ -10,8 +10,9 @@ The statement about one input `(a, b, c)` of the 4-bit ripple-carry adder
 
 * `Sums a b c n`: the levers of the bits of `a` and `b` that are set, and the lever of the carry
   in if `c` is set, are used on the circuit at rest; after `31 + n` game ticks the five lamps
-  show `a + b + c`, every block is the block of the canonical level `settled a b c`, the level
-  is at rest, and the model has reached no bound.
+  show `a + b + c` (`LampsShow`: every lamp is in its place, lit or dark as its bit says), every
+  block is the block of the canonical level `settled a b c`, the level is at rest, and the
+  model has reached no bound.
 * `adder_case a b c` (with `c` written `0` or `1`) finds, with compiled code, the number `k` of
   game ticks after which the run from the circuit at rest is at rest again, follows these `k`
   game ticks with `checkpoints` (one kernel evaluation per game tick), and proves
@@ -23,8 +24,8 @@ The statement about one input `(a, b, c)` of the 4-bit ripple-carry adder
   bits of `a`, 4 to 7 the bits of `b`, 8 the carry in). After `flipTicks + n` game ticks every
   block is the block of the canonical level of the new input.
 
-Left out: nothing of the rules; what the statements do not say is in
-`RedstoneExhaustive/FourBitAdder.lean`.
+Left out: nothing of the rules; what the statements do not say is in `Table.lean` and
+`Flips.lean`.
 -/
 
 set_option Elab.async false
@@ -47,13 +48,13 @@ def after (a b : ℕ) (c : Bool) (n : ℕ) : Level :=
 the lamps show `sum`, the blocks are those of the canonical level, the level is at rest, and
 the model has reached no bound. -/
 def rests (l : Level) (a b : ℕ) (c : Bool) (sum : ℕ) : Bool :=
-  reading l lamps == sum && decide (l.world = (settled a b c).world) && l.quiescent &&
+  decide (LampsShow l lamps sum) && decide (l.world = (settled a b c).world) && l.quiescent &&
     !l.overflow
 
 /-- The statement about a level that `rests` checks. -/
 structure Rests (l : Level) (a b : ℕ) (c : Bool) (sum : ℕ) : Prop where
-  /-- The five lamps show the sum in binary. -/
-  reading : reading l lamps = sum
+  /-- The five lamps are in their places and show the sum in binary (`LampsShow`). -/
+  shows : LampsShow l lamps sum
   /-- Every block is the block of the canonical level of the input. -/
   world : l.world = (settled a b c).world
   /-- Nothing in the level is waiting to happen: it stays as it is for ever. -/
@@ -63,12 +64,17 @@ structure Rests (l : Level) (a b : ℕ) (c : Bool) (sum : ℕ) : Prop where
 
 theorem Rests.of_rests {l : Level} {a b : ℕ} {c : Bool} {sum : ℕ}
     (h : rests l a b c sum = true) : Rests l a b c sum := by
-  simp only [rests, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.not_eq_true'] at h
+  simp only [rests, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+
+/-- The number the lamps read (`reading`, which counts a missing lamp as dark) is the sum. -/
+theorem Rests.reading {l : Level} {a b : ℕ} {c : Bool} {sum : ℕ} (h : Rests l a b c sum) :
+    reading l lamps = sum :=
+  reading_of_lampsShow h.shows
 
 theorem Rests.advance {l : Level} {a b : ℕ} {c : Bool} {sum : ℕ} (h : Rests l a b c sum)
     (n : ℕ) : Rests (l.advance n) a b c sum :=
-  ⟨by rw [reading_advance, h.reading], by rw [Level.world_advance, h.world],
+  ⟨by rw [lampsShow_advance]; exact h.shows, by rw [Level.world_advance, h.world],
     h.quiescent.advance n, by rw [Level.overflow_advance, h.overflow]⟩
 
 /-- **One row of the truth table.** After `31 + n` game ticks the adder rests with the input

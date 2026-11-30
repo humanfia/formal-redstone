@@ -1,0 +1,982 @@
+{
+ "name": "nether-vines-grow",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   10,
+   12,
+   4
+  ]
+ },
+ "settings": {
+  "randomTickSpeed": 3000
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    0,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "state": "minecraft:twisting_vines[age=0]"
+  },
+  {
+   "pos": [
+    1,
+    11,
+    3
+   ],
+   "state": "minecraft:weeping_vines[age=0]"
+  },
+  {
+   "pos": [
+    1,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    1,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    2,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    1
+   ],
+   "state": "minecraft:twisting_vines[age=12]"
+  },
+  {
+   "pos": [
+    3,
+    11,
+    3
+   ],
+   "state": "minecraft:weeping_vines[age=12]"
+  },
+  {
+   "pos": [
+    3,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    3,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    1
+   ],
+   "state": "minecraft:twisting_vines[age=24]"
+  },
+  {
+   "pos": [
+    5,
+    11,
+    3
+   ],
+   "state": "minecraft:weeping_vines[age=24]"
+  },
+  {
+   "pos": [
+    5,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    5,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    6,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    1
+   ],
+   "state": "minecraft:twisting_vines[age=25]"
+  },
+  {
+   "pos": [
+    7,
+    11,
+    3
+   ],
+   "state": "minecraft:weeping_vines[age=25]"
+  },
+  {
+   "pos": [
+    7,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    7,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    8,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    1,
+    1
+   ],
+   "state": "minecraft:twisting_vines[age=5]"
+  },
+  {
+   "pos": [
+    9,
+    11,
+    3
+   ],
+   "state": "minecraft:weeping_vines[age=5]"
+  },
+  {
+   "pos": [
+    9,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    9,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    12,
+    0
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    12,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    12,
+    2
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    12,
+    3
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    10,
+    12,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  }
+ ],
+ "actions": []
+}

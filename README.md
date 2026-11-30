@@ -124,10 +124,11 @@ component's module docstring says what it does not model.
 | `Redstone.Entity.Push` | entities that meet entities: minecarts stop at each other and push each other, the boxes of boats and closed shulkers are obstacles, the order in which the game finds the entities of a region | defined, tested; passengers, mobs and boats that push or are pushed are not |
 | `Redstone.Component.Fluid` | water, lava, bubble columns, coral, and the blocks that only hold water | defined, tested; lava sets nothing on fire yet |
 | `Redstone.Component.Attached` | ladders, lanterns, signs, banners, flower pots, candles and the other decorations that hang on a block | defined, tested; a banner that breaks, and fire set beside a candle, set `overflow` |
-| `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support | defined, tested; growth and dripping (random ticks) are not |
+| `Redstone.Component.FallingStructure` | scaffolding, pointed dripstone, sulfur spikes, suspicious sand and gravel: distance and thickness, breaking and falling without support; stalactites that grow, dry mud and fill cauldrons on random ticks | defined, tested |
 | `Redstone.Component.SpecialBlock` | campfire (cooking, signal fire, shovel), cobweb and powder snow slowing entities, nether portal losing its frame, carved pumpkin, dried ghast, turtle eggs, frogspawn, sniffer egg | defined, tested; entities in powder snow, TNT and minecarts in cobwebs and whatever makes a mob are not |
-| `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen, sculk veins and resin clumps: survival, the columns that break piece by piece, what a cactus does to items | defined, tested; growth is not |
+| `Redstone.Component.Vine` | cactus, sugar cane, bamboo, chorus plants, kelp and vines, glow lichen, sculk veins and resin clumps: survival, the columns that break piece by piece, what a cactus does to items, and their growth on random ticks | defined, tested; glow lichen spreads with bone meal; sculk veins, which spread only with the charge of a dying mob, do not |
 | `Redstone.Component.Ground` | farmland and paths that turn to dirt under a block, the distance of leaves from a log, snowy grass, the faces of mushroom blocks; the tickers of beacons, end gateways, trial spawners and vaults; and the list of the block classes that stay inert, with the reason for each (`tools/gen/list_inert.py`) | defined, tested |
+| `Redstone.Component.Growth`, `BoneMeal` | what the growing blocks share (the draws of a random tick, bone meal from a hand), and bone meal on any block for the dispenser; the growth itself is in `Supported` (crops, stems, mushrooms, berries, nether wart), `Vine`, `Attached` (cocoa), `Ground` and `FallingStructure` | defined, tested (`tests/scenarios/growth`); trees, huge mushrooms and the other world-generation features that bone meal or a sapling would grow set `overflow` |
 | `Redstone.Component.Fire` | fire and soul fire | stub |
 | `Redstone.Component.Loot` | ores that drop experience, infested blocks, spawners; what they release is in `Level.spawnAfterBreak` (`Redstone.Mechanics.Update`), next to the loot of every block | defined, tested |
 | `Redstone.World.Light` | the light of a cell: block light, sky light and raw brightness, with the dampening and the face occlusion of every block state, computed where it is asked for | defined, tested (daylight detector, frosted ice, melting ice and snow) |
@@ -150,8 +151,8 @@ To prove a circuit, follow [Redstone/Proof/README.md](Redstone/Proof/README.md);
 circuits of `Redstone/Theorems/Basics` (lever and lamp, torch inverter, repeater delay, dust
 decay, RS latch, sticky piston, hopper pair, repeater clock) are the worked examples.
 
-What the model leaves out: random ticks reach copper, redstone ore, ice, snow layers and
-budding amethyst but not the plants, light is computed where it is asked for and not
+What the model leaves out: random ticks grow the plants but no trees (world generation),
+light is computed where it is asked for and not
 stored (`Redstone.World.Light`), every chunk is
 loaded, players and mobs only exist as inputs, and the experimental redstone wire is off. Where the model meets something it does not cover it sets `Level.overflow` instead
 of going on with a wrong state.

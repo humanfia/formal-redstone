@@ -123,14 +123,17 @@ theorem rising :
 
 assert_standard_axioms rising
 
-/-- **The input may stay on for ever**: after its pulse the output repeater stays off for as
-long as the lever is on. -/
+/-- **The input may stay on for ever**: after its pulse the output repeater stays off for as long as
+the lever is on. The output repeater stays in its place, off. -/
 theorem spent_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 14) circuit)) =
         (true, false, false, true) ∧
+      (rules.steps n (rules.runSchedule (schedule.take 14) circuit)).blocksAt [out] =
+        [blk% "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule.take 14) circuit)).overflow = false := by
   rw [long_run_14, rules.steps_of_quiescent (by circuit_decide)]
-  simp only [observe, leverOn, repeaterOn, Level.blockAt_advance, Level.overflow_advance]
+  simp only [observe, leverOn, repeaterOn, Level.blockAt_advance,
+    Level.blocksAt_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms spent_for_ever
@@ -195,13 +198,18 @@ theorem two_breaks :
 
 assert_standard_axioms two_breaks
 
-/-- **The broken limiter stays broken**: the line is empty for ever, with the lever off. -/
+/-- **The broken limiter stays broken**: the line is empty for ever, with the lever off. The lever
+and the output repeater stay in their places, off. -/
 theorem broken_for_ever (n : ℕ) :
     observe (rules.steps n (rules.runSchedule twoSchedule circuit)) =
         (false, false, false, true) ∧
+      (rules.steps n (rules.runSchedule twoSchedule circuit)).blocksAt [lever, out] =
+        [.lever ⟨.floor, .north, false⟩,
+          blk% "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"] ∧
       (rules.steps n (rules.runSchedule twoSchedule circuit)).overflow = false := by
   rw [two_run, rules.steps_of_quiescent (by circuit_decide)]
-  simp only [observe, leverOn, repeaterOn, Level.blockAt_advance, Level.overflow_advance]
+  simp only [observe, leverOn, repeaterOn, Level.blockAt_advance,
+    Level.blocksAt_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms broken_for_ever

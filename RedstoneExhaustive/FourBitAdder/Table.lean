@@ -102,28 +102,29 @@ assert_standard_axioms sums
 /-- **The 4-bit adder adds, for all 512 inputs.** When the levers of the bits of `a` and `b`
 that are set, and the lever of the carry in if `c` is set, are used on the circuit at rest,
 then after 31 game ticks, and after any number `n` of game ticks more, the five lamps show the
-number `a + b + c` in binary, the level is at rest, and the model has reached no bound. -/
+number `a + b + c` in binary (each lamp is in its place, lit or dark as its bit says), the level
+is at rest, and the model has reached no bound. -/
 theorem adds (a b : Fin 16) (c : Bool) (n : ℕ) :
-    reading (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps =
-        a + b + c.toNat ∧
+    LampsShow (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit) lamps
+        (a + b + c.toNat) ∧
       (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit).Quiescent ∧
       (rules.runSchedule (.first (inputs a b c) (31 + n)) circuit).overflow = false :=
   have h := sums a b a.isLt b.isLt c n
-  ⟨h.reading, h.quiescent, h.overflow⟩
+  ⟨h.shows, h.quiescent, h.overflow⟩
 
 assert_standard_axioms adds
 
 /-- **The sum stays for ever**, said with game ticks: `m` game ticks after the 31 of the run,
 whatever `m`, the lamps show `a + b + c` and the model has reached no bound. -/
 theorem adds_for_ever (a b : Fin 16) (c : Bool) (m : ℕ) :
-    reading (rules.steps m (rules.runSchedule (.first (inputs a b c) 31) circuit)) lamps =
-        a + b + c.toNat ∧
+    LampsShow (rules.steps m (rules.runSchedule (.first (inputs a b c) 31) circuit)) lamps
+        (a + b + c.toNat) ∧
       (rules.steps m (rules.runSchedule (.first (inputs a b c) 31) circuit)).overflow =
         false := by
   have h : Rests (rules.runSchedule (.first (inputs a b c) 31) circuit) a b c
       (a + b + c.toNat) := sums a b a.isLt b.isLt c 0
-  rw [Rules.steps_of_quiescent rules h.quiescent, reading_advance, Level.overflow_advance]
-  exact ⟨h.reading, h.overflow⟩
+  rw [Rules.steps_of_quiescent rules h.quiescent, lampsShow_advance, Level.overflow_advance]
+  exact ⟨h.shows, h.overflow⟩
 
 assert_standard_axioms adds_for_ever
 
@@ -140,7 +141,7 @@ assert_standard_axioms settles_canonical
 /-- The statement of the ten inputs of `Redstone/Theorems/Arithmetic`, for every input. -/
 theorem adds_of_ten (a b : Fin 16) (c : Bool) (n : ℕ) : Adds a b c n :=
   have h := sums a b a.isLt b.isLt c n
-  ⟨h.reading, h.overflow⟩
+  ⟨h.shows, h.overflow⟩
 
 assert_standard_axioms adds_of_ten
 

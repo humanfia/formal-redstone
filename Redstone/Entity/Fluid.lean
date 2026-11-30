@@ -29,19 +29,19 @@ and the splash. The entity units call it from where the game does:
 What a fluid does to an entity that passes through it (`FluidState.entityInside`: water puts a
 fire out, lava sets on fire and hurts) is in `Redstone.Entity.Touch`.
 
-The fluids are read from the block states (`Block.fluidState`). Fluids do not flow in the model
-yet (`Redstone.Mechanics.Fluid`), so what is here is right for water and lava that are at rest.
+The fluids are read from the block states (`Block.fluidState`), at rest or flowing: a stream
+carries the entities in it along (`flow`), which is what moves items in every water channel.
 
 The scenarios are in `tests/scenarios/entity-fluid` (written by
 `tests/palettes/entity_fluid_gen.py`; the `cart-lava-*` ones by
-`tools/gen/gen_lava_scenarios.py`). One waits in `tests/pending/scenarios/entity-fluid`:
+`tools/gen/gen_lava_scenarios.py`); streams of flowing water and bubble columns are in
+`tests/scenarios/entity-leftovers` (`stream-*`, `bubble-*`, written by
+`tests/palettes/entity_leftovers_gen.py`). One waits in `tests/pending/scenarios/entity-fluid`:
 `fuzz-cart-05`, in which the water leaves the box of the scenario (see
 `Redstone.Entity.Minecart`).
 
 ## What is left out
 
-* Bubble columns (`BubbleColumnBlock.entityInside`): an entity that touches one sets
-  `Level.overflow` (`Redstone.Entity.Touch`).
 * Whether the eyes of the entity are in a fluid (`isEyeInFluid`), which none of the modelled
   entities uses.
 * Rain.

@@ -191,7 +191,10 @@ def close (b : Behaviour) (env : Env) : BehaviourOf (StateM Level) where
   blockEntityTick p := (b.blockEntityTick p).run env
 
 /-- A behaviour whose reactions do nothing but record that the nesting bound was reached. Its
-signals are those of `b`, since reading a signal never nests. -/
+signals are those of `b`, since reading a signal never nests. A shape update answers with the
+block that is at the position, so that the level keeps its blocks: `updateShape` returns the
+state the block should take, and its last argument is the state of the neighbour, not of the
+block itself. -/
 def exhausted (b : Behaviour) : BehaviourOf (StateM Level) :=
   let stop {α : Type} (a : α) : StateM Level α := do
     modify fun l => { l with overflow := true }
@@ -207,7 +210,10 @@ def exhausted (b : Behaviour) : BehaviourOf (StateM Level) :=
     neighborChanged := fun _ _ _ => stop ()
     onPlace := fun _ _ _ => stop ()
     affectNeighborsAfterRemoval := fun _ _ => stop ()
-    updateShape := fun _ _ _ s => stop s
+    updateShape := fun p _ _ _ => do
+      let l ← get
+      set { l with overflow := true }
+      pure (l.blockAt p)
     updateIndirectNeighbourShapes := fun _ _ _ => stop ()
     tick := fun _ => stop ()
     randomTick := fun _ => stop ()

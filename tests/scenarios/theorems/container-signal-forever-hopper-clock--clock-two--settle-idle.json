@@ -1,0 +1,12 @@
+{
+  "name": "container-signal-forever-hopper-clock--clock-two--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -15, -14], "max": [17, 14, 14]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:hopper[enabled=true,facing=east]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:2}],TransferCooldown:-1}"},
+    {"pos": [1, 0, 0], "state": "minecraft:hopper[enabled=true,facing=west]"},
+    {"pos": [2, -1, 0], "state": "minecraft:stone"},
+    {"pos": [2, 0, 0], "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"},
+    {"pos": [3, 0, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ]
+}

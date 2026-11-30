@@ -79,16 +79,15 @@ theorem quiescent_ofCells (cells : List (Pos × Block))
 
 assert_standard_axioms quiescent_ofCells
 
-/-- The lamps show the same number in two levels with the same blocks. -/
-theorem reading_congr {l l' : Level} (h : l.world = l'.world) (ps : List Pos) :
-    reading l ps = reading l' ps := by
-  have hb : ∀ p, lampLit l p = lampLit l' p := fun p =>
-    congrArg (fun w : World => w.blockAt p == lamp true) h
-  induction ps with
-  | nil => rfl
-  | cons p ps ih => rw [reading, reading, hb, ih]
+/-- Two levels with the same blocks show the same number on their lamps. -/
+theorem lampsShow_congr {l l' : Level} (h : l.world = l'.world) (ps : List Pos) (n : ℕ) :
+    LampsShow l ps n → LampsShow l' ps n := by
+  have hb : l.blocksAt ps = l'.blocksAt ps :=
+    congrArg (fun w : World => ps.map w.blockAt) h
+  intro hl
+  exact ⟨hb ▸ hl.1, hl.2⟩
 
-assert_standard_axioms reading_congr
+assert_standard_axioms lampsShow_congr
 
 /-- No block of the canonical levels of the inputs with a given `a` has a block entity that the
 game ticks. -/
@@ -142,7 +141,7 @@ of the model. That it is at rest is read off the level itself: it is a raw load 
 ticking block entity. That its lamps show the sum follows from `sums`: the adder comes to rest
 in a level with these blocks and with the lamps at `a + b + c`. -/
 theorem settled_quiescent (a b : Fin 16) (c : Bool) :
-    (settled a b c).Quiescent ∧ reading (settled a b c) lamps = a + b + c.toNat ∧
+    (settled a b c).Quiescent ∧ LampsShow (settled a b c) lamps (a + b + c.toNat) ∧
       (settled a b c).overflow = false := by
   have h := noTickers_all a a.isLt
   simp only [noTickers, List.all_eq_true, List.mem_range, Bool.and_eq_true,
@@ -150,7 +149,7 @@ theorem settled_quiescent (a b : Fin 16) (c : Bool) :
   have h := h b b.isLt
   have hs := sums a b a.isLt b.isLt c 0
   exact ⟨quiescent_ofCells _ (by cases c; exacts [h.1, h.2]),
-    (reading_congr hs.world lamps).symm.trans hs.reading, rfl⟩
+    lampsShow_congr hs.world lamps _ hs.shows, rfl⟩
 
 assert_standard_axioms settled_quiescent
 
@@ -175,13 +174,13 @@ bound. -/
 theorem flips (a b : Fin 16) (c : Bool) (i : Fin 9) (n : ℕ) :
     (rules.runSchedule (.first [.use (lever i) .south] (33 + n)) (settled a b c)).world =
         (settled (flip a b c i).1 (flip a b c i).2.1 (flip a b c i).2.2).world ∧
-      reading (rules.runSchedule (.first [.use (lever i) .south] (33 + n)) (settled a b c))
-          lamps = (flip a b c i).1 + (flip a b c i).2.1 + (flip a b c i).2.2.toNat ∧
+      LampsShow (rules.runSchedule (.first [.use (lever i) .south] (33 + n)) (settled a b c))
+          lamps ((flip a b c i).1 + (flip a b c i).2.1 + (flip a b c i).2.2.toNat) ∧
       (rules.runSchedule (.first [.use (lever i) .south] (33 + n)) (settled a b c)).Quiescent ∧
       (rules.runSchedule (.first [.use (lever i) .south] (33 + n)) (settled a b c)).overflow =
         false :=
   have h := flips_nat a b a.isLt b.isLt c i i.isLt n
-  ⟨h.world, h.reading, h.quiescent, h.overflow⟩
+  ⟨h.world, h.shows, h.quiescent, h.overflow⟩
 
 assert_standard_axioms flips
 

@@ -55,17 +55,17 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
-/-- Whether the observer is on. -/
-def on (l : Level) : Bool :=
+/-- Whether the observer is on; `none` if there is no observer in its place. -/
+def on (l : Level) : Option Bool :=
   match l.blockAt observer with
-  | .observer s => s.powered
-  | _ => false
+  | .observer s => some s.powered
+  | _ => none
 
-/-- Whether the lever is on. -/
-def leverOn (l : Level) : Bool :=
+/-- Whether the lever is on; `none` if there is no lever in its place. -/
+def leverOn (l : Level) : Option Bool :=
   match l.blockAt lever with
-  | .lever s => s.powered
-  | _ => false
+  | .lever s => some s.powered
+  | _ => none
 
 /-- The lever is used before game tick 1 and before game tick 2; nine game ticks. -/
 def scheduleWaiting : Schedule := .first [.use lever .up] 1 ++ .first [.use lever .up] 8
@@ -91,17 +91,17 @@ checkpoints after := scheduleAfter from circuit
 is switched on before game tick 1 and off again before game tick 2. The observer is on after
 game ticks 2 and 3 and at no other time up to game tick 9. -/
 theorem second_change_while_tick_waits :
-    leverOn (rules.runSchedule (scheduleWaiting.take 1) circuit) = true ∧
-      leverOn (rules.runSchedule (scheduleWaiting.take 2) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 1) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 2) circuit) = true ∧
-      on (rules.runSchedule (scheduleWaiting.take 3) circuit) = true ∧
-      on (rules.runSchedule (scheduleWaiting.take 4) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 5) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 6) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 7) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 8) circuit) = false ∧
-      on (rules.runSchedule (scheduleWaiting.take 9) circuit) = false ∧
+    leverOn (rules.runSchedule (scheduleWaiting.take 1) circuit) = some true ∧
+      leverOn (rules.runSchedule (scheduleWaiting.take 2) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 1) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 2) circuit) = some true ∧
+      on (rules.runSchedule (scheduleWaiting.take 3) circuit) = some true ∧
+      on (rules.runSchedule (scheduleWaiting.take 4) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 5) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 6) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 7) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 8) circuit) = some false ∧
+      on (rules.runSchedule (scheduleWaiting.take 9) circuit) = some false ∧
       (rules.runSchedule (scheduleWaiting.take 9) circuit).overflow = false := by
   rw [waiting_run_1, waiting_run_2, waiting_run_3, waiting_run_4, waiting_run_5, waiting_run_6,
     waiting_run_7, waiting_run_8, waiting_run_9]
@@ -113,17 +113,17 @@ assert_standard_axioms second_change_while_tick_waits
 on before game tick 1 and off again before game tick 3, when the observer is on. The observer
 is on after game ticks 2 and 3 and at no other time up to game tick 9. -/
 theorem second_change_while_on :
-    leverOn (rules.runSchedule (scheduleOn.take 2) circuit) = true ∧
-      leverOn (rules.runSchedule (scheduleOn.take 3) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 1) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 2) circuit) = true ∧
-      on (rules.runSchedule (scheduleOn.take 3) circuit) = true ∧
-      on (rules.runSchedule (scheduleOn.take 4) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 5) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 6) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 7) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 8) circuit) = false ∧
-      on (rules.runSchedule (scheduleOn.take 9) circuit) = false ∧
+    leverOn (rules.runSchedule (scheduleOn.take 2) circuit) = some true ∧
+      leverOn (rules.runSchedule (scheduleOn.take 3) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 1) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 2) circuit) = some true ∧
+      on (rules.runSchedule (scheduleOn.take 3) circuit) = some true ∧
+      on (rules.runSchedule (scheduleOn.take 4) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 5) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 6) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 7) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 8) circuit) = some false ∧
+      on (rules.runSchedule (scheduleOn.take 9) circuit) = some false ∧
       (rules.runSchedule (scheduleOn.take 9) circuit).overflow = false := by
   rw [during_run_1, during_run_2, during_run_3, during_run_4, during_run_5, during_run_6,
     during_run_7, during_run_8, during_run_9]
@@ -136,17 +136,17 @@ is switched off again before game tick 4. The observer is still on when the chan
 switches off later in that game tick; it is on after game ticks 2 and 3 and at no other time
 up to game tick 9. -/
 theorem second_change_before_switch_off :
-    leverOn (rules.runSchedule (scheduleLast.take 3) circuit) = true ∧
-      leverOn (rules.runSchedule (scheduleLast.take 4) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 1) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 2) circuit) = true ∧
-      on (rules.runSchedule (scheduleLast.take 3) circuit) = true ∧
-      on (rules.runSchedule (scheduleLast.take 4) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 5) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 6) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 7) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 8) circuit) = false ∧
-      on (rules.runSchedule (scheduleLast.take 9) circuit) = false ∧
+    leverOn (rules.runSchedule (scheduleLast.take 3) circuit) = some true ∧
+      leverOn (rules.runSchedule (scheduleLast.take 4) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 1) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 2) circuit) = some true ∧
+      on (rules.runSchedule (scheduleLast.take 3) circuit) = some true ∧
+      on (rules.runSchedule (scheduleLast.take 4) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 5) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 6) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 7) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 8) circuit) = some false ∧
+      on (rules.runSchedule (scheduleLast.take 9) circuit) = some false ∧
       (rules.runSchedule (scheduleLast.take 9) circuit).overflow = false := by
   rw [last_run_1, last_run_2, last_run_3, last_run_4, last_run_5, last_run_6, last_run_7,
     last_run_8, last_run_9]
@@ -181,17 +181,17 @@ switched off again before game tick 5, when the observer is off and has no tick 
 observer is on after game ticks 2 and 3, off after game ticks 4 and 5, on again after game
 ticks 6 and 7, and off from game tick 8. -/
 theorem second_change_after_pulse :
-    leverOn (rules.runSchedule (scheduleAfter.take 4) circuit) = true ∧
-      leverOn (rules.runSchedule (scheduleAfter.take 5) circuit) = false ∧
-      on (rules.runSchedule (scheduleAfter.take 1) circuit) = false ∧
-      on (rules.runSchedule (scheduleAfter.take 2) circuit) = true ∧
-      on (rules.runSchedule (scheduleAfter.take 3) circuit) = true ∧
-      on (rules.runSchedule (scheduleAfter.take 4) circuit) = false ∧
-      on (rules.runSchedule (scheduleAfter.take 5) circuit) = false ∧
-      on (rules.runSchedule (scheduleAfter.take 6) circuit) = true ∧
-      on (rules.runSchedule (scheduleAfter.take 7) circuit) = true ∧
-      on (rules.runSchedule (scheduleAfter.take 8) circuit) = false ∧
-      on (rules.runSchedule (scheduleAfter.take 9) circuit) = false ∧
+    leverOn (rules.runSchedule (scheduleAfter.take 4) circuit) = some true ∧
+      leverOn (rules.runSchedule (scheduleAfter.take 5) circuit) = some false ∧
+      on (rules.runSchedule (scheduleAfter.take 1) circuit) = some false ∧
+      on (rules.runSchedule (scheduleAfter.take 2) circuit) = some true ∧
+      on (rules.runSchedule (scheduleAfter.take 3) circuit) = some true ∧
+      on (rules.runSchedule (scheduleAfter.take 4) circuit) = some false ∧
+      on (rules.runSchedule (scheduleAfter.take 5) circuit) = some false ∧
+      on (rules.runSchedule (scheduleAfter.take 6) circuit) = some true ∧
+      on (rules.runSchedule (scheduleAfter.take 7) circuit) = some true ∧
+      on (rules.runSchedule (scheduleAfter.take 8) circuit) = some false ∧
+      on (rules.runSchedule (scheduleAfter.take 9) circuit) = some false ∧
       (rules.runSchedule scheduleAfter circuit).Quiescent ∧
       (rules.runSchedule scheduleAfter circuit).overflow = false := by
   rw [after_run_1, after_run_2, after_run_3, after_run_4, after_run_5, after_run_6, after_run_7,

@@ -79,15 +79,15 @@ assert_standard_axioms circuit_quiescent
 with the bits `b0` and `b1`, and the carry in `c`: 13 game ticks after the second step, and
 from then on, the lamps show `a + b + c`, and the model has reached no bound. -/
 def Adds (a0 a1 b0 b1 c : Bool) (n : ℕ) : Prop :=
-  reading (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit) lamps =
-      ofBits [a0, a1] + ofBits [b0, b1] + c.toNat ∧
+  LampsShow (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit) lamps
+      (ofBits [a0, a1] + ofBits [b0, b1] + c.toNat) ∧
     (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit).overflow = false
 
 /-- One row of the truth table of bit 0, with the levers of bit 1 off: from game tick 17 on
 the lamps show `a0 + b0 + c`, and the model has reached no bound. -/
 def AddsLow (a0 b0 c : Bool) (n : ℕ) : Prop :=
-  reading (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit) lamps =
-      a0.toNat + b0.toNat + c.toNat ∧
+  LampsShow (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit) lamps
+      (a0.toNat + b0.toNat + c.toNat) ∧
     (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit).overflow = false
 
 end Redstone.Theorems.Arithmetic.TwoBitAdder

@@ -2,6 +2,7 @@ module
 
 public import Redstone.Entity.ItemDrop
 public import Redstone.Entity.Still
+public import Redstone.Block.Generated.Tags
 
 /-!
 # Blocks with a behaviour of their own
@@ -28,7 +29,8 @@ Java classes: `CampfireBlock` with `CampfireBlockEntity`, `PowderSnowBlock`, `We
 * A **dried ghast** takes up water in four steps of a scheduled tick, or dries again, and
   schedules the fluid tick of its water like the campfire.
 * **Turtle eggs** are trampled by living entities that step on them, one chance in a hundred
-  per step.
+  per step. On sand they crack on random ticks, with the chance of the time of day
+  (`hatchBound`), from stage 0 to stage 2.
 * **Frogspawn** stays only on a water source with no fluid in its own cell; when it is placed
   it schedules its hatching at a random time; a falling block that touches it breaks it.
 * A **sniffer egg** cracks twice and then hatches, each step a scheduled tick whose delay is
@@ -49,34 +51,26 @@ leave for the nether).
 * Lighting a campfire with flint and steel or a fire charge, and a water bucket or a splash
   potion putting it out: these are `ItemStack.useOn` and potions, which are not modelled.
 * The damage a lit campfire does to the living entities inside it, and the freezing of living
-  entities in powder snow: both set `Level.overflow`. For the other entities the freezing and
-  extinguishing in powder snow (`InsideBlockEffectApplier`) are left out silently, and so is a
-  burning entity breaking powder snow: fire and freezing of entities are not kept.
+  entities in powder snow: both set `Level.overflow`. For the other entities the freezing in
+  powder snow (`TicksFrozen`) is left out silently. Powder snow putting a burning entity out,
+  and a burning entity melting it, are done where the entity collects the effects of the blocks
+  on its way (`Redstone.Entity.Touch.Collector.blockInside`).
 * The collision shape of powder snow depends on the entity (`PowderSnowBlock.getCollisionShape`:
   none for an item, a full cube for a falling block, most of a cube for anything that has
-  fallen more than 2.5 blocks). `Redstone.Entity.Physics` does not have it and sets
-  `Level.overflow` when a moving entity comes near powder snow, so what powder snow does to an
-  entity is defined here but cannot be observed yet. The shape by which an entity touches
-  powder snow (`getEntityInsideCollisionShape`) is that collision shape if it is not empty;
-  `Redstone.Entity.Touch` takes the full cube, which is only right as long as the collision
-  shape is empty, and has to change together with `Redstone.Entity.Physics`.
-* Primed TNT and minecarts move by code of their own, which has no speed multiplier:
-  `Level.makeStuckInBlock` sets `Level.overflow` for them.
-* The random ticks of turtle eggs (hatching, which depends on the time of day through an
-  environment attribute) set `Level.overflow`. Those of a nether portal (zombified piglins) do
-  nothing here: the game asks `isSpawningMonsters()` before it draws a number, and the world
-  of the tests has the spawn rules off (`tests/FORMAT.md`). The level has no field for these
-  rules, so in a world where monsters spawn the model would be one draw short.
+  fallen more than 2.5 blocks): `Block.collisionShapeFor` in `Redstone.Entity.Physics`. The
+  shape by which an entity touches powder snow (`getEntityInsideCollisionShape`) is that
+  collision shape if it is not empty: `Redstone.Entity.Touch.insideShape`.
+* Turtle eggs of the last stage hatch on their next crack: turtles are mobs, and the model
+  removes the eggs and sets `Level.overflow`. The random ticks of a nether portal (zombified
+  piglins) do nothing here: the game asks `isSpawningMonsters()` before it draws a number, and
+  the world of the tests has the spawn rules off (`tests/FORMAT.md`). The level has no field
+  for these rules, so in a world where monsters spawn the model would be one draw short.
 * Cats and ocelots step carefully when they crouch, which the model does not know: one of them
   on turtle eggs sets `Level.overflow`.
 * Sounds, particles and the cooking recipes' experience.
 
 ## Scenarios that wait in `tests/pending/scenarios/special-block`
 
-* `web-tnt`, `web-cart-fall`, `web-cart-rail`: primed TNT and minecarts in a cobweb. They need
-  the stuck speed in `Redstone.Entity.PrimedTnt` and `Redstone.Entity.Minecart` (see above).
-* `snow-*` (nine scenarios): items, falling blocks, TNT and minecarts in powder snow. They need
-  the collision shape of powder snow in `Redstone.Entity.Physics` (see above).
 * `pumpkin-snow-golem`, `pumpkin-iron-golem`, `pumpkin-copper-golem`, `pumpkin-golem-nearby`,
   `pumpkin-copper-far` and `portal-item`: a golem is built, or an item falls into a portal. The
   model sets `Level.overflow` at the right tick and will not do more: mobs and other dimensions
@@ -519,6 +513,16 @@ def decreaseEggs (s : Blocks.TurtleEgg) (p : Pos) : M Unit := do
       (.turtleEgg { s with eggs := ⟨s.eggs.val - 1, by omega, by have := s.eggs.le_hi; omega⟩ }) 2
     Level.gameEvent "minecraft:block_destroy" p { affectedState := some (.turtleEgg s) }
 
+/-- `level.getRandom().nextFloat() < chance` for the chance
+`EnvironmentAttributes.TURTLE_EGG_HATCH_CHANCE` at the time of day `dayTime`, as the bound for
+the numerator of the draw (over `2 ^ 24`). The attribute is `0.002F` (the default of the
+dimension; the biome of the test world sets nothing), raised by the timeline of the overworld
+day to 1 from tick 21062 to tick 21905 of the day (`Timelines`, a track with constant
+easing and the modifier `MAXIMUM`). A draw is always below 1. -/
+def hatchBound (dayTime : ℕ) : ℕ :=
+  let time := dayTime % 24000
+  if 21062 ≤ time && time < 21905 then 2 ^ 24 else 33555
+
 /-- The behaviour of turtle eggs. -/
 def turtleEgg (s : Blocks.TurtleEgg) : Behaviour :=
   let self : Block := .turtleEgg s
@@ -533,8 +537,25 @@ def turtleEgg (s : Blocks.TurtleEgg) : Behaviour :=
         -- `isSteppingCarefully` of a crouching cat
         if type == "minecraft:cat" || type == "minecraft:ocelot" then Level.setOverflow
         else if (← ItemDrop.nextInt 100) == 0 then decreaseEggs s p
-    -- hatching depends on the time of day through an environment attribute
-    randomTick := fun _ => Level.setOverflow }
+    -- `TurtleEggBlock.randomTick`
+    randomTick := fun p => do
+      -- `shouldUpdateHatchLevel`: one draw against the chance of the time of day
+      let draw ← modifyGet fun (l : Level) =>
+        let (v, r) := l.random.nextFloat24
+        (v, { l with random := r })
+      let l ← get
+      if draw < hatchBound l.dayTime && BlockTag.sand (l.blockAt (p.step .down)).id then
+        -- the pitch of the sound of the crack
+        skipFloat
+        if h : s.hatch.val < 2 then
+          discard <| Level.setBlock p
+            (.turtleEgg { s with hatch := ⟨s.hatch.val + 1, by omega⟩ }) 2
+          Level.gameEvent "minecraft:block_change" p { affectedState := some self }
+        else
+          -- the eggs hatch: turtles, which are mobs
+          discard <| Level.removeBlock p false
+          Level.gameEvent "minecraft:block_destroy" p { affectedState := some self }
+          Level.setOverflow }
 
 /-! ### Frogspawn -/
 

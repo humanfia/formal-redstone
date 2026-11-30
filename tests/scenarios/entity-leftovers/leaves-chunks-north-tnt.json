@@ -1,0 +1,43 @@
+{
+ "name": "leaves-chunks-north-tnt",
+ "ticks": 30,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   4,
+   12,
+   4
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    2.5,
+    40.0,
+    -120.5
+   ],
+   "nbt": "{fuse:80s,Motion:[0.0d,0.0d,-2.0d]}"
+  }
+ ]
+}

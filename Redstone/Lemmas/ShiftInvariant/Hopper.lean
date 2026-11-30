@@ -50,12 +50,12 @@ the run the certificate was taken from), and the observations `blockAt_steps_cyc
 (`Depot.blockAt_steps`). `Redstone/Theorems/Hopper/ForeverBounce.lean` and `ForeverRing.lean`
 use these.
 
-**What a comparator would read.** `redstoneSignalAt_shiftStamped` and
+**What a comparator reads.** `redstoneSignalAt_shiftStamped` and
 `redstoneSignal_items_shiftStamped`: the signal of a container, as `getAnalogOutputSignal`
 computes it from the slots of any block entity that has slots (the first lemma) and of a
 chest or double chest (the second), is the same on a level and on the shifted level, for
-every level. This is the fact about containers that a proof for a level
-with comparators would use; such levels are not covered (below).
+every level. This is the fact about containers that the proof for levels with comparators
+uses (`Redstone/Lemmas/ShiftInvariant/Joint.lean`).
 
 ## How it is proved
 
@@ -71,37 +71,21 @@ compared, both moved by `dt`).
 ## What is left out, and what is in the way
 
 * **Levels in which another block reacts while there are containers**: a comparator (which a
-  hopper tells of every item), or a scheduled tick of a repeater, a torch, dust or a piston.
-  These are the item sorter, the hopper clock with pistons, every circuit that measures a
-  container. For these the commutation is not proved, and the method
-  of `Redstone/Lemmas/ShiftInvariant.lean` cannot prove it as the model stands, for a reason
-  that is independent of this file:
-
-  1. That proof is an induction on the nesting depth of reactions (`envOK_rules`), and its
-     invariant is a class of levels that every reaction of every allowed block keeps. With
-     containers the class has to say *where* the containers are: a container that is
-     overwritten drops its contents as item entities (`Container.dropContents`, called by
-     `preRemoveSideEffects`), and a level with an entity is outside every class here. No
-     reaction of a real block overwrites a container, but `Level.setBlock` does it if asked,
-     so the class must protect the cells of the containers.
-  2. At the nesting bound the reactions are those of `Behaviour.exhausted`, and its
-     `updateShape` returns its fourth argument, **the state of the neighbour**, not the state
-     of the block itself. So a shape update that is delivered at the bound replaces the block
-     by a copy of its neighbour (and sets `Level.overflow`): a container next to a block that
-     changes is overwritten, and a block next to a hopper becomes a second hopper, whose new
-     block entity has the time stamp 0 on both sides of the comparison. A class that protects
-     the cells of the containers is therefore not kept at depth zero, and the induction has
-     no base case; and where this happens next to a hopper the two sides of the commutation
-     differ in that stamp, so that the statement itself needs the case ruled out.
-  3. Ruling the case out needs one of two facts about *all* the code a game tick can run:
-     that the reactions of the allowed blocks never nest as deep as the bound, or that
-     `Level.overflow`, once set, is never reset (then the statement could be made for game
-     ticks that end without overflow). Neither is proved anywhere, and the lemmas of
-     `Redstone/Lemmas/ShiftInvariant` cannot give them: they speak about levels of the class
-     only.
-
-  A level of the class `Depot` never runs the neighbour updater, which is why it is not
-  affected.
+  hopper tells of every item), or a scheduled tick of a repeater, a torch or dust. These are
+  not in this class, whose proof holds in an arbitrary environment because nothing a hopper
+  does reaches the reaction of another block. They are the class `ShiftInvariant.Joint` of
+  `Redstone/Lemmas/ShiftInvariant/Joint.lean`, where the code of the hopper is followed again
+  in the framework of `Redstone/Lemmas/ShiftInvariant/Basic.lean`
+  (`Redstone/Lemmas/ShiftInvariant/JointContainer.lean`), for hoppers, chests and barrels
+  next to the redstone components, pistons excepted. Two things made that possible. The class
+  now says where the containers are (`ShiftInvariant.Kinds`), so that it can protect their
+  cells: a container that is overwritten drops its contents as item entities
+  (`Container.dropContents`), and a level with an entity is outside every class here. And at
+  the bound of the nesting depth a shape update keeps the block that is there: the
+  `updateShape` of `Behaviour.exhausted` used to return its fourth argument, the state of the
+  *neighbour*, so that a shape update delivered at the bound replaced a block by a copy of
+  its neighbour, a container next to a block that changed was overwritten, and no class that
+  protects the cells of the containers was kept at depth zero.
 * **A dropper or dispenser that fires.** In this class none does. Besides the above: one with
   more than one filled slot chooses the slot by a random number
   (`DispenserBlockEntity.getRandomSlot`), so that for it only the statement with the same

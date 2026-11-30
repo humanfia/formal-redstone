@@ -1,0 +1,1233 @@
+{
+ "name": "bonemeal-crops",
+ "ticks": 12,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   12,
+   3,
+   4
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    0,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "state": "minecraft:wheat[age=0]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    2,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "state": "minecraft:wheat[age=6]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    3,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "state": "minecraft:wheat[age=7]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "state": "minecraft:carrots[age=2]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "state": "minecraft:potatoes[age=5]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "state": "minecraft:beetroots[age=0]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "state": "minecraft:beetroots[age=3]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "state": "minecraft:torchflower_crop[age=0]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "state": "minecraft:torchflower_crop[age=1]"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "state": "minecraft:pumpkin_stem[age=1]"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "state": "minecraft:melon_stem[age=6]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    0
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    1
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    2
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    3
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    4
+   ],
+   "state": "minecraft:farmland[moisture=7]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 1,
+   "type": "use_item",
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 3,
+   "type": "use_item",
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 5,
+   "type": "use_item",
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 7,
+   "type": "use_item",
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    1,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    2,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    3,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    4,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    5,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    6,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    7,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    8,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    9,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    10,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  },
+  {
+   "tick": 9,
+   "type": "use_item",
+   "pos": [
+    11,
+    1,
+    2
+   ],
+   "face": "up",
+   "item": "minecraft:bone_meal"
+  }
+ ]
+}

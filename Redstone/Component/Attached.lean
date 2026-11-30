@@ -2,6 +2,8 @@ module
 
 public import Redstone.Mechanics.Tick
 public import Redstone.Block.FaceShape
+public import Redstone.Component.Growth
+public import Redstone.Component.Supported
 
 /-!
 # Decorations that hang on another block
@@ -58,6 +60,16 @@ check of the support, which differs from class to class).
 * A sign and a grindstone open an interface: the action is consumed and the level does not
   change.
 
+## Growth
+
+* A potted eyeblossom opens or closes on a random tick when the time of day wants it the other
+  way (`FlowerPotBlock.randomTick`, with `Redstone.Component.Supported.eyeblossomOpen`).
+* Bone meal (`growCrop`) gives cocoa and a shelf mushroom their next age, makes pale hanging
+  moss one block longer, and puts the upper part of a pale moss carpet on the lower part
+  (`MossyCarpetBlock.performBonemeal`, `carpetTopper`).
+* Copper lanterns weather on random ticks: `Redstone.Mechanics.RandomTick` gives every
+  weathering copper block to `Redstone.Component.Weathering` before its behaviour.
+
 ## Block entities
 
 Signs, hanging signs and banners keep their block entity (`Behaviour.inert` creates it), whose
@@ -73,9 +85,7 @@ the sign is among the ticking block entities.
     `FireChargeItem.useOn`; the model has no use of an item on a block beyond `useItemOn` of
     the block, so `tests/pending/scenarios/attached/candle-fire-beside` stays there);
   * a dye, an ink sac, a glow ink sac or honeycomb used on a sign: what it does depends on, and
-    changes, the text of the sign, which the model does not keep;
-  * the random tick of a potted eyeblossom (it opens and closes with the time of day) and of a
-    copper lantern that can still weather (`WeatheringLanternBlock`).
+    changes, the text of the sign, which the model does not keep.
 * A sign whose text runs commands when it is clicked (`executeClickCommandsIfPresent`), and a
   waxed sign, which only makes a sound: every sign is taken to be plain.
 * `CandleBlock.placeLiquid`, by which a bucket of water puts a candle out, is never called:
@@ -86,9 +96,8 @@ the sign is among the ticking block entities.
 * `AbstractCandleBlock.onExplosionHit`: only an explosion that triggers blocks (a wind charge)
   puts a candle out, and the hook of `Behaviour` is called for no other
   (`Redstone.Entity.Tnt.onExplosionHit`); `explosionHit` is the candle's part of the method.
-* Bone meal (`BonemealableBlock` of cocoa, shelf mushroom, hanging moss and moss carpet), the
-  sound of `ShelfMushroomBlock.bounceOn`, placement (`getStateForPlacement`, `setPlacedBy`,
-  `MossyCarpetBlock.placeAt`, a candle added to a candle), and `animateTick`.
+* The sound of `ShelfMushroomBlock.bounceOn`, placement (`getStateForPlacement`,
+  `setPlacedBy`, `MossyCarpetBlock.placeAt`, a candle added to a candle), and `animateTick`.
 * The inventory of the player: the plant taken from a flower pot is gone.
 -/
 
@@ -374,10 +383,16 @@ def flowerPot (id : Blocks.Plain.Id) : Behaviour :=
         discard <| Level.setBlock p (.plain .flower_pot)
         Level.gameEvent "minecraft:block_change" p
       return true
-    -- `FlowerPotBlock.randomTick`: a potted eyeblossom follows the time of day.
-    randomTick := fun _ => do
+    -- `FlowerPotBlock.randomTick`: a potted eyeblossom follows the time of day. It turns
+    -- into the other potted eyeblossom and draws the particle of the new kind; the sound comes
+    -- from another generator. No other eyeblossom is told.
+    randomTick := fun p => do
       if id == .potted_open_eyeblossom || id == .potted_closed_eyeblossom then
-        Level.setOverflow }
+        let isOpen := id == .potted_open_eyeblossom
+        if Supported.eyeblossomOpen (← get).dayTime != isOpen then
+          discard <| Level.setBlock p
+            (.plain (if isOpen then .potted_closed_eyeblossom else .potted_open_eyeblossom))
+          Supported.spawnTransformParticle }
 
 /-! ### Pale hanging moss -/
 
@@ -465,8 +480,78 @@ def mossyCarpet (s : Blocks.MossyCarpet) : Behaviour :=
 
 /-! ### The behaviours -/
 
+/-- The pale hanging moss below the one at `p` ends at the returned position: the first block
+down the column that is not hanging moss (`HangingMossBlock.getTip`, one below). -/
+def hangingMossGrowPos (l : Level) : ℕ → Pos → Pos
+  | 0, p => p.step .down
+  | fuel + 1, p =>
+    let q := p.step .down
+    match l.blockAt q with
+    | .hangingMoss _ => hangingMossGrowPos l fuel q
+    | _ => q
+
+/-- `MossyCarpetBlock.createTopperWithSideChance(level, pos, () -> true)`, as bone meal calls it:
+the upper part of a pale moss carpet to put above the carpet at `p`, with a side wherever it
+can lean on a block. There is none when the block above is the lower part of a carpet, a block
+that cannot be replaced (`canBeReplaced`), or already that upper part, or when the upper part
+would have no side. (Placing a carpet draws a `nextBoolean()` for each side; bone meal keeps
+every side.) -/
+def carpetTopper (l : Level) (p : Pos) : Option Blocks.MossyCarpet :=
+  let above := p.step .up
+  let abovePrevious := l.blockAt above
+  let isCarpetAbove : Bool := abovePrevious.is .pale_moss_carpet
+  let baseAbove : Bool :=
+    match abovePrevious with
+    | .mossyCarpet a => a.bottom
+    | _ => false
+  if (!isCarpetAbove || !baseAbove) && (isCarpetAbove || abovePrevious.attrs.replaceable) then
+    let noCarpetBase : Blocks.MossyCarpet := ⟨false, .none, .none, .none, .none⟩
+    let aboveState := carpetUpdatedState noCarpetBase l above true
+    if carpetHasFaces aboveState && Block.mossyCarpet aboveState ≠ abovePrevious then
+      some aboveState
+    else none
+  else none
+
+/-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
+a valid target of bone meal, having applied it if so. Cocoa and a shelf mushroom take their
+next age; pale hanging moss grows by one block at its lower end; the lower part of a pale moss
+carpet puts its upper part above it (`carpetTopper`). -/
+def growCrop (self : Block) (p : Pos) : M Bool := do
+  match self with
+  | .cocoa s =>
+    if h : s.age.val < 2 then
+      discard <| Level.setBlock p (.cocoa { s with age := ⟨s.age.val + 1, by omega⟩ }) 2
+      return true
+    else return false
+  | .shelfMushroom s =>
+    if h : s.age.val < 1 then
+      discard <| Level.setBlock p (.shelfMushroom { s with age := ⟨s.age.val + 1, by omega⟩ }) 2
+      return true
+    else return false
+  | .hangingMoss s =>
+    let l ← get
+    let growPos := hangingMossGrowPos l 400 p
+    if (l.blockAt growPos).isAir && Growth.isInsideBuildHeight growPos then
+      discard <| Level.setBlock growPos (.hangingMoss { s with tip := true })
+      return true
+    else return false
+  | .mossyCarpet s =>
+    if !s.bottom then return false
+    match carpetTopper (← get) p with
+    | some topper =>
+      discard <| Level.setBlock (p.step .up) (.mossyCarpet topper)
+      return true
+    | none => return false
+  | _ => return false
+
+/-- The block is one `growCrop` knows: a `BonemealableBlock` of this component. -/
+def bonemealable (self : Block) : Bool :=
+  match self with
+  | .cocoa _ | .shelfMushroom _ | .hangingMoss _ | .mossyCarpet _ => true
+  | _ => false
+
 /-- The behaviour of the blocks of this component. An end rod is inert. -/
-def behaviour (self : Block) : Behaviour :=
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .ladder s =>
     let facing := s.facing.toDirection
@@ -484,11 +569,10 @@ def behaviour (self : Block) : Behaviour :=
   | .plain .spore_blossom => attached self sporeBlossomCanSurvive .up
   | .plain id => flowerPot id
   | .lantern _ s => lantern self s.hanging s.waterlogged
-  | .weatheringLantern id s =>
-    { lantern self s.hanging s.waterlogged with
-      -- `WeatheringLanternBlock.randomTick`: copper weathers.
-      randomTick := fun _ => do
-        if id != .oxidized_copper_lantern then Level.setOverflow }
+  | .weatheringLantern _ s =>
+    -- `WeatheringLanternBlock.randomTick` is `Redstone.Component.Weathering.randomTick`, which
+    -- `Redstone.Mechanics.RandomTick` calls for every weathering copper block
+    lantern self s.hanging s.waterlogged
   | .standingSign _ s => sign self standingCanSurvive (some .down) s.waterlogged
   | .wallSign _ s =>
     let facing := s.facing.toDirection
@@ -511,5 +595,12 @@ def behaviour (self : Block) : Behaviour :=
     -- `GrindstoneBlock.canSurvive` is always true; `useWithoutItem` opens the menu
     { Behaviour.inert self with useWithoutItem := fun _ _ => return true }
   | _ => .inert self
+
+/-- The behaviour of the blocks of this component. The blocks that take bone meal take it from
+a player's hand (`Growth.withBoneMeal`). -/
+def behaviour (self : Block) : Behaviour :=
+  if bonemealable self then
+    Growth.withBoneMeal (baseBehaviour self) (growCrop self) Supported.growWaterPlant
+  else baseBehaviour self
 
 end Redstone.Component.Attached

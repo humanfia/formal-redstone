@@ -20,8 +20,9 @@ fire.
 
 ## What is left out
 
-* Fire blocks, explosions and cactus hurting an item, portals, and being picked up by players.
-  (Hoppers pick items up: see `Redstone.Component.Hopper`.)
+* Portals, and being picked up by players. (Hoppers pick items up: see
+  `Redstone.Component.Hopper`; a block of fire burns an item through `Redstone.Entity.Touch`, a
+  cactus hurts it in `Redstone.Component.Vine`, explosions in `Redstone.Entity.Tnt.Explosion`.)
 * An item with data components that is hurt by fire sets `Level.overflow`: components can make
   an item resist fire, and a container item drops its contents when destroyed.
 * The tags `Invulnerable` and `Silent`.
@@ -136,6 +137,7 @@ def kind : Entity.Kind where
   movementOffset := Phys.f 0x3f7fffef
   fireImmune := fireImmune
   lavaHurt := lavaHurt
+  fireHurt := some fun i damage => discard <| hurtByFire i damage
   initialRandom := initialRandom
 
 /-- `ItemEntity.setFluidMovement(multiplier)`, where `multiplier` is a `float`: an item in a

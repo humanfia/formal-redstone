@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Mechanics.Tick
+public import Redstone.Component.Supported
 
 /-!
 # Big dripleaf
@@ -20,9 +21,13 @@ The two ways a leaf starts to tilt are `entityInside`, which the entity units ca
 (`Redstone.Entity.Touch`), and `onProjectileHit`, which a projectile that hits the leaf calls
 (`Redstone.Entity.Projectile`).
 
+Bone meal (`performBonemeal`) on the leaf or on a stem makes the plant one block taller where
+there is room above the leaf (`growCrop`); a small dripleaf that takes bone meal grows into a
+big dripleaf (`Redstone.Component.Supported.placeWithRandomHeight`). Both are block placements,
+not world-generation features.
+
 Not modelled:
 
-* Bone meal (`performBonemeal`) and world generation (`placeWithRandomHeight`).
 * The sounds. The pitch of a tilt sound is drawn from the level's random generator, and this
   draw is modelled.
 -/
@@ -89,8 +94,43 @@ def stemCanSurvive (l : Level) (p : Pos) : Bool :=
   (below.is .big_dripleaf_stem || supportsBigDripleaf below)
     && (above.is .big_dripleaf_stem || above.is .big_dripleaf)
 
-/-- The behaviour of a big dripleaf and of its stem. -/
-def behaviour (self : Block) : Behaviour :=
+/-- `BlockUtil.getTopConnectedBlock(level, pos, BIG_DRIPLEAF_STEM, UP, BIG_DRIPLEAF)`: up from
+`p` past the stems, the leaf that ends them, if a leaf does. `fuel` bounds the walk; the build
+height does. -/
+def topConnectedLeaf (l : Level) : ℕ → Pos → Option Pos
+  | 0, _ => none
+  | fuel + 1, p =>
+    let q := p.step .up
+    let b := l.blockAt q
+    if b.is .big_dripleaf_stem then topConnectedLeaf l fuel q
+    else if b.is .big_dripleaf then some q else none
+
+/-- `BoneMealItem.growCrop` for the big dripleaf or the stem at `p`: whether it is a valid
+target of bone meal, having applied it if so. The plant grows by one block: the leaf becomes a
+stem (waterlogged as the leaf was, for `BigDripleafBlock.performBonemeal`; as the fluid at the
+leaf is, for `BigDripleafStemBlock.performBonemeal`) and a leaf with the facing of the block
+that took the bone meal is put above it, where there is room (`canGrowInto`). -/
+def growCrop (p : Pos) : M Bool := do
+  match ← Level.getBlock p with
+  | .bigDripleaf s =>
+    let above := p.step .up
+    if !Supported.bigDripleafCanGrowInto (← get) above then return false
+    Supported.bigDripleafStemPlace p s.waterlogged s.facing
+    Supported.bigDripleafPlace above s.facing
+    return true
+  | .bigDripleafStem s =>
+    let l ← get
+    match topConnectedLeaf l 400 p with
+    | some headPos =>
+      if !Supported.bigDripleafCanGrowInto l (headPos.step .up) then return false
+      Supported.bigDripleafStemPlace headPos ((l.fluidStateAt headPos).is .water) s.facing
+      Supported.bigDripleafPlace (headPos.step .up) s.facing
+      return true
+    | none => return false
+  | _ => return false
+
+/-- The behaviour of a big dripleaf and of its stem, before bone meal. -/
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .bigDripleaf s =>
     { Behaviour.inert self with
@@ -127,5 +167,13 @@ def behaviour (self : Block) : Behaviour :=
       tick := fun p => do
         if !stemCanSurvive (← get) p then discard <| Level.destroyBlock p true }
   | _ => .inert self
+
+/-- The behaviour of a big dripleaf and of its stem; bone meal from a player's hand goes
+through `Growth.withBoneMeal`. -/
+def behaviour (self : Block) : Behaviour :=
+  match self with
+  | .bigDripleaf _ | .bigDripleafStem _ =>
+    Growth.withBoneMeal (baseBehaviour self) growCrop Supported.growWaterPlant
+  | _ => baseBehaviour self
 
 end Redstone.Component.Dripleaf

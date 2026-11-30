@@ -40,6 +40,8 @@ structure Tnt where
   pistonDeltas : Vec3 := ⟨0, 0, 0⟩
   /-- `Entity.pistonDeltasGameTime`. Not saved. -/
   pistonDeltasGameTime : ℕ := 0
+  /-- `Entity.stuckSpeedMultiplier`, set by blocks such as cobwebs. Not saved. -/
+  stuckSpeedMultiplier : Vec3 := ⟨0, 0, 0⟩
   deriving Repr
 
 namespace Tnt

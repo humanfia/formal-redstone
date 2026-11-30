@@ -27,6 +27,14 @@ have neither never look into them.
 
 The weather cycle, the world border, raids and mob spawning are left out.
 
+Assumed: the loaded chunks are those of the world of the tests. Phase 6 ticks an entity only
+while it is in a chunk whose entities are ticked (`inEntityTickingRange`), and the model takes
+these to be the chunks whose x and z are from -8 to 15, so the blocks whose x and z are from
+-128 to 255, whatever the level holds. An entity outside them is kept and never ticked, without
+`Level.overflow`, while the blocks around it go on ticking as if their chunks were loaded. A
+statement about entities must therefore keep them inside this square, and it is not invariant
+under a shift that moves them across its border; a level without entities never looks at it.
+
 Actions of players reach the server between two ticks, so a tick is the unit of time at which
 the world can be observed.
 -/
@@ -100,12 +108,22 @@ def maxBlockEvents : ℕ := 1000000
 /-- Runs the block events. -/
 def runBlockEvents : M Unit := runBlockEventsLoop maxBlockEvents
 
+/-- `DistanceManager.inEntityTickingRange(entity.chunkPosition())`: the entity is in a chunk
+whose entities are ticked. In the world of the tests these are the chunks whose x and z are from
+-8 to 15 (`tests/FORMAT.md`), so the blocks from -128 to 255; an entity that leaves them stays
+where it is and is no longer ticked. -/
+def inEntityTickingRange (e : Entity) : Bool :=
+  let block (v : Float) : ℤ := v.floor.toInt64.toInt
+  let inRange (v : Float) : Bool := decide (-128 ≤ block v) && decide (block v ≤ 255)
+  inRange e.base.pos.x && inRange e.base.pos.z
+
 /-- Ticks the entities that were alive when the phase began, in order, skipping those removed
-meanwhile. -/
+meanwhile and those outside the chunks whose entities are ticked. -/
 def tickEntities : M Unit := do
   let indices := (← get).entities.map (·.index)
   indices.forM fun i => do
-    if let some e := (← get).entity? i then ((← read).entity e).tick i
+    if let some e := (← get).entity? i then
+      if inEntityTickingRange e then ((← read).entity e).tick i
 
 /-- `Level.tickBlockEntities`: ticks the block entities in the order in which their tickers
 were added. -/

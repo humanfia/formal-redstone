@@ -23,19 +23,30 @@ given by their bits.
 
 * The ray that `Entity.move` casts for an entity that falls fast, which ends the fall when it
   meets water: such an entity with a fluid on its way sets `Level.overflow`.
-* What sets an entity on fire other than lava (fire, campfires, lightning), and rain.
+* Lightning setting an entity on fire, and rain. (Lava and blocks of fire set an entity on
+  fire and hurt it: `applyFluidEffects`.)
 * The world border. The entities that stand in the way of others (boats, shulkers) are obstacles
   as far as `Redstone.Entity.Push` knows their boxes; see there for what sets `Level.overflow`.
 * Stepping up (`Entity.maxUpStep`), which is zero for the entities modelled here.
-* Collision shapes that depend on the entity or on a block entity (scaffolding, powder snow,
-  shulker boxes). Meeting one of these sets `Level.overflow`. The shapes that are shifted by the
-  position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
+* Collision shapes that come from a block entity (shulker boxes). Meeting one of these sets
+  `Level.overflow`. The shapes that depend on the entity (powder snow, scaffolding) are modelled
+  for the entity that asks (`Block.collisionShapeFor`, with the `CollisionContext` of the
+  entity, or the empty one where the game asks without an entity). The shapes that are shifted
+  by the position of the block (bamboo, pointed dripstone, sulfur spikes) are modelled
   (`Block.shapeOffset?`). The shape of a block that a piston is moving is modelled
   (`Level.movingPistonShape`), unless the moved block is one whose shape is not.
 * The box of an entity is always taken as a shape with its own coordinates. The game snaps a
   box that lies in the unit cube on multiples of one eighth to that grid, with a tolerance.
-* Blocks whose `fallOn` does more than pass the fall on to the entity (farmland, turtle eggs,
-  powder snow) set `Level.overflow` when an entity lands on them.
+* Of the blocks whose `fallOn` does more than pass the fall on to the entity, what they do to
+  a living entity (farmland is trampled, turtle eggs break). For the entities of the model
+  farmland draws a random number and powder snow does not pass the fall on (`finishMove`).
+
+## Scenarios
+
+`tests/scenarios/entity-leftovers` (written by `tests/palettes/entity_leftovers_gen.py`) has
+what blocks do to the entities beyond stopping them: streams of flowing water, bubble columns,
+fire, cactus, powder snow, cobwebs, scaffolding, farmland that turns to dirt under an entity
+(`Level.pushEntityUp`), and entities that leave the chunks whose entities are ticked.
 -/
 
 @[expose] public section
@@ -136,7 +147,49 @@ def max (s : Shape) (ax : Axis) : Float :=
 def isLarge (s : Shape) : Bool :=
   !s.isEmpty && [Axis.x, Axis.y, Axis.z].any fun ax => s.min ax < 0 || s.max ax > 1
 
+/-- `Shapes.block()`, the full cube. -/
+def block : Shape := ⟨[⟨0.0, 0.0, 0.0, 1.0, 1.0, 1.0⟩], #[0.0, 1.0], #[0.0, 1.0], #[0.0, 1.0]⟩
+
+/-- `PowderSnowBlock.FALLING_COLLISION_SHAPE`, `Shapes.box(0, 0, 0, 1, 0.9F, 1)`: its top is not
+on the grid of eighths, so the shape has one cell between the faces of the box. -/
+def powderSnowFalling : Shape :=
+  ⟨[⟨0.0, 0.0, 0.0, 1.0, Phys.f 0x3f666666, 1.0⟩], #[0.0, 1.0], #[0.0, Phys.f 0x3f666666],
+    #[0.0, 1.0]⟩
+
+/-- `ScaffoldingBlock.SHAPE_UNSTABLE_BOTTOM`, `Block.column(16, 0, 2)`: the lowest eighth of the
+block, on a grid of eighths along the vertical axis. -/
+def scaffoldingUnstableBottom : Shape :=
+  ⟨[⟨0.0, 0.0, 0.0, 1.0, 0.125, 1.0⟩], #[0.0, 1.0],
+    #[0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0], #[0.0, 1.0]⟩
+
 end Shape
+
+/-- What `EntityCollisionContext` knows about the entity that asks for a collision shape, as far
+as the blocks need it whose shape depends on the entity (powder snow, scaffolding). None of the
+entities the model moves is living, walks on powder snow or descends (`isDescending`). -/
+structure CollisionContext where
+  /-- `Entity.fallDistance`. -/
+  fallDistance : Float
+  /-- The entity is a `FallingBlockEntity`. -/
+  fallingBlock : Bool
+  /-- `entityBottom`: `Entity.getY()` when the context is made. -/
+  entityBottom : Float
+
+/-- `CollisionContext.empty()`, the context of a question that no entity asks
+(`Level.noCollision(box)`): powder snow has no shape, and every entity counts as above a
+block (`isAbove` answers with its default), so scaffolding has its full shape. -/
+def CollisionContext.empty : CollisionContext := ⟨0.0, false, Phys.d 0x7ff0000000000000⟩
+
+/-- `CollisionContext.of(entity)`, for the entity as it is now. -/
+def Entity.collisionContext (e : Entity) : CollisionContext :=
+  let y := e.base.pos.y
+  match e.data with
+  | .item d => ⟨d.phys.fallDistance, false, y⟩
+  | .fallingBlock d => ⟨d.phys.fallDistance, true, y⟩
+  | .experienceOrb d => ⟨d.phys.fallDistance, false, y⟩
+  | .tnt d => ⟨d.fallDistance, false, y⟩
+  | .minecart _ d => ⟨d.fallDistance, false, y⟩
+  | _ => ⟨0.0, false, y⟩
 
 /-- The two axes other than `ax`. -/
 def Axis.others : Axis → Axis × Axis
@@ -275,9 +328,38 @@ def collisionShapeAt (b : Block) (p : Pos) : Shape :=
   | some o => b.collisionShape.offset o
   | none => b.collisionShape
 
+/-- The block is one whose collision shape depends on the entity that asks: powder snow and
+scaffolding. -/
+def collisionByEntity (b : Block) : Bool := b.is .scaffolding || b.is .powder_snow
+
+/-- `BlockState.getCollisionShape(level, pos, context)` of the block `b` at `p`, for the entity
+of the context.
+
+Powder snow (`PowderSnowBlock.getCollisionShape`) carries an entity that has fallen more than
+two and a half blocks on nine tenths of its height, is a full cube for a falling block, and has
+no shape for the other entities of the model. Scaffolding (`ScaffoldingBlock.getCollisionShape`)
+has its shape for an entity whose feet are above it; below that, a scaffolding that hangs over
+nothing (`bottom` with a `distance`) still has its lowest eighth for an entity whose feet are
+above the bottom of the block. -/
+def collisionShapeFor (b : Block) (ctx : CollisionContext) (p : Pos) : Shape :=
+  match b with
+  | .scaffolding s =>
+    -- `context.isAbove(shape, pos, true)`: `entityBottom > pos.getY() + shape.max(Y) - 1.0E-5F`
+    if ctx.entityBottom > Phys.ofInt p.y + 1.0 - Phys.eps5f then b.collisionShape
+    else if s.distance.val != 0 && s.bottom &&
+        ctx.entityBottom > Phys.ofInt p.y + 0.0 - Phys.eps5f then
+      Shape.scaffoldingUnstableBottom
+    else Shape.ofBoxes []
+  | _ =>
+    if b.is .powder_snow then
+      if ctx.fallDistance > 2.5 then Shape.powderSnowFalling
+      else if ctx.fallingBlock then Shape.block
+      else Shape.ofBoxes []
+    else b.collisionShapeAt p
+
 /-- The blocks whose collision shape `Block.collisionShape` does not give: it depends on the
-position (see `collisionShapeAt` for those) or on the entity that asks, or comes from a block
-entity. -/
+position (see `collisionShapeAt` for those) or on the entity that asks (see `collisionShapeFor`
+for those), or comes from a block entity. -/
 def collisionUnmodelled (b : Block) : Bool :=
   b.is .scaffolding || b.is .powder_snow || b.is .bamboo || b.is .pointed_dripstone ||
     b.is .sulfur_spike || b.is .moving_piston || b.id.name.endsWith "shulker_box"
@@ -395,9 +477,11 @@ def isCollisionShapeFullBlock (l : Level) (p : Pos) : Bool :=
 the game finds them, each with its shape. The flag tells that a block whose collision shape is
 not modelled was among the candidates. A `moving_piston` counts as having a large shape (it has
 no cached one), and is also looked at on the edges of the region; `noClip` is as in
-`movingPistonShape`. -/
-def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none) :
-    List PlacedShape × Bool := Id.run do
+`movingPistonShape`. `ctx` is the context of the entity that asks (`CollisionContext.of`),
+which decides the shape of powder snow and of scaffolding; without one it is the empty
+context. -/
+def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
+    (ctx : CollisionContext := .empty) : List PlacedShape × Bool := Id.run do
   let x0 := Phys.floor (box.minX - Phys.eps7) - 1
   let x1 := Phys.floor (box.maxX + Phys.eps7) + 1
   let y0 := Phys.floor (box.minY - Phys.eps7) - 1
@@ -430,6 +514,14 @@ def blockCollisions (l : Level) (box : AABB) (noClip : Option Direction := none)
           if shape.isBlock then
             if box.intersects (AABB.ofBlock p) then out := placed :: out
           else if placed.intersectsBox box then out := placed :: out
+      else if state.collisionByEntity then
+        -- a block with a dynamic shape has no cached shape either
+        let shape := state.collisionShapeFor ctx p
+        if type ≤ 1 && !shape.isEmpty then
+          let placed : PlacedShape := ⟨shape, p⟩
+          if shape.isBlock then
+            if box.intersects (AABB.ofBlock p) then out := placed :: out
+          else if placed.intersectsBox box then out := placed :: out
       else if state.collisionUnmodelled && !shifted then unmodelled := true
       else if state.attrs.collision != 0 then
         let shape := state.collisionShapeAt p
@@ -448,7 +540,8 @@ neither the collision shape of a block nor the box of an entity that can be coll
 (`Entity.Push.entityColliders`) overlaps `box`. The second flag tells that a block or an entity
 whose collision shape is not modelled was near. The world border is left out. -/
 def noCollision (l : Level) (source : ℕ) (box : AABB) : Bool × Bool :=
-  let (blocks, unmodelled) := l.blockCollisions box
+  let (blocks, unmodelled) :=
+    l.blockCollisions box none (((l.entity? source).map Entity.collisionContext).getD .empty)
   let (entities, unknown) := Entity.Push.entityColliders l source false box
   (blocks.isEmpty && entities.isEmpty, unmodelled || unknown)
 
@@ -463,7 +556,7 @@ def touchesFluid (l : Level) (box : AABB) : Bool :=
 /-- `CollisionGetter.findSupportingBlock(entity, box)`: among the blocks that collide with
 `box`, the one whose centre is closest to the position `at` of the entity. -/
 def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
-    (noClip : Option Direction := none) : Option Pos :=
+    (noClip : Option Direction := none) (ctx : CollisionContext := .empty) : Option Pos :=
   let step (best : Option (Pos × Float)) (s : PlacedShape) : Option (Pos × Float) :=
     let p := s.pos
     let dx := Phys.ofInt p.x + 0.5 - pos.x
@@ -477,7 +570,7 @@ def findSupportingBlock (l : Level) (pos : Vec3) (box : AABB)
       let before := q.y < p.y || (q.y == p.y && (q.z < p.z || (q.z == p.z && q.x < p.x)))
       if distance < bestDistance || (distance == bestDistance && before) then some (p, distance)
       else best
-  ((l.blockCollisions box noClip).1.foldl step none).map (·.1)
+  ((l.blockCollisions box noClip ctx).1.foldl step none).map (·.1)
 
 end Level
 
@@ -513,12 +606,12 @@ cannot step up and is no vehicle: the entities in its way come first
 (`Level.getEntityCollisions`, see `Entity.Push.entityColliders`), then the blocks. The flag tells
 that a block or an entity whose collision shape is not modelled was near. -/
 def collide (l : Level) (source : ℕ) (box : AABB) (movement : Vec3)
-    (noClip : Option Direction := none) : Vec3 × Bool :=
+    (noClip : Option Direction := none) (ctx : CollisionContext := .empty) : Vec3 × Bool :=
   if movement.lengthSqr == 0 then (movement, false)
   else
     let area := box.expandTowards movement
     let (entities, unknown) := Entity.Push.entityColliders l source false area
-    let (shapes, unmodelled) := l.blockCollisions area noClip
+    let (shapes, unmodelled) := l.blockCollisions area noClip ctx
     (collideWithShapes movement box (entities.map entityShape ++ shapes), unknown || unmodelled)
 
 end Phys
@@ -581,6 +674,10 @@ structure Kind where
   fireImmune : Entity → Bool := fun _ => false
   /-- `lavaHurt()` for the entity with the given index, which is not immune to fire. -/
   lavaHurt : ℕ → M Unit := fun _ => pure ()
+  /-- `hurt(damageSources().inFire(), damage)` for the entity with the given index, which is not
+  immune to fire: what a block of fire does to it. `none` for a kind that does not say: fire
+  then sets `Level.overflow`. -/
+  fireHurt : Option (ℕ → ℕ → M Unit) := none
   /-- `Entity.random` of the entity with the given id, as its constructor left it. -/
   initialRandom : ℕ → JavaRandom := randomAfterUuid
 
@@ -617,7 +714,8 @@ def checkSupportingBlock (l : Level) (dims : Dimensions) (e : Entity) (onGround 
   if onGround then
     let box := dims.box e.base.pos
     let testArea := AABB.of box.minX (box.minY - Phys.eps6) box.minZ box.maxX box.minY box.maxZ
-    let found := l.findSupportingBlock e.base.pos testArea noClip
+    let ctx := e.collisionContext
+    let found := l.findSupportingBlock e.base.pos testArea noClip ctx
     if found.isSome || e.phys.onGroundNoBlocks then
       e.modifyPhys fun p =>
         { p with mainSupportingBlockPos := found, onGroundNoBlocks := found.isNone }
@@ -625,7 +723,7 @@ def checkSupportingBlock (l : Level) (dims : Dimensions) (e : Entity) (onGround 
       match movement with
       | some m =>
         let found :=
-          l.findSupportingBlock e.base.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip
+          l.findSupportingBlock e.base.pos (testArea.move ⟨-m.x, 0.0, -m.z⟩) noClip ctx
         e.modifyPhys fun p =>
           { p with mainSupportingBlockPos := found, onGroundNoBlocks := found.isNone }
       | none => e.modifyPhys fun p => { p with onGroundNoBlocks := true }
@@ -658,9 +756,6 @@ def fallResetPossible (l : Level) (pos movement : Vec3) : Bool :=
         let b := l.blockAt ⟨x, y, z⟩
         b.hasFluid || isFallDamageResetting b
 
-/-- The blocks that override `Block.fallOn` with more than a call of `causeFallDamage`. -/
-def fallOnUnmodelled (b : Block) : Bool :=
-  b.is .farmland || b.is .turtle_egg || b.is .powder_snow
 
 /-- The tip of a stalagmite (`PointedDripstoneBlock.fallOn`: the tip points up and the thickness
 is `TIP`). -/
@@ -769,8 +864,12 @@ def finishMove (k : Entity.Kind) (i : ℕ) (delta movement : Vec3) (xCollision z
   setEntity (e.modifyPhys fun p => { p with fallDistance := fall })
   if e.base.onGround then
     if fall > 0 then
-      if Entity.fallOnUnmodelled effectState then setOverflow
-      k.causeFallDamage i (Entity.fallOnDistance effectState fall)
+      -- `Block.fallOn`. Farmland draws a number before it finds that the entity is not living
+      -- (`FarmlandBlock.fallOn`); a turtle egg is only broken by a living entity; powder snow
+      -- does not pass the fall on (`PowderSnowBlock.fallOn`)
+      if effectState.is .farmland then modify fun l => { l with random := l.random.nextFloat24.2 }
+      if !effectState.is .powder_snow then
+        k.causeFallDamage i (Entity.fallOnDistance effectState fall)
       -- `GameEvent.Context.of(this, mainSupportingBlockPos.map(getBlockState).orElse(onState))`
       let l ← get
       Component.Sculk.entityGameEvent "minecraft:hit_ground" i e.base.pos
@@ -820,7 +919,8 @@ def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) (piston : Option Direc
           { e.modifyPhys fun p => { p with stuckSpeedMultiplier := .zero } with
             base := { e.base with motion := .zero } })
       else (delta, e)
-    let (movement, unmodelled) := Phys.collide l i (k.dims.box e.base.pos) delta piston
+    let (movement, unmodelled) :=
+      Phys.collide l i (k.dims.box e.base.pos) delta piston e.collisionContext
     if unmodelled then setOverflow
     let movementLength := movement.lengthSqr
     let moves := movementLength > Phys.eps7 || delta.lengthSqr - movementLength < Phys.eps7
@@ -860,18 +960,47 @@ distance is reset, and the next `Entity.move` scales its movement by `multiplier
 stops the entity (`moveEntity`). Cobwebs, powder snow and sweet berry bushes do this to the
 entities inside them.
 
-Only the entities that move through `moveEntity` keep the multiplier (items and falling
-blocks). Primed TNT and minecarts move by code of their own, which has no such field: for them
-`Level.overflow` is set. The entities the model does not move at all (projectiles, mobs and the
+The entities that move through `moveEntity` keep the multiplier in `Entities.Physics`; primed
+TNT and minecarts, which move by code of their own, keep it in their data, and their `move`
+uses it in the same way. The entities the model does not move at all (projectiles, mobs and the
 other kinds) are left as they are. -/
 def makeStuckInBlock (i : ℕ) (multiplier : Vec3) : M Unit := do
   let some e ← getEntity i | return
   match e.data with
-  | .item _ | .fallingBlock _ =>
+  | .item _ | .fallingBlock _ | .experienceOrb _ =>
     setEntity (e.resetFallDistance.modifyPhys fun p =>
       { p with stuckSpeedMultiplier := multiplier })
-  | .tnt _ | .minecart _ _ => setOverflow
+  | .tnt d =>
+    setEntity { e with
+      data := .tnt { d with fallDistance := 0, stuckSpeedMultiplier := multiplier } }
+  | .minecart kind d =>
+    setEntity { e with
+      data := .minecart kind { d with fallDistance := 0, stuckSpeedMultiplier := multiplier } }
   | _ => pure ()
+
+/-- `Entity.teleportRelative(0, dy, 0)` for the entity with index `i`, one of the kinds the model
+moves: it is put `dy` higher (`snapTo`), and keeps its velocity. -/
+def teleportUp (i : ℕ) (dy : Float) : M Unit := do
+  let some e ← getEntity i | return
+  let pos : Vec3 := ⟨e.base.pos.x, e.base.pos.y + dy, e.base.pos.z⟩
+  let now := (← get).gameTime
+  match e.data with
+  | .item _ | .fallingBlock _ | .experienceOrb _ => setEntity (setPos e pos now 0)
+  | .minecart kind d =>
+    let d :=
+      if sectionOf e.base.pos == sectionOf pos then d else { d with sectionEntry := (now, 0) }
+    setEntity { e with base := { e.base with pos := pos }, data := .minecart kind d }
+  | _ => setEntity { e with base := { e.base with pos := pos } }
+
+/-- One step of `Block.pushEntitiesUp(state, newState, level, pos)`: the entity with index `i`,
+whose box is `box`, is lifted out of `added`, the part of the block at `p` that the new state
+adds to the collision shape of the old one, in the coordinates of the block. The entity is moved
+up by a block and then as far down again as the added part lets it
+(`Shapes.collide(Axis.Y, box.move(0, 1, 0), offsetShape, -1)`). -/
+def pushEntityUp (i : ℕ) (box : AABB) (p : Pos) (added : List AABB) : M Unit := do
+  let shape : PlacedShape := ⟨Shape.ofBoxes added, p⟩
+  let offset := Phys.collideShapes .y (box.move ⟨0.0, 1.0, 0.0⟩) [shape] (-1.0)
+  teleportUp i (1.0 + offset)
 
 /-- `insideEffectCollector.applyAndClear(entity)` for the entity with index `i`: the effects
 that the fluids on its way asked for are applied, as long as the entity is there. Lava sets an
@@ -886,6 +1015,23 @@ def applyFluidEffects (k : Entity.Kind) (i : ℕ) (effects : List Entity.Touch.F
       if !k.fireImmune e && e.phys.remainingFireTicks < 300 then
         setEntity (e.modifyPhys fun p => { p with remainingFireTicks := 300 })
     | .lavaHurt => if !k.fireImmune e then k.lavaHurt i
+    | .fireIgnite =>
+      -- `BaseFireBlock.fireIgnite`: an entity that has just been put out waits a tick; any
+      -- other burns for 8 seconds (`igniteForSeconds`)
+      if !k.fireImmune e then
+        let ticks := e.phys.remainingFireTicks
+        let ticks := if ticks < 0 then ticks + 1 else ticks
+        let ticks := if ticks ≥ 0 && ticks < 160 then 160 else ticks
+        setEntity (e.modifyPhys fun p => { p with remainingFireTicks := ticks })
+    | .fireHurt damage =>
+      -- a source of fire does not hurt an entity that is immune to fire (`isInvulnerableToBase`)
+      if !k.fireImmune e then
+        match k.fireHurt with
+        | some hurt => hurt i damage
+        | none => setOverflow
+    | .meltPowderSnow p =>
+      -- a burning entity destroys the powder snow it is in (the game rule `mob_griefing` is on)
+      if e.isOnFire k then discard <| destroyBlock p false
     | .extinguish =>
       setEntity (e.modifyPhys fun p => { p with remainingFireTicks := min 0 p.remainingFireTicks })
 
