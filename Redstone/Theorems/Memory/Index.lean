@@ -12,6 +12,7 @@ import Redstone.Theorems.Memory.RSNorCompact
 import Redstone.Theorems.Memory.Counter3
 import Redstone.Theorems.Memory.AnalogMemoryWrite
 import Redstone.Theorems.Memory.TwoPistonTFF
+import Redstone.Theorems.Memory.ShiftRegister
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -67,6 +68,12 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   the block. Every rising edge moves the block to the other cell, however long the input stays
   on; pulses of two game ticks toggle too.
 
+* `ShiftRegister`: three D flip-flops of `DFlipFlop` in a row on one clock, the clock carried
+  from stage to stage by a chain of repeaters; no dust. Six pulses shift `D = 1, 0, 1, 1, 1, 0`
+  in: the state after each pulse, that the stages hold the old state six game ticks after the
+  rising edge and the new one eleven after it, that a falling edge moves nothing, and the last
+  state for ever.
+
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
 not tick and does not look at its input; when a repeater is locked) and
@@ -81,7 +88,8 @@ heavy in the sense of `Redstone/Proof/README.md`; `RSNorLatch` is put at the end
 of heavy files all the same. The model was not changed. The three files added later
 (`RSNorCompact`, `Counter3`, `AnalogMemoryWrite`) are not in these numbers: measured the same
 way they take about 200 s more (113 s for the 660 game ticks of `RSNorCompact`, 47 s for
-`Counter3`, 40 s for `AnalogMemoryWrite`) and stay under 2.3 GB.
+`Counter3`, 40 s for `AnalogMemoryWrite`) and stay under 2.3 GB. `ShiftRegister`, added after
+them, takes 54 s of processor time (41 s of it in the kernel, for 184 game ticks) and 1.5 GB.
 
 ## Designs that differ from the ones usually named
 
@@ -113,16 +121,30 @@ comparators, not a single comparator. What is missing is listed next.
   pistons facing each other with a block between them, driven by one pulse, do not toggle in
   the model unless the pulse is as short as the observer's, and then one piston suffices
   (`PistonTFF`).
-* **The T and JK flip-flops made of torches only.** Still not built. An edge-triggered
-  flip-flop of NOR gates needs six torches (the three-latch D flip-flop with its output fed
-  back) or nine (master and slave), with thirteen to seventeen connections between them, each
-  a line of dust unless a torch happens to stand under the block it feeds; the JK flip-flop
-  needs three torches more. No layout was found whose lines are short enough: every edge
-  switches most of them, and a line that goes off costs seconds and gigabytes
-  (`Redstone/Proof/README.md`, "What it costs"). The flip-flops proved here have the same
-  tables and are built from repeater latches, one torch or two comparators, and at most two
-  pieces of dust; `Redstone/Theorems/Pulse/TorchFallingEdge.lean` is an edge detector made of
-  torches only.
+* **The T and JK flip-flops made of torches only.** Still not built. The obstacle is the
+  wiring, not one evaluation: a torch strongly powers only the block above it, so without dust
+  the block of a NOR gate takes at most one torch as an input (the one under it; several
+  torches may stand on that block, so fan-out is not the limit). An edge-triggered flip-flop of
+  NOR gates needs gates of fan-in two and three (six torches for the three-latch D flip-flop
+  with its output fed back, nine for master and slave, three more for J and K), so most of its
+  thirteen to seventeen connections are lines of dust.
+  Each edge switches most of them. By `docs/theorem-build-times.md` a line of four pieces of
+  dust that goes off costs about 5 s of kernel time (`Clock/TorchRing3`), so with ten such
+  lines an edge is close to a minute and a table of eight edges several minutes, and only if
+  every line stays that short. No layout that keeps them that short has been found or
+  searched for systematically. The flip-flops proved
+  here have the same tables and are built from repeater latches, one torch or two
+  comparators, and at most two pieces of dust; `Redstone/Theorems/Pulse/TorchFallingEdge.lean`
+  is an edge detector made of torches only.
+* **A RAM or register file of two words of two bits** (write enable, address, read). Not
+  built. Four repeater latches suffice for the store, and a latch is locked from either side,
+  so "locked unless `WE` and the address match" is an OR of two lock repeaters per latch, one
+  reading the address (a lever, or a torch on the lever's block for the other word) and one
+  reading `not WE`. The two latches of one word, one per bit, can share the address source
+  when they stand on both sides of it; but then the four `not WE` lock repeaters stand two by
+  two at opposite ends of the row, eight blocks apart, and joining them is a line of about
+  twenty pieces of dust with a repeater in it, switched twice for every write; with the read
+  multiplexer (two subtracting comparators per bit) the layout was not finished.
 * **A counter of more than three bits, and a press while the carry is on its way.** `Counter3`
   waits 22 game ticks between presses: the 20 game ticks of the button and two more for the
   level to come to rest.

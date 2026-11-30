@@ -5,6 +5,7 @@ import Redstone.Theorems.Analog.CompareSubtract
 import Redstone.Theorems.Analog.Composter
 import Redstone.Theorems.Analog.CopperBulb
 import Redstone.Theorems.Analog.Delay
+import Redstone.Theorems.Analog.Encoder
 import Redstone.Theorems.Analog.FadingLoop
 import Redstone.Theorems.Analog.Inverter
 import Redstone.Theorems.Analog.Ladder
@@ -77,6 +78,10 @@ ever" where the level comes to rest.
 * `MaxLines.lean`: two *lines* of dust of different length that meet, and a third that leads
   away: where they meet the power is `max (a - 2) (b - 1)`, for nine pairs of strengths, with
   now the one and now the other line the stronger.
+* `Encoder.lean`: a strength as four binary bits. A dropper read by a comparator gives `s`;
+  three stages of subtracting comparators take off 8, 4 and 2 where they fit, each with a
+  composter as its constant, and what is left is the last bit. For all sixteen strengths
+  (sixteen levels, one dropper filling each), the bits after the gate opens, for ever.
 * `Ladder.lean`: the signal-strength ladder. A comparator, fifteen pieces of dust and fifteen
   lamps under them: for every strength `s` from 0 to 15 exactly the first `s` lamps are lit,
   for ever. The strength is set by one of fifteen levers along an input line.
@@ -94,7 +99,8 @@ ever" where the level comes to rest.
   instance of `Comparator.output_compare`, and the constants there are respawn anchors, which
   give 3, 7, 11 and 15 only. The encoder that turns the thermometer code into four bits
   (each bit an OR of differences of neighbouring stages) is not built; it would be about
-  thirty torches behind the ladder.
+  thirty torches behind the ladder. `Encoder.lean` converts a strength to four bits by
+  subtraction instead, without the ladder.
 * **The analog maximum of two dust lines for other lengths and strengths**: `MaxLines.lean` has
   lines of two pieces and of one piece and nine pairs of even strengths. The statement for
   every length is a statement about dust (`Redstone/Lemmas/Dust.lean`,
