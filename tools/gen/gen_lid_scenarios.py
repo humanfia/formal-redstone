@@ -342,7 +342,7 @@ def lid_scenarios():
         s.b((1, 1, 1), shulker("north"))
         s.b((1, 2, 1), state)
         s.use(3, (1, 1, 1), "south")
-    s = pending(S("wire-beside", 40))
+    s = S("wire-beside", 40)
     s.fill((0, 0, 0), (4, 0, 2), STONE)
     s.b((2, 1, 1), shulker("up"))
     s.b((1, 1, 1), WIRE)
@@ -359,7 +359,7 @@ def lid_scenarios():
     s.destroy(20, (0, 1, 1))
 
     # Entities in the way of the lid.
-    s = pending(S("item-on-lid", 40))
+    s = S("item-on-lid", 40)
     s.b((1, 1, 1), shulker("up"))
     s.entity("minecraft:item", (1.5, 2.0, 1.5), '{Item:{id:"minecraft:stone",count:1}}')
     s.use(10, (1, 1, 1))

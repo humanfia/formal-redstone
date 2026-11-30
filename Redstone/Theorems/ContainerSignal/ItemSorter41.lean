@@ -127,12 +127,18 @@ def items (l : Level) (z : ℤ) : ℕ × ℕ × ℕ × ℕ :=
 
 /-- The redstone of the cell at `z`: the output of the comparator, the power of the three
 pieces of dust, whether the repeater is on, whether the torch is lit, and whether the lower
-hopper is enabled (not locked). -/
-def redstone (l : Level) (z : ℤ) : ℕ × ℕ × ℕ × ℕ × Bool × Bool × Bool :=
-  (output l (comparator z), l.dustPower (dust1 z), l.dustPower (dust2 z),
-    l.dustPower (dust3 z), l.blockAt (repeater z) == repeaterBlock true,
-    l.blockAt (torch z) == .redstoneWallTorch ⟨.west, true⟩,
-    l.blockAt (lower z) == .hopper ⟨true, .west⟩)
+hopper is enabled (not locked); `none` unless the comparator, the dust, the repeater, the
+torch and the lower hopper are in their places. -/
+def redstone (l : Level) (z : ℤ) : Option (ℕ × ℕ × ℕ × ℕ × Bool × Bool × Bool) :=
+  match l.blockAt (comparator z), l.blockAt (dust1 z), l.blockAt (dust2 z),
+    l.blockAt (dust3 z), l.blockAt (repeater z), l.blockAt (torch z), l.blockAt (lower z) with
+  | .comparator _, .redstoneWire a, .redstoneWire b, .redstoneWire c, .repeater _,
+      .redstoneWallTorch _, .hopper _ =>
+    some (output l (comparator z), a.power.val, b.power.val, c.power.val,
+      l.blockAt (repeater z) == repeaterBlock true,
+      l.blockAt (torch z) == .redstoneWallTorch ⟨.west, true⟩,
+      l.blockAt (lower z) == .hopper ⟨true, .west⟩)
+  | _, _, _, _, _, _, _ => none
 
 /-- The sorter with nothing in the transport hoppers. -/
 def idleSorter : Level := sorter (Inventory.empty 5)
@@ -153,8 +159,8 @@ checkpoints state := schedule from circuit
 and 0, the repeaters are off, the torches are lit and the lower hoppers are locked; the piece
 of redstone is in the transport hopper at `z = 1`; nothing is scheduled. -/
 theorem start :
-    items circuit 0 = (0, 45, 0, 0) ∧ redstone circuit 0 = (2, 2, 1, 0, false, true, false) ∧
-      items circuit 1 = (1, 45, 0, 0) ∧ redstone circuit 1 = (2, 2, 1, 0, false, true, false) ∧
+    items circuit 0 = (0, 45, 0, 0) ∧ redstone circuit 0 = some (2, 2, 1, 0, false, true, false) ∧
+      items circuit 1 = (1, 45, 0, 0) ∧ redstone circuit 1 = some (2, 2, 1, 0, false, true, false) ∧
       circuit.pending = [] := by
   circuit_decide
 
@@ -166,28 +172,28 @@ the redstone of both cells is as it was; nothing is scheduled. -/
 theorem rest_holds :
     items (rules.runSchedule (idleSchedule.take 1) idleSorter) 0 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 1) idleSorter) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 1) idleSorter) 1 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 1) idleSorter) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 2) idleSorter) 0 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 2) idleSorter) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 2) idleSorter) 1 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 2) idleSorter) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 3) idleSorter) 0 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 3) idleSorter) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 3) idleSorter) 1 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 3) idleSorter) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 4) idleSorter) 0 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 4) idleSorter) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (idleSchedule.take 4) idleSorter) 1 = (0, 45, 0, 0) ∧
       redstone (rules.runSchedule (idleSchedule.take 4) idleSorter) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       (rules.runSchedule (idleSchedule.take 4) idleSorter).pending = [] ∧
       (rules.runSchedule (idleSchedule.take 4) idleSorter).overflow = false := by
   rw [idle_run_1, idle_run_2, idle_run_3, idle_run_4]
@@ -207,52 +213,52 @@ hopper unlocked). -/
 theorem one_item_sorted :
     items (rules.runSchedule (schedule.take 1) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 1) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 2) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 2) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 3) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 3) circuit) 0 =
-        (3, 3, 2, 1, false, true, false) ∧
+        some (3, 3, 2, 1, false, true, false) ∧
       items (rules.runSchedule (schedule.take 4) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 4) circuit) 0 =
-        (3, 3, 2, 1, false, true, false) ∧
+        some (3, 3, 2, 1, false, true, false) ∧
       items (rules.runSchedule (schedule.take 5) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 5) circuit) 0 =
-        (3, 3, 2, 1, true, true, false) ∧
+        some (3, 3, 2, 1, true, true, false) ∧
       items (rules.runSchedule (schedule.take 6) circuit) 0 = (0, 46, 0, 0) ∧
       redstone (rules.runSchedule (schedule.take 6) circuit) 0 =
-        (3, 3, 2, 1, true, true, false) ∧
+        some (3, 3, 2, 1, true, true, false) ∧
       items (rules.runSchedule (schedule.take 7) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 7) circuit) 0 =
-        (3, 3, 2, 1, true, false, true) ∧
+        some (3, 3, 2, 1, true, false, true) ∧
       items (rules.runSchedule (schedule.take 8) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 8) circuit) 0 =
-        (3, 3, 2, 1, true, false, true) ∧
+        some (3, 3, 2, 1, true, false, true) ∧
       items (rules.runSchedule (schedule.take 9) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 9) circuit) 0 =
-        (2, 2, 1, 0, true, false, true) ∧
+        some (2, 2, 1, 0, true, false, true) ∧
       items (rules.runSchedule (schedule.take 10) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 10) circuit) 0 =
-        (2, 2, 1, 0, true, false, true) ∧
+        some (2, 2, 1, 0, true, false, true) ∧
       items (rules.runSchedule (schedule.take 11) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 11) circuit) 0 =
-        (2, 2, 1, 0, false, false, true) ∧
+        some (2, 2, 1, 0, false, false, true) ∧
       items (rules.runSchedule (schedule.take 12) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 12) circuit) 0 =
-        (2, 2, 1, 0, false, false, true) ∧
+        some (2, 2, 1, 0, false, false, true) ∧
       items (rules.runSchedule (schedule.take 13) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 13) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 14) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 14) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 15) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 15) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 16) circuit) 0 = (0, 45, 1, 0) ∧
       redstone (rules.runSchedule (schedule.take 16) circuit) 0 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       (rules.runSchedule (schedule.take 16) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6,
     state_run_7, state_run_8, state_run_9, state_run_10, state_run_11, state_run_12,
@@ -267,37 +273,37 @@ cell at `z = 1` stays as it is after every game tick: comparator 2, dust 2, 1 an
 off, torch lit, lower hopper locked; and its filter keeps its 45 items. -/
 theorem neighbour_not_triggered :
     redstone (rules.runSchedule (schedule.take 1) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 2) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 3) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 4) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 5) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 6) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 7) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 8) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 9) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 10) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 11) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 12) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 13) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 14) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 15) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       redstone (rules.runSchedule (schedule.take 16) circuit) 1 =
-        (2, 2, 1, 0, false, true, false) ∧
+        some (2, 2, 1, 0, false, true, false) ∧
       items (rules.runSchedule (schedule.take 16) circuit) 1 = (0, 45, 0, 0) := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6,
     state_run_7, state_run_8, state_run_9, state_run_10, state_run_11, state_run_12,

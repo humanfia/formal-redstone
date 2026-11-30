@@ -94,12 +94,12 @@ def early : Schedule := Schedule.idle 28 ++ [[.set poke (.plain .stone)]] ++ Sch
 tick 62, and 34 more game ticks (to game tick 96). -/
 def late : Schedule := Schedule.idle 29 ++ [[.set poke (.plain .stone)]] ++ Schedule.idle 34
 
-/-- Whether the torch is lit, and the power of the dust. -/
-def look (l : Level) : Bool × ℕ :=
-  (match l.blockAt torch with
-    | .redstoneWallTorch s => s.lit
-    | _ => false,
-    l.dustPower wire)
+/-- Whether the torch is lit, and the power of the dust; `none` unless the torch and the dust
+are in their places. -/
+def look (l : Level) : Option (Bool × ℕ) :=
+  match l.blockAt torch, l.blockAt wire with
+  | .redstoneWallTorch s, .redstoneWire w => some (s.lit, w.power.val)
+  | _, _ => none
 
 checkpoints state := schedule from circuit
 
@@ -115,8 +115,12 @@ assert_standard_axioms circuit_quiescent
 /-- What `look` sees does not depend on the clocks of the level. -/
 theorem look_advance (l : Level) (n : ℕ) : look (l.advance n) = look l := rfl
 
+assert_standard_axioms look_advance
+
 /-- The level after the burn-out is the checkpoint after game tick 32. -/
 theorem burnt_eq : burnt = state_32 := by rw [burnt, state_run]
+
+assert_standard_axioms burnt_eq
 
 set_option synthInstance.maxSize 4096 in
 /-- **Eight flashes.** The torch is placed before game tick 1. It is lit after game tick 1,
@@ -125,38 +129,38 @@ game ticks; the dust has power 15 while the torch is lit and 0 while it is out. 
 switch-off is in game tick 30, and after that the torch stays out. The model reaches no
 bound. -/
 theorem eight_pulses :
-    look (rules.runSchedule (schedule.take 1) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 2) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 3) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 4) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 5) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 6) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 7) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 8) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 9) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 10) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 11) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 12) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 13) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 14) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 15) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 16) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 17) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 18) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 19) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 20) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 21) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 22) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 23) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 24) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 25) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 26) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 27) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 28) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 29) circuit) = (true, 15) ∧
-      look (rules.runSchedule (schedule.take 30) circuit) = (false, 0) ∧
-      look (rules.runSchedule (schedule.take 31) circuit) = (false, 0) ∧
-      look (rules.runSchedule schedule circuit) = (false, 0) ∧
+    look (rules.runSchedule (schedule.take 1) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 2) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 3) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 4) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 5) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 6) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 7) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 8) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 9) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 10) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 11) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 12) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 13) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 14) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 15) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 16) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 17) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 18) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 19) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 20) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 21) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 22) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 23) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 24) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 25) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 26) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 27) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 28) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 29) circuit) = some (true, 15) ∧
+      look (rules.runSchedule (schedule.take 30) circuit) = some (false, 0) ∧
+      look (rules.runSchedule (schedule.take 31) circuit) = some (false, 0) ∧
+      look (rules.runSchedule schedule circuit) = some (false, 0) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,
@@ -182,7 +186,7 @@ dust is off, and they stay so for any number `n` of further game ticks; the mode
 bound. The level is at rest: the tick the torch asked for when it burnt out was never
 scheduled. -/
 theorem burnt_out (n : ℕ) :
-    look (rules.steps n burnt) = (false, 0) ∧
+    look (rules.steps n burnt) = some (false, 0) ∧
       (rules.steps n burnt).overflow = false := by
   rw [burnt_eq, rules.steps_of_quiescent (by circuit_decide), look_advance,
     Level.overflow_advance]
@@ -197,13 +201,13 @@ oldest, from game tick 2, is 60 game ticks old and an entry is dropped only when
 than that. After game tick 64 the level is at rest, so the torch stays out for any number `n`
 of further game ticks. -/
 theorem poke_too_early (n : ℕ) :
-    look (rules.runSchedule (early.take 29) burnt) = (false, 0) ∧
-      look (rules.runSchedule (early.take 30) burnt) = (false, 0) ∧
-      look (rules.runSchedule (early.take 31) burnt) = (false, 0) ∧
-      look (rules.runSchedule early burnt) = (false, 0) ∧
+    look (rules.runSchedule (early.take 29) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (early.take 30) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (early.take 31) burnt) = some (false, 0) ∧
+      look (rules.runSchedule early burnt) = some (false, 0) ∧
       (rules.runSchedule early burnt).recentTorchToggles =
         ([2, 6, 10, 14, 18, 22, 26, 30].map fun t => (torch, t)) ∧
-      look (rules.steps n (rules.runSchedule early burnt)) = (false, 0) ∧
+      look (rules.steps n (rules.runSchedule early burnt)) = some (false, 0) ∧
       (rules.steps n (rules.runSchedule early burnt)).overflow = false := by
   rw [burnt_eq, estate_run_29, estate_run_30, estate_run_31, estate_run,
     rules.steps_of_quiescent (by circuit_decide), look_advance, Level.overflow_advance]
@@ -221,44 +225,44 @@ run. After that the list holds the game times 65, 69, ..., 93, the level is at r
 torch stays out for any number `n` of further game ticks. The lines below are the game ticks
 62 to 96. -/
 theorem poke_relights (n : ℕ) :
-    look (rules.runSchedule (late.take 30) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 31) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 32) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 33) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 34) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 35) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 36) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 37) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 38) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 39) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 40) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 41) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 42) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 43) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 44) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 45) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 46) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 47) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 48) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 49) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 50) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 51) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 52) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 53) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 54) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 55) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 56) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 57) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 58) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 59) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 60) burnt) = (true, 15) ∧
-      look (rules.runSchedule (late.take 61) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 62) burnt) = (false, 0) ∧
-      look (rules.runSchedule (late.take 63) burnt) = (false, 0) ∧
-      look (rules.runSchedule late burnt) = (false, 0) ∧
+    look (rules.runSchedule (late.take 30) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 31) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 32) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 33) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 34) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 35) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 36) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 37) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 38) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 39) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 40) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 41) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 42) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 43) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 44) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 45) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 46) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 47) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 48) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 49) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 50) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 51) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 52) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 53) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 54) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 55) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 56) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 57) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 58) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 59) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 60) burnt) = some (true, 15) ∧
+      look (rules.runSchedule (late.take 61) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 62) burnt) = some (false, 0) ∧
+      look (rules.runSchedule (late.take 63) burnt) = some (false, 0) ∧
+      look (rules.runSchedule late burnt) = some (false, 0) ∧
       (rules.runSchedule late burnt).recentTorchToggles =
         ([65, 69, 73, 77, 81, 85, 89, 93].map fun t => (torch, t)) ∧
-      look (rules.steps n (rules.runSchedule late burnt)) = (false, 0) ∧
+      look (rules.steps n (rules.runSchedule late burnt)) = some (false, 0) ∧
       (rules.steps n (rules.runSchedule late burnt)).overflow = false := by
   rw [burnt_eq, lstate_run_30, lstate_run_31, lstate_run_32, lstate_run_33, lstate_run_34,
     lstate_run_35, lstate_run_36, lstate_run_37, lstate_run_38, lstate_run_39, lstate_run_40,

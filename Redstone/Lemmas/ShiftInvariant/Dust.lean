@@ -31,7 +31,7 @@ theorem dust_connectionState_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
     (s : Blocks.RedstoneWire) (p : Pos) :
     Dust.connectionState l' s p = Dust.connectionState l s p := by
   unfold Dust.connectionState Dust.missingConnections Dust.connectingSide Dust.canConnectUp
-    Dust.canSurviveOn
+    Dust.canSurviveOn Dust.isConductorAt Dust.isFaceSturdyAt
   rw [h, h']
 
 theorem dust_signal_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
@@ -46,13 +46,14 @@ theorem dust_updateShape_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
     (s : Blocks.RedstoneWire) (p : Pos) (d : Direction) (neighbor : Block) :
     Dust.updateShape s l' p d neighbor = Dust.updateShape s l p d neighbor := by
   unfold Dust.updateShape Dust.connectionState Dust.missingConnections Dust.connectingSide
-    Dust.canConnectUp Dust.canSurviveOn
+    Dust.canConnectUp Dust.canSurviveOn Dust.isConductorAt Dust.isFaceSturdyAt
   rw [h, h']
 
-theorem dust_incomingWireSignal_congr {l l' : Level} (h : l'.blockAt = l.blockAt) (p : Pos) :
+theorem dust_incomingWireSignal_congr {l l' : Level} (h : l'.blockAt = l.blockAt)
+    (h' : l'.supportAttrs = l.supportAttrs) (p : Pos) :
     Dust.incomingWireSignal l' p = Dust.incomingWireSignal l p := by
-  unfold Dust.incomingWireSignal
-  rw [h]
+  unfold Dust.incomingWireSignal Dust.isConductorAt
+  rw [h, h']
 
 /-- The shape update of dust gives dust or air. -/
 theorem allowed_dust_updateShape (s : Blocks.RedstoneWire) (l : Level) (p : Pos) (d : Direction)
@@ -75,7 +76,8 @@ theorem dust_targetStrength_shiftR {env : Env} (henv : SigOK K dt dc env) {l : L
     Dust.targetStrength env (l.shiftR dt dc g) p = Dust.targetStrength env l p := by
   unfold Dust.targetStrength Dust.blockSignal
   rw [bestNeighborSignalAt_shiftR (sigOK_muted henv) hl,
-    dust_incomingWireSignal_congr (Level.blockAt_shiftR l dt dc g)]
+    dust_incomingWireSignal_congr (Level.blockAt_shiftR l dt dc g)
+      (Level.supportAttrs_shiftR l dt dc g)]
 
 /-! ### The reactions -/
 
@@ -95,7 +97,7 @@ attribute [local irreducible] Dust.updatePowerStrength Dust.checkCornerChangeAt
 theorem dust_updateNeighborsOfNeighboringWires_inv (p : Pos) :
     InvM K m dt dc T (Dust.updateNeighborsOfNeighboringWires p) := by
   unfold Dust.updateNeighborsOfNeighboringWires
-  inv [getBlock_inv _, dust_checkCornerChangeAt_inv _]
+  inv [isRedstoneConductorAt_inv _, dust_checkCornerChangeAt_inv _]
 
 attribute [local irreducible] Dust.updateNeighborsOfNeighboringWires
 
@@ -144,7 +146,7 @@ theorem dust_updateShape_inv (s : Blocks.RedstoneWire) (p : Pos) (d : Direction)
 theorem dust_updatesOnShapeChange_inv (p : Pos) (old new : Blocks.RedstoneWire) :
     InvM K m dt dc T (Dust.updatesOnShapeChange p old new) := by
   unfold Dust.updatesOnShapeChange
-  inv [getBlock_inv _, updateNeighborsAtExceptFromFacing_inv _ _ _]
+  inv [isRedstoneConductorAt_inv _, updateNeighborsAtExceptFromFacing_inv _ _ _]
 
 theorem dust_useWithoutItem_inv (s : Blocks.RedstoneWire) (p : Pos) [At K none p] :
     InvM K m dt dc T (Dust.useWithoutItem s p) := by
