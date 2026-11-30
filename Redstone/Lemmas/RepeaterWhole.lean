@@ -45,7 +45,11 @@ tick, and for the five other neighbours of repeater `k + 1`) and shape updates o
 neighbours of repeater `k`, all through the neighbour updater of `Redstone/Mechanics/Update.lean`.
 Each of these reactions is small, but that together they change nothing but repeater `k` and
 the scheduled ticks is a locality statement about the engine, the one that the frame rule of
-`Redstone/Proof/Frame.lean` would rest on and that is not proved. For concrete chains the
+`Redstone/Proof/Frame.lean` would rest on and that is not proved. Restricting that locality to
+straight chains (the fallback the plan names) does not shorten it: the level around the chain
+is arbitrary, so the step still has to follow `Level.tick`, the scheduled-tick queue and the
+neighbour updater on a level that is not a closed term, where evaluation by the kernel does not
+apply and every phase of the game tick needs its own lemma. For concrete chains the
 delay is proved by evaluation (`Redstone/Theorems/Basics/RepeaterDelay.lean`, and the
 repeater lines of `Redstone/Theorems/Wire`).
 -/
