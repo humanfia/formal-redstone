@@ -68,9 +68,11 @@ def circuit : Level :=
       (⟨1, 1, -3⟩, lamp false)])
 
 /-- Which of the four lamps are lit. -/
-def lit (l : Level) : List Bool := outputs.map (lampLit l)
+def lit (l : Level) : Option (List Bool) := lampStates l outputs
 
 theorem lit_advance (l : Level) (n : ℕ) : lit (l.advance n) = lit l := rfl
+
+assert_standard_axioms lit_advance
 
 /-- The levers whose input is on are used. -/
 def inputs (a b : Bool) : List Input := useLevers [(leverA, a), (leverB, b)]
@@ -104,7 +106,7 @@ assert_standard_axioms circuit_quiescent
 lamp with the number `a + 2 b` is lit, and the model has reached no bound. -/
 def Decodes (a b : Bool) (n : ℕ) : Prop :=
   lit (rules.runSchedule (.first (inputs a b) (7 + n)) circuit) =
-      [!a && !b, a && !b, !a && b, a && b] ∧
+      some [!a && !b, a && !b, !a && b, a && b] ∧
     (rules.runSchedule (.first (inputs a b) (7 + n)) circuit).overflow = false
 
 theorem decodes00 (n : ℕ) : Decodes false false n := by
@@ -113,11 +115,15 @@ theorem decodes00 (n : ℕ) : Decodes false false n := by
   rw [show 7 + n = 1 + (6 + n) by omega, h, lit_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms decodes00
+
 theorem decodes10 (n : ℕ) : Decodes true false n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run10_run (by circuit_decide)
   unfold Decodes
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms decodes10
 
 theorem decodes01 (n : ℕ) : Decodes false true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run01_run (by circuit_decide)
@@ -125,11 +131,15 @@ theorem decodes01 (n : ℕ) : Decodes false true n := by
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
 
+assert_standard_axioms decodes01
+
 theorem decodes11 (n : ℕ) : Decodes true true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run11_run (by circuit_decide)
   unfold Decodes
   rw [h, lit_advance, Level.overflow_advance]
   circuit_decide
+
+assert_standard_axioms decodes11
 
 /-- **The truth table of the decoder.** Whatever the inputs `a` and `b`: when the levers of
 the inputs that are on are used on the circuit at rest, then after seven game ticks, and after
@@ -138,7 +148,7 @@ is, lamp 2 when only `b` is, and lamp 3 when both are: one lamp, the one with th
 `a + 2 b`. -/
 theorem decodes (a b : Bool) (n : ℕ) :
     lit (rules.runSchedule (.first (inputs a b) (7 + n)) circuit) =
-        [!a && !b, a && !b, !a && b, a && b] ∧
+        some [!a && !b, a && !b, !a && b, a && b] ∧
       (rules.runSchedule (.first (inputs a b) (7 + n)) circuit).overflow = false := by
   cases a <;> cases b
   exacts [decodes00 n, decodes01 n, decodes10 n, decodes11 n]
@@ -156,15 +166,15 @@ theorem lamp_lags :
       (rules.runSchedule (schedule10.take 1) circuit).overflow = false ∧
       (rules.runSchedule (schedule10.take 2) circuit).blockAt torch0 =
         .redstoneWallTorch ⟨.south, false⟩ ∧
-      lit (rules.runSchedule (schedule10.take 2) circuit) = [true, false, false, false] ∧
+      lit (rules.runSchedule (schedule10.take 2) circuit) = some [true, false, false, false] ∧
       (rules.runSchedule (schedule10.take 2) circuit).overflow = false ∧
-      lit (rules.runSchedule (schedule10.take 3) circuit) = [true, false, false, false] ∧
+      lit (rules.runSchedule (schedule10.take 3) circuit) = some [true, false, false, false] ∧
       (rules.runSchedule (schedule10.take 3) circuit).overflow = false ∧
-      lit (rules.runSchedule (schedule10.take 4) circuit) = [true, true, false, false] ∧
+      lit (rules.runSchedule (schedule10.take 4) circuit) = some [true, true, false, false] ∧
       (rules.runSchedule (schedule10.take 4) circuit).overflow = false ∧
-      lit (rules.runSchedule (schedule10.take 5) circuit) = [true, true, false, false] ∧
+      lit (rules.runSchedule (schedule10.take 5) circuit) = some [true, true, false, false] ∧
       (rules.runSchedule (schedule10.take 5) circuit).overflow = false ∧
-      lit (rules.runSchedule (schedule10.take 6) circuit) = [false, true, false, false] ∧
+      lit (rules.runSchedule (schedule10.take 6) circuit) = some [false, true, false, false] ∧
       (rules.runSchedule (schedule10.take 6) circuit).overflow = false := by
   rw [run10_run_1, run10_run_2, run10_run_3, run10_run_4, run10_run_5, run10_run_6]
   circuit_decide

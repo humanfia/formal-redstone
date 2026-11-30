@@ -133,10 +133,10 @@ locked; the neighbouring cell has not moved; no bound of the model was reached. 
 theorem one_sorted_whenever (dt dc : ℕ) :
     items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 = (0, 22, 1, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 = (0, 22, 0, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule (circuit.shiftStamped dt dc)).overflow = false := by
   rw [sorts_whenever, items_shiftStamped, items_shiftStamped, redstone_shiftStamped,
     redstone_shiftStamped, Level.overflow_shiftStamped, state_run]
@@ -150,7 +150,7 @@ of the cell is at rest. -/
 theorem two_sorted_whenever (dt dc : ℕ) :
     items (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 = (0, 22, 1, 1) ∧
       redstone (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)).overflow = false := by
   rw [sorts_two_whenever, items_shiftStamped, redstone_shiftStamped,
     Level.overflow_shiftStamped, second_run]

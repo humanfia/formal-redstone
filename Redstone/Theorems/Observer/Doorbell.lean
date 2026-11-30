@@ -16,42 +16,31 @@ it. Opening or closing the door changes the state of both halves, so the observe
 pulse, and the note block, which plays on a rising edge, rings once: a doorbell without any
 wiring in the door frame.
 
-What is proved, in game ticks from the use of the door:
+What is proved, about one run from the doorbell with the door closed (`schedule`): a player
+opens the door (on its lower half) before game tick 1 and closes it (on its upper half) before
+game tick 6, when the level has come to rest again.
 
-* `bell_on_opening`: a player opens the door (on its lower half). Both halves are open after
-  game tick 1. The observer is on after game ticks 2 and 3, and the note block is `powered`
-  for exactly those two game ticks.
-* `bell_on_closing`: the same from the level with the door open, the player closing it (on
-  its upper half).
+* `bell_on_opening`: both halves are open after game tick 1. The observer is on after game
+  ticks 2 and 3, and the note block is `powered` for exactly those two game ticks.
+* `rests_after_opening`: after game tick 5 the blocks are those of the doorbell with the door
+  open (`opened`), and the level is at rest.
+* `bell_on_closing`: the same pulse for the closing, in the same run: both halves are closed
+  after game tick 6, the observer is on and the note block powered after game ticks 7 and 8.
 * `rings_once`: the note block plays exactly once per pulse. Playing is a block event that
   draws one `nextLong` from the level's random generator (`NoteBlock.triggerEvent`); the
   theorem says that the generator after the game tick in which the note block becomes powered
-  is the generator before it advanced by exactly one `nextLong`, that it does not move in the
-  following game ticks, and that no block event is left queued.
-* `muffled_bell`: the same circuit with a stone block on top of the note block. The note block
-  is powered and unpowered as before, but does not play: the generator does not move in the
-  game tick in which it becomes powered. (`NoteBlock.playNote`: a block above silences a note
-  block.)
-* `rests_after_ringing`: five game ticks after the door was opened the level is at rest, and
-  nothing rings again, for ever.
+  (2 and 7) is the generator before it advanced by exactly one `nextLong`, that it does not
+  move in the following game ticks, and that no block event is left queued.
+* `rests_after_ringing`: after game tick 10 the blocks are those of the doorbell as built, the
+  level is at rest, and nothing rings again, for ever.
+* `muffled_bell`: the same circuit with a stone block on top of the note block, the door
+  opened. The note block is powered and unpowered as before, but does not play: the generator
+  does not move in the game tick in which it becomes powered. (`NoteBlock.playNote`: a block
+  above silences a note block.)
 
-The three levels are loaded raw and are at rest (`levels_quiescent`).
-
-**How this file is proved, and why.** The other files of this directory use the command
-`checkpoints`, which writes the level after every game tick as a literal. It could not be used
-for a level with a door when this file was written: the literal is what `Repr` prints, parsed
-back as a term (`Redstone.Proof.parseRepr`), and the door's property `open` was printed as the
-field name `open`, which is a keyword and did not parse. (The command quotes such names now;
-this file has not been rewritten.) Here every statement is therefore evaluated by
-the kernel from the level as built, up to five game ticks in one evaluation. That is more
-than `Redstone/Proof/README.md` recommends, and it is why the runs are short and the opening
-and the closing start from two levels instead of being one run. The circuit is small: the
-file was measured at 1.4 GB of peak memory, like the files that use checkpoints, so it is not
-a heavy file.
-
-Not yet proved, for that reason: the closing as a continuation of the opening in one run (the
-level after the opening being at rest and having the blocks of `opened` is proved:
-`rests_after_ringing`), and a run longer than five game ticks.
+The levels are loaded raw and are at rest (`levels_quiescent`). Both runs are followed with
+`checkpoints`, which writes the level after every game tick as a literal; the door's property
+`open`, a keyword of Lean, is quoted in those literals (`Redstone.Proof.quoteKeywordFields`).
 
 Not stated: the sound itself. The model keeps the draw of the sound's seed and the game event
 `note_block_play`, not the sound (`Redstone/Component/NoteBlock.lean`).
@@ -95,11 +84,16 @@ def muffled : Level :=
     (observer, .observer ⟨.west, false⟩), (bell, .note ⟨.harp, 0, false⟩),
     (⟨2, 2, 0⟩, .plain .stone)]
 
+/-- A player uses the lower half of the door before game tick 1 and the upper half before
+game tick 6; ten game ticks. -/
+def schedule : Schedule := .first [.use lower .up] 5 ++ .first [.use upper .up] 5
+
 /-- A player uses the lower half of the door before game tick 1; five game ticks. -/
 def useLower : Schedule := .first [.use lower .up] 5
 
-/-- A player uses the upper half of the door before game tick 1; five game ticks. -/
-def useUpper : Schedule := .first [.use upper .up] 5
+checkpoints state := schedule from circuit
+
+checkpoints mstate := useLower from muffled
 
 /-- The three levels as built are at rest. -/
 theorem levels_quiescent : circuit.Quiescent ∧ opened.Quiescent ∧ muffled.Quiescent := by
@@ -117,38 +111,51 @@ theorem bell_on_opening :
     reading circuit =
         [door .lower false, door .upper false, .observer ⟨.west, false⟩,
           .note ⟨.harp, 0, false⟩] ∧
-      reading (rules.runSchedule (useLower.take 1) circuit) =
+      reading (rules.runSchedule (schedule.take 1) circuit) =
         [door .lower true, door .upper true, .observer ⟨.west, false⟩,
           .note ⟨.harp, 0, false⟩] ∧
-      reading (rules.runSchedule (useLower.take 2) circuit) =
+      reading (rules.runSchedule (schedule.take 2) circuit) =
         [door .lower true, door .upper true, .observer ⟨.west, true⟩, .note ⟨.harp, 0, true⟩] ∧
-      reading (rules.runSchedule (useLower.take 3) circuit) =
+      reading (rules.runSchedule (schedule.take 3) circuit) =
         [door .lower true, door .upper true, .observer ⟨.west, true⟩, .note ⟨.harp, 0, true⟩] ∧
-      reading (rules.runSchedule (useLower.take 4) circuit) =
+      reading (rules.runSchedule (schedule.take 4) circuit) =
         [door .lower true, door .upper true, .observer ⟨.west, false⟩,
           .note ⟨.harp, 0, false⟩] ∧
-      (rules.runSchedule (useLower.take 4) circuit).overflow = false := by
+      (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
+  rw [state_run_1, state_run_2, state_run_3, state_run_4]
   circuit_decide
 
 assert_standard_axioms bell_on_opening
 
-/-- **Closing the door rings the bell too.** From the level with the door open, a player uses
-the upper half: after game tick 1 both halves are closed; the observer is on and the note
-block powered after game ticks 2 and 3, and both are off after game tick 4. -/
+/-- **After the opening the level rests with the door open.** After game tick 5 the blocks
+are those of the doorbell with the door open, and the level is at rest. -/
+theorem rests_after_opening :
+    (rules.runSchedule (schedule.take 5) circuit).world = opened.world ∧
+      (rules.runSchedule (schedule.take 5) circuit).Quiescent ∧
+      (rules.runSchedule (schedule.take 5) circuit).overflow = false := by
+  rw [state_run_5]
+  circuit_decide
+
+assert_standard_axioms rests_after_opening
+
+/-- **Closing the door rings the bell too.** In the same run, the player uses the upper half
+before game tick 6: after game tick 6 both halves are closed; the observer is on and the note
+block powered after game ticks 7 and 8, and both are off after game tick 9. -/
 theorem bell_on_closing :
-    reading (rules.runSchedule (useUpper.take 1) opened) =
+    reading (rules.runSchedule (schedule.take 6) circuit) =
         [door .lower false, door .upper false, .observer ⟨.west, false⟩,
           .note ⟨.harp, 0, false⟩] ∧
-      reading (rules.runSchedule (useUpper.take 2) opened) =
+      reading (rules.runSchedule (schedule.take 7) circuit) =
         [door .lower false, door .upper false, .observer ⟨.west, true⟩,
           .note ⟨.harp, 0, true⟩] ∧
-      reading (rules.runSchedule (useUpper.take 3) opened) =
+      reading (rules.runSchedule (schedule.take 8) circuit) =
         [door .lower false, door .upper false, .observer ⟨.west, true⟩,
           .note ⟨.harp, 0, true⟩] ∧
-      reading (rules.runSchedule (useUpper.take 4) opened) =
+      reading (rules.runSchedule (schedule.take 9) circuit) =
         [door .lower false, door .upper false, .observer ⟨.west, false⟩,
           .note ⟨.harp, 0, false⟩] ∧
-      (rules.runSchedule (useUpper.take 4) opened).overflow = false := by
+      (rules.runSchedule (schedule.take 9) circuit).overflow = false := by
+  rw [state_run_6, state_run_7, state_run_8, state_run_9]
   circuit_decide
 
 assert_standard_axioms bell_on_closing
@@ -157,26 +164,43 @@ assert_standard_axioms bell_on_closing
 bits. This is what one playing of a note block does to the level's random generator. -/
 def afterNextLong (r : JavaRandom) : JavaRandom := ((r.next 32).2.next 32).2
 
-/-- **The bell rings exactly once.** In the game tick in which the note block becomes powered
-(game tick 2) the level's random generator advances by exactly one `nextLong`, the draw of the
-one block event of the note block; in the game ticks after it the generator does not move. No
-block event is left queued. The same when the door is closed. -/
+/-- **The bell rings exactly once each time.** In the game tick in which the note block
+becomes powered (game tick 2 for the opening, 7 for the closing) the level's random generator
+advances by exactly one `nextLong`, the draw of the one block event of the note block; in the
+game ticks after it, up to game tick 5 and to the end of the run, the generator does not move.
+No block event is left queued. (Game tick 6, in which the door is used, is left out: using a
+door plays its sound, which is not part of the bell.) -/
 theorem rings_once :
-    (rules.runSchedule (useLower.take 2) circuit).random =
-        afterNextLong (rules.runSchedule (useLower.take 1) circuit).random ∧
-      (rules.runSchedule (useLower.take 4) circuit).random =
-        (rules.runSchedule (useLower.take 2) circuit).random ∧
-      (rules.runSchedule (useLower.take 2) circuit).blockEvents = [] ∧
-      (rules.runSchedule (useUpper.take 2) opened).random =
-        afterNextLong (rules.runSchedule (useUpper.take 1) opened).random ∧
-      (rules.runSchedule (useUpper.take 4) opened).random =
-        (rules.runSchedule (useUpper.take 2) opened).random ∧
-      (rules.runSchedule (useUpper.take 2) opened).blockEvents = [] ∧
-      (rules.runSchedule (useLower.take 4) circuit).overflow = false ∧
-      (rules.runSchedule (useUpper.take 4) opened).overflow = false := by
+    (rules.runSchedule (schedule.take 2) circuit).random =
+        afterNextLong (rules.runSchedule (schedule.take 1) circuit).random ∧
+      (rules.runSchedule (schedule.take 5) circuit).random =
+        (rules.runSchedule (schedule.take 2) circuit).random ∧
+      (rules.runSchedule (schedule.take 2) circuit).blockEvents = [] ∧
+      (rules.runSchedule (schedule.take 7) circuit).random =
+        afterNextLong (rules.runSchedule (schedule.take 6) circuit).random ∧
+      (rules.runSchedule schedule circuit).random =
+        (rules.runSchedule (schedule.take 7) circuit).random ∧
+      (rules.runSchedule (schedule.take 7) circuit).blockEvents = [] ∧
+      (rules.runSchedule schedule circuit).overflow = false := by
+  rw [state_run_1, state_run_2, state_run_5, state_run_6, state_run_7, state_run]
   circuit_decide
 
 assert_standard_axioms rings_once
+
+/-- **Nothing rings until the door is used again.** After game tick 10 the blocks are those of
+the doorbell as built, with the door closed, and the level is at rest: the door stays closed,
+the observer off and the note block unpowered, for ever. -/
+theorem rests_after_ringing (n : ℕ) :
+    (rules.runSchedule schedule circuit).world = circuit.world ∧
+      reading (rules.steps n (rules.runSchedule schedule circuit)) =
+        [door .lower false, door .upper false, .observer ⟨.west, false⟩,
+          .note ⟨.harp, 0, false⟩] ∧
+      (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
+  have hreading : ∀ l : Level, reading (l.advance n) = reading l := fun _ => rfl
+  rw [state_run, rules.steps_of_quiescent (by circuit_decide), hreading, Level.overflow_advance]
+  circuit_decide
+
+assert_standard_axioms rests_after_ringing
 
 /-- **A block on top silences the bell.** With a stone block above the note block the pulse is
 the same, the note block is powered after game ticks 2 and 3 and unpowered after game tick 4,
@@ -198,29 +222,9 @@ theorem muffled_bell :
       (rules.runSchedule (useLower.take 4) muffled).random =
         (rules.runSchedule (useLower.take 1) muffled).random ∧
       (rules.runSchedule (useLower.take 4) muffled).overflow = false := by
+  rw [mstate_run_1, mstate_run_2, mstate_run_3, mstate_run_4]
   circuit_decide
 
 assert_standard_axioms muffled_bell
-
-/-- The level five game ticks after the door was opened is at rest. -/
-theorem quiescent_after_opening : (rules.runSchedule useLower circuit).Quiescent := by
-  circuit_decide
-
-assert_standard_axioms quiescent_after_opening
-
-/-- **Nothing rings until the door is used again.** Five game ticks after the door was opened
-the blocks are those of the doorbell with the door open, and the level is at rest: the door
-stays open, the observer off and the note block unpowered, for ever. -/
-theorem rests_after_ringing (n : ℕ) :
-    (rules.runSchedule useLower circuit).world = opened.world ∧
-      reading (rules.steps n (rules.runSchedule useLower circuit)) =
-        [door .lower true, door .upper true, .observer ⟨.west, false⟩,
-          .note ⟨.harp, 0, false⟩] ∧
-      (rules.steps n (rules.runSchedule useLower circuit)).overflow = false := by
-  have hreading : ∀ l : Level, reading (l.advance n) = reading l := fun _ => rfl
-  rw [rules.steps_of_quiescent quiescent_after_opening, hreading, Level.overflow_advance]
-  circuit_decide
-
-assert_standard_axioms rests_after_ringing
 
 end Redstone.Theorems.Observer.Doorbell

@@ -65,17 +65,21 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the first comparator, the second comparator, and whether the lamp is
-lit. -/
-def observe (l : Level) : (Bool × ℕ) × (Bool × ℕ) × Bool :=
-  (comparator l first, comparator l second, l.blockAt lamp == .redstoneLamp ⟨true⟩)
+lit; `none` unless both comparators and the lamp are in their places. -/
+def observe (l : Level) : Option ((Bool × ℕ) × (Bool × ℕ) × Bool) :=
+  match l.blockAt first, l.blockAt second, l.blockAt lamp with
+  | .comparator _, .comparator _, .redstoneLamp s =>
+    some (comparator l first, comparator l second, s.lit)
+  | _, _, _ => none
 
+set_option synthInstance.maxSize 4096 in
 /-- **Switching on: two game ticks for each comparator.** -/
 theorem delay_on :
-    observe circuit = ((false, 0), (false, 0), false) ∧
-      observe (rules.runSchedule (schedule.take 1) circuit) = ((false, 0), (false, 0), false) ∧
-      observe (rules.runSchedule (schedule.take 2) circuit) = ((true, 15), (false, 0), false) ∧
-      observe (rules.runSchedule (schedule.take 3) circuit) = ((true, 15), (false, 0), false) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = ((true, 15), (true, 15), true) ∧
+    observe circuit = some ((false, 0), (false, 0), false) ∧
+      observe (rules.runSchedule (schedule.take 1) circuit) = some ((false, 0), (false, 0), false) ∧
+      observe (rules.runSchedule (schedule.take 2) circuit) = some ((true, 15), (false, 0), false) ∧
+      observe (rules.runSchedule (schedule.take 3) circuit) = some ((true, 15), (false, 0), false) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some ((true, 15), (true, 15), true) ∧
       (rules.runSchedule (schedule.take 6) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 6) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_6]
@@ -83,14 +87,15 @@ theorem delay_on :
 
 assert_standard_axioms delay_on
 
+set_option synthInstance.maxSize 4096 in
 /-- **Switching off: two game ticks for each comparator.** The lever is released before game
 tick 7. -/
 theorem delay_off :
-    observe (rules.runSchedule (schedule.take 6) circuit) = ((true, 15), (true, 15), true) ∧
-      observe (rules.runSchedule (schedule.take 7) circuit) = ((true, 15), (true, 15), true) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = ((false, 0), (true, 15), true) ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = ((false, 0), (true, 15), true) ∧
-      observe (rules.runSchedule (schedule.take 10) circuit) = ((false, 0), (false, 0), true) ∧
+    observe (rules.runSchedule (schedule.take 6) circuit) = some ((true, 15), (true, 15), true) ∧
+      observe (rules.runSchedule (schedule.take 7) circuit) = some ((true, 15), (true, 15), true) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some ((false, 0), (true, 15), true) ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some ((false, 0), (true, 15), true) ∧
+      observe (rules.runSchedule (schedule.take 10) circuit) = some ((false, 0), (false, 0), true) ∧
       (rules.runSchedule (schedule.take 10) circuit).overflow = false := by
   rw [state_run_6, state_run_7, state_run_8, state_run_9, state_run_10]
   circuit_decide
@@ -111,8 +116,9 @@ assert_standard_axioms delay_pending
 /-- The lamp goes dark four game ticks after the second comparator switches off, and the
 blocks are then those the circuit started with; the level is at rest. -/
 theorem lamp_follows :
-    observe (rules.runSchedule (schedule.take 13) circuit) = ((false, 0), (false, 0), true) ∧
-      observe (rules.runSchedule (schedule.take 14) circuit) = ((false, 0), (false, 0), false) ∧
+    observe (rules.runSchedule (schedule.take 13) circuit) = some ((false, 0), (false, 0), true) ∧
+      observe (rules.runSchedule (schedule.take 14) circuit) =
+          some ((false, 0), (false, 0), false) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by

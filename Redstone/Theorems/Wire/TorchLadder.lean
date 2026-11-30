@@ -74,18 +74,24 @@ def schedule : Schedule := .first [.use lever .up] 12 ++ .first [.use lever .up]
 checkpoints state := schedule from circuit
 
 /-- What is observed: which torches are lit (from the top down), the power of the dust under
-each, and whether the lamp is lit. -/
-def observe (l : Level) : List Bool × List ℕ × Bool :=
-  (torches.map fun p =>
-    match l.blockAt p with
-    | .redstoneWallTorch s => s.lit
-    | _ => false,
-   dusts.map l.dustPower, l.blockAt lamp == .redstoneLamp ⟨true⟩)
+each, and whether the lamp is lit; `none` unless the torches, the dust and the lamp are in their
+places. -/
+def observe (l : Level) : Option (List Bool × List ℕ × Bool) :=
+  match torches.mapM (fun p =>
+      match l.blockAt p with
+      | .redstoneWallTorch s => some s.lit
+      | _ => none),
+    dusts.mapM (fun p =>
+      match l.blockAt p with
+      | .redstoneWire w => some w.power.val
+      | _ => none), l.blockAt lamp with
+  | some ts, some ds, .redstoneLamp s => some (ts, ds, s.lit)
+  | _, _, _ => none
 
 /-- **Lever off.** `T1` and `T3` are lit, `T2` is out, and the lamp at the bottom is lit, for
 ever. -/
 theorem off_state (n : ℕ) :
-    observe (rules.steps n circuit) = ([true, false, true], [15, 0, 15], true) ∧
+    observe (rules.steps n circuit) = some ([true, false, true], [15, 0, 15], true) ∧
       (rules.steps n circuit).overflow = false := by
   rw [rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, Level.blockAt_advance, Level.dustPower_advance, Level.overflow_advance]
@@ -93,27 +99,28 @@ theorem off_state (n : ℕ) :
 
 assert_standard_axioms off_state
 
+set_option synthInstance.maxSize 4096 in
 /-- **The signal descends one rung per redstone tick.** The lever is switched on before game
 tick 1. `T1` goes out in game tick 2, `T2` lights in game tick 4, `T3` goes out in game tick
 6, each with the dust under it, and not a game tick earlier. The lamp, which waits four game
 ticks before it goes dark, is dark after game tick 10. -/
 theorem descends :
     observe (rules.runSchedule (schedule.take 1) circuit) =
-        ([true, false, true], [15, 0, 15], true) ∧
+        some ([true, false, true], [15, 0, 15], true) ∧
       observe (rules.runSchedule (schedule.take 2) circuit) =
-        ([false, false, true], [0, 0, 15], true) ∧
+        some ([false, false, true], [0, 0, 15], true) ∧
       observe (rules.runSchedule (schedule.take 3) circuit) =
-        ([false, false, true], [0, 0, 15], true) ∧
+        some ([false, false, true], [0, 0, 15], true) ∧
       observe (rules.runSchedule (schedule.take 4) circuit) =
-        ([false, true, true], [0, 15, 15], true) ∧
+        some ([false, true, true], [0, 15, 15], true) ∧
       observe (rules.runSchedule (schedule.take 5) circuit) =
-        ([false, true, true], [0, 15, 15], true) ∧
+        some ([false, true, true], [0, 15, 15], true) ∧
       observe (rules.runSchedule (schedule.take 6) circuit) =
-        ([false, true, false], [0, 15, 0], true) ∧
+        some ([false, true, false], [0, 15, 0], true) ∧
       observe (rules.runSchedule (schedule.take 9) circuit) =
-        ([false, true, false], [0, 15, 0], true) ∧
+        some ([false, true, false], [0, 15, 0], true) ∧
       observe (rules.runSchedule (schedule.take 10) circuit) =
-        ([false, true, false], [0, 15, 0], false) ∧
+        some ([false, true, false], [0, 15, 0], false) ∧
       (rules.runSchedule (schedule.take 10) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6,
     state_run_9, state_run_10]
@@ -125,7 +132,7 @@ assert_standard_axioms descends
 dark, for ever. -/
 theorem on_state (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 11) circuit)) =
-        ([false, true, false], [0, 15, 0], false) ∧
+        some ([false, true, false], [0, 15, 0], false) ∧
       (rules.steps n (rules.runSchedule (schedule.take 11) circuit)).overflow = false := by
   rw [state_run_11, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, Level.blockAt_advance, Level.dustPower_advance, Level.overflow_advance]
@@ -133,21 +140,22 @@ theorem on_state (n : ℕ) :
 
 assert_standard_axioms on_state
 
+set_option synthInstance.maxSize 4096 in
 /-- **And back.** The lever is switched off before game tick 13. `T1` lights in game tick 14,
 `T2` goes out in game tick 16, `T3` lights in game tick 18, and the lamp lights with it. -/
 theorem descends_back :
     observe (rules.runSchedule (schedule.take 13) circuit) =
-        ([false, true, false], [0, 15, 0], false) ∧
+        some ([false, true, false], [0, 15, 0], false) ∧
       observe (rules.runSchedule (schedule.take 14) circuit) =
-        ([true, true, false], [15, 15, 0], false) ∧
+        some ([true, true, false], [15, 15, 0], false) ∧
       observe (rules.runSchedule (schedule.take 15) circuit) =
-        ([true, true, false], [15, 15, 0], false) ∧
+        some ([true, true, false], [15, 15, 0], false) ∧
       observe (rules.runSchedule (schedule.take 16) circuit) =
-        ([true, false, false], [15, 0, 0], false) ∧
+        some ([true, false, false], [15, 0, 0], false) ∧
       observe (rules.runSchedule (schedule.take 17) circuit) =
-        ([true, false, false], [15, 0, 0], false) ∧
+        some ([true, false, false], [15, 0, 0], false) ∧
       observe (rules.runSchedule (schedule.take 18) circuit) =
-        ([true, false, true], [15, 0, 15], true) ∧
+        some ([true, false, true], [15, 0, 15], true) ∧
       (rules.runSchedule (schedule.take 18) circuit).overflow = false := by
   rw [state_run_13, state_run_14, state_run_15, state_run_16, state_run_17, state_run_18]
   circuit_decide

@@ -102,17 +102,20 @@ def output (l : Level) : ℕ :=
   | _ => 0
 
 /-- What is observed: the numbers of items in the source and in the counting hopper, the
-output of the comparator, the power of the two pieces of dust, and whether the lamp is lit. -/
-def observe (l : Level) : ℕ × ℕ × ℕ × ℕ × ℕ × Bool :=
-  (l.itemCount source, l.itemCount counter, output l, l.dustPower dust1, l.dustPower dust2,
-    l.blockAt lamp == .redstoneLamp ⟨true⟩)
+output of the comparator, the power of the two pieces of dust, and whether the lamp is lit;
+`none` unless the comparator, the dust and the lamp are in their places. -/
+def observe (l : Level) : Option (ℕ × ℕ × ℕ × ℕ × ℕ × Bool) :=
+  match l.blockAt comparator, l.blockAt dust1, l.blockAt dust2, l.blockAt lamp with
+  | .comparator _, .redstoneWire a, .redstoneWire b, .redstoneLamp s =>
+    some (l.itemCount source, l.itemCount counter, output l, a.power.val, b.power.val, s.lit)
+  | _, _, _, _ => none
 
 checkpoints rest := restSchedule from resting
 checkpoints state := schedule from circuit
 
 /-- At the start the hopper above holds three items and the counting hopper 20; the
 comparator gives 1, the dust has power 1 and 0, the lamp is dark, and nothing is scheduled. -/
-theorem start : observe circuit = (3, 20, 1, 1, 0, false) ∧ circuit.pending = [] := by
+theorem start : observe circuit = some (3, 20, 1, 1, 0, false) ∧ circuit.pending = [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -121,10 +124,10 @@ assert_standard_axioms start
 after each of four game ticks the comparator gives 1, the first dust has power 1, the second
 none, and the lamp is dark; nothing is scheduled. -/
 theorem below_threshold :
-    observe (rules.runSchedule (restSchedule.take 1) resting) = (0, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (restSchedule.take 2) resting) = (0, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (restSchedule.take 3) resting) = (0, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (restSchedule.take 4) resting) = (0, 22, 1, 1, 0, false) ∧
+    observe (rules.runSchedule (restSchedule.take 1) resting) = some (0, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (restSchedule.take 2) resting) = some (0, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (restSchedule.take 3) resting) = some (0, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (restSchedule.take 4) resting) = some (0, 22, 1, 1, 0, false) ∧
       (rules.runSchedule (restSchedule.take 4) resting).pending = [] ∧
       (rules.runSchedule (restSchedule.take 4) resting).overflow = false := by
   rw [rest_run_1, rest_run_2, rest_run_3, rest_run_4]
@@ -139,30 +142,30 @@ counting hopper holds 22 items and the lamp is dark. The 23rd item arrives in ga
 comparator gives 2 after game tick 11, two game ticks later, and the lamp is lit from then on.
 -/
 theorem counts :
-    observe (rules.runSchedule (schedule.take 1) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 2) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 3) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 5) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 6) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 7) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = (1, 22, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = (0, 23, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 10) circuit) = (0, 23, 1, 1, 0, false) ∧
-      observe (rules.runSchedule (schedule.take 11) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 12) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 13) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 14) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 15) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 16) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 17) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 18) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 19) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 20) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 21) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 22) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 23) circuit) = (0, 23, 2, 2, 1, true) ∧
-      observe (rules.runSchedule (schedule.take 24) circuit) = (0, 23, 2, 2, 1, true) ∧
+    observe (rules.runSchedule (schedule.take 1) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 2) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 3) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 5) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 6) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 7) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some (1, 22, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some (0, 23, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 10) circuit) = some (0, 23, 1, 1, 0, false) ∧
+      observe (rules.runSchedule (schedule.take 11) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 12) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 13) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 14) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 15) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 16) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 17) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 18) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 19) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 20) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 21) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 22) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 23) circuit) = some (0, 23, 2, 2, 1, true) ∧
+      observe (rules.runSchedule (schedule.take 24) circuit) = some (0, 23, 2, 2, 1, true) ∧
       (rules.runSchedule (schedule.take 24) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,

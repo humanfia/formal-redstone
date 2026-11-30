@@ -45,8 +45,8 @@ that are set are used on the circuit at rest, and 17 game ticks later, when it i
 again, the levers of `a1` and `b1` that are set. Then after 13 game ticks, and after any
 number of game ticks more, the three lamps show the number `a + b + c` in binary. -/
 theorem adds (a0 a1 b0 b1 c : Bool) (n : ℕ) :
-    reading (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit) lamps =
-        ofBits [a0, a1] + ofBits [b0, b1] + c.toNat ∧
+    LampsShow (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit) lamps
+        (ofBits [a0, a1] + ofBits [b0, b1] + c.toNat) ∧
       (rules.runSchedule (schedule a0 a1 b0 b1 c n) circuit).overflow = false := by
   cases a0 <;> cases a1 <;> cases b0 <;> cases b1 <;> cases c
   exacts [case_0_0_0 n, case_0_0_1 n, case_0_2_0 n, case_0_2_1 n, case_0_1_0 n, case_0_1_1 n,
@@ -62,8 +62,8 @@ assert_standard_axioms adds
 when the levers that are set are used on the circuit at rest, then after 17 game ticks, and
 after any number of game ticks more, the lamps show `a0 + b0 + c`. -/
 theorem adds_low (a0 b0 c : Bool) (n : ℕ) :
-    reading (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit) lamps =
-        a0.toNat + b0.toNat + c.toNat ∧
+    LampsShow (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit) lamps
+        (a0.toNat + b0.toNat + c.toNat) ∧
       (rules.runSchedule (.first (low a0 b0 c) (17 + n)) circuit).overflow = false := by
   cases a0 <;> cases b0 <;> cases c
   exacts [low_case_000 n, low_case_001 n, low_case_010 n, low_case_011 n, low_case_100 n,
