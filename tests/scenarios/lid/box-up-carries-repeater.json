@@ -1,0 +1,46 @@
+{
+ "name": "box-up-carries-repeater",
+ "ticks": 40,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   2,
+   2,
+   2
+  ]
+ },
+ "blocks": [
+  {
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "state": "minecraft:purple_shulker_box[facing=up]"
+  },
+  {
+   "pos": [
+    1,
+    2,
+    1
+   ],
+   "state": "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 3,
+   "type": "use",
+   "pos": [
+    1,
+    1,
+    1
+   ],
+   "face": "north"
+  }
+ ]
+}

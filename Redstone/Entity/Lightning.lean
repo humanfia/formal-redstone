@@ -40,12 +40,8 @@ before the bolt was in the world at the end of its tick.
 
 `tests/scenarios/lightning`: the bolt is removed after its second tick, or (the `*-natural`
 scenarios, and `tests/scenarios/sensor/rod-lightning`) lives as long as its own numbers say and
-lights its fires; `entity-in-box` and `item-*` have items in the bolt's box. Still in
-`tests/pending/scenarios/lightning`:
-
-* `sculk-hears`: the sensor hears the strike as the server does, but the vibration it keeps
-  names its source by the UUID of the bolt, which the model does not have
-  (`Redstone.Component.Sculk`).
+lights its fires; `entity-in-box` and `item-*` have items in the bolt's box, and in
+`sculk-hears` a sculk sensor hears the strike.
 
 ## What is assumed
 

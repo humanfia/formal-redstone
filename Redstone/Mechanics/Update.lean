@@ -282,6 +282,10 @@ namespace Level
 /-- The block at `p`. -/
 def getBlock (p : Pos) : M Block := return (← get).blockAt p
 
+/-- `getBlockState(pos).isRedstoneConductor(level, pos)`: the block at `p` conducts
+(`Level.isRedstoneConductor`). -/
+def isRedstoneConductorAt (p : Pos) : M Bool := return (← get).isRedstoneConductor p
+
 /-- The closed behaviour of a block state. -/
 def behaviour (b : Block) : M (BehaviourOf (StateM Level)) := return (← read).block b
 
@@ -963,7 +967,7 @@ def updateNeighbourForOutputSignal (p : Pos) (block : BlockId) : M Unit :=
     let q := p.step d
     let s ← getBlock q
     if s.is .comparator then neighborChangedFor kick s q block false
-    else if s.isConductor then
+    else if ← isRedstoneConductorAt q then
       let q := q.step d
       let s ← getBlock q
       if s.is .comparator then neighborChangedFor kick s q block false
