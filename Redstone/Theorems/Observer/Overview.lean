@@ -21,6 +21,7 @@ states it for the same run). One redstone tick is two game ticks.
 | `RepeaterLock` | observer watching a repeater that another repeater locks | a pulse when the repeater is locked and when it is unlocked |
 | `Chain` | four observers in a line | the pulse arrives 2 game ticks later per observer, each observer fires once |
 | `VerticalChain` | four observers stacked, faces up | the same straight down a 1×1 column |
+| `PulseMultiplier` | a chain of ten observers around a stone block, three observers branching off it into the block, a note block beside it | three pulses of 2 game ticks, 8 apart, for every change of the input; six for a pulse of the lever |
 | `Clock` | two observers facing each other | period 6 game ticks, on 2 and off 4, the pulses alternating; cycle certificate, and for ever in `ForeverClock` |
 | `UpdateDetector` | observer with a piston behind it | the block update detector: one piston stroke for each block placed or broken in the watched cell, none otherwise |
 | `MovedByPiston` | observer pushed and pulled by a sticky piston | moved while off it fires 2 game ticks after arriving; moved while on it arrives switched off (`ObserverBlock.onPlace`) and does not fire |
@@ -40,11 +41,8 @@ The generic lemmas about the observer and the note block over an arbitrary level
   the foundation still does not have: `Redstone/Proof/Translate.lean` defines the translation
   of a level and proves that a level *at rest* can be moved, and says precisely why the game
   tick of a level that is not at rest is not known to commute with it for any block.
-* **A pulse multiplier with a fan-in of several observer chains** (`k` pulses out for one in).
-  What is proved is its building block: the dual edge detector of `DustPower` gives two pulses
-  for one input pulse of at least 4 game ticks, and `NoRetrigger` gives the least distance
-  between two pulses of one observer (4 game ticks). A layout that merges `k` delayed copies
-  on one line needs dust between the chains and is not written here.
+* **Pulse multipliers with `k` branches for a variable `k`.** `PulseMultiplier` has three
+  branches; a longer chain with more branches is another level (no frame rule).
 * **Observers watching a cauldron or a comparator output.** `WatchesBulb` and
   `WatchesComposter` are the copper bulb (one pulse for every edge of its input, not for every
   toggle of its light) and the composter (one pulse per level, and one more when it ripens).

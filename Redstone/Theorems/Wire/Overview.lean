@@ -33,6 +33,10 @@ ticks; all times below are game ticks.
   per torch, inverted at each; both states at rest for ever.
 * `TorchLadder`: three torches on the sides of blocks. Proved: the signal goes down two blocks
   per torch, one redstone tick each; both states at rest for ever.
+* `TwoWayRepeater`: the wiki's comparison two-way repeater (two comparators and two
+  repeaters between two lines of dust). Proved: a signal from either end reaches the other at
+  power 12, the comparator and repeater of the other direction stay off (no feedback), and the
+  line is dark again after the input goes off.
 
 The generic lemmas are in `Redstone/Lemmas/Dust.lean` (dust takes the most of its sources less
 one, a covered step cuts, dust does not read dust as a source), `Redstone/Lemmas/Conduction.lean`
@@ -45,11 +49,12 @@ one, a covered step cuts, dust does not read dust as a source), `Redstone/Lemmas
   carries a signal any distance, need an induction over levels, which the foundation does not
   have (`Redstone/Proof/README.md`, "What is not here"). Switching a long line off is proved
   only for the line of `Redstone/Theorems/Basics/DustDecay.lean`.
-* **The two-way repeater** (a line that carries a signal in both directions, built from two
-  repeaters and a block between them, or from pistons) is not built.
-* **Instant wire**: a line of pistons or of observers and pistons that carries a signal faster
-  than repeaters (a block event chain within one game tick). Not built; the piston layouts that
-  move a block within one game tick are in `Redstone/Theorems/PistonStructure/ZeroTick.lean`.
+* **The two-way repeater**: only the comparison layout is proved (`TwoWayRepeater`), one input
+  at a time; its reset time (both ends driven, then one released) and the piston-based
+  two-way repeaters are not built (`Redstone/Theorems/Misc/Overview.lean`).
+* **Instant wire**: the piston instant wire is proved in
+  `Redstone/Theorems/PistonBasic/InstantWire.lean`; the piston layouts that move a block within
+  one game tick are in `Redstone/Theorems/PistonStructure/ZeroTick.lean`.
 * **Vertical lines with observers** are in `Redstone/Theorems/Observer` (`VerticalChain`).
   Scaffolding, glowstone and slab towers that carry dust upwards on blocks that are not
   conductors are proved for one staircase (`SlabStaircase`); the spiral staircase and the
