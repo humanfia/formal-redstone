@@ -6,7 +6,10 @@ import Redstone.Lemmas.ShiftInvariant.Joint
 
 Two hoppers that point into each other pass their items back and forth
 (`Redstone/Theorems/Hopper/Bounce.lean`). Here a comparator reads one of them and lights a
-lamp: the smallest clock made of hoppers whose output is a redstone signal.
+lamp: the smallest clock made of hoppers whose output is a redstone signal. This is **not
+Etho's hopper clock** and not a layout players build as a clock: it is the smallest level of
+hoppers next to a comparator that reacts, and only with one item does the lamp blink. With two
+and three items the items go round but the lamp stays lit (below).
 
 Seen from the side, `x` to the right:
 
@@ -50,6 +53,8 @@ shift.
   the commutation is proved has no piston next to a container; the top of `Joint.lean` says
   what is missing (a statement about the positions the structure resolver lists).
 * The periods for an arbitrary number of items.
+* An output that alternates for two and three items: there is none in this layout, the lamp is
+  lit for ever, and only the counts of the hoppers have the period of 8 game ticks.
 -/
 
 set_option Elab.async false

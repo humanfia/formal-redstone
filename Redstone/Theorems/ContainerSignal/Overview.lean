@@ -61,8 +61,10 @@ how many items give which signal for hoppers, chests, double chests, droppers an
   (`Redstone/Lemmas/ShiftInvariant/Joint.lean`). The last class has **no pistons**: a piston
   writes blocks to the positions its structure resolver lists, and that these are never the
   positions of containers is not proved. So this clock keeps its certificates.
-  `ForeverHopperClock.lean` has the clock of two hoppers that a comparator reads, without
-  pistons, for one, two and three items, for ever.
+  `ForeverHopperClock.lean` has two hoppers that pass their items to and fro and a comparator
+  that reads one of them, without pistons, for one, two and three items, for ever. It is a
+  different and smaller circuit, and its lamp blinks with one item only; with two and three it
+  stays lit while the items go round.
 * **The item sorter for any number of items.** `ForeverItemSorter.lean` proves that the sorter
   does the same to an item whenever it arrives, and that it stays locked for ever after. That
   it returns to its locked state after every item, for any number of items, is not proved:
