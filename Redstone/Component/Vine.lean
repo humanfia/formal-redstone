@@ -82,7 +82,8 @@ the water; two earlier versions in which it left the box, where the test runner 
 were removed.)
 
 * `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
-  vine. It waits for the lid of the shulker box.
+  vine. It waits for the faces of the collision shape of a box whose lid is up, which
+  `Level.supportAttrs` does not give (see `Redstone.Component.ShulkerBox`, `checkLid`).
 -/
 
 @[expose] public section

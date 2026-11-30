@@ -130,7 +130,9 @@ def savedData : BlockEntity → BlockEntity
   | .brewingStand d =>
     .brewingStand { d with lastPotionCount := none, ingredient := d.loadedIngredient }
   | .creakingHeart d => .creakingHeart { d with ticker := 0, ticksExisted := 0 }
-  | .shulkerBox d => .shulkerBox { items := d.items }
+  | .shulkerBox d =>
+    .shulkerBox
+      { items := d.items, customName := d.customName, lock := d.lock, components := d.components }
   | .enderChest _ => .enderChest {}
   | be => be
 

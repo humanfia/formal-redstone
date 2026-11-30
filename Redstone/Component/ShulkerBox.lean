@@ -2,13 +2,16 @@ module
 
 public import Redstone.Mechanics.Power
 public import Redstone.Block.FaceShape
+public import Redstone.Entity.Push
 
 /-!
 # The lid of a shulker box
 
 Java classes: `ShulkerBoxBlock` (`canOpen`, `getBlockSupportShape`, `getShape`) and
 `ShulkerBoxBlockEntity` (`startOpen`, `stopOpen`, `triggerEvent`, `updateAnimation`), with
-`Shulker.getProgressDeltaAabb` for the boxes of the lid.
+`Shulker.getProgressDeltaAabb` for the boxes of the lid. The lid pushing entities
+(`moveCollidedEntities`) is in `Component.ShulkerBox.Lid`, which can reach the code that moves
+them.
 
 A player who opens the menu of a shulker box raises its `openCount` and sends the block event
 `1` with the new count. The event sets the lid moving (`AnimationStatus`), and the ticker of
@@ -26,9 +29,16 @@ a few rounding errors short of closed, the box has the shape of a block but is n
 (torches, levers, buttons, rails, pressure plates, bells, tripwire hooks, the blocks of
 `Component.Supported`, chests under the box, and redstone dust, repeaters and comparators that
 lie on the box) see the box as the game does. So does every signal query: a box that does
-not conduct passes no strong power on (`Level.isRedstoneConductor`, `Level.signalAt`). The
+not conduct passes no strong power on (`Level.isRedstoneConductor`, `Level.signalAt`), and so
+does redstone dust beside the box, whose connections and whose power from dust a level up or
+down depend on whether its neighbours conduct and on their faces (`Component.Dust.isConductorAt`,
+`isFaceSturdyAt`). Dust under the box connects up as under a closed box, as in the game, which
+asks the state above the dust at the position of the dust (`Component.Dust.canConnectUp`); the
+power it takes from dust a level up does see the lid. The collision shape of the box, with the
+lid, is `Level.shulkerBoxShape`, which the entities that the model moves collide with. The
 behaviour of the block itself, with the menu of the player, is
-`Component.Container.shulkerBox`.
+`Component.Container.shulkerBox`, and `Component.ShulkerBox.Lid` adds the entities that the lid
+pushes.
 
 ## What is left out
 
@@ -37,28 +47,34 @@ behaviour of the block itself, with the menu of the player, is
   runs when a block event sets the lid moving and in every tick of a box that is not closed
   (after the lid has moved, before the box updates its neighbours), sets `Level.overflow` when
   that could matter:
-  * a neighbour that would not survive next to a block with the sturdy faces of the open box,
-    while it does survive next to the box as the model shows it (found by asking its
-    `canSurvive` in a level where a trapdoor with the same sturdy face stands in for the box:
-    `standIn`);
-  * redstone wire beside or under a box that does not conduct: the connections of the wire and the
-    power it takes from wire a level up or down depend on whether its neighbours conduct, and
-    `Component.Dust` asks the block state for that (scenario `wire-beside` in
-    `tests/pending/scenarios/lid`).
+  a neighbour that would not survive next to a block with the sturdy faces of the open box,
+  while it does survive next to the box as the model shows it (found by asking its
+  `canSurvive` in a level where a trapdoor with the same sturdy face stands in for the box:
+  `standIn`).
+
+  The blocks that cover faces (`MultifaceBlock.canAttachTo`: glow lichen, sculk veins, resin
+  clumps, vines) hold on to the full faces of the support shape or of the collision shape of
+  their neighbour. `Level.supportAttrs` keeps the collision shape of a closed box, whose faces
+  are all full; the collision shape of the box with its lid up has full faces only along the
+  axis of the lid (`VoxelShape.getFaceShape`: the other faces are the whole shape, which is
+  larger than a block). So such a block on a side of the box survives in the model where it
+  falls off in the game, and `checkLid` sets `Level.overflow`; the scenario
+  `tests/pending/scenarios/vine/lichen-shulker` waits for this.
 
   Not caught: a change of this kind that comes and goes between two of these checks; the
   conductor test of `Entity.Minecart`.
-* Entities and the lid. The lid pushes the entities in its way (`moveCollidedEntities`), and a
-  boat or a shulker in its way keeps the box shut (`canOpen`). Neither is modelled: an entity
-  that may reach into the block in front of the lid when the box is used or while the lid
-  opens sets `Level.overflow`. The box assumed for an entity other than an item is three
-  blocks wide and three high. The collision shape of the open box for entities is not
-  modelled either: `Entity.Physics` gives up on any shulker box.
+* Entities and the lid: see `Component.ShulkerBox.Lid` for the entities that the lid pushes.
+  A boat or a shulker in the way of the lid keeps the box shut (`canOpen`, through
+  `Entity.Push.entityColliders`); an entity there of which the model does not know whether it
+  is an obstacle sets `Level.overflow`. Minecarts collide with a shulker box as with a closed
+  one (`Entity.Minecart`), whatever its lid does.
 * `canOpen` and blocks whose collision shape the model does not have: a moving piston,
   scaffolding, powder snow, bamboo, pointed dripstone, or another shulker box whose lid is not
   closed, in or next to the block in front of the lid, sets `Level.overflow`.
-* Loot tables and locks (see `Redstone.ItemStack`), the statistics of the player, and the
-  piglins that a player who opens a box angers.
+* Loot tables (a box with one is not read, `BlockEntities.ShulkerBox.ofNbt?`), the statistics
+  of the player, and the piglins that a player who opens a box angers. A box with a lock keeps
+  it (it drops with it), but the player of the `use` actions is never tried against it: using
+  a locked box sets `Level.overflow`.
 -/
 
 @[expose] public section
@@ -139,28 +155,52 @@ def lidBlocked (l : Level) (p : Pos) (facing : Direction) : Bool × Bool :=
       || edges.any fun r => (l.blockAt r).is .moving_piston
   (blocked, unmodelled)
 
-/-- An entity may reach into the block at `q`. The box assumed for an item is its own; for any
-other entity it is three blocks wide and three high. -/
-def entityNear (l : Level) (q : Pos) : Bool :=
-  l.entities.any fun e =>
-    let (halfWidth, height) : Float × Float :=
-      match e.data with
-      | .item _ => (0.125, 0.25)
-      | _ => (1.5, 3.0)
-    let within (a : Float) (b : ℤ) : Bool :=
-      a - halfWidth < Float.ofInt b + 1 && a + halfWidth > Float.ofInt b
-    within e.base.pos.x q.x && within e.base.pos.z q.z
-      && e.base.pos.y < Float.ofInt q.y + 1 && e.base.pos.y + height > Float.ofInt q.y
+/-- `Shulker.getProgressDeltaAabb(1.0F, direction, progressFrom, progressTo,
+Vec3.atBottomCenterOf(p))`: the space between the lid of the box at `p` at the progress
+`progressFrom` and at `progressTo` (the values of `float`s), in front of the box. -/
+def progressDeltaAabb (direction : Direction) (progressFrom progressTo : Float) (p : Pos) :
+    AABB :=
+  let maxMovement := if progressFrom < progressTo then progressTo else progressFrom
+  let minMovement := if progressFrom < progressTo then progressFrom else progressTo
+  let (sx, sy, sz) : Float × Float × Float :=
+    match direction with
+    | .down => (0.0, -1.0, 0.0)
+    | .up => (0.0, 1.0, 0.0)
+    | .north => (0.0, 0.0, -1.0)
+    | .south => (0.0, 0.0, 1.0)
+    | .west => (-1.0, 0.0, 0.0)
+    | .east => (1.0, 0.0, 0.0)
+  let b := AABB.expandTowards ⟨-0.5, 0.0, -0.5, 0.5, 1.0, 0.5⟩
+    ⟨sx * maxMovement * 1.0, sy * maxMovement * 1.0, sz * maxMovement * 1.0⟩
+  -- `contract(-step * (1 + minMovement))`: the face towards the box moves out
+  let c (v : Float) : Float := -v * (1.0 + minMovement) * 1.0
+  let contract (lo hi v : Float) : Float × Float :=
+    if v < 0.0 then (lo - v, hi) else if v > 0.0 then (lo, hi - v) else (lo, hi)
+  let (x0, x1) := contract b.minX b.maxX (c sx)
+  let (y0, y1) := contract b.minY b.maxY (c sy)
+  let (z0, z1) := contract b.minZ b.maxZ (c sz)
+  (AABB.of x0 y0 z0 x1 y1 z1).move
+    ⟨Float.ofInt p.x + 0.5, Float.ofInt p.y, Float.ofInt p.z + 0.5⟩
 
 /-- `ShulkerBoxBlock.canOpen(state, level, pos, blockEntity)`: a box whose lid is closed opens
-only if nothing is in the way of the lid. -/
+only if nothing is in the way of the lid (`level.noCollision(lidOpenBoundingBox)`): no block
+(`lidBlocked`) and no entity that can be collided with (`Entity.Push.entityColliders` with no
+entity that asks). A box with a lock sets `Level.overflow`: the menu of a player who cannot
+open it does not open (`BaseContainerBlockEntity.canOpen`). -/
 def canOpen (self : Block) (p : Pos) (d : BlockEntities.ShulkerBox) : M Bool := do
+  if d.lock.isSome then Level.setOverflow
   if !d.isClosed then return true
   let some facing := facing? self | return true
   let l ← get
   let (blocked, unmodelled) := lidBlocked l p facing
-  if unmodelled || entityNear l (p.step facing) then Level.setOverflow
-  return !blocked
+  if unmodelled then Level.setOverflow
+  if blocked then return false
+  if l.entities.isEmpty then return true
+  let lidOpenBoundingBox := (progressDeltaAabb facing 0.0 0.5 p).deflate 1.0e-6
+  let (obstacles, unknown) :=
+    Entity.Push.entityColliders l l.nextEntityIndex false lidOpenBoundingBox
+  if unknown then Level.setOverflow
+  return obstacles.isEmpty
 
 /-! ### What the model cannot show of an open box -/
 
@@ -195,12 +235,7 @@ def checkLid (self : Block) (p : Pos) : M Unit := do
         let q := p.step dir
         let b := l.blockAt q
         !b.isAir && (env.block b).canSurvive l q && !(env.block b).canSurvive other q
-  let conductor :=
-    !d.isFullBlock &&
-      -- dust beside the box or under it asks whether the box conducts; dust on it does not
-      (Direction.values.any fun dir =>
-        dir != .up && (l.blockAt (p.step dir)).is .redstone_wire)
-  if unsupported || conductor then Level.setOverflow
+  if unsupported then Level.setOverflow
 
 /-! ### The block entity -/
 
@@ -261,8 +296,8 @@ def stepLid (status : ShulkerBoxAnimationStatus) (progressOld : ℚ) :
     if progress ≤ 0 then (.closed, 0, true) else (.closing, progress, progressOld = 1)
 
 /-- `ShulkerBoxBlockEntity.tick`, that is `updateAnimation(level, pos, state)`: the lid moves a
-step. The entities that `moveCollidedEntities` would push are not moved: one that may be in the
-way of the opening lid sets `Level.overflow`. A box that stays closed is left untouched. -/
+step. The entities that `moveCollidedEntities` pushes afterwards while the lid opens are moved
+by `Component.ShulkerBox.Lid.tick`. A box that stays closed is left untouched. -/
 def tick (self : Block) (p : Pos) : M Unit := do
   let some d ← getData p | return
   if d.animationStatus = .closed && d.progress = 0 && d.progressOld = 0 then return
@@ -271,8 +306,5 @@ def tick (self : Block) (p : Pos) : M Unit := do
   if d' ≠ d then Level.setBlockEntity p (.shulkerBox d')
   checkLid self p
   if updates then doNeighborUpdates self p
-  if d.animationStatus = .opening then
-    if let some facing := facing? self then
-      if entityNear (← get) (p.step facing) then Level.setOverflow
 
 end Redstone.Component.ShulkerBox
