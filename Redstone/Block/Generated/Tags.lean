@@ -242,6 +242,39 @@ def snow : BlockId → Bool
   | .snow | .snow_block | .powder_snow => true
   | _ => false
 
+/-- The block tag `minecraft:grows_crops`. -/
+def grows_crops : BlockId → Bool
+  | .farmland => true
+  | _ => false
+
+/-- The block tag `minecraft:supports_pumpkin_stem_fruit`. -/
+def supports_pumpkin_stem_fruit : BlockId → Bool
+  | .dirt | .coarse_dirt | .rooted_dirt | .mud | .muddy_mangrove_roots | .moss_block |
+   .pale_moss_block | .grass_block | .podzol | .mycelium | .farmland => true
+  | _ => false
+
+/-- The block tag `minecraft:supports_melon_stem_fruit`. -/
+def supports_melon_stem_fruit : BlockId → Bool
+  | .dirt | .coarse_dirt | .rooted_dirt | .mud | .muddy_mangrove_roots | .moss_block |
+   .pale_moss_block | .grass_block | .podzol | .mycelium | .farmland => true
+  | _ => false
+
+/-- The block tag `minecraft:sand`. -/
+def sand : BlockId → Bool
+  | .sand | .red_sand | .suspicious_sand => true
+  | _ => false
+
+/-- The block tag `minecraft:coral_blocks`. -/
+def coral_blocks : BlockId → Bool
+  | .tube_coral_block | .brain_coral_block | .bubble_coral_block | .fire_coral_block |
+   .horn_coral_block => true
+  | _ => false
+
+/-- The block tag `minecraft:nylium`. -/
+def nylium : BlockId → Bool
+  | .crimson_nylium | .warped_nylium => true
+  | _ => false
+
 end BlockTag
 
 /-! ### Block classes

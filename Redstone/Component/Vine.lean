@@ -3,6 +3,9 @@ module
 public import Redstone.Mechanics.Tick
 public import Redstone.Block.FaceShape
 public import Redstone.Entity.Geometry
+public import Redstone.World.Light
+public import Redstone.Component.Growth
+public import Redstone.Component.Supported
 public import Redstone.Entity.Minecart
 public import Redstone.Component.Sculk
 
@@ -38,13 +41,22 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
   health points each time, and disappears with the last.
 * Glow berries are picked from cave vines with an empty hand (`CaveVines.use`).
 * A projectile breaks a chorus flower (`onProjectileHit`).
+* On random ticks the plants grow, with draws from the level's random number generator in the
+  order of the game. A cactus and a sugar cane age under air and at age 15 put a block of
+  their kind on themselves while they are less than three high; a cactus of age 8 may get a
+  cactus flower. Bamboo and its sapling grow one time in three where the light above is 9 or
+  more, up to 16 high. The head of kelp and of cave, twisting and weeping vines puts a head of
+  the next age in front of itself (cave vines draw their berries). A chorus flower grows
+  upwards or branches and dies at age 5. A vine spreads to the sides, around corners, up and
+  down.
+* Bone meal (`growCrop`) grows bamboo and its sapling, kelp and the nether vines from their
+  head or their body, and gives cave vines berries.
 
 ## What is left out
 
-* Growth: `randomTick` of all these blocks (cactus, sugar cane, bamboo, chorus flower, the
-  heads of growing plants, vines spreading), bone meal (`performBonemeal`) and the spreading of
-  glow lichen and sculk veins (`MultifaceSpreader`, `SculkVeinBlock.attemptUseCharge`). The
-  random ticks belong to the plant growth unit.
+* The spreading of glow lichen with bone meal and of sculk veins with a charge
+  (`MultifaceSpreader`, `SculkVeinBlock.attemptUseCharge`): bone meal on glow lichen sets
+  `Level.overflow`. Neither block gets random ticks.
 * What a cactus does to entities other than items, experience orbs, minecarts, falling blocks,
   primed TNT, projectiles and lightning (none of the last four is hurt): any other entity sets
   `Level.overflow`. (An item frame never touches blocks.) So does an item
@@ -505,6 +517,467 @@ def multifaceBehaviour (self : Block) (f : Faces) (waterlogged : Bool) (ofFaces 
     updateShape := fun p d q neighbour =>
       multifaceUpdateShape self f waterlogged ofFaces p d q neighbour }
 
+/-! ### Growth: cactus and sugar cane -/
+
+open Growth
+
+/-- How many blocks of the kind `id` stand in a column that ends at `p`, `p` included: the loop
+`while (level.getBlockState(pos.below(height)).is(this)) height++`. `fuel` bounds the walk; the
+build height does. -/
+def columnHeight (id : BlockId) (l : Level) (p : Pos) : ℕ → ℕ → ℕ
+  | 0, height => height
+  | fuel + 1, height =>
+    if (l.blockAt ⟨p.x, p.y - height, p.z⟩).id == id then columnHeight id l p fuel (height + 1)
+    else height
+
+/-- `random.nextDouble() <= 0.25` and `random.nextDouble() <= 0.1`: the bounds for the numerator
+of the draw. -/
+def cactusFlowerBound (height : ℕ) : ℕ := if height ≥ 3 then 2251799813685249 else 900719925474100
+
+/-- `CactusBlock.randomTick`. Under air a cactus ages. At age 15 a cactus that is less than
+three high puts a cactus on itself and starts again from 0; one that is three high stays as it
+is. At age 8, where a cactus could stand above, a cactus flower may appear there (one time in
+ten, one in four on a cactus three high or more).
+
+The game then sends the new cactus above a neighbour update with the lower cactus's state
+(`level.neighborChanged(aboveBlock, above, this, null, false)`); a cactus does not react to
+neighbour updates, so nothing comes of it. -/
+def cactusRandomTick (s : Blocks.Cactus) (p : Pos) : M Unit := do
+  let above := p.step .up
+  let l ← get
+  if (l.blockAt above).isAir then
+    let age := s.age.val
+    let height := columnHeight .cactus l p 400 1
+    if height ≥ 3 && age == 15 then return
+    if age == 8 && cactusCanSurvive l above then
+      if (← nextDouble) < cactusFlowerBound height then
+        discard <| Level.setBlock above (.plain .cactus_flower)
+    else if age == 15 && height < 3 then
+      discard <| Level.setBlock above (.cactus ⟨0⟩)
+      discard <| Level.setBlock p (.cactus ⟨0⟩) 260
+    if age < 15 then discard <| Level.setBlock p (.cactus ⟨finOr (age + 1) s.age⟩) 260
+
+/-- `SugarCaneBlock.randomTick`: under air, a sugar cane that is less than three high ages, and
+at age 15 puts a sugar cane on itself and starts again from 0. -/
+def sugarCaneRandomTick (s : Blocks.SugarCane) (p : Pos) : M Unit := do
+  let above := p.step .up
+  let l ← get
+  if (l.blockAt above).isAir then
+    let height := columnHeight .sugar_cane l p 400 1
+    if height < 3 then
+      if h : s.age.val < 15 then
+        discard <| Level.setBlock p (.sugarCane ⟨⟨s.age.val + 1, by omega⟩⟩) 260
+      else
+        discard <| Level.setBlock above (.sugarCane ⟨0⟩)
+        discard <| Level.setBlock p (.sugarCane ⟨0⟩) 260
+
+/-! ### Growth: bamboo -/
+
+/-- `getHeightAboveUpToMax` and `getHeightBelowUpToMax` of `BambooStalkBlock`: how many bamboo
+stalks follow `p` in the direction `d`, at most 16. -/
+def bambooHeight (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
+  | 0, height => height
+  | fuel + 1, height =>
+    let dy : ℤ := if d = .up then height + 1 else -(height + 1 : ℤ)
+    if (l.blockAt ⟨p.x, p.y + dy, p.z⟩).is .bamboo then bambooHeight l p d fuel (height + 1)
+    else height
+
+/-- `BambooStalkBlock.growBamboo(state, level, pos, random, height)`: a stalk is put on the
+stalk `s` at `p`, which is `height` high. The new stalk has the leaves, and the two stalks
+below it lose theirs step by step; the stalk is thick when the one below is or when there are
+two stalks below; and from a height of 11 on it may be the last one (one time in four, and
+always at height 15). -/
+def growBamboo (s : Blocks.BambooStalk) (p : Pos) (height : ℕ) : M Unit := do
+  let l ← get
+  let belowPos := p.step .down
+  let twoBelowPos := belowPos.step .down
+  let belowState := l.blockAt belowPos
+  let twoBelowState := l.blockAt twoBelowPos
+  let mut leaves : BambooLeaves := .none
+  if height ≥ 1 then
+    match belowState with
+    | .bambooStalk b =>
+      if b.leaves = .none then leaves := .small
+      else
+        leaves := .large
+        if let .bambooStalk t := twoBelowState then
+          discard <| Level.setBlock belowPos (.bambooStalk { b with leaves := .small })
+          discard <| Level.setBlock twoBelowPos (.bambooStalk { t with leaves := .none })
+    | _ => leaves := .small
+  let age : Fin 2 := if s.age.val != 1 && !twoBelowState.is .bamboo then 0 else 1
+  -- `(height < 11 || !(random.nextFloat() < 0.25F)) && height != 15 ? 0 : 1`
+  let mut growing := true
+  if height ≥ 11 then growing := !((← nextFloat) < 4194304)
+  let stage : Fin 2 := if growing && height != 15 then 0 else 1
+  discard <| Level.setBlock (p.step .up) (.bambooStalk { age, leaves, stage })
+
+/-- `BambooStalkBlock.randomTick`, which the game gives to a stalk of stage 0: one time in
+three, under air and with light of 9 or more above it, a stalk that is less than 16 high
+grows. -/
+def bambooRandomTick (s : Blocks.BambooStalk) (p : Pos) : M Unit := do
+  if s.stage.val == 0 then
+    if (← nextInt 3) == 0 then
+      let l ← get
+      let above := p.step .up
+      if (l.blockAt above).isAir && 9 ≤ l.rawBrightness above then
+        let height := bambooHeight l p .down 16 0 + 1
+        if height < 16 then growBamboo s p height
+
+/-- `BambooSaplingBlock.growBamboo`: a stalk with small leaves on the sapling, which then
+becomes a stalk itself (`bambooSaplingUpdateShape`). -/
+def growBambooSapling (p : Pos) : M Unit :=
+  discard <| Level.setBlock (p.step .up) (.bambooStalk { age := 0, leaves := .small, stage := 0 })
+
+/-- `BambooSaplingBlock.randomTick`. -/
+def bambooSaplingRandomTick (p : Pos) : M Unit := do
+  if (← nextInt 3) == 0 then
+    let l ← get
+    let above := p.step .up
+    if (l.blockAt above).isAir && 9 ≤ l.rawBrightness above then growBambooSapling p
+
+/-- Bone meal on a bamboo stalk (`isValidBonemealTarget`, `performBonemeal`): the top of the
+column grows by one or two stalks while it may. -/
+def bambooBonemeal (p : Pos) : M Bool := do
+  let l ← get
+  let heightAbove := bambooHeight l p .up 16 0
+  let heightBelow := bambooHeight l p .down 16 0
+  let top (heightAbove : ℕ) : Pos := ⟨p.x, p.y + heightAbove, p.z⟩
+  let growing (l : Level) (q : Pos) : Bool :=
+    match l.blockAt q with
+    | .bambooStalk t => t.stage.val != 1
+    | _ => false
+  let growthPos := (top heightAbove).step .up
+  if !(heightAbove + heightBelow + 1 < 16 && growing l (top heightAbove) &&
+      isInsideBuildHeight growthPos && (l.blockAt growthPos).isAir) then
+    return false
+  let newBamboo := 1 + (← nextInt 2)
+  let mut heightAbove := heightAbove
+  let mut totalHeight := heightAbove + heightBelow + 1
+  for _ in [0:newBamboo] do
+    let l ← get
+    let topPos := top heightAbove
+    let growthPos := topPos.step .up
+    match l.blockAt topPos with
+    | .bambooStalk topState =>
+      if totalHeight ≥ 16 || topState.stage.val == 1 || !(l.blockAt growthPos).isAir ||
+          !isInsideBuildHeight growthPos then
+        return true
+      growBamboo topState topPos totalHeight
+      heightAbove := heightAbove + 1
+      totalHeight := totalHeight + 1
+    | _ => return true
+  return true
+
+/-! ### Growth: growing plants -/
+
+/-- `canGrowInto(state)` of the head of the plant: kelp grows into water, the vines into air. -/
+def Plant.canGrowInto (k : Plant) (b : Block) : Bool := if k.kelp then b.is .water else b.isAir
+
+/-- `growPerTickProbability` as the bound for the numerator of `random.nextDouble()`: 0.14 for
+kelp and 0.1 for the vines. -/
+def Plant.growBound (k : Plant) : ℕ := if k.kelp then 1261007895663739 else 900719925474100
+
+/-- `GrowingPlantHeadBlock.randomTick`, for a head of age `age`: with the chance of the plant,
+a head below age 25 puts a head of the next age in front of itself if the plant can grow into
+what is there. `grown` is `getGrowIntoState`, the head of a given age; that of cave vines draws
+whether it has berries. -/
+def headRandomTick (k : Plant) (age : ℕ) (grown : ℕ → M Block) (p : Pos) : M Unit := do
+  if age < 25 then
+    if (← nextDouble) < k.growBound then
+      let growthPos := p.step k.growth
+      if k.canGrowInto ((← get).blockAt growthPos) then
+        discard <| Level.setBlock growthPos (← grown (age + 1))
+
+/-- `NetherVines.getBlocksToGrowWhenBonemealed(random)`: draws are made while they fall below
+a chance that starts at 1 and is multiplied by 0.826 each time; the number of draws that did is
+returned. The chance is a `double`, as in the game. -/
+def netherVinesBlocksToGrow : ℕ → Float → ℕ → M ℕ
+  | 0, _, count => pure count
+  | fuel + 1, growProbability, count => do
+    if Float.ofNat (← nextDouble) / 9007199254740992.0 < growProbability then
+      netherVinesBlocksToGrow fuel (growProbability * 0.826) (count + 1)
+    else pure count
+
+/-- `GrowingPlantHeadBlock.performBonemeal` for the head of age `age` at `p`: heads of
+increasing age are put in front of it, as many as `getBlocksToGrowWhenBonemealed` says (one for
+kelp) and as the plant can grow into. `head` gives the head of an age. -/
+def headPerformBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos) : M Unit := do
+  let blocksToGrow ← if k.kelp then pure 1 else netherVinesBlocksToGrow 2000 1.0 0
+  let mut forwardPos := p.step k.growth
+  let mut nextAge := min (age + 1) 25
+  for _ in [0:blocksToGrow] do
+    if !(k.canGrowInto ((← get).blockAt forwardPos) && isInsideBuildHeight forwardPos) then
+      return
+    discard <| Level.setBlock forwardPos (head nextAge)
+    forwardPos := forwardPos.step k.growth
+    nextAge := min (nextAge + 1) 25
+
+/-- The age of the head of a growing plant other than cave vines, and the head of a given
+age. -/
+def head? : Block → Option (Plant × ℕ × (ℕ → Block))
+  | .kelp s => some (kelp, s.age.val, fun n => .kelp ⟨Fin.ofNat 26 (min n 25)⟩)
+  | .twistingVines s =>
+    some (twistingVines, s.age.val, fun n => .twistingVines ⟨Fin.ofNat 26 (min n 25)⟩)
+  | .weepingVines s =>
+    some (weepingVines, s.age.val, fun n => .weepingVines ⟨Fin.ofNat 26 (min n 25)⟩)
+  | _ => none
+
+/-- Bone meal on the head of kelp or of twisting or weeping vines
+(`GrowingPlantHeadBlock.isValidBonemealTarget`, `performBonemeal`). -/
+def headBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos) : M Bool := do
+  let growthPos := p.step k.growth
+  if k.canGrowInto ((← get).blockAt growthPos) && isInsideBuildHeight growthPos then
+    headPerformBonemeal k age head p
+    return true
+  else return false
+
+/-- `BlockUtil.getTopConnectedBlock(level, pos, bodyBlock, growthDirection, headBlock)`: the
+position of the head of the plant whose body is at `p`, if the body leads to one. -/
+def getHeadPos (k : Plant) (l : Level) : ℕ → Pos → Option Pos
+  | 0, _ => none
+  | fuel + 1, p =>
+    let forwardPos := p.step k.growth
+    let forwardState := l.blockAt forwardPos
+    if forwardState.is k.body then getHeadPos k l fuel forwardPos
+    else if forwardState.is k.head then some forwardPos
+    else none
+
+/-- Bone meal on the body of kelp or of twisting or weeping vines
+(`GrowingPlantBodyBlock.isValidBonemealTarget`, `performBonemeal`): it is passed on to the head
+of the plant. -/
+def bodyBonemeal (k : Plant) (p : Pos) : M Bool := do
+  let l ← get
+  match getHeadPos k l 400 p with
+  | none => return false
+  | some headPos =>
+    match head? (l.blockAt headPos) with
+    | some (_, age, head) => headBonemeal k age head headPos
+    | none => return false
+
+/-- `random.nextFloat() < 0.11F`, the chance of berries on cave vines that grow: the bound for
+the numerator of the draw. -/
+def caveVinesBerriesBound : ℕ := 1845494
+
+/-! ### Growth: chorus flower -/
+
+/-- `ChorusPlantBlock.getStateWithConnections(level, pos, plant)`: a chorus plant connected to
+the chorus plants and flowers around `p`, and to end stone below. -/
+def chorusWithConnections (l : Level) (p : Pos) : Block :=
+  let connects (d : Direction) : Bool :=
+    let b := l.blockAt (p.step d)
+    b.is .chorus_plant || b.is .chorus_flower || (d = .down && supportsChorus b)
+  chorusOfFaces
+    ⟨connects .down, connects .east, connects .north, connects .south, connects .up,
+      connects .west⟩
+
+/-- `ChorusFlowerBlock.allNeighborsEmpty(level, pos, ignore)`. -/
+def allNeighborsEmpty (l : Level) (p : Pos) (ignore : Option Direction) : Bool :=
+  [Direction.north, .east, .south, .west].all fun d =>
+    some d == ignore || (l.blockAt (p.step d)).isAir
+
+/-- The chorus flower of the given age. -/
+def chorusFlowerOfAge (age : ℕ) : Block := .chorusFlower ⟨Fin.ofNat 6 (min age 5)⟩
+
+/-- How many chorus plants stand below the flower at `p`, counted as the game does: `height`
+starts at 1 and looks at up to four blocks further down; the flag says whether the column of
+plants stands on end stone. -/
+def chorusPillar (l : Level) (p : Pos) : ℕ → ℕ → ℕ × Bool
+  | 0, height => (height, false)
+  | fuel + 1, height =>
+    let testState := l.blockAt ⟨p.x, p.y - (height + 1), p.z⟩
+    if !testState.is .chorus_plant then (height, supportsChorus testState)
+    else chorusPillar l p fuel (height + 1)
+
+/-- `ChorusFlowerBlock.randomTick`, for a flower of age `currentAge` below 5 with air above it.
+The flower grows upwards (it becomes a plant, with a flower of its age above) when it stands on
+end stone, on air, or on a column of plants that is short enough for a draw; otherwise it tries
+to branch to the side, with flowers one age older, and when it cannot it dies (age 5). -/
+def chorusFlowerRandomTick (currentAge : ℕ) (p : Pos) : M Unit := do
+  let above := p.step .up
+  let l ← get
+  if !((l.blockAt above).isAir && above.y ≤ 319) then return
+  if currentAge ≥ 5 then return
+  let belowState := l.blockAt (p.step .down)
+  let mut growUpwards := false
+  let mut pillarOnSupportBlock := false
+  if supportsChorus belowState then growUpwards := true
+  else if belowState.is .chorus_plant then
+    let (height, onSupport) := chorusPillar l p 4 1
+    pillarOnSupportBlock := onSupport
+    if height < 2 then growUpwards := true
+    else if height ≤ (← nextInt (if onSupport then 5 else 4)) then growUpwards := true
+  else if belowState.isAir then growUpwards := true
+  let l ← get
+  if growUpwards && allNeighborsEmpty l above none && (l.blockAt (above.step .up)).isAir then
+    discard <| Level.setBlock p (chorusWithConnections l p) 2
+    discard <| Level.setBlock above (chorusFlowerOfAge currentAge) 2
+  else if currentAge < 4 then
+    let mut numBranchAttempts ← nextInt 4
+    if pillarOnSupportBlock then numBranchAttempts := numBranchAttempts + 1
+    let mut createdBranch := false
+    for _ in [0:numBranchAttempts] do
+      let direction ← randomHorizontal
+      let target := p.step direction
+      let l ← get
+      if (l.blockAt target).isAir && (l.blockAt (target.step .down)).isAir &&
+          allNeighborsEmpty l target (some direction.opposite) then
+        discard <| Level.setBlock target (chorusFlowerOfAge (currentAge + 1)) 2
+        createdBranch := true
+    if createdBranch then
+      discard <| Level.setBlock p (chorusWithConnections (← get) p) 2
+    else discard <| Level.setBlock p (chorusFlowerOfAge 5) 2
+  else discard <| Level.setBlock p (chorusFlowerOfAge 5) 2
+
+/-! ### Growth: vines -/
+
+/-- `state.setValue(getPropertyForFace(d), v)` for a vine and a direction other than down. -/
+def vineSet (s : Blocks.Vine) (d : Direction) (v : Bool) : Blocks.Vine :=
+  match d with
+  | .up => { s with up := v }
+  | .north => { s with north := v }
+  | .south => { s with south := v }
+  | .west => { s with west := v }
+  | .east => { s with east := v }
+  | .down => s
+
+/-- A vine without faces: `defaultBlockState()`. -/
+def vineDefault : Blocks.Vine := ⟨false, false, false, false, false⟩
+
+/-- `VineBlock.canSpread`: at most four vines within four blocks horizontally and one
+vertically, the vine itself among them. -/
+def vineCanSpread (l : Level) (p : Pos) : Bool :=
+  let count := (List.range 9).foldl (init := 0) fun n dx =>
+    (List.range 3).foldl (init := n) fun n dy =>
+      (List.range 9).foldl (init := n) fun n dz =>
+        if (l.blockAt ⟨p.x + dx - 4, p.y + dy - 1, p.z + dz - 4⟩).is .vine then n + 1 else n
+  count ≤ 4
+
+/-- `VineBlock.hasHorizontalConnection`. -/
+def vineHasHorizontal (s : Blocks.Vine) : Bool := s.north || s.east || s.south || s.west
+
+/-- `Direction.getClockWise()` for a horizontal direction. -/
+def clockWise : Direction → Direction
+  | .north => .east
+  | .east => .south
+  | .south => .west
+  | .west => .north
+  | d => d
+
+/-- `random.nextFloat() < 0.05`, a comparison with a `double`: the bound for the numerator of
+the draw. -/
+def vineUpBound : ℕ := 838861
+
+/-- `VineBlock.randomTick` (the game rule `spread_vines` is on): one time in four the vine
+draws a direction. To a side where it has no face it spreads if there are not too many vines
+around: onto the block there, or, where there is air, around the corner of a block it lies on
+or onto the block above that air. Upwards it takes the face `up` when the block above holds it,
+or grows into the air above with some of its faces. Otherwise it gives some of its faces to the
+air or the vine below. -/
+def vineRandomTick (s : Blocks.Vine) (p : Pos) : M Unit := do
+  if (← nextInt 4) != 0 then return
+  let testDirection ← randomDirection
+  let abovePos := p.step .up
+  let l ← get
+  let acceptable (l : Level) (q : Pos) (d : Direction) : Bool := canAttachTo l d q
+  if testDirection.axis ≠ .y && !(vineFaces s).get testDirection then
+    if vineCanSpread l p then
+      let testPos := p.step testDirection
+      if (l.blockAt testPos).isAir then
+        let cwDirection := clockWise testDirection
+        let ccwDirection := cwDirection.opposite
+        let cwHasConnectingFace := (vineFaces s).get cwDirection
+        let ccwHasConnectingFace := (vineFaces s).get ccwDirection
+        let cwTestPos := testPos.step cwDirection
+        let ccwTestPos := testPos.step ccwDirection
+        if cwHasConnectingFace && acceptable l cwTestPos cwDirection then
+          discard <| Level.setBlock testPos (.vine (vineSet vineDefault cwDirection true)) 2
+        else if ccwHasConnectingFace && acceptable l ccwTestPos ccwDirection then
+          discard <| Level.setBlock testPos (.vine (vineSet vineDefault ccwDirection true)) 2
+        else
+          let opposite := testDirection.opposite
+          if cwHasConnectingFace && (l.blockAt cwTestPos).isAir &&
+              acceptable l (p.step cwDirection) opposite then
+            discard <| Level.setBlock cwTestPos (.vine (vineSet vineDefault opposite true)) 2
+          else if ccwHasConnectingFace && (l.blockAt ccwTestPos).isAir &&
+              acceptable l (p.step ccwDirection) opposite then
+            discard <| Level.setBlock ccwTestPos (.vine (vineSet vineDefault opposite true)) 2
+          else if (← nextFloat) < vineUpBound then
+            if acceptable l (testPos.step .up) .up then
+              discard <| Level.setBlock testPos (.vine (vineSet vineDefault .up true)) 2
+      else if acceptable l testPos testDirection then
+        discard <| Level.setBlock p (.vine (vineSet s testDirection true)) 2
+  else
+    if testDirection = .up && p.y < 319 then
+      -- `canSupportAtFace(level, pos, UP)`
+      if acceptable l abovePos .up then
+        discard <| Level.setBlock p (.vine { s with up := true }) 2
+        return
+      if (l.blockAt abovePos).isAir then
+        if !vineCanSpread l p then return
+        let mut aboveState := s
+        for direction in [Direction.north, .east, .south, .west] do
+          let drop ← nextBoolean
+          if drop || !acceptable l (abovePos.step direction) direction then
+            aboveState := vineSet aboveState direction false
+        if vineHasHorizontal aboveState then discard <| Level.setBlock abovePos (.vine aboveState) 2
+        return
+    if p.y > -64 then
+      let belowPos := p.step .down
+      let belowState := l.blockAt belowPos
+      let before : Option Blocks.Vine :=
+        match belowState with
+        | .vine b => some b
+        | _ => if belowState.isAir then some vineDefault else none
+      if let some before := before then
+        -- `copyRandomFaces(state, before, random)`
+        let mut after := before
+        for direction in [Direction.north, .east, .south, .west] do
+          if ← nextBoolean then
+            if (vineFaces s).get direction then after := vineSet after direction true
+        if before ≠ after && vineHasHorizontal after then
+          discard <| Level.setBlock belowPos (.vine after) 2
+
+/-! ### Bone meal -/
+
+/-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
+a valid target of bone meal, having applied it if so. Glow lichen spreads through a
+`MultifaceSpreader`, which is not modelled: `Level.overflow`. -/
+def growCrop (self : Block) (p : Pos) : M Bool := do
+  match self with
+  | .bambooStalk _ => bambooBonemeal p
+  | .plain .bamboo_sapling =>
+    -- `BambooSaplingBlock.isValidBonemealTarget`
+    if ((← get).blockAt (p.step .up)).isAir && isInsideBuildHeight (p.step .up) then
+      growBambooSapling p
+      return true
+    else return false
+  | .caveVines s =>
+    if s.berries then return false
+    discard <| Level.setBlock p (.caveVines { s with berries := true }) 2
+    return true
+  | .caveVinesPlant s =>
+    if s.berries then return false
+    discard <| Level.setBlock p (.caveVinesPlant ⟨true⟩) 2
+    return true
+  | .plain .kelp_plant => bodyBonemeal kelp p
+  | .plain .twisting_vines_plant => bodyBonemeal twistingVines p
+  | .plain .weeping_vines_plant => bodyBonemeal weepingVines p
+  | .glowLichen _ =>
+    Level.setOverflow
+    return true
+  | _ =>
+    match head? self with
+    | some (k, age, head) => headBonemeal k age head p
+    | none => return false
+
+/-- The block is one `growCrop` knows: a `BonemealableBlock` of this component. -/
+def bonemealable (self : Block) : Bool :=
+  match self with
+  | .bambooStalk _ | .plain .bamboo_sapling | .caveVines _ | .caveVinesPlant _
+  | .plain .kelp_plant | .plain .twisting_vines_plant | .plain .weeping_vines_plant
+  | .glowLichen _ => true
+  | _ => (head? self).isSome
+
 /-! ### The behaviours -/
 
 /-- The behaviour of a block that schedules its break when it cannot stay
@@ -515,52 +988,70 @@ def column (self : Block) (survives : Level → Pos → Bool) : Behaviour :=
     updateShape := fun p _ _ _ => scheduleBreak self survives p
     tick := breakTick survives }
 
-/-- The behaviour of the blocks of this component. -/
-def behaviour (self : Block) : Behaviour :=
+/-- The behaviour of the blocks of this component, before bone meal. -/
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
-  | .cactus _ =>
-    { column self cactusCanSurvive with entityInside := fun _ i => cactusEntityInside i }
-  | .sugarCane _ => column self sugarCaneCanSurvive
+  | .cactus s =>
+    { column self cactusCanSurvive with
+      entityInside := fun _ i => cactusEntityInside i
+      randomTick := cactusRandomTick s }
+  | .sugarCane s => { column self sugarCaneCanSurvive with randomTick := sugarCaneRandomTick s }
   | .bambooStalk s =>
     { Behaviour.inert self with
       canSurvive := bambooCanSurvive
       updateShape := fun p d _ neighbour => bambooUpdateShape s p d neighbour
-      tick := breakTick bambooCanSurvive }
+      tick := breakTick bambooCanSurvive
+      randomTick := bambooRandomTick s }
   | .plain .bamboo_sapling =>
     { Behaviour.inert self with
       canSurvive := bambooCanSurvive
-      updateShape := fun p d _ neighbour => bambooSaplingUpdateShape self p d neighbour }
+      updateShape := fun p d _ neighbour => bambooSaplingUpdateShape self p d neighbour
+      randomTick := bambooSaplingRandomTick }
   | .chorusPlant s =>
     { Behaviour.inert self with
       canSurvive := chorusPlantCanSurvive
       updateShape := fun p d _ neighbour => chorusPlantUpdateShape s p d neighbour
       tick := breakTick chorusPlantCanSurvive }
-  | .chorusFlower _ =>
+  | .chorusFlower s =>
     { Behaviour.inert self with
       canSurvive := chorusFlowerCanSurvive
       updateShape := fun p d _ _ => do
         if d ≠ .up && !chorusFlowerCanSurvive (← get) p then Level.scheduleTick p .chorus_flower 1
         return self
       tick := breakTick chorusFlowerCanSurvive
+      randomTick := chorusFlowerRandomTick s.age.val
       onProjectileHit := fun p _ _ i => chorusFlowerProjectileHit p i }
-  | .kelp _ => headBehaviour kelp self (.plain .kelp_plant)
+  | .kelp s =>
+    { headBehaviour kelp self (.plain .kelp_plant) with
+      randomTick := headRandomTick kelp s.age.val fun n => pure (.kelp ⟨Fin.ofNat 26 (min n 25)⟩) }
   | .plain .kelp_plant => bodyBehaviour kelp self fun age => .kelp ⟨age⟩
-  | .twistingVines _ => headBehaviour twistingVines self (.plain .twisting_vines_plant)
+  | .twistingVines s =>
+    { headBehaviour twistingVines self (.plain .twisting_vines_plant) with
+      randomTick := headRandomTick twistingVines s.age.val fun n =>
+        pure (.twistingVines ⟨Fin.ofNat 26 (min n 25)⟩) }
   | .plain .twisting_vines_plant =>
     bodyBehaviour twistingVines self fun age => .twistingVines ⟨age⟩
-  | .weepingVines _ => headBehaviour weepingVines self (.plain .weeping_vines_plant)
+  | .weepingVines s =>
+    { headBehaviour weepingVines self (.plain .weeping_vines_plant) with
+      randomTick := headRandomTick weepingVines s.age.val fun n =>
+        pure (.weepingVines ⟨Fin.ofNat 26 (min n 25)⟩) }
   | .plain .weeping_vines_plant => bodyBehaviour weepingVines self fun age => .weepingVines ⟨age⟩
   | .caveVines s =>
     { headBehaviour caveVines self (.caveVinesPlant ⟨s.berries⟩) with
       useWithoutItem := fun p _ =>
-        caveVinesUse s.berries (.caveVines { s with berries := false }) p }
+        caveVinesUse s.berries (.caveVines { s with berries := false }) p
+      -- `CaveVinesBlock.getGrowIntoState`: the new head draws its berries
+      randomTick := headRandomTick caveVines s.age.val fun n => do
+        let berries := (← nextFloat) < caveVinesBerriesBound
+        pure (.caveVines ⟨Fin.ofNat 26 (min n 25), berries⟩) }
   | .caveVinesPlant s =>
     { bodyBehaviour caveVines self (fun age => .caveVines ⟨age, s.berries⟩) with
       useWithoutItem := fun p _ => caveVinesUse s.berries (.caveVinesPlant ⟨false⟩) p }
   | .vine s =>
     { Behaviour.inert self with
       canSurvive := vineCanSurvive s
-      updateShape := fun p d _ _ => vineUpdateShape s p d }
+      updateShape := fun p d _ _ => vineUpdateShape s p d
+      randomTick := vineRandomTick s }
   | .glowLichen s =>
     multifaceBehaviour self ⟨s.down, s.east, s.north, s.south, s.up, s.west⟩ s.waterlogged fun f =>
       .glowLichen
@@ -580,5 +1071,12 @@ def behaviour (self : Block) : Behaviour :=
           down := f.down, east := f.east, north := f.north, south := f.south, up := f.up,
           west := f.west }
   | _ => .inert self
+
+/-- The behaviour of the blocks of this component. The plants that take bone meal take it from
+a player's hand (`Growth.withBoneMeal`). -/
+def behaviour (self : Block) : Behaviour :=
+  if bonemealable self then
+    withBoneMeal (baseBehaviour self) (growCrop self) Supported.growWaterPlant
+  else baseBehaviour self
 
 end Redstone.Component.Vine

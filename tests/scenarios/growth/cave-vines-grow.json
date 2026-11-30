@@ -1,0 +1,350 @@
+{
+ "name": "cave-vines-grow",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   10,
+   10,
+   2
+  ]
+ },
+ "settings": {
+  "randomTickSpeed": 3000
+ },
+ "blocks": [
+  {
+   "pos": [
+    0,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    0,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    0,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    1,
+    9,
+    1
+   ],
+   "state": "minecraft:cave_vines[age=0,berries=false]"
+  },
+  {
+   "pos": [
+    1,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    1,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    1,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    2,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    2,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    2,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    7,
+    1
+   ],
+   "state": "minecraft:cave_vines[age=12,berries=false]"
+  },
+  {
+   "pos": [
+    3,
+    8,
+    1
+   ],
+   "state": "minecraft:cave_vines_plant[berries=false]"
+  },
+  {
+   "pos": [
+    3,
+    9,
+    1
+   ],
+   "state": "minecraft:cave_vines_plant[berries=true]"
+  },
+  {
+   "pos": [
+    3,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    3,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    4,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    4,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    4,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    5,
+    9,
+    1
+   ],
+   "state": "minecraft:cave_vines[age=24,berries=true]"
+  },
+  {
+   "pos": [
+    5,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    5,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    5,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    6,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    6,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    6,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    7,
+    9,
+    1
+   ],
+   "state": "minecraft:cave_vines[age=25,berries=false]"
+  },
+  {
+   "pos": [
+    7,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    7,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    7,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    8,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    8,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    8,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    9,
+    6,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    9,
+    9,
+    1
+   ],
+   "state": "minecraft:cave_vines[age=5,berries=false]"
+  },
+  {
+   "pos": [
+    9,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    9,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    9,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    10,
+    10,
+    0
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    10,
+    10,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    10,
+    10,
+    2
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "actions": []
+}
