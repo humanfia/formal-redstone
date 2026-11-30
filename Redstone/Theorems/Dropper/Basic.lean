@@ -23,6 +23,9 @@ of redstone power and act four game ticks later (`DispenserBlock`, `DropperBlock
   conserved.
 * `SeveralSlots`: a dropper with three kinds of item. The order in which the slots are chosen,
   for the generator of the model's empty level.
+* `Randomizer`: the wiki's "Analog 2-RNG", a dropper with a stick and a shovel feeding a
+  hopper read by a comparator. Which item each of four pulses picks, for the generator of seed
+  0, and the output 1 or 3 that shows it.
 * `HopperLoop`: a dropper facing up into a hopper facing down, a lever on the dropper. The item
   goes up four game ticks after the lever is switched on, is held by the locked hopper, and
   comes back when the lever is switched off.
@@ -68,8 +71,9 @@ This file has what the circuits share: the observation of what a container holds
   `checkpoints` failed on any level with a barrel (and `blk%` on a barrel): the block state of
   a barrel has the property `open`, which was not read back from what `Repr` prints. That is
   repaired (`Redstone/Proof/Literals.lean`); no circuit with a barrel has been added.
-* **Comparator readouts** of the dropper and hopper loop and of a crafter (a comparator
-  behind the block) belong to the unit of the hopper circuits. The crafter's own signal, which
+* **Comparator readouts** of the dropper and hopper loop facing up and of a crafter (a
+  comparator behind the block) belong to the unit of the hopper circuits; `Randomizer` reads a
+  hopper beside a dropper. The crafter's own signal, which
   is what a comparator reads, is stated here as `analogSignal`.
 -/
 

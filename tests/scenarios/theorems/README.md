@@ -50,10 +50,10 @@ A scenario on which the model and the server disagree is moved by hand, with its
 
 ## Result
 
-* 1084 scenarios: 568 runs of theorems and 516 settle scenarios for 258 initial levels.
-* 1084 agree with the server tick by tick; 0 do not.
-* Frame 0 is the theorem's level in 1084 of 1084 traces.
-* 244 of 258 initial levels are at rest for block updates on the server; 14 react to the poke.
+* 1115 scenarios: 583 runs of theorems and 532 settle scenarios for 266 initial levels.
+* 1115 agree with the server tick by tick; 0 do not.
+* Frame 0 is the theorem's level in 1115 of 1115 traces.
+* 252 of 266 initial levels are at rest for block updates on the server; 14 react to the poke.
 
 By directory of `Redstone/Theorems`:
 
@@ -64,17 +64,18 @@ By directory of `Redstone/Theorems`:
 | Basics | 18 | 18 | 10 | 10 |
 | Clock | 12 | 12 | 11 | 11 |
 | ContainerSignal | 26 | 26 | 22 | 19 |
-| Dropper | 16 | 16 | 11 | 10 |
+| Dropper | 17 | 17 | 12 | 11 |
 | Hopper | 16 | 16 | 14 | 14 |
 | Logic | 113 | 113 | 16 | 16 |
 | Memory | 74 | 74 | 28 | 28 |
-| Observer | 27 | 27 | 16 | 10 |
-| PistonBasic | 29 | 29 | 21 | 21 |
+| Misc | 11 | 11 | 4 | 4 |
+| Observer | 28 | 28 | 17 | 11 |
+| PistonBasic | 30 | 30 | 22 | 22 |
 | PistonDoor | 21 | 21 | 11 | 11 |
 | PistonStructure | 16 | 16 | 15 | 12 |
 | Pulse | 46 | 46 | 25 | 25 |
 | RailMisc | 35 | 35 | 15 | 15 |
-| Wire | 26 | 26 | 13 | 13 |
+| Wire | 27 | 27 | 14 | 14 |
 
 Among the runs are the ones whose conclusions depend on the order of events within a game
 tick and had not been compared with the game before: the glitch of the multiplexer
@@ -749,6 +750,14 @@ server's poked run equals its idle run.
 | `circuit` | `dropper-quasi-connectivity--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `dropper-quasi-connectivity--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Dropper.Randomizer
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `dropper-randomizer--circuit--schedule` | 96 | `Dropper.Randomizer.picks`, `Dropper.Randomizer.state_run`, `Dropper.Randomizer.output_trace` | agrees |
+| `circuit` | `dropper-randomizer--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `dropper-randomizer--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Dropper.SeveralSlots
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -1282,6 +1291,45 @@ server's poked run equals its idle run.
 | `circuit` | `memory-torch-repeater-tff--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `memory-torch-repeater-tff--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Misc.ABBA
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `misc-abba--circuit--schedule` | 40 | `Misc.ABBA.abba`, `Misc.ABBA.state_run` | agrees |
+| `circuit` | `misc-abba--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `misc-abba--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Misc.CombinationLock
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `misc-combination-lock--circuit--set-fff-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.fff_run`, `Misc.CombinationLock.stays_locked` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-fft-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.fft_run`, `Misc.CombinationLock.stays_locked` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-ftf-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.ftf_run`, `Misc.CombinationLock.stays_locked` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-ftt-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.ftt_run`, `Misc.CombinationLock.stays_locked` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-tff-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.stays_locked`, `Misc.CombinationLock.tff_run` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-tft-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.tft_run`, `Misc.CombinationLock.unlocks` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-ttf-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.stays_locked`, `Misc.CombinationLock.ttf_run` | agrees |
+| `circuit` | `misc-combination-lock--circuit--set-ttt-rest` | 32 (for ever as 20 ticks) | `Misc.CombinationLock.for_ever`, `Misc.CombinationLock.stays_locked`, `Misc.CombinationLock.ttt_run` | agrees |
+| `circuit` | `misc-combination-lock--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `misc-combination-lock--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Misc.HopperDelayLine
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `misc-hopper-delay-line--circuit--schedule-rest` | 70 (for ever as 20 ticks) | `Misc.HopperDelayLine.lit_for_ever`, `Misc.HopperDelayLine.delay`, `Misc.HopperDelayLine.state_run` | agrees |
+| `circuit` | `misc-hopper-delay-line--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `misc-hopper-delay-line--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### Misc.Sequencer
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `misc-sequencer--circuit--schedule` | 52 | `Misc.Sequencer.sequence`, `Misc.Sequencer.state_run` | agrees |
+| `circuit` | `misc-sequencer--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `misc-sequencer--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ### Observer.Chain
 
 | circuit (initial level) | scenario | ticks | theorems | server |
@@ -1364,6 +1412,14 @@ server's poked run equals its idle run.
 | `circuit` | `observer-piston-watched--circuit--schedule-take-12-rest` | 32 (for ever as 20 ticks) | `Observer.PistonWatched.rests_extended` | agrees |
 | `circuit` | `observer-piston-watched--circuit--settle-idle` | 30 (rest check) |  | agrees; reacts to the poke |
 | `circuit` | `observer-piston-watched--circuit--settle-poke` | 30 (rest check) |  | agrees; reacts to the poke |
+
+### Observer.PulseMultiplier
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `observer-pulse-multiplier--circuit--schedule` | 52 | `Observer.PulseMultiplier.state_run`, `Observer.PulseMultiplier.three_pulses_off`, `Observer.PulseMultiplier.three_pulses_on` | agrees |
+| `circuit` | `observer-pulse-multiplier--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `observer-pulse-multiplier--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Observer.RepeaterLock
 
@@ -1490,6 +1546,14 @@ server's poked run equals its idle run.
 | `with-piston` | `piston-basic-immovable--with-piston--schedule-take-1-rest` | 21 (for ever as 20 ticks) | `PistonBasic.Immovable.extended_piston_stays_for_ever`, `PistonBasic.Immovable.pistonState_run`, `PistonBasic.Immovable.extended_piston_stays` | agrees |
 | `with-piston` | `piston-basic-immovable--with-piston--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `with-piston` | `piston-basic-immovable--with-piston--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
+### PistonBasic.InstantWire
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `piston-basic-instant-wire--circuit--schedule` | 30 | `PistonBasic.InstantWire.falling`, `PistonBasic.InstantWire.state_run`, `PistonBasic.InstantWire.retract_together` and 1 more | agrees |
+| `circuit` | `piston-basic-instant-wire--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `piston-basic-instant-wire--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### PistonBasic.PushLimit
 
@@ -2105,6 +2169,14 @@ server's poked run equals its idle run.
 | `circuit` | `wire-torch-tower--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
 | `circuit` | `wire-torch-tower--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
+### Wire.TwoWayRepeater
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `circuit` | `wire-two-way-repeater--circuit--schedule` | 48 | `Wire.TwoWayRepeater.both_ways`, `Wire.TwoWayRepeater.state_run` | agrees |
+| `circuit` | `wire-two-way-repeater--circuit--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `circuit` | `wire-two-way-repeater--circuit--settle-poke` | 30 (rest check) |  | agrees; at rest |
+
 ## Not exported
 
 What the export left out (`NOT-EXPORTED.txt`): lemmas about a run from an arbitrary level,
@@ -2125,6 +2197,7 @@ NO RUN in Redstone.Theorems.Hopper.TraceTicks
 NO RUN in Redstone.Theorems.Logic.Overview
 NO RUN in Redstone.Theorems.Memory.Index
 NO RUN in Redstone.Theorems.Memory.Observe
+NO RUN in Redstone.Theorems.Misc.Overview
 NO RUN in Redstone.Theorems.Observer.Overview
 NO RUN in Redstone.Theorems.PistonBasic.Cycle
 NO RUN in Redstone.Theorems.PistonBasic.Overview
@@ -2137,6 +2210,7 @@ SKIP Redstone.Theorems.Hopper.enabled_steps_of_hoppersLocked: a run with a bound
 SKIP Redstone.Theorems.Hopper.periodic_of_commute: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.slots_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.steps_commute: a run with a bound variable that is not a Boolean, a number or in a Fin
+SKIP Redstone.Theorems.Misc.CombinationLock.later_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.PistonBasic.CycleUpToRandom.blockAt: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.PistonBasic.CycleUpToRandom.overflow: a run with a bound variable that is not a Boolean, a number or in a Fin
 ```
