@@ -46,7 +46,7 @@ theorem case_15_15_1 (n : ℕ) : Adds 15 15 true n := by
   have h := runSchedule_first_of_quiescent (m := 20 + n) (by decide) run_15_15_1_run
     (by circuit_decide)
   unfold Adds
-  rw [show 31 + n = 11 + (20 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 31 + n = 11 + (20 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_15_15_1
@@ -62,7 +62,7 @@ theorem case_8_8_0 (n : ℕ) : Adds 8 8 false n := by
   have h := runSchedule_first_of_quiescent (m := 26 + n) (by decide) run_8_8_0_run
     (by circuit_decide)
   unfold Adds
-  rw [show 31 + n = 5 + (26 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 31 + n = 5 + (26 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_8_8_0
@@ -78,7 +78,7 @@ theorem case_0_0_1 (n : ℕ) : Adds 0 0 true n := by
   have h := runSchedule_first_of_quiescent (m := 26 + n) (by decide) run_0_0_1_run
     (by circuit_decide)
   unfold Adds
-  rw [show 31 + n = 5 + (26 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 31 + n = 5 + (26 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_0_0_1

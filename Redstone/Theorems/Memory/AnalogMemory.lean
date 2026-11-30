@@ -109,6 +109,8 @@ def full (s : ℕ) : ℕ × Option (ℕ × Bool) × ℕ × Option (ℕ × Bool) 
 /-- The loop does not change while only the clocks of the level move. -/
 theorem loop_advance (l : Level) (n : ℕ) : loop (l.advance n) = loop l := rfl
 
+assert_standard_axioms loop_advance
+
 /-- Every cell is at rest, whatever strength it holds. -/
 theorem cell_quiescent : ∀ s : Fin 16, (cell s).Quiescent := by circuit_decide
 

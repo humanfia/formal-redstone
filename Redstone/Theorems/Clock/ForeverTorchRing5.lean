@@ -28,6 +28,8 @@ open TorchRing5
 /-- `lit` reads the blocks, which the time shift leaves alone. -/
 theorem lit_shift (l : Level) (dt dc : ℕ) : lit (l.shift dt dc) = lit l := rfl
 
+assert_standard_axioms lit_shift
+
 /-- The level the certificate `cycle` starts from is in the class of levels on which a game
 tick commutes with the time shift. -/
 theorem calm : ShiftInvariant.Calm (rules.runSchedule (schedule.take 60) circuit) := by

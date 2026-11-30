@@ -191,6 +191,7 @@ def Entity.collisionContext (e : Entity) : CollisionContext :=
   | .experienceOrb d => ⟨d.phys.fallDistance, false, y⟩
   | .tnt d => ⟨d.fallDistance, false, y⟩
   | .minecart _ d => ⟨d.fallDistance, false, y⟩
+  | .projectile _ d => ⟨d.phys.fallDistance, false, y⟩
   | _ => ⟨0.0, false, y⟩
 
 /-- The two axes other than `ax`. -/
@@ -675,6 +676,7 @@ def phys (e : Entity) : Entities.Physics :=
   | .item dt => dt.phys
   | .fallingBlock dt => dt.phys
   | .experienceOrb dt => dt.phys
+  | .projectile _ dt => dt.phys
   | _ => {}
 
 /-- Replaces the state `Entity.move` works with. -/
@@ -683,6 +685,7 @@ def withPhys (e : Entity) (p : Entities.Physics) : Entity :=
   | .item dt => { e with data := .item { dt with phys := p } }
   | .fallingBlock dt => { e with data := .fallingBlock { dt with phys := p } }
   | .experienceOrb dt => { e with data := .experienceOrb { dt with phys := p } }
+  | .projectile type dt => { e with data := .projectile type { dt with phys := p } }
   | _ => e
 
 /-- Changes the state `Entity.move` works with. -/
@@ -993,14 +996,18 @@ entities inside them.
 
 The entities that move through `moveEntity` keep the multiplier in `Entities.Physics`; primed
 TNT and minecarts, which move by code of their own, keep it in their data, and their `move`
-uses it in the same way. The entities the model does not move at all (projectiles, mobs and the
-other kinds) are left as they are. -/
+uses it in the same way. A projectile keeps it for the one `Entity.move` it makes, when a piston
+moves it. The entities the model does not move at all (mobs and the other kinds) are left as
+they are. -/
 def makeStuckInBlock (i : ℕ) (multiplier : Vec3) : M Unit := do
   let some e ← getEntity i | return
   match e.data with
   | .item _ | .fallingBlock _ | .experienceOrb _ =>
     setEntity (e.resetFallDistance.modifyPhys fun p =>
       { p with stuckSpeedMultiplier := multiplier })
+  | .projectile _ _ =>
+    setEntity (e.modifyPhys fun p =>
+      { p with fallDistance := 0, stuckSpeedMultiplier := multiplier })
   | .tnt d =>
     setEntity { e with
       data := .tnt { d with fallDistance := 0, stuckSpeedMultiplier := multiplier } }
@@ -1016,7 +1023,8 @@ def teleportUp (i : ℕ) (dy : Float) : M Unit := do
   let pos : Vec3 := ⟨e.base.pos.x, e.base.pos.y + dy, e.base.pos.z⟩
   let now := (← get).gameTime
   match e.data with
-  | .item _ | .fallingBlock _ | .experienceOrb _ => setEntity (setPos e pos now 0)
+  | .item _ | .fallingBlock _ | .experienceOrb _ | .projectile _ _ =>
+    setEntity (setPos e pos now 0)
   | .minecart kind d =>
     let d :=
       if sectionOf e.base.pos == sectionOf pos then d else { d with sectionEntry := (now, 0) }

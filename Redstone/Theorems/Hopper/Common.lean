@@ -108,12 +108,13 @@ def cooldown (l : Level) (p : Pos) : ℤ :=
   | some (.hopper d) => d.cooldownTime
   | _ => 0
 
-/-- The hopper at `p` is enabled: its block state has `enabled = true`. A hopper that receives
-a signal is not. -/
-def enabled (l : Level) (p : Pos) : Bool :=
+/-- Whether the hopper at `p` is enabled: its block state has `enabled = true`. A hopper that
+receives a signal is not. `none` if there is no hopper at `p`, so that "not enabled" is never
+read off a missing hopper. -/
+def enabled (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .hopper s => s.enabled
-  | _ => false
+  | .hopper s => some s.enabled
+  | _ => none
 
 /-- In a level whose hoppers are locked the slots of every container stay as they are. -/
 theorem slots_steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) (n : ℕ) (p : Pos) :

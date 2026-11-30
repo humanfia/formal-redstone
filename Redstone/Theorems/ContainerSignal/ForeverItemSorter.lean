@@ -103,6 +103,8 @@ theorem chestCount_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
   | none => rfl
   | some be => cases be <;> rfl
 
+assert_standard_axioms chestCount_shiftStamped
+
 theorem output_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
     output (l.shiftStamped dt dc) p = output l p := by
   unfold output
@@ -111,6 +113,8 @@ theorem output_shiftStamped (l : Level) (dt dc : ℕ) (p : Pos) :
   | none => rfl
   | some be => cases be <;> rfl
 
+assert_standard_axioms output_shiftStamped
+
 /-- Where the items are does not depend on the time. -/
 theorem items_shiftStamped (l : Level) (dt dc : ℕ) (z : ℤ) :
     items (l.shiftStamped dt dc) z = items l z := by
@@ -118,12 +122,16 @@ theorem items_shiftStamped (l : Level) (dt dc : ℕ) (z : ℤ) :
   rw [Level.itemCount_shiftStamped, Level.itemCount_shiftStamped, Level.itemCount_shiftStamped,
     chestCount_shiftStamped]
 
+assert_standard_axioms items_shiftStamped
+
 /-- The redstone of a cell does not depend on the time. -/
 theorem redstone_shiftStamped (l : Level) (dt dc : ℕ) (z : ℤ) :
     redstone (l.shiftStamped dt dc) z = redstone l z := by
   unfold redstone
   rw [output_shiftStamped]
   rfl
+
+assert_standard_axioms redstone_shiftStamped
 
 /-- **Whenever one item arrives, exactly one item leaves the filter**, and the sorter is
 locked again: 16 game ticks after the sorter was given the item, at any game time, the filter
@@ -133,10 +141,10 @@ locked; the neighbouring cell has not moved; no bound of the model was reached. 
 theorem one_sorted_whenever (dt dc : ℕ) :
     items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 = (0, 22, 1, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 = (0, 22, 0, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule (circuit.shiftStamped dt dc)).overflow = false := by
   rw [sorts_whenever, items_shiftStamped, items_shiftStamped, redstone_shiftStamped,
     redstone_shiftStamped, Level.overflow_shiftStamped, state_run]
@@ -150,7 +158,7 @@ of the cell is at rest. -/
 theorem two_sorted_whenever (dt dc : ℕ) :
     items (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 = (0, 22, 1, 1) ∧
       redstone (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 =
-        (1, 1, 0, false, true, false) ∧
+        some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)).overflow = false := by
   rw [sorts_two_whenever, items_shiftStamped, redstone_shiftStamped,
     Level.overflow_shiftStamped, second_run]

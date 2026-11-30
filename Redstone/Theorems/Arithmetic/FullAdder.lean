@@ -67,8 +67,8 @@ assert_standard_axioms circuit_quiescent
 /-- What the truth table says about the inputs `a`, `b` and `c`: from game tick 13 on the
 lamps show `a + b + c`, and the model has reached no bound. -/
 def Adds (a b c : Bool) (n : ℕ) : Prop :=
-  reading (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit) lamps =
-      a.toNat + b.toNat + c.toNat ∧
+  LampsShow (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit) lamps
+      (a.toNat + b.toNat + c.toNat) ∧
     (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit).overflow = false
 
 /-- `0 + 0` with carry in `0`: no lever is used; one game tick. -/
@@ -80,7 +80,7 @@ theorem case_000 (n : ℕ) : Adds false false false n := by
   have h := runSchedule_first_of_quiescent (m := 12 + n) (by decide) run_000_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 1 + (12 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 1 + (12 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_000
@@ -95,7 +95,7 @@ theorem case_001 (n : ℕ) : Adds false false true n := by
   have h := runSchedule_first_of_quiescent (m := 8 + n) (by decide) run_001_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 5 + (8 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 5 + (8 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_001
@@ -110,7 +110,7 @@ theorem case_010 (n : ℕ) : Adds false true false n := by
   have h := runSchedule_first_of_quiescent (m := 2 + n) (by decide) run_010_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 11 + (2 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 11 + (2 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_010
@@ -125,7 +125,7 @@ theorem case_011 (n : ℕ) : Adds false true true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run_011_run
     (by circuit_decide)
   unfold Adds
-  rw [h, reading_advance, Level.overflow_advance]
+  rw [h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_011
@@ -140,7 +140,7 @@ theorem case_100 (n : ℕ) : Adds true false false n := by
   have h := runSchedule_first_of_quiescent (m := 2 + n) (by decide) run_100_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 11 + (2 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 11 + (2 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_100
@@ -155,7 +155,7 @@ theorem case_101 (n : ℕ) : Adds true false true n := by
   have h := runSchedule_first_of_quiescent (m := n) (by decide) run_101_run
     (by circuit_decide)
   unfold Adds
-  rw [h, reading_advance, Level.overflow_advance]
+  rw [h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_101
@@ -170,7 +170,7 @@ theorem case_110 (n : ℕ) : Adds true true false n := by
   have h := runSchedule_first_of_quiescent (m := 8 + n) (by decide) run_110_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 5 + (8 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 5 + (8 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_110
@@ -185,7 +185,7 @@ theorem case_111 (n : ℕ) : Adds true true true n := by
   have h := runSchedule_first_of_quiescent (m := 8 + n) (by decide) run_111_run
     (by circuit_decide)
   unfold Adds
-  rw [show 13 + n = 5 + (8 + n) by omega, h, reading_advance, Level.overflow_advance]
+  rw [show 13 + n = 5 + (8 + n) by omega, h, lampsShow_advance, Level.overflow_advance]
   circuit_decide
 
 assert_standard_axioms case_111
@@ -195,8 +195,8 @@ when the levers of the inputs that are on are used on the circuit at rest, then 
 ticks, and after any number of game ticks more, the sum lamp and the carry lamp show the
 number `a + b + c` in binary. -/
 theorem adds (a b c : Bool) (n : ℕ) :
-    reading (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit) lamps =
-        a.toNat + b.toNat + c.toNat ∧
+    LampsShow (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit) lamps
+        (a.toNat + b.toNat + c.toNat) ∧
       (rules.runSchedule (.first (inputs a b c) (13 + n)) circuit).overflow = false := by
   cases a <;> cases b <;> cases c
   exacts [case_000 n, case_001 n, case_010 n, case_011 n, case_100 n, case_101 n, case_110 n,
@@ -209,17 +209,17 @@ game tick 4 (the sum lamp, lit by the carry in alone), 3 from game tick 10 (the 
 lights), and 2, the sum, from game tick 12, when the sum lamp has gone dark.
 The model reaches no bound in any of the game ticks named. -/
 theorem carry_ripples :
-    reading (rules.runSchedule (schedule_101.take 3) circuit) lamps = 0 ∧
+    LampsShow (rules.runSchedule (schedule_101.take 3) circuit) lamps 0 ∧
       (rules.runSchedule (schedule_101.take 3) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_101.take 4) circuit) lamps = 1 ∧
+      LampsShow (rules.runSchedule (schedule_101.take 4) circuit) lamps 1 ∧
       (rules.runSchedule (schedule_101.take 4) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_101.take 9) circuit) lamps = 1 ∧
+      LampsShow (rules.runSchedule (schedule_101.take 9) circuit) lamps 1 ∧
       (rules.runSchedule (schedule_101.take 9) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_101.take 10) circuit) lamps = 3 ∧
+      LampsShow (rules.runSchedule (schedule_101.take 10) circuit) lamps 3 ∧
       (rules.runSchedule (schedule_101.take 10) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_101.take 11) circuit) lamps = 3 ∧
+      LampsShow (rules.runSchedule (schedule_101.take 11) circuit) lamps 3 ∧
       (rules.runSchedule (schedule_101.take 11) circuit).overflow = false ∧
-      reading (rules.runSchedule (schedule_101.take 12) circuit) lamps = 2 ∧
+      LampsShow (rules.runSchedule (schedule_101.take 12) circuit) lamps 2 ∧
       (rules.runSchedule (schedule_101.take 12) circuit).overflow = false := by
   rw [run_101_run_3, run_101_run_4, run_101_run_9, run_101_run_10, run_101_run_11,
     run_101_run_12]

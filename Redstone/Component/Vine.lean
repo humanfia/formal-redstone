@@ -50,13 +50,17 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
   upwards or branches and dies at age 5. A vine spreads to the sides, around corners, up and
   down.
 * Bone meal (`growCrop`) grows bamboo and its sapling, kelp and the nether vines from their
-  head or their body, and gives cave vines berries.
+  head or their body, gives cave vines berries, and spreads glow lichen to one more face, on
+  the same block, beside it or around a corner, from a face and towards a direction drawn
+  from the level's random number generator (`MultifaceSpreader`).
 
 ## What is left out
 
-* The spreading of glow lichen with bone meal and of sculk veins with a charge
-  (`MultifaceSpreader`, `SculkVeinBlock.attemptUseCharge`): bone meal on glow lichen sets
-  `Level.overflow`. Neither block gets random ticks.
+* The spreading of sculk veins with a charge (`SculkVeinBlock.attemptUseCharge`, through
+  their own `MultifaceSpreader`): a charge comes only from a sculk catalyst when a mob dies
+  near it (`SculkCatalystBlockEntity`), and mobs are excluded from the model. Bone meal on glow
+  lichen, which spreads through the same spreader, is modelled (`lichenBonemeal`). Neither
+  block gets random ticks.
 * What a cactus does to entities other than items, experience orbs, minecarts, falling blocks,
   primed TNT, projectiles and lightning (none of the last four is hurt): any other entity sets
   `Level.overflow`. (An item frame never touches blocks.) So does an item
@@ -938,11 +942,94 @@ def vineRandomTick (s : Blocks.Vine) (p : Pos) : M Unit := do
         if before ≠ after && vineHasHorizontal after then
           discard <| Level.setBlock belowPos (.vine after) 2
 
+/-! ### Glow lichen: `MultifaceSpreader` -/
+
+/-- The faces of glow lichen. -/
+def lichenFaces (s : Blocks.GlowLichen) : Faces := ⟨s.down, s.east, s.north, s.south, s.up, s.west⟩
+
+/-- Glow lichen with the faces `f`. -/
+def lichenWithFaces (s : Blocks.GlowLichen) (f : Faces) : Blocks.GlowLichen :=
+  { s with
+    down := f.down, east := f.east, north := f.north, south := f.south, up := f.up, west := f.west }
+
+/-- `MultifaceSpreader.SpreadType.getSpreadPos` for the types of `DEFAULT_SPREAD_ORDER`, in that
+order: the same place with the face `spreadDirection` (`SAME_POSITION`), the place beside in
+`spreadDirection` with the same face (`SAME_PLANE`), and around the corner of the block the
+face lies on (`WRAP_AROUND`). -/
+def spreadPositions (p : Pos) (spreadDirection fromFace : Direction) : List (Pos × Direction) :=
+  [(p, spreadDirection), (p.step spreadDirection, fromFace),
+    ((p.step spreadDirection).step fromFace, spreadDirection.opposite)]
+
+/-- `MultifaceBlock.isValidStateForPlacement(level, oldState, placementPos, placementDirection)`
+for glow lichen: the block there does not have the face yet, and the block the face would lie
+on holds it. -/
+def lichenValidForPlacement (l : Level) (old : Block) (q : Pos) (d : Direction) : Bool :=
+  (match old with
+    | .glowLichen t => !(lichenFaces t).get d
+    | _ => true) && canAttachTo l d (q.step d)
+
+/-- `DefaultSpreaderConfig.canSpreadInto`: the block at `q` is air, glow lichen or a water
+source (`stateCanBeReplaced`), and glow lichen can have the face `d` there. -/
+def lichenCanSpreadInto (l : Level) (q : Pos) (d : Direction) : Bool :=
+  let existing := l.blockAt q
+  (existing.isAir || existing.is .glow_lichen || existing.is .water && existing.fluidState.isSource)
+    && lichenValidForPlacement l existing q d
+
+/-- `MultifaceSpreader.getSpreadFromFaceTowardDirection(state, level, pos, startingFace,
+spreadDirection, canSpreadInto)` for glow lichen with the faces `f`: from the face
+`startingFace` towards `spreadDirection`, on another axis, where the lichen has the first and
+not the second, the first spread position where the lichen can spread into. -/
+def lichenSpreadPos (f : Faces) (l : Level) (p : Pos) (startingFace spreadDirection : Direction) :
+    Option (Pos × Direction) :=
+  if spreadDirection.axis = startingFace.axis then none
+  else if f.get startingFace && !f.get spreadDirection then
+    (spreadPositions p spreadDirection startingFace).find? fun (q, d) => lichenCanSpreadInto l q d
+  else none
+
+/-- `DefaultSpreaderConfig.placeBlock` with `getStateForPlacement(oldState, level, pos, face)`:
+glow lichen at `q` gets the face `d` (the lichen that is there, a new waterlogged one in a
+water source, a new one otherwise), set with the flags 2. Returns whether the block changed. -/
+def lichenPlace (q : Pos) (d : Direction) : M Bool := do
+  let l ← get
+  let old := l.blockAt q
+  if !lichenValidForPlacement l old q d then return false
+  let base : Blocks.GlowLichen :=
+    match old with
+    | .glowLichen t => t
+    | _ => ⟨false, false, false, false, false, old.fluidState.is .water, false⟩
+  Level.setBlock q (.glowLichen (lichenWithFaces base ((lichenFaces base).set d true))) 2
+
+/-- `MultifaceSpreader.spreadFromFaceTowardRandomDirection(state, level, pos, startingFace,
+random, false)`: the six directions are shuffled (`Direction.allShuffled`), and the lichen
+spreads from `startingFace` towards the first of them in which it can and the block changes. -/
+def lichenSpreadFromFace (f : Faces) (p : Pos) (startingFace : Direction) : M Bool := do
+  for spreadDirection in ← Supported.shuffledCopy Direction.values do
+    if let some (q, d) := lichenSpreadPos f (← get) p startingFace spreadDirection then
+      if ← lichenPlace q d then return true
+  return false
+
+/-- `GlowLichenBlock.performBonemeal`, which is
+`MultifaceSpreader.spreadFromRandomFaceTowardRandomDirection`: the six faces are shuffled, and
+for each face the lichen has, in that order, the lichen tries to spread from it, until one
+spreads. The draws of the inner shuffle are made only for the faces tried, as Java's streams
+are lazy. -/
+def lichenBonemeal (s : Blocks.GlowLichen) (p : Pos) : M Unit := do
+  let f := lichenFaces s
+  for face in ← Supported.shuffledCopy Direction.values do
+    if f.get face then
+      if ← lichenSpreadFromFace f p face then return
+
+/-- `GlowLichenBlock.isValidBonemealTarget`: from some face of the lichen, towards some
+direction, there is a place it can spread into (`canSpreadInAnyDirection`). -/
+def lichenCanSpread (s : Blocks.GlowLichen) (l : Level) (p : Pos) : Bool :=
+  Direction.values.any fun startingFace => Direction.values.any fun spreadDirection =>
+    (lichenSpreadPos (lichenFaces s) l p startingFace spreadDirection).isSome
+
 /-! ### Bone meal -/
 
 /-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
-a valid target of bone meal, having applied it if so. Glow lichen spreads through a
-`MultifaceSpreader`, which is not modelled: `Level.overflow`. -/
+a valid target of bone meal, having applied it if so. Glow lichen spreads through its
+`MultifaceSpreader` (`lichenBonemeal`). -/
 def growCrop (self : Block) (p : Pos) : M Bool := do
   match self with
   | .bambooStalk _ => bambooBonemeal p
@@ -963,8 +1050,9 @@ def growCrop (self : Block) (p : Pos) : M Bool := do
   | .plain .kelp_plant => bodyBonemeal kelp p
   | .plain .twisting_vines_plant => bodyBonemeal twistingVines p
   | .plain .weeping_vines_plant => bodyBonemeal weepingVines p
-  | .glowLichen _ =>
-    Level.setOverflow
+  | .glowLichen s =>
+    if !lichenCanSpread s (← get) p then return false
+    lichenBonemeal s p
     return true
   | _ =>
     match head? self with

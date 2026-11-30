@@ -43,6 +43,8 @@ jobs:
           fi
       - name: Heavy proof files form one chain of imports
         run: python3 tools/check_heavy_chain.py
+      - name: Every theorem file has a scenario on the server or is listed as not exported
+        run: python3 tools/theorems/check_coverage.py
 
   model:
     name: Model and scenarios
