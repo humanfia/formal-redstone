@@ -5,6 +5,8 @@ public import Redstone.Block.Generated.Tags
 public import Redstone.Entity.Still
 public import Redstone.Component.RandomTicked
 public import Redstone.World.Light
+public import Redstone.Component.Growth
+public import Redstone.Component.Supported
 
 /-!
 # Ground and foliage, and the blocks that stay inert
@@ -47,8 +49,12 @@ Java classes: `FarmlandBlock`, `PathBlock`, `LeavesBlock` (with `TintedParticleL
   such hook, and no mobs or players as entities.
 * Rain on farmland (`isRainingAt`): the world of the model has the biome of the test harness,
   the void, where it never rains.
-* Bone meal (`BonemealableBlock`: grass, nylium, rooted dirt, mangrove leaves, moss,
-  netherrack) and every other `ItemStack.useOn` (a hoe, a shovel).
+* Bone meal on grass, nylium, moss and netherrack (`BonemealableBlock`), which places
+  world-generation features or spreads to what is around: `Level.overflow`. For moss and
+  netherrack, which are not blocks of this component, that is so for the bone meal of a
+  dispenser only; from a player's hand it does nothing (see the list of inert blocks below).
+  Bone meal on rooted dirt and on mangrove leaves is modelled (`growCrop`). Every other
+  `ItemStack.useOn` (a hoe, a shovel) is left out.
 * Placement (`getStateForPlacement`), particles and sounds.
 * An entity inside an end portal or an end gateway would travel to another dimension:
   `Level.overflow`.
@@ -90,9 +96,13 @@ Each entry gives the Java class, its blocks, what it overrides, and why inert is
 * `TintedGlassBlock` (tinted_glass; a `TransparentBlock`). `getLightDampening`,
   `propagatesSkylightDown`: light attributes (`Redstone.World.Light`).
 * `CryingObsidianBlock` (crying_obsidian). `animateTick`: particles.
-* `BonemealableFeaturePlacerBlock` (moss_block, pale_moss_block). Bone meal only:
-  `ItemStack.useOn` and the dispenser's bone meal place a world-generation feature, which is
-  not modelled (see `Redstone.Component.Dispenser`).
+* `BonemealableFeaturePlacerBlock` (moss_block, pale_moss_block). Bone meal only. The
+  dispenser's bone meal reaches `growCrop` of this file through `Redstone.Component.BoneMeal`
+  and sets `Level.overflow` (a world-generation feature). Bone meal from a player's hand is
+  `ItemStack.useOn`, which only the blocks of a component can answer (`Growth.withBoneMeal`):
+  on these blocks it does nothing in the model. They stay inert because the lemmas of
+  `Redstone/Lemmas/ShiftInvariant` take moss and netherrack as blocks whose behaviour is
+  `Behaviour.inert`.
 * `NetherrackBlock` (netherrack). Bone meal only, as above.
 * `StructureVoidBlock` (structure_void). `getShape`, `getRenderShape`, `getShadeBrightness`:
   the shape is in `Attrs`.
@@ -475,11 +485,62 @@ def pumpkin : Behaviour :=
         return true
       else return false }
 
+/-! ### Bone meal -/
+
+/-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
+a valid target of bone meal, having applied it if so. Rooted dirt grows hanging roots below it
+and mangrove leaves a hanging propagule, where there is air. Grass, nylium, moss and netherrack
+place world-generation features or look at what is around them: `Level.overflow`, where they
+are valid targets. -/
+def growCrop (self : Block) (p : Pos) : M Bool := do
+  let below := p.step .down
+  match self with
+  | .plain .rooted_dirt =>
+    if ((← get).blockAt below).isAir && Growth.isInsideBuildHeight below then
+      discard <| Level.setBlock below (.hangingRoots ⟨false⟩)
+      return true
+    else return false
+  | .mangroveLeaves _ =>
+    if ((← get).blockAt below).isAir then
+      -- `MangrovePropaguleBlock.createNewHangingPropagule()`
+      discard <| Level.setBlock below
+        (.mangrovePropagule { age := 0, hanging := true, stage := 0, waterlogged := false }) 2
+      return true
+    else return false
+  | .grass _ | .plain .warped_nylium | .plain .crimson_nylium | .plain .moss_block
+  | .plain .pale_moss_block =>
+    -- `isValidBonemealTarget` of `GrassBlock`, `NyliumBlock` and
+    -- `BonemealableFeaturePlacerBlock`: air above
+    if ((← get).blockAt (p.step .up)).isAir then
+      Level.setOverflow
+      return true
+    else return false
+  | .plain .netherrack =>
+    -- `NetherrackBlock.isValidBonemealTarget`: nylium among the 27 blocks around, and a block
+    -- above that lets the light of the sky through, which the model does not ask
+    let l ← get
+    let offsets : List ℤ := [-1, 0, 1]
+    if offsets.any fun dx => offsets.any fun dy => offsets.any fun dz =>
+        BlockTag.nylium (l.blockAt ⟨p.x + dx, p.y + dy, p.z + dz⟩).id then
+      Level.setOverflow
+      return true
+    else return false
+  | _ => return false
+
+/-- The block is one `growCrop` knows: a `BonemealableBlock` of this component, or moss or
+netherrack, which no component has. -/
+def bonemealable (self : Block) : Bool :=
+  match self with
+  | .plain .rooted_dirt | .mangroveLeaves _ | .grass _ | .plain .warped_nylium
+  | .plain .crimson_nylium | .plain .moss_block | .plain .pale_moss_block
+  | .plain .netherrack => true
+  | _ => false
+
 /-! ### The behaviours -/
 
-/-- The behaviour of the blocks of this component. Nylium, mud and rooted dirt do nothing
-outside random ticks and bone meal. -/
-def behaviour (self : Block) : Behaviour :=
+/-- The behaviour of the blocks of this component, before bone meal. Mud does nothing outside
+`PointedDripstoneBlock.maybeTransferFluid`. -/
+def baseBehaviour (self : Block) : Behaviour :=
   match self with
   | .farmland s => farmland s
   | .leaves s => leaves self s.distance s.persistent s.waterlogged
@@ -505,5 +566,12 @@ def behaviour (self : Block) : Behaviour :=
     | .crafting_table | .smithing_table | .cartography_table | .enchanting_table => menu self
     | _ => .inert self
   | _ => .inert self
+
+/-- The behaviour of the blocks of this component. The blocks that take bone meal take it from
+a player's hand (`Growth.withBoneMeal`). -/
+def behaviour (self : Block) : Behaviour :=
+  if bonemealable self then
+    Growth.withBoneMeal (baseBehaviour self) (growCrop self) Supported.growWaterPlant
+  else baseBehaviour self
 
 end Redstone.Component.Ground

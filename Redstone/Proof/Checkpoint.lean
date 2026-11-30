@@ -20,13 +20,127 @@ as terms (*checkpoints*). This file has the two things that make that sound and 
   `Redstone/Proof/README.md`.
 
 The per-tick equations and the checkpoint literals are produced by the command `checkpoints`
-(`Redstone.Proof.Tactic`).
+(`Redstone.Proof.Tactic`). What that command needs to be cheap is here too:
+
+* A checkpoint is `Level.withWorlds rest world lightWorld`: the two worlds are constants of
+  their own, shared by all the checkpoints with the same blocks, and `rest` is the level
+  without them. `Level.eq_withWorlds` proves a level equal to a checkpoint from one equation
+  for each world and the comparison of everything else (`Level.beqRest`).
+* A world constant is `World.ofTree t h`: the trie of its cells written out in constructors,
+  with the proof `h`, checked once when the constant is defined, that it is the trie of a
+  world (`World.treeOk`). The kernel reads such a world as it is written; a world given as
+  `World.ofList [...]` is built again, cell by cell, in every lemma that reads it, and that
+  was most of what a game tick cost in a level of a hundred blocks
+  (`docs/theorem-build-times.md`).
+* `World.beq` compares two worlds node by node (`World.eq_of_beq`).
 
 Left out: levels with entities. A tick that moves an entity computes in `Float`, which the
 kernel cannot evaluate, and `beqBlocks` rejects such levels.
 -/
 
 namespace Redstone
+
+namespace Trie
+
+variable {α : Type}
+
+/-- `WF` as a Boolean: the trie has no empty subtree. -/
+def wfb : Trie α → Bool
+  | leaf => true
+  | node l v r =>
+    l.wfb && r.wfb &&
+      !(match l, v, r with
+        | leaf, none, leaf => true
+        | _, _, _ => false)
+
+theorem wf_of_wfb : ∀ {t : Trie α}, t.wfb = true → t.WF
+  | leaf, _ => trivial
+  | node l v r, h => by
+    simp only [wfb, Bool.and_eq_true, Bool.not_eq_true'] at h
+    refine ⟨wf_of_wfb h.1.1, wf_of_wfb h.1.2, ?_⟩
+    rintro ⟨rfl, rfl, rfl⟩
+    exact absurd h.2 (by simp)
+
+/-- Every value of the trie satisfies `p`. -/
+def allValues (p : α → Bool) : Trie α → Bool
+  | leaf => true
+  | node l v r =>
+    (match v with
+      | none => true
+      | some x => p x) && l.allValues p && r.allValues p
+
+theorem of_allValues {p : α → Bool} :
+    ∀ {t : Trie α} {k : ℕ} {x : α}, t.allValues p = true → t.get k = some x → p x = true
+  | leaf, _, _, _, hg => by simp at hg
+  | node l v r, 0, x, h, hg => by
+    simp only [get_node_zero] at hg
+    subst hg
+    simp only [allValues, Bool.and_eq_true] at h
+    exact h.1.1
+  | node l v r, k + 1, x, h, hg => by
+    simp only [allValues, Bool.and_eq_true] at h
+    rw [get_node_succ] at hg
+    split at hg
+    · exact of_allValues h.1.2 hg
+    · exact of_allValues h.2 hg
+
+/-- Comparison of two tries, node by node, with `eq` on the values. -/
+def beqWith (eq : α → α → Bool) : Trie α → Trie α → Bool
+  | leaf, leaf => true
+  | node l v r, node l' v' r' =>
+    (match v, v' with
+      | none, none => true
+      | some x, some y => eq x y
+      | _, _ => false) && l.beqWith eq l' && r.beqWith eq r'
+  | _, _ => false
+
+theorem eq_of_beqWith {eq : α → α → Bool} (heq : ∀ x y, eq x y = true → x = y) :
+    ∀ {t t' : Trie α}, t.beqWith eq t' = true → t = t'
+  | leaf, leaf, _ => rfl
+  | leaf, node .., h => by simp [beqWith] at h
+  | node .., leaf, h => by simp [beqWith] at h
+  | node l v r, node l' v' r', h => by
+    simp only [beqWith, Bool.and_eq_true] at h
+    obtain ⟨⟨hv, hl⟩, hr⟩ := h
+    have hl := eq_of_beqWith heq hl
+    have hr := eq_of_beqWith heq hr
+    subst hl hr
+    cases v <;> cases v'
+    · rfl
+    · simp at hv
+    · simp at hv
+    · rw [heq _ _ hv]
+
+end Trie
+
+namespace World
+
+/-- The block is not air: what a cell of a world has to satisfy (`World.noAir`). -/
+def notAir (b : Block) : Bool := !decide (b = .AIR)
+
+/-- What a trie has to satisfy to be the cells of a world: no empty subtree, and no cell that
+is stored as air. -/
+def treeOk (t : Trie Block) : Bool := t.wfb && t.allValues notAir
+
+/-- The world whose cells are the trie `t`. With `t` written out in constructors this is a
+world the kernel reads without building it; the proof `h` is checked where the term is
+defined and never looked at again. -/
+def ofTree (t : Trie Block) (h : treeOk t = true) : World :=
+  ⟨⟨t, Trie.wf_of_wfb (by simp only [treeOk, Bool.and_eq_true] at h; exact h.1)⟩,
+    fun p hp => by
+      simp only [treeOk, Bool.and_eq_true] at h
+      have := Trie.of_allValues h.2 hp
+      simp [notAir] at this⟩
+
+/-- Comparison of two worlds, node by node of their tries. -/
+def beq (a b : World) : Bool :=
+  Trie.beqWith (fun x y => decide (x = y)) a.cells.tree b.cells.tree
+
+theorem eq_of_beq (a b : World) (h : a.beq b = true) : a = b :=
+  eq_of_cells_eq (PosMap.eq_of_tree_eq
+    (Trie.eq_of_beqWith (fun _ _ h => of_decide_eq_true h) h))
+
+end World
 
 namespace Level
 
@@ -79,6 +193,50 @@ theorem beqBlocks_iff {a b : Level} : a.beqBlocks b = true ↔ a = b ∧ a.entit
       simp only [beqBlocks, Bool.and_eq_true, List.isEmpty_iff, and_assoc] at h
       exact h.1⟩,
     fun ⟨h, he⟩ => h ▸ beqBlocks_self he⟩
+
+/-- The level `r` with the blocks `w`, and with `lw` for the blocks as the light engine last
+saw them. This is the form of a checkpoint: `r` is the level without its two worlds. -/
+def withWorlds (r : Level) (w lw : World) : Level := { r with world := w, lightWorld := lw }
+
+/-- The comparison `beqBlocks` without the two worlds: `true` when neither level has an entity
+and every field but `world` and `lightWorld` is the same. -/
+def beqRest (a b : Level) : Bool :=
+  a.entities.isEmpty && b.entities.isEmpty &&
+  decide (a.blockEntities = b.blockEntities) &&
+  decide (a.blockEntityTickers = b.blockEntityTickers) &&
+  decide (a.pendingBlockEntityTickers = b.pendingBlockEntityTickers) &&
+  decide (a.tickingBlockEntities = b.tickingBlockEntities) &&
+  decide (a.handlingTick = b.handlingTick) &&
+  decide (a.tickedBlockEntities = b.tickedBlockEntities) &&
+  decide (a.ticks = b.ticks) && decide (a.ticksToRun = b.ticksToRun) &&
+  decide (a.subTickCount = b.subTickCount) && decide (a.blockEvents = b.blockEvents) &&
+  decide (a.nextEntityIndex = b.nextEntityIndex) && decide (a.gameTime = b.gameTime) &&
+  decide (a.random = b.random) && decide (a.lootSequences = b.lootSequences) &&
+  decide (a.updateStack = b.updateStack) && decide (a.updatesAdded = b.updatesAdded) &&
+  decide (a.updateCount = b.updateCount) && decide (a.overflow = b.overflow) &&
+  decide (a.recentTorchToggles = b.recentTorchToggles) && decide (a.dayTime = b.dayTime) &&
+  decide (a.advanceTime = b.advanceTime) && decide (a.weather = b.weather) &&
+  decide (a.playerMenu = b.playerMenu) &&
+  decide (a.fluidTicks = b.fluidTicks) && decide (a.fluidTicksToRun = b.fluidTicksToRun) &&
+  decide (a.randValue = b.randValue) && decide (a.randomTickSpeed = b.randomTickSpeed) &&
+  decide (a.blockDrops = b.blockDrops) && decide (a.randomTickBox = b.randomTickBox) &&
+  decide (a.randomSourceCount = b.randomSourceCount) &&
+  decide (a.fireSpreadRadiusAroundPlayer = b.fireSpreadRadiusAroundPlayer) &&
+  decide (a.blockEntityTickerStates = b.blockEntityTickerStates)
+
+/-- Soundness of the comparison in parts: a level whose blocks are `w`, whose light engine saw
+`lw`, and that `beqRest` accepts against `r`, is `r.withWorlds w lw`. As with
+`eq_of_beqBlocks`, a field that is added to `Level` and to neither part makes the proof
+fail. -/
+theorem eq_withWorlds (a r : Level) (w lw : World) (hw : a.world = w) (hl : a.lightWorld = lw)
+    (hr : a.beqRest r = true) : a = r.withWorlds w lw := by
+  cases a
+  cases r
+  simp only [beqRest, Bool.and_eq_true, decide_eq_true_eq, List.isEmpty_iff, and_assoc] at hr
+  simp only at hw hl
+  subst hw hl
+  obtain ⟨rfl, rfl, hr⟩ := hr
+  simp only [withWorlds, hr]
 
 end Level
 
@@ -139,6 +297,16 @@ theorem runSchedule_take_succ {s : Schedule} {k : ℕ} {l l' l'' : Level}
   rw [List.take_add_one, runSchedule_append, hk, List.getElem?_eq_getElem hlt]
   rw [Schedule.inputsAt, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt] at hs
   exact hs
+
+/-- A step lemma under other names: the game tick `k + 1` of the schedule `s` from the level
+`l` is what it is for a schedule `s'` and a level `l'` that are equal to them. The command
+`checkpoints` evaluates a game tick on the schedule and the level written out, and states
+the lemma about the definitions the file gave. All arguments are explicit: the command writes
+the term. -/
+theorem stepWith_congr (r : Rules) (s s' : Schedule) (l l' m : Level) (k : ℕ) (hs : s = s')
+    (hl : l = l') (h : r.stepWith (s'.inputsAt k) l' = m) : r.stepWith (s.inputsAt k) l = m := by
+  subst hs hl
+  exact h
 
 /-- The first tick of a schedule, as the start of a chain of `runSchedule_take_succ`. -/
 theorem runSchedule_take_one {s : Schedule} {l l' : Level}
