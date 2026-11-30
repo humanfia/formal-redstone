@@ -36,6 +36,13 @@ because of the resistance of the fluid: see `Redstone.Entity.Tnt.Explosion`.)
   pistons move primed TNT (`moveByPiston`, called from `Redstone.Entity.PistonPush`).
 * Of `Block.fallOn` only the draw from the level's random number generator that farmland makes;
   the other overrides do nothing to an entity that takes no fall damage.
+* `Entity.addMovementThisTick` merges the two oldest movements once a hundred are kept; a
+  primed TNT keeps at most the pushes of the shulker box lids around it in one game tick.
+
+A movement that something else makes the entity take (the lid of a shulker box,
+`Component.ShulkerBox.Lid`) is kept (`Entities.Tnt.movementThisTick`), and the entity's next
+tick applies the effects of the blocks on its way together with those of its own movement
+(`Entity.applyEffectsFromBlocks()`), as for the other entities.
 -/
 
 @[expose] public section
@@ -225,7 +232,9 @@ def touchesUnmodelled (l : Level) (old new : Vec3) : Bool :=
 each axis (`Entity.limitPistonMovement`) and the blocks that move in `pistonDirection` are not
 in the way, followed by the effects of the blocks between the old position and the new one
 (`Entity.applyEffectsFromBlocks(previousPos, position())`). The movement is not kept for the
-entity's own tick (`removeLatestMovementRecording`). -/
+entity's own tick (`removeLatestMovementRecording`); when the piston moved the entity by nothing,
+that takes off the movement recorded before it (`Entities.Tnt.movementThisTick`), as in the
+game. -/
 def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
   let some e := (← get).entity? index | return
   let .tnt d := e.data | return
@@ -233,10 +242,18 @@ def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M 
     { pistonDeltas := d.pistonDeltas, pistonDeltasGameTime := d.pistonDeltasGameTime } delta
   let d := { d with pistonDeltas := p.pistonDeltas, pistonDeltasGameTime := p.pistonDeltasGameTime }
   Level.modifyEntity index fun e => { e with data := .tnt d }
+  let mut recorded := false
   if !(delta == Vec3.zero) then
-    let (base, d, _) ← move index e.base d delta (some pistonDirection)
+    let (base, d, made) ← move index e.base d delta (some pistonDirection)
+    recorded := made.isSome
     Level.modifyEntity index fun e => { e with base := base, data := .tnt d }
     if touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
+  -- `removeLatestMovementRecording`: the piston's own movement, or the one before it
+  if !recorded then
+    Level.modifyEntity index fun e =>
+      match e.data with
+      | .tnt d => { e with data := .tnt { d with movementThisTick := d.movementThisTick.dropLast } }
+      | _ => e
   let some moved := (← get).entity? index | return
   let .tnt d := moved.data | return
   let l ← get
@@ -266,6 +283,10 @@ def tick (index : ℕ) : M Unit := do
   let m := e.base.motion
   let gravity : Vec3 := ⟨m.x + 0.0, m.y + -0.04, m.z + 0.0⟩
   let (base, d, made) ← move index { e.base with motion := gravity } d gravity
+  -- the movements made since the effects of blocks were last applied: those others made (the
+  -- lid of a shulker box) since the last tick, then this one
+  let movements := d.movementThisTick ++ made.toList
+  let d := { d with movementThisTick := [] }
   Level.modifyEntity index fun e => { e with base := base, data := .tnt d }
   if touchesUnmodelled (← get) e.base.pos base.pos then Level.setOverflow
   -- `applyEffectsFromBlocks`: the block below is stepped on, the blocks on the way are told
@@ -274,7 +295,7 @@ def tick (index : ℕ) : M Unit := do
     if base.onGround then some (getOnPosLegacy l base.pos d.supportingBlock) else none
   -- a primed TNT is immune to fire: lava and water on the way do nothing to it
   Touch.applyEffectsFromBlocks dims index effectPos
-    (Touch.finalMovements made.toList e.base.pos base.pos) (fun _ => pure ())
+    (Touch.finalMovements movements e.base.pos base.pos) (fun _ => pure ())
   let some e := (← get).entity? index | return
   let .tnt d := e.data | return
   let motion := vscale e.base.motion (wide 0x3f7ae148)

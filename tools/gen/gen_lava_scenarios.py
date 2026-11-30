@@ -4,10 +4,10 @@ among water.
 
     python3 tools/gen/gen_lava_scenarios.py
 
-* `tests/scenarios/entity-fluid/fuzz-cart-05-basin`: the pending scenario
-  `tests/pending/scenarios/entity-fluid/fuzz-cart-05` inside a basin of obsidian. There a TNT
-  minecart explodes among water, the water runs out of the box of the scenario, and the test
-  runner forgets what is outside the box; the basin keeps the water in view.
+* `tests/scenarios/entity-fluid/fuzz-cart-05-basin`: the scenario
+  `tests/scenarios/entity-fluid/fuzz-cart-05` inside a basin of obsidian. There a TNT minecart
+  explodes among water and the water runs out of the box of the scenario; the basin keeps the
+  water in view.
 * `tests/scenarios/entity-fluid/cart-lava-<kind>`: a minecart of each kind falls into a pool of
   lava, which hurts it until it breaks and drops itself and its load; a TNT minecart is primed
   instead. `cart-lava-flow` has the lava one block deep and a minecart that rolls into it on
@@ -98,9 +98,8 @@ write("random-tick", "lava-glass",
        "blocks": lava_cells([[6, 1, 6], [8, 1, 8], [6, 1, 8], [8, 1, 6]]) +
        [{"pos": [7, 2, 7], "state": "minecraft:air"}], "actions": []})
 
-# The pending scenario `fuzz-cart-05` in a basin: a floor one block under its own, and walls.
-with open(os.path.join(root, "tests", "pending", "scenarios", "entity-fluid",
-                       "fuzz-cart-05.json")) as f:
+# The scenario `fuzz-cart-05` in a basin: a floor one block under its own, and walls.
+with open(os.path.join(root, "tests", "scenarios", "entity-fluid", "fuzz-cart-05.json")) as f:
     basin = json.load(f)
 del basin["name"]
 basin["box"] = {"min": [-4, -1, -4], "max": [9, 8, 9]}

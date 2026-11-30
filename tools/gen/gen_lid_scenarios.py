@@ -483,8 +483,8 @@ def ender_scenarios():
     s.set(14, (1, 0, 1), "minecraft:glowstone")
     s.set(14, (0, 1, 1), "minecraft:glowstone")
 
-    # The same in the open: the water flows out, which needs the fluid unit.
-    s = pending(S("ender-waterlogged-flow", 20))
+    # The same in the open: the water flows out of the box, which the test runner keeps.
+    s = S("ender-waterlogged-flow", 20)
     s.b((1, 0, 1), ender("north", True))
     s.b((1, 1, 1), STONE)
     s.set(3, (2, 0, 1), STONE)

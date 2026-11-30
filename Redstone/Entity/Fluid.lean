@@ -36,9 +36,8 @@ The scenarios are in `tests/scenarios/entity-fluid` (written by
 `tests/palettes/entity_fluid_gen.py`; the `cart-lava-*` ones by
 `tools/gen/gen_lava_scenarios.py`); streams of flowing water and bubble columns are in
 `tests/scenarios/entity-leftovers` (`stream-*`, `bubble-*`, written by
-`tests/palettes/entity_leftovers_gen.py`). One waits in `tests/pending/scenarios/entity-fluid`:
-`fuzz-cart-05`, in which the water leaves the box of the scenario (see
-`Redstone.Entity.Minecart`).
+`tests/palettes/entity_leftovers_gen.py`). `fuzz-cart-05`, in which the water leaves the box
+of the scenario, agrees with the server since the test runner keeps the blocks outside the box.
 
 ## What is left out
 

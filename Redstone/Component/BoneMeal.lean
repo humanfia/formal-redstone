@@ -19,8 +19,9 @@ block belongs to (`Redstone.Component.Supported`, `Vine`, `Ground`, `Attached`, 
 
 ## Left out
 
-* What the components leave out: see their module docstrings (world-generation features, and
-  netherrack, which turns into a nylium found around it: `Level.overflow`).
+* What the components leave out: see their module docstrings (world-generation features:
+  `Level.overflow`). Netherrack, which turns into a nylium found around it, is modelled
+  (`Redstone.Component.Ground.growCrop`).
 * Particles (`levelEvent(1505)`).
 -/
 
