@@ -98,7 +98,8 @@ theorem on_opens (n : ℕ) :
     (rules.runSchedule (switchOn.take 1) circuit).blocksAt halves = doors true ∧
       (rules.runSchedule (switchOn.take 1) circuit).Quiescent ∧
       (rules.steps n (rules.runSchedule switchOn circuit)).blocksAt halves = doors true ∧
-      (dust.map (rules.steps n (rules.runSchedule switchOn circuit)).dustPower) = [15, 14] ∧
+      (dust.map (rules.steps n (rules.runSchedule switchOn circuit)).dustPower) =
+        [some 15, some 14] ∧
       (rules.steps n (rules.runSchedule switchOn circuit)).overflow = false := by
   rw [opened_run_1, opened_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [dust, List.map_cons, List.map_nil, Level.blocksAt_advance, Level.dustPower_advance,

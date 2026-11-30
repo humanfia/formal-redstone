@@ -90,9 +90,8 @@ One redstone tick is two game ticks.
 
 The observations are block states: whether a lever, a button, a repeater, a comparator, a
 torch or an observer is on, and the power of a piece of redstone dust (`Level.dustPower`).
-They answer `false` (or 0) also when the block is not there, so a theorem whose output is off
-throughout says in addition that the block is in its place: by the block itself, or by the
-blocks of the whole level at the end of the run.
+Each of them is `none` when the block is not there, so that an output that is off
+(`some false`, `some 0`) is a block in its place that is off, never a block that has gone.
 
 `rw_runs name a b` rewrites with the lemmas `name_run_a`, ..., `name_run_b` of the command
 `checkpoints`, one after the other; it fails if one of them does not occur in the goal.
@@ -104,48 +103,49 @@ namespace Redstone.Theorems.Pulse
 def after {α : Type} (obs : Level → α) (s : Schedule) (l : Level) (ks : List ℕ) : List α :=
   ks.map fun k => obs (rules.runSchedule (s.take k) l)
 
-/-- Is the lever at `p` switched on? -/
-def leverOn (l : Level) (p : Pos) : Bool :=
+/-- Is the lever at `p` switched on? `none` if there is no lever at `p`; the same for the
+readers below. -/
+def leverOn (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .lever s => s.powered
-  | _ => false
+  | .lever s => some s.powered
+  | _ => none
 
 /-- Is the button at `p` pressed? -/
-def buttonPressed (l : Level) (p : Pos) : Bool :=
+def buttonPressed (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .button _ s => s.powered
-  | _ => false
+  | .button _ s => some s.powered
+  | _ => none
 
 /-- Is the repeater at `p` powered? -/
-def repeaterOn (l : Level) (p : Pos) : Bool :=
+def repeaterOn (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .repeater s => s.powered
-  | _ => false
+  | .repeater s => some s.powered
+  | _ => none
 
 /-- Is the repeater at `p` locked? -/
-def repeaterLocked (l : Level) (p : Pos) : Bool :=
+def repeaterLocked (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .repeater s => s.locked
-  | _ => false
+  | .repeater s => some s.locked
+  | _ => none
 
 /-- Is the comparator at `p` powered? -/
-def comparatorOn (l : Level) (p : Pos) : Bool :=
+def comparatorOn (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .comparator s => s.powered
-  | _ => false
+  | .comparator s => some s.powered
+  | _ => none
 
 /-- Is the redstone torch at `p` lit? -/
-def torchLit (l : Level) (p : Pos) : Bool :=
+def torchLit (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .redstoneTorch s => s.lit
-  | .redstoneWallTorch s => s.lit
-  | _ => false
+  | .redstoneTorch s => some s.lit
+  | .redstoneWallTorch s => some s.lit
+  | _ => none
 
 /-- Is the observer at `p` powered? -/
-def observerOn (l : Level) (p : Pos) : Bool :=
+def observerOn (l : Level) (p : Pos) : Option Bool :=
   match l.blockAt p with
-  | .observer s => s.powered
-  | _ => false
+  | .observer s => some s.powered
+  | _ => none
 
 open Lean Elab Tactic in
 /-- `rw_runs name a b` rewrites with `name_run_a`, ..., `name_run_b`, the lemmas of

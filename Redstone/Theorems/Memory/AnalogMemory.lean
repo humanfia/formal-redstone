@@ -99,12 +99,12 @@ def outputAt? (l : Level) (p : Pos) : Option (ℕ × Bool) :=
 
 /-- What the loop holds: the power of the dust at the rear of `A`, the output of `A`, the
 power of the dust at the rear of `B`, the output of `B`. -/
-def loop (l : Level) : ℕ × Option (ℕ × Bool) × ℕ × Option (ℕ × Bool) :=
+def loop (l : Level) : Option ℕ × Option (ℕ × Bool) × Option ℕ × Option (ℕ × Bool) :=
   (l.dustPower rearA, outputAt? l comparatorA, l.dustPower rearB, outputAt? l comparatorB)
 
 /-- The loop of a cell that holds `s` everywhere. -/
-def full (s : ℕ) : ℕ × Option (ℕ × Bool) × ℕ × Option (ℕ × Bool) :=
-  (s, some (s, decide (0 < s)), s, some (s, decide (0 < s)))
+def full (s : ℕ) : Option ℕ × Option (ℕ × Bool) × Option ℕ × Option (ℕ × Bool) :=
+  (some s, some (s, decide (0 < s)), some s, some (s, decide (0 < s)))
 
 /-- The loop does not change while only the clocks of the level move. -/
 theorem loop_advance (l : Level) (n : ℕ) : loop (l.advance n) = loop l := rfl
@@ -151,11 +151,11 @@ schedule the blocks and the block entities are those of `cell 15`, at rest. -/
 theorem write_stores_15 :
     loop empty = full 0 ∧
       loop (rules.runSchedule (writeSchedule.take 1) empty) =
-        (15, some (0, false), 0, some (0, false)) ∧
+        (some 15, some (0, false), some 0, some (0, false)) ∧
       loop (rules.runSchedule (writeSchedule.take 2) empty) =
-        (15, some (15, true), 15, some (0, false)) ∧
+        (some 15, some (15, true), some 15, some (0, false)) ∧
       loop (rules.runSchedule (writeSchedule.take 3) empty) =
-        (15, some (15, true), 15, some (0, false)) ∧
+        (some 15, some (15, true), some 15, some (0, false)) ∧
       loop (rules.runSchedule (writeSchedule.take 4) empty) = full 15 ∧
       (rules.runSchedule (writeSchedule.take 5) empty).Quiescent ∧
       loop (rules.runSchedule (writeSchedule.take 9) empty) = full 15 ∧
@@ -390,14 +390,14 @@ behind its block goes out, `B` gives 0 after game tick 4 and the loop is empty. 
 switched off before game tick 7 and the loop stays empty. -/
 theorem reset_timing :
     loop holding15 = full 15 ∧
-      (rules.runSchedule (resetSchedule.take 1) holding15).dustPower resetDust = 15 ∧
+      (rules.runSchedule (resetSchedule.take 1) holding15).dustPower resetDust = some 15 ∧
       loop (rules.runSchedule (resetSchedule.take 1) holding15) = full 15 ∧
       loop (rules.runSchedule (resetSchedule.take 2) holding15) =
-        (15, some (0, false), 0, some (15, true)) ∧
+        (some 15, some (0, false), some 0, some (15, true)) ∧
       loop (rules.runSchedule (resetSchedule.take 3) holding15) =
-        (15, some (0, false), 0, some (15, true)) ∧
+        (some 15, some (0, false), some 0, some (15, true)) ∧
       loop (rules.runSchedule (resetSchedule.take 4) holding15) = full 0 ∧
-      (rules.runSchedule (resetSchedule.take 7) holding15).dustPower resetDust = 0 ∧
+      (rules.runSchedule (resetSchedule.take 7) holding15).dustPower resetDust = some 0 ∧
       loop (rules.runSchedule (resetSchedule.take 7) holding15) = full 0 ∧
       (rules.runSchedule (resetSchedule.take 7) holding15).overflow = false := by
   rw [reset15_run_1, reset15_run_2, reset15_run_3, reset15_run_4, reset15_run_7]

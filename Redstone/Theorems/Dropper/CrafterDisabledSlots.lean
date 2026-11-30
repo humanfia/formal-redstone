@@ -65,17 +65,18 @@ def schedule : Schedule :=
 
 checkpoints state := schedule from circuit
 
-/-- The slots of the crafter that are disabled, in order. -/
-def disabledSlots (l : Level) : List ℕ :=
+/-- The slots of the crafter that are disabled, in order; `none` if there is no crafter. -/
+def disabledSlots (l : Level) : Option (List ℕ) :=
   match l.blockEntities crafter with
-  | some (.crafter d) => (List.range 9).filter d.isSlotDisabled
-  | _ => []
+  | some (.crafter d) => some ((List.range 9).filter d.isSlotDisabled)
+  | _ => none
 
 /-- **Two filled slots and seven disabled ones read as 9.** -/
 theorem start :
-    contents circuit crafter = [(1, "minecraft:oak_planks", 1), (4, "minecraft:oak_planks", 1)] ∧
-      disabledSlots circuit = [0, 2, 3, 5, 6, 7, 8] ∧ analog circuit crafter = 9 ∧
-      contents circuit chest = [] := by
+    contents circuit crafter =
+        some [(1, "minecraft:oak_planks", 1), (4, "minecraft:oak_planks", 1)] ∧
+      disabledSlots circuit = some [0, 2, 3, 5, 6, 7, 8] ∧ analog circuit crafter = some 9 ∧
+      contents circuit chest = some [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -87,14 +88,14 @@ theorem crafts :
     (rules.runSchedule (schedule.take 1) circuit).blockAt crafter =
         .crafter ⟨false, .east_up, true⟩ ∧
       (rules.runSchedule (schedule.take 1) circuit).pending = [(crafter, .crafter, 3, .normal)] ∧
-      contents (rules.runSchedule (schedule.take 3) circuit) chest = [] ∧
+      contents (rules.runSchedule (schedule.take 3) circuit) chest = some [] ∧
       contents (rules.runSchedule (schedule.take 4) circuit) chest =
-        [(0, "minecraft:stick", 4)] ∧
-      contents (rules.runSchedule (schedule.take 4) circuit) crafter = [] ∧
+        some [(0, "minecraft:stick", 4)] ∧
+      contents (rules.runSchedule (schedule.take 4) circuit) crafter = some [] ∧
       (rules.runSchedule (schedule.take 4) circuit).blockAt crafter =
         .crafter ⟨true, .east_up, true⟩ ∧
-      analog (rules.runSchedule (schedule.take 4) circuit) crafter = 7 ∧
-      disabledSlots (rules.runSchedule (schedule.take 4) circuit) = [0, 2, 3, 5, 6, 7, 8] ∧
+      analog (rules.runSchedule (schedule.take 4) circuit) crafter = some 7 ∧
+      disabledSlots (rules.runSchedule (schedule.take 4) circuit) = some [0, 2, 3, 5, 6, 7, 8] ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_1, state_run_3, state_run_4]
   circuit_decide
@@ -113,9 +114,9 @@ theorem nothing_to_craft :
         [(crafter, .crafter, 3, .normal)] ∧
       (rules.runSchedule (schedule.take 18) circuit).pending = [] ∧
       (rules.runSchedule schedule circuit).blockAt crafter = .crafter ⟨false, .east_up, true⟩ ∧
-      contents (rules.runSchedule schedule circuit) chest = [(0, "minecraft:stick", 4)] ∧
-      contents (rules.runSchedule schedule circuit) crafter = [] ∧
-      analog (rules.runSchedule schedule circuit) crafter = 7 ∧
+      contents (rules.runSchedule schedule circuit) chest = some [(0, "minecraft:stick", 4)] ∧
+      contents (rules.runSchedule schedule circuit) crafter = some [] ∧
+      analog (rules.runSchedule schedule circuit) crafter = some 7 ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run_13, state_run_15, state_run_18, state_run]
   circuit_decide

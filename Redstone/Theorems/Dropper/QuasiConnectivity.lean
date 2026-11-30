@@ -80,7 +80,7 @@ theorem powered_not_triggered (n : ℕ) :
       (rules.runSchedule (schedule.take 1) circuit).powered dropper = false ∧
       (rules.steps n (rules.runSchedule (schedule.take 1) circuit)).blockAt dropper =
         .dropper ⟨.east, false⟩ ∧
-      contents (rules.steps n (rules.runSchedule (schedule.take 1) circuit)) chest = [] ∧
+      contents (rules.steps n (rules.runSchedule (schedule.take 1) circuit)) chest = some [] ∧
       (rules.steps n (rules.runSchedule (schedule.take 1) circuit)).overflow = false := by
   rw [state_run_1, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blockAt_advance, Level.overflow_advance, contents_advance]
@@ -97,11 +97,11 @@ theorem update_fires :
       (rules.runSchedule (schedule.take 7) circuit).blockAt dropper = .dropper ⟨.east, true⟩ ∧
       (rules.runSchedule (schedule.take 7) circuit).pending = [(dropper, .dropper, 3, .normal)] ∧
       contents (rules.runSchedule (schedule.take 9) circuit) dropper =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       contents (rules.runSchedule (schedule.take 10) circuit) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.runSchedule (schedule.take 10) circuit) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       (rules.runSchedule (schedule.take 10) circuit).overflow = false := by
   rw [state_run_6, state_run_7, state_run_9, state_run_10]
   circuit_decide
@@ -134,9 +134,9 @@ theorem update_clears (n : ℕ) :
       (rules.steps n (rules.runSchedule schedule circuit)).blockAt dropper =
         .dropper ⟨.east, false⟩ ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run_15, state_run_16, state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blockAt_advance, Level.overflow_advance, contents_advance]

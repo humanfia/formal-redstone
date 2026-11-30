@@ -184,8 +184,8 @@ assert_standard_axioms toggles_held
 rest with the lever on, the block in the far cell, the dust under it at 15, and neither piston
 extended: the piston `P2` is powered and does not move. -/
 theorem held_for_ever (n : ℕ) :
-    leverOn (rules.runSchedule (held.take 10) circuit) lever = true ∧
-      (rules.runSchedule (held.take 10) circuit).dustPower farDust = 15 ∧
+    leverOn (rules.runSchedule (held.take 10) circuit) lever = some true ∧
+      (rules.runSchedule (held.take 10) circuit).dustPower farDust = some 15 ∧
       bit (rules.steps n (rules.runSchedule (held.take 10) circuit)) = some true ∧
       extended (rules.steps n (rules.runSchedule (held.take 10) circuit)) = some [false, false] ∧
       (rules.steps n (rules.runSchedule (held.take 10) circuit)).overflow = false := by
@@ -198,7 +198,7 @@ assert_standard_axioms held_for_ever
 /-- **After the input has gone off the bit stays 1**, for ever: after game tick 16 the level
 is at rest with the lever off and the block in the far cell. -/
 theorem released_for_ever (n : ℕ) :
-    leverOn (rules.runSchedule (held.take 16) circuit) lever = false ∧
+    leverOn (rules.runSchedule (held.take 16) circuit) lever = some false ∧
       bit (rules.steps n (rules.runSchedule (held.take 16) circuit)) = some true ∧
       (rules.steps n (rules.runSchedule (held.take 16) circuit)).overflow = false := by
   rw [state_run_16, rules.steps_of_quiescent (by circuit_decide), bit_advance,

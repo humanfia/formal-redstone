@@ -74,19 +74,21 @@ checkpoints state := schedule from circuit
 checkpoints rev := schedule from circuitRev
 
 /-- The number of items in the three hoppers and in the dropper. -/
-def counts (l : Level) : ℕ × ℕ × ℕ × ℕ := (count l a, count l b, count l c, count l d)
+def counts (l : Level) : Option (ℕ × ℕ × ℕ × ℕ) := do
+  return (← count l a, ← count l b, ← count l c, ← count l d)
 
 /-- The transfer cooldowns of the three hoppers. -/
-def cooldowns (l : Level) : ℤ × ℤ × ℤ := (cooldown l a, cooldown l b, cooldown l c)
+def cooldowns (l : Level) : Option (ℤ × ℤ × ℤ) := do
+  return (← cooldown l a, ← cooldown l b, ← cooldown l c)
 
 /-- The counts and the cooldowns together. -/
-def snapshot (l : Level) : (ℕ × ℕ × ℕ × ℕ) × (ℤ × ℤ × ℤ) :=
-  (counts l, cooldowns l)
+def snapshot (l : Level) : Option ((ℕ × ℕ × ℕ × ℕ) × (ℤ × ℤ × ℤ)) := do
+  return (← counts l, ← cooldowns l)
 
 /-- The two levels hold the same blocks and items, and tick their hoppers in opposite
 orders. -/
 theorem start :
-    counts circuit = (3, 0, 0, 0) ∧ counts circuitRev = (3, 0, 0, 0) ∧
+    counts circuit = some (3, 0, 0, 0) ∧ counts circuitRev = some (3, 0, 0, 0) ∧
       circuit.blockEntityTickers = [a, b, c] ∧ circuitRev.blockEntityTickers = [c, b, a] ∧
       circuit.world = circuitRev.world := by
   circuit_decide
@@ -98,16 +100,16 @@ still after game tick 7, in the third after game tick 8 and still after game tic
 dropper after game tick 15. The receiver of a hop shows a cooldown of 7 after the game tick of
 the hop. -/
 theorem seven_per_hop :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (2, 1, 0, 0) ∧
-      cooldowns (rules.runSchedule (schedule.take 1) circuit) = (8, 7, 0) ∧
-      counts (rules.runSchedule (schedule.take 7) circuit) = (2, 1, 0, 0) ∧
-      cooldowns (rules.runSchedule (schedule.take 7) circuit) = (2, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 8) circuit) = (2, 0, 1, 0) ∧
-      cooldowns (rules.runSchedule (schedule.take 8) circuit) = (1, 8, 7) ∧
-      counts (rules.runSchedule (schedule.take 14) circuit) = (1, 1, 1, 0) ∧
-      cooldowns (rules.runSchedule (schedule.take 14) circuit) = (3, 2, 1) ∧
-      counts (rules.runSchedule (schedule.take 15) circuit) = (1, 1, 0, 1) ∧
-      cooldowns (rules.runSchedule (schedule.take 15) circuit) = (2, 1, 8) := by
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (2, 1, 0, 0) ∧
+      cooldowns (rules.runSchedule (schedule.take 1) circuit) = some (8, 7, 0) ∧
+      counts (rules.runSchedule (schedule.take 7) circuit) = some (2, 1, 0, 0) ∧
+      cooldowns (rules.runSchedule (schedule.take 7) circuit) = some (2, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 8) circuit) = some (2, 0, 1, 0) ∧
+      cooldowns (rules.runSchedule (schedule.take 8) circuit) = some (1, 8, 7) ∧
+      counts (rules.runSchedule (schedule.take 14) circuit) = some (1, 1, 1, 0) ∧
+      cooldowns (rules.runSchedule (schedule.take 14) circuit) = some (3, 2, 1) ∧
+      counts (rules.runSchedule (schedule.take 15) circuit) = some (1, 1, 0, 1) ∧
+      cooldowns (rules.runSchedule (schedule.take 15) circuit) = some (2, 1, 8) := by
   rw [state_run_1, state_run_7, state_run_8, state_run_14, state_run_15]
   circuit_decide
 
@@ -117,16 +119,16 @@ assert_standard_axioms seven_per_hop
 and the items reach the dropper in the game ticks 15, 23 and 31: after game tick 31 all three
 are there, and nothing moves afterwards. -/
 theorem eight_between_items :
-    counts (rules.runSchedule (schedule.take 8) circuit) = (2, 0, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 9) circuit) = (1, 1, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 16) circuit) = (1, 0, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 17) circuit) = (0, 1, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 22) circuit) = (0, 1, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 23) circuit) = (0, 1, 0, 2) ∧
-      counts (rules.runSchedule (schedule.take 30) circuit) = (0, 0, 1, 2) ∧
-      counts (rules.runSchedule (schedule.take 31) circuit) = (0, 0, 0, 3) ∧
-      counts (rules.runSchedule (schedule.take 34) circuit) = (0, 0, 0, 3) ∧
-      slots (rules.runSchedule schedule circuit) d = [(0, redstone, 3)] ∧
+    counts (rules.runSchedule (schedule.take 8) circuit) = some (2, 0, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 9) circuit) = some (1, 1, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 16) circuit) = some (1, 0, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 17) circuit) = some (0, 1, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 22) circuit) = some (0, 1, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 23) circuit) = some (0, 1, 0, 2) ∧
+      counts (rules.runSchedule (schedule.take 30) circuit) = some (0, 0, 1, 2) ∧
+      counts (rules.runSchedule (schedule.take 31) circuit) = some (0, 0, 0, 3) ∧
+      counts (rules.runSchedule (schedule.take 34) circuit) = some (0, 0, 0, 3) ∧
+      slots (rules.runSchedule schedule circuit) d = some [(0, redstone, 3)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run, state_run_8, state_run_9, state_run_16, state_run_17, state_run_22, state_run_23,
     state_run_30, state_run_31, state_run_34]

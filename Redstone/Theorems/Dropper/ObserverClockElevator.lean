@@ -109,38 +109,38 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- The number of items in the container at `p`. -/
-def count (l : Level) (p : Pos) : ℕ := itemTotal l [p]
+def count (l : Level) (p : Pos) : Option ℕ := itemTotal l [p]
 
 /-- The items in the bottom, middle and top dropper and in the chest. -/
-def counts (l : Level) : ℕ × ℕ × ℕ × ℕ :=
-  (count l bottom, count l middle, count l top, count l chest)
+def counts (l : Level) : Option (ℕ × ℕ × ℕ × ℕ) := do
+  return (← count l bottom, ← count l middle, ← count l top, ← count l chest)
 
 /-- Is observer `A` on, and which of the three droppers (bottom, middle, top) are
 `triggered`. -/
-def firing (l : Level) : Bool × List Block :=
-  (observerOn l a, l.blocksAt [bottom, middle, top])
+def firing (l : Level) : Option (Bool × List Block) := do
+  return (← observerOn l a, l.blocksAt [bottom, middle, top])
 
 /-- The three droppers, all `triggered` or none. -/
 def droppers (t : Bool) : List Block :=
   [.dropper ⟨.up, t⟩, .dropper ⟨.up, t⟩, .dropper ⟨.up, t⟩]
 
 /-- Without observer `B` the level is at rest, with the three items in the lowest dropper. -/
-theorem start : circuit.Quiescent ∧ counts circuit = (3, 0, 0, 0) := by
+theorem start : circuit.Quiescent ∧ counts circuit = some (3, 0, 0, 0) := by
   circuit_decide
 
 assert_standard_axioms start
 
 /-- One period of the clock as seen at the droppers: `A` on and the droppers triggered for two
 game ticks, then four game ticks off. -/
-def period : List (Bool × List Block) :=
-  List.replicate 2 (true, droppers true) ++ List.replicate 4 (false, droppers false)
+def period : List (Option (Bool × List Block)) :=
+  List.replicate 2 (some (true, droppers true)) ++ List.replicate 4 (some (false, droppers false))
 
 /-- **The pulses.** Observer `A` is on after the game ticks 2 and 3, 8 and 9, 14 and 15, 20 and
 21, and 26, and the three droppers are `triggered` exactly then. -/
 theorem pulses :
     after firing schedule circuit (List.range' 1 26) =
-      (false, droppers false) :: (period ++ period ++ period ++ period) ++
-        [(true, droppers true)] := by
+      some (false, droppers false) :: (period ++ period ++ period ++ period) ++
+        [some (true, droppers true)] := by
   unfold_ticks 1 26
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 26
@@ -153,9 +153,9 @@ assert_standard_axioms pulses
 reach the chest; from then on every pulse delivers one. -/
 theorem lifting :
     after counts schedule circuit (List.range' 1 26) =
-        List.replicate 5 (3, 0, 0, 0) ++ List.replicate 6 (2, 1, 0, 0) ++
-          List.replicate 6 (1, 1, 0, 1) ++ List.replicate 6 (0, 1, 0, 2) ++
-          List.replicate 3 (0, 0, 0, 3) ∧
+        List.replicate 5 (some (3, 0, 0, 0)) ++ List.replicate 6 (some (2, 1, 0, 0)) ++
+          List.replicate 6 (some (1, 1, 0, 1)) ++ List.replicate 6 (some (0, 1, 0, 2)) ++
+          List.replicate 3 (some (0, 0, 0, 3)) ∧
       (rules.runSchedule (schedule.take 26) circuit).overflow = false := by
   unfold_ticks 1 26
   simp only [after, List.map_cons, List.map_nil]
@@ -168,7 +168,7 @@ assert_standard_axioms lifting
 the chest hold three items together. -/
 theorem conservation :
     after (itemTotal · [bottom, middle, top, chest]) schedule circuit (List.range' 1 36) =
-      List.replicate 36 3 := by
+      List.replicate 36 (some 3) := by
   unfold_ticks 1 36
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 36
@@ -180,9 +180,9 @@ assert_standard_axioms conservation
 After game tick 36 the level is at rest: `A` is off, no dropper is triggered, and the three
 items are in the chest, after any number of further game ticks. -/
 theorem stopped (n : ℕ) :
-    firing (rules.steps n (rules.runSchedule schedule circuit)) = (false, droppers false) ∧
+    firing (rules.steps n (rules.runSchedule schedule circuit)) = some (false, droppers false) ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) chest =
-        [(0, "minecraft:redstone", 3)] ∧
+        some [(0, "minecraft:redstone", 3)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [firing, observerOn, contents_advance, Level.blockAt_advance,

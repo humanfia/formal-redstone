@@ -54,7 +54,11 @@ a file run one after the other.
 
 A level in the statement that a `checkpoints` command has written out (the level a run starts
 from, `name_start`) is first replaced by its literal, by `name_start_eq`: the kernel then reads
-the level instead of building it from its definition. -/
+the level instead of building it from its definition.
+
+The `Decidable` instance of a long conjunction of observations, each an `Option` of a tuple
+(`Redstone/Proof/Build.lean`), takes more instances than the default bound of the instance
+search; `circuit_decide` raises that bound. -/
 elab "circuit_decide" : tactic => do
   if Lean.Elab.async.get (← getOptions) then
     throwError "circuit_decide: put `set_option Elab.async false` at the top of this file. \
@@ -70,7 +74,7 @@ elab "circuit_decide" : tactic => do
           goal ← goal.replaceTargetEq r.eNew r.eqProof
         catch _ => pure ()
     replaceMainGoal [goal]
-  evalTactic (← `(tactic| decide +kernel))
+  evalTactic (← `(tactic| set_option synthInstance.maxSize 8192 in decide +kernel))
 
 /-- A character that can begin a name. -/
 private def isNameStart (c : Char) : Bool := isIdFirst c
