@@ -8,10 +8,9 @@ The output is a function of this file, the arguments and the block dump
 ($MC_HOME/reports/blockdump.json), which is only used to check that every block state is written
 in full.
 
-Every world is a basin of stone, walls higher than any water gets: the test runner forgets what
-lies outside the box after every tick, so water that left the box would be lost to the model
-(this is what kept the first version of `tests/scenarios/sensor/dd-roof-rod-water`, without
-walls, from agreeing). Inside, two layers hold waterlogged blocks (rods in every direction, chains, slabs,
+Every world is a basin of stone, walls higher than any water gets, so that the water stays in
+the box and every scenario tests the flow around the blocks rather than the edge of the box.
+Inside, two layers hold waterlogged blocks (rods in every direction, chains, slabs,
 stairs, trapdoors, walls, fences, bars, panes, lanterns, candles, sea pickles, amethyst buds, big
 dripleaf on clay), stone, glass, air and some water sources; the actions put water sources in,
 take blocks out and put glass in, so that water flows past, into, out of and around the blocks.

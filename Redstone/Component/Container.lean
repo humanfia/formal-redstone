@@ -76,13 +76,22 @@ menu then has no active chest at all.
 
 ## Scenarios that wait in `tests/pending/scenarios/lid`
 
-* `ender-removed`: the ender chest through which the menu was opened is removed while the menu
-  is open, which sets `Level.overflow` (see above).
-* `ender-waterlogged-flow`: a waterlogged ender chest at the bottom of the box of the scenario,
-  open to the sides, whose water flows out at tick 12 in the game, while in the model its fluid
-  tick only schedules another one. The water may go to blocks outside the box, which the test
-  runner does not keep (as for the scenarios of `Component.Vine` that were removed for that
-  reason); this was not looked into further.
+* `ender-removed`: the ender chest through which the player's menu was opened is destroyed
+  (`destroy`, tick 5) while the menu is open, and another ender chest is used at ticks 7 and 20.
+  In the game the player's menu stays that of the ender chest inventory: only the player's own
+  tick checks `stillValid`, and the player of the tests is not ticked. Its active chest is the
+  removed block entity, whose `stopOpen` does nothing. Using the other chest then takes the
+  path of an ender menu already open (`openEnderChest`). The model keeps the player's menu as
+  the positions of block entities (`Level.playerMenu`, owned by the world state, with the mark
+  `EnderChest.menu`), which cannot say "the ender chest inventory, through a chest that is
+  gone", so the removal sets `Level.overflow`. Representing it needs a field of `Level` for the
+  kind of the player's menu; the player as an entity, with its menu ticks, stays excluded.
+
+`tests/scenarios/lid/ender-waterlogged-flow`, a waterlogged ender chest at the bottom of the box
+whose water falls out of the box, agrees with the server since the test runner keeps the
+model's blocks outside the box (`Difftest.runScenario`); it waited while the runner forgot them
+and the water fell again instead of spreading to the sides. `ender-waterlogged-flow-basin` is
+the same scenario in a box that holds the water.
 -/
 
 @[expose] public section

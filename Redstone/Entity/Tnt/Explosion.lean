@@ -49,7 +49,18 @@ What `hurtEntities` does to an entity depends on its kind:
   40 it breaks and drops itself as an item, and a minecart with a chest or a hopper first drops
   what it holds. A TNT minecart never breaks: it is primed with a fuse of 0 to 38 ticks, drawn from
   its own generator;
-* an arrow is pushed unless it is stuck in a block;
+* an experience orb loses health as an item does and disappears when it has none left
+  (`ExperienceOrb.hurtServer`); it is pushed;
+* an item frame that is not fixed is killed, whatever the damage, and drops itself and its item
+  (`BlockAttachedEntity.hurtServer`, `ItemFrame.dropItem`; `Redstone.Entity.Hanging`). A fixed
+  frame is neither hurt nor moved. A frame that is `Invulnerable` is not hurt, but the push of
+  the explosion breaks it all the same (`BlockAttachedEntity.push`). A frame ignores the
+  explosion of an entity that is in water (`BlockAttachedEntity.ignoreExplosion`);
+* a lightning bolt is not hurt (`LightningBolt.hurtServer`) but pushed: it never moves, yet its
+  velocity changes;
+* an arrow, a spectral arrow or a trident is pushed unless it is stuck in a block
+  (`AbstractArrow.push`); a snowball, an egg, a bottle o' enchanting or a fireball is pushed.
+  Being hurt only marks a projectile for the clients (`Projectile.hurtServer`, `markHurt`);
 * an armour stand breaks.
 
 The entities are gone through in the order of the entity sections (`sectionKey`), which
@@ -74,19 +85,34 @@ reaches are told (`Behaviour.onExplosionHit`), and the entities are pushed. It l
 the game calls block-like entities (`ServerExplosion.shouldAffectBlocklikeEntities`: items, item
 frames, paintings, leash knots and armour stands).
 
+## Tests
+
+`tests/scenarios/explosion-entities`: TNT among experience orbs (`tnt-orbs`), item frames that
+are empty, hold an item, are fixed, glow, are `Invulnerable` or drop nothing of their item
+(`tnt-frames`, `tnt-frames-far`), TNT in water next to frames (`tnt-frames-in-water`), arrows,
+a spectral arrow and a trident stuck in blocks with a snowball and an egg in flight
+(`tnt-arrows`), and a lightning bolt (`tnt-lightning`, `tnt-lightning-later`).
+
 ## What is left out
 
 * Living entities: damage needs health, which the model does not keep. A mob, a boat, an end
-  crystal or any other entity not listed above within reach sets `Level.overflow`; so do
-  projectiles other than arrows, fireballs and wind charges (and, for a wind burst, snowballs
-  and eggs), item frames, experience orbs and lightning bolts.
+  crystal, a painting, a leash knot or any other entity not listed above within reach sets
+  `Level.overflow`; so do the projectiles that the model does not follow (ender pearls,
+  potions, fireworks), and an item frame whose data the model could not read.
 * An armour stand is taken to be visible and to carry nothing (the model keeps neither the flag
-  `Invisible` nor the equipment): it breaks and drops nothing. A marker armour stand, which is
-  not hurt but pushed, sets `Level.overflow`.
+  `Invisible` nor the equipment): it breaks and drops nothing. A marker armour stand is not hurt
+  (`ArmorStand.hurtServer` spares markers) but pushed, and keeps the velocity it gets, since it
+  has no physics (`ArmorStand.hasPhysics`, `travel`); only `LivingEntity.aiStep` clears the
+  components of that velocity below 0.003 in each tick. The model's entities at rest
+  (`Redstone.Entity.Still`) do not run `aiStep`, and an invisible marker would ignore the
+  explosion altogether (`ArmorStand.ignoreExplosion`), so a marker within reach sets
+  `Level.overflow`.
 * An item whose stack has data components sets `Level.overflow`: the components may make it
   resistant, or make it drop what it holds when it is destroyed.
-* The flag `Invulnerable` of an entity, custom names of minecarts (the dropped item carries the
-  name), and passengers.
+* The flag `Invulnerable` of an entity other than an item frame, custom names of minecarts (the
+  dropped item carries the name), and passengers.
+* The owner of the explosion: the model has none, so the game events of a frame that the
+  explosion kills name the frame (`BlockAttachedEntity.kill` with no one who caused it).
 * The game rule `mob_griefing` has its default value: the burst of a wind charge of a breeze
   triggers blocks (`canTriggerBlocks`).
 * The owner that an explosion gives to a fireball or a wind charge it reaches
@@ -179,6 +205,11 @@ structure DamageCalculator where
   charge explodes. Items, item frames, paintings, leash knots and armour stands ignore an
   explosion for which it does not hold (`Entity.ignoreExplosion`). -/
   affectsBlocklikeEntities : Bool := true
+  /-- `Explosion.getDirectSourceEntity().isInWater()`, which also belongs to the explosion: the
+  entity that explodes was in water when it last looked (`Entity.wasTouchingWater`). An item
+  frame, a painting or a leash knot ignores such an explosion
+  (`BlockAttachedEntity.ignoreExplosion`). False for an explosion without an entity. -/
+  directSourceInWater : Bool := false
 
 /-- The calculator of an explosion whose source is a TNT minecart
 (`MinecartTNT.getBlockExplosionResistance` and `shouldBlockExplode`): while the minecart is
@@ -310,7 +341,8 @@ structure Target where
 the height, unless the type says otherwise, as the arrows do. Only the types that an explosion
 pushes matter. -/
 def eyeHeight (type : String) (height : Float32) : Float :=
-  if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" then
+  if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" ||
+      type == "minecraft:trident" then
     (0.13 : Float32).toFloat
   else (height * (0.85 : Float32)).toFloat
 
@@ -326,6 +358,7 @@ def target? (e : Entity) : Option Target :=
         | .item d => d.phys.fallDistance
         | .fallingBlock d => d.phys.fallDistance
         | .minecart _ d => d.fallDistance
+        | .experienceOrb d => d.phys.fallDistance
         | _ => 0.0
       let fallingBlock := match data with | .fallingBlock _ => true | _ => false
       ⟨Still.makeBoundingBox info e.base.pos, eyeHeight data.typeName info.height, fall,
@@ -358,6 +391,41 @@ def hurtItem (e : Entity) (d : Entities.Item) (damage : Float32) : M Unit := do
   -- damage of an explosion names the one who set it off, whom the model does not have
   Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
   if health ≤ 0 then Level.removeEntity e.index
+
+/-- `ExperienceOrb.hurtServer` for the damage of an explosion: the orb loses health
+(`(int)(health - damage)`) and is discarded when no health is left. Unlike an item it announces
+nothing. -/
+def hurtOrb (e : Entity) (d : Entities.ExperienceOrb) (damage : Float32) : M Unit := do
+  let health := truncInt (Float32.ofInt d.health - damage)
+  Level.modifyEntity e.index fun e => { e with data := .experienceOrb { d with health := health } }
+  if health ≤ 0 then Level.removeEntity e.index
+
+/-- The `Target` of an item frame: its own box (`Entity.Hanging.boundingBox`), and an eye height
+of 0 (`EntityType.ITEM_FRAME`, `eyeHeight(0.0F)`). -/
+def frameTarget (d : Entities.ItemFrame) : Target := ⟨Hanging.boundingBox d, 0.0, 0.0, false⟩
+
+/-- `ServerExplosion.hurtEntities` for an item frame that does not ignore the explosion, after
+`exposure` and `knockback` have been worked out (`exposure` is only needed for a frame that is
+`Invulnerable`, and computed only then).
+
+`ItemFrame.hurtServer`: a fixed frame is not hurt by an explosion. Neither is one that is
+`Invulnerable` (`isInvulnerableToBase`). Any other frame is killed, whatever the damage, and drops
+itself and its item (`BlockAttachedEntity.hurtServer`, `kill` and `ItemFrame.dropItem`: the item
+is not taken out first, since the damage of an explosion is not one that only knocks the item
+out, `shouldDamageDropItem`).
+
+`ItemFrame.push`, which `pushFromExplosion` calls: a fixed frame is not moved, and any other
+frame that is still there is killed and drops itself and its item as soon as the push is not
+zero (`BlockAttachedEntity.push`). That only matters for a frame that is `Invulnerable`. `actor`
+is as in `Entity.Item.spawnAtLocation`. -/
+def hurtItemFrame (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (damage : Bool)
+    (knockback : Vec3) (actor : ℕ) : M Unit := do
+  if d.fixed then return
+  if damage && !d.invulnerable then
+    Hanging.dropItem e glow d (killed := true) (actor := actor)
+  else if visFinite knockback &&
+      knockback.x * knockback.x + knockback.y * knockback.y + knockback.z * knockback.z > 0.0 then
+    Hanging.dropItem e glow d (killed := true) (actor := actor)
 
 /-- `Containers.dropItemStack(level, x, y, z, itemStack)` for a stack that an entity at the
 block position `p` drops: `ItemDrop.dropItemStack`, with the items entering their entity
@@ -461,11 +529,40 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
       | .item _ | .itemFrame _ _ => true
       | .other type _ =>
         type == "minecraft:armor_stand" || type == "minecraft:painting" ||
-          type == "minecraft:leash_knot"
+          type == "minecraft:leash_knot" || type == "minecraft:item_frame" ||
+          type == "minecraft:glow_item_frame"
       | _ => false
     if blocklike && !rules.affectsBlocklikeEntities then continue
+    -- `BlockAttachedEntity.ignoreExplosion`: a hanging entity ignores the explosion of an
+    -- entity in water
+    let hanging :=
+      match e.data with
+      | .itemFrame _ _ => true
+      | .other type _ =>
+        type == "minecraft:painting" || type == "minecraft:leash_knot" ||
+          type == "minecraft:item_frame" || type == "minecraft:glow_item_frame"
+      | _ => false
+    if hanging && rules.directSourceInWater then continue
     -- `AbstractWindCharge.push` does nothing, and `AbstractHurtingProjectile.hurtServer` neither
     if windChargeTypes.contains e.data.typeName then continue
+    if let .itemFrame glow d := e.data then
+      let pos := e.base.pos
+      let dist := distOf pos
+      let t := frameTarget d
+      let direction := normalize (vsub ⟨pos.x, pos.y + t.originHeight, pos.z⟩ center)
+      -- the exposure only decides the push, which only matters to a frame that the damage
+      -- does not kill; `getSeenPercent` has no other effect
+      let exposure : Float32 ←
+        if d.fixed || (rules.shouldDamageEntity && !d.invulnerable) then pure 0.0
+        else if !rules.shouldDamageEntity && rules.knockbackMultiplier == 0.0 then pure 0.0
+        else do
+          let (exposure, bad) := getSeenPercent center t.box (t.clip l)
+          if bad then Level.setOverflow
+          pure exposure
+      let knockbackPower :=
+        (1.0 - dist) * exposure.toFloat * rules.knockbackMultiplier.toFloat * (1.0 - 0.0)
+      hurtItemFrame e glow d rules.shouldDamageEntity (vscale direction knockbackPower) actor
+      continue
     let some t := target? e
       | Level.setOverflow
     let pos := e.base.pos
@@ -493,15 +590,23 @@ def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator :=
     | .minecart kind d =>
       if rules.shouldDamageEntity then hurtMinecart e kind d damage actor
       push
+    | .experienceOrb d =>
+      if rules.shouldDamageEntity then hurtOrb e d damage
+      push
+    | .lightning _ =>
+      -- `LightningBolt.hurtServer` does nothing; the bolt is pushed, though it never moves
+      push
     | .projectile type d =>
-      if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" then
+      -- `Projectile.hurtServer` only marks the projectile as hurt (`markHurt`, which tells the
+      -- clients its velocity), and no projectile of the model overrides it but the fireballs,
+      -- whose `AbstractHurtingProjectile.hurtServer` does nothing to them here
+      if type == "minecraft:arrow" || type == "minecraft:spectral_arrow" ||
+          type == "minecraft:trident" then
         -- `AbstractArrow.push`
         if !d.inGround then push
-      else if type == "minecraft:fireball" || type == "minecraft:small_fireball" then
-        -- `AbstractHurtingProjectile.hurtServer` does nothing
-        push
-      else if !rules.shouldDamageEntity &&
-          (type == "minecraft:snowball" || type == "minecraft:egg") then
+      else if type == "minecraft:fireball" || type == "minecraft:small_fireball" ||
+          type == "minecraft:snowball" || type == "minecraft:egg" ||
+          type == "minecraft:experience_bottle" then
         push
       else Level.setOverflow
     | .other "minecraft:armor_stand" d =>

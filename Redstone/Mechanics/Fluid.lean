@@ -34,13 +34,11 @@ Waterlogged blocks that are not full cubes are sources like any other: their wat
 where their collision shape leaves the face open, as above, and the flow around them agrees
 with the server in the random basins of `tests/scenarios/fluid-waterlogged` (rods in every
 direction, chains, slabs, stairs, trapdoors, walls, fences, bars, panes, lanterns, candles,
-sea pickles, amethyst buds, big dripleaf; `tests/palettes/waterlogged_flow_gen.py`). A scenario
-whose water leaves its box cannot agree, whatever the model does: the test runner forgets the
-blocks outside the box after every tick, so the model lets water run out again into cells where
-the server's water already is, and the cells at the edge of the box get fluid ticks that the
-server does not give them. That, and not the rod, was why the first version of
-`tests/scenarios/sensor/dd-roof-rod-water` (rod and detector on a bare 3 × 3 floor) disagreed
-at tick 24; it now stands in a basin.
+sea pickles, amethyst buds, big dripleaf; `tests/palettes/waterlogged_flow_gen.py`). The model
+has no bug at waterlogged blocks: `tests/scenarios/sensor/dd-roof-rod-water` (rod and detector on
+a bare 3 × 3 floor, water running out of the box) waited in `tests/pending` because the test
+runner used to forget the blocks outside the box after every tick, which the runner no longer
+does; `tests/scenarios/sensor/dd-roof-rod-water-basin` is the same rod inside a basin of stone.
 
 ## What is left out
 

@@ -23,7 +23,7 @@ pending = os.path.join(out, "..", "..", "pending", "scenarios", os.path.basename
 os.makedirs(out, exist_ok=True)
 
 # a minecart in lava; a TNT minecart that explodes
-PENDING = {"cart-lava-pool", "fuzz-cart-05"}
+PENDING = {"cart-lava-pool"}
 
 STONE = "minecraft:stone"
 GLASS = "minecraft:glass"

@@ -42,6 +42,10 @@ structure Tnt where
   pistonDeltasGameTime : ℕ := 0
   /-- `Entity.stuckSpeedMultiplier`, set by blocks such as cobwebs. Not saved. -/
   stuckSpeedMultiplier : Vec3 := ⟨0, 0, 0⟩
+  /-- `Entity.movementThisTick`: the movements made by others (the lid of a shulker box) since
+  the effects of blocks were last applied, which the entity's next tick applies before its
+  own. Not saved. -/
+  movementThisTick : List Movement := []
   deriving Repr
 
 namespace Tnt

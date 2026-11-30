@@ -73,9 +73,10 @@ during a tick changes the light of the next tick.
   of the rule above.
 * Chunks that are not loaded count as bedrock for the engine; the model has no chunks.
 
-`tests/scenarios/sensor/dd-roof-rod-water` is a daylight detector under a waterlogged lightning
-rod, whose water runs down around the detector inside a basin of stone (see
-`Redstone.Mechanics.Fluid` for why it needs the basin).
+`tests/scenarios/sensor/dd-roof-rod-water` (a daylight detector under a waterlogged lightning
+rod) agrees with the server; it waited while the test runner forgot the water that left its box.
+`tests/scenarios/sensor/dd-roof-rod-water-basin` is the same detector inside a basin of stone, so
+the water stays in the box.
 -/
 
 @[expose] public section

@@ -1,0 +1,406 @@
+{
+ "name": "netherrack-bonemeal-above",
+ "ticks": 24,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   6,
+   3,
+   20
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    6,
+    0,
+    20
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    2,
+    1,
+    1
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    1
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    1
+   ],
+   "state": "minecraft:crimson_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    1
+   ],
+   "state": "minecraft:glass"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    4
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    4
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    4
+   ],
+   "state": "minecraft:crimson_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    7
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    7
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    7
+   ],
+   "state": "minecraft:warped_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    7
+   ],
+   "state": "minecraft:oak_leaves[distance=7,persistent=true,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    10
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    10
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    10
+   ],
+   "state": "minecraft:warped_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    10
+   ],
+   "state": "minecraft:oak_slab[type=bottom,waterlogged=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    13
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    13
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    13
+   ],
+   "state": "minecraft:crimson_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    13
+   ],
+   "state": "minecraft:oak_slab[type=bottom,waterlogged=true]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    16
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    16
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    16
+   ],
+   "state": "minecraft:warped_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    16
+   ],
+   "state": "minecraft:tinted_glass"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    19
+   ],
+   "state": "minecraft:dispenser[facing=east,triggered=false]",
+   "nbt": "{Items:[{Slot:0b,id:\"minecraft:bone_meal\",count:16}]}"
+  },
+  {
+   "pos": [
+    3,
+    1,
+    19
+   ],
+   "state": "minecraft:netherrack"
+  },
+  {
+   "pos": [
+    4,
+    1,
+    19
+   ],
+   "state": "minecraft:crimson_nylium"
+  },
+  {
+   "pos": [
+    3,
+    2,
+    19
+   ],
+   "state": "minecraft:netherrack"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 1,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    1
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 2,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    4
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 3,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    7
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 4,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    1
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 4,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    10
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 5,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 5,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    13
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 6,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    7
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 6,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    16
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 7,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    10
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 7,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    19
+   ],
+   "state": "minecraft:redstone_block"
+  },
+  {
+   "tick": 8,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    13
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 9,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    16
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "tick": 10,
+   "type": "set",
+   "pos": [
+    2,
+    2,
+    19
+   ],
+   "state": "minecraft:stone"
+  }
+ ]
+}

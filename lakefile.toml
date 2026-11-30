@@ -23,6 +23,13 @@ name = "Redstone"
 # and the test runner does not wait for proofs.
 globs = ["Redstone", "Redstone.Proof.+", "Redstone.Lemmas.+", "Redstone.Theorems.+", "Redstone.Contraption.+"]
 
+[[lean_lib]]
+name = "RedstoneExhaustive"
+# Exhaustive theorems that take hours of kernel time (`Redstone/Proof/README.md`, "Exhaustive
+# theorems"). Not a default target: `lake build` and CI do not build it; `lake build
+# RedstoneExhaustive` does.
+globs = ["RedstoneExhaustive", "RedstoneExhaustive.+"]
+
 [[lean_exe]]
 name = "difftest"
 root = "Difftest"
