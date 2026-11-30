@@ -24,6 +24,10 @@ comparator anywhere. Each file is one layout.
   bone meal leaves through the bottom.
 * `Bounce.lean`: two hoppers that face each other. One item goes back and forth every 7 game
   ticks; cycle certificate.
+* `ForeverBounce.lean`: the same two hoppers **for ever**: where the item is after any number
+  of game ticks.
+* `ForeverRing.lean`: four hoppers in a ring. The item moves on every 7 game ticks, a round
+  takes 28; cycle certificate, and the ring for ever.
 * `FullStack.lean`: the chest pipe with a full stack of 64 items. The three counts after every
   one of 520 game ticks, as a formula in the game tick; the `k`-th item arrives in game tick
   `8 k + 1`, for every `k` from 1 to 64.
@@ -41,21 +45,26 @@ This file has the observations the theorems are stated with.
 
 A level with a hopper is never quiescent in the sense of `Level.Quiescent`: the hopper is
 ticked in every game tick and records the game time. The statements here are therefore about
-bounded runs, with two exceptions: the locked hopper, which is at rest in the sense of
-`Level.HoppersLocked` and stays so for ever, and the cycle certificate of the two hoppers that
-face each other.
+bounded runs, with three exceptions: the locked hopper, which is at rest in the sense of
+`Level.HoppersLocked` and stays so for ever; the hopper with nothing to do
+(`Level.QuiescentBE`); and the clocks of hoppers (`ForeverBounce.lean`, `ForeverRing.lean`),
+whose cycle certificates hold for every later period because a game tick of a level of
+hoppers and containers commutes with the time shift
+(`Redstone/Lemmas/ShiftInvariant/Hopper.lean`, the class `ShiftInvariant.Depot`).
 
 ## Not yet proved
 
-* **For ever, for hoppers that still move items.** Two hoppers that pass an item back and
-  forth are stated over a bounded run and one period. The statement for all later times needs
-  the game tick to be known on a level with an arbitrary game time. For a locked hopper that
-  is `Level.step_of_hoppersLocked`; for an enabled hopper with nothing to push and nothing to
-  pull it is `Rules.step_of_quiescentBE` (`Redstone/Proof/QuiescentBE.lean`), which
-  `ChestPipe.finished_for_ever` uses for the pipe that has run empty. For a hopper that moves
-  an item no such lemma is proved: `Redstone/Lemmas/ShiftInvariant.lean`, which proves that a
-  game tick commutes with the time shift for the redstone components and the pistons, leaves
-  the hopper out, and its last section says what is in the way.
+* **For ever, for hoppers that move items next to redstone.** The statement for all later
+  times needs the game tick to be known on a level with an arbitrary game time. For a locked
+  hopper that is `Level.step_of_hoppersLocked`; for an enabled hopper with nothing to push and
+  nothing to pull it is `Rules.step_of_quiescentBE` (`Redstone/Proof/QuiescentBE.lean`), which
+  `ChestPipe.finished_for_ever` uses for the pipe that has run empty; for hoppers that move
+  items in a level of hoppers, chests, barrels, droppers, dispensers and blocks that do
+  nothing it is `ShiftInvariant.Depot.step_shiftStamped`
+  (`Redstone/Lemmas/ShiftInvariant/Hopper.lean`). For a level that also has a lever that is
+  switched, or dust, a repeater, a comparator or a piston that reacts (`Locking.lean`,
+  `DustLock.lean`, the circuits of `Redstone/Theorems/ContainerSignal`) it is not proved; the
+  top of `Redstone/Lemmas/ShiftInvariant/Hopper.lean` says what is in the way.
 * **A count for every number of items in the chest.** `FullStack.lean` proves the count at
   every game tick, and the arrival of the `k`-th item for every `k ≤ 64`, for a chest that
   starts with a full stack. A chest that starts with `k < 64` items is another level: that its
