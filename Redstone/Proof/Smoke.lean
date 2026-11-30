@@ -141,11 +141,11 @@ run that lookup, for an item that is in the table and one that is not. With a sc
 item names instead of the search tree on `itemKey`, a game tick of these hoppers costs about a
 third of a second more. -/
 
-/-- The number of items in each slot of the hopper at `p`. -/
-def hopperSlots (l : Level) (p : Pos) : List ℕ :=
+/-- The number of items in each slot of the hopper at `p`; `none` if there is no hopper. -/
+def hopperSlots (l : Level) (p : Pos) : Option (List ℕ) :=
   match l.blockEntities p with
-  | some (.hopper d) => d.items.map (·.count)
-  | _ => []
+  | some (.hopper d) => some (d.items.map (·.count))
+  | _ => none
 
 /-- Two hoppers, one on top of the other, both pointing down, with the given stacks in their
 first slots. -/
@@ -167,13 +167,13 @@ the first game tick, after which both hoppers wait eight ticks; the second is pu
 lower hopper in the eighth tick and the third is pushed in the ninth. They gather in one stack
 of the lower hopper. -/
 theorem hopper_moves_three_items :
-    hopperSlots (hopperThreeAfter 1) ⟨0, 2, 0⟩ = [2, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 1) ⟨0, 1, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 7) ⟨0, 1, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 8) ⟨0, 2, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 8) ⟨0, 1, 0⟩ = [2, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 9) ⟨0, 2, 0⟩ = [0, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 9) ⟨0, 1, 0⟩ = [3, 0, 0, 0, 0] ∧
+    hopperSlots (hopperThreeAfter 1) ⟨0, 2, 0⟩ = some [2, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 1) ⟨0, 1, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 7) ⟨0, 1, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 8) ⟨0, 2, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 8) ⟨0, 1, 0⟩ = some [2, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 9) ⟨0, 2, 0⟩ = some [0, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 9) ⟨0, 1, 0⟩ = some [3, 0, 0, 0, 0] ∧
       (hopperThreeAfter 9).overflow = false := by
   decide +kernel
 
@@ -191,8 +191,8 @@ def hopperPearlsMoved : Level := run (.idle 1) hopperPearls
 lower one pulls the other: the first completes the stack of sixteen, and the second starts a
 new stack in the next slot. -/
 theorem hopper_fills_pearl_stack :
-    hopperSlots hopperPearlsMoved ⟨0, 2, 0⟩ = [0, 0, 0, 0, 0] ∧
-      hopperSlots hopperPearlsMoved ⟨0, 1, 0⟩ = [16, 1, 0, 0, 0] ∧
+    hopperSlots hopperPearlsMoved ⟨0, 2, 0⟩ = some [0, 0, 0, 0, 0] ∧
+      hopperSlots hopperPearlsMoved ⟨0, 1, 0⟩ = some [16, 1, 0, 0, 0] ∧
       hopperPearlsMoved.overflow = false := by
   decide +kernel
 

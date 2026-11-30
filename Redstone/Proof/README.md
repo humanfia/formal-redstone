@@ -152,9 +152,10 @@ committing.
   state is `Option`-valued and `none` when the block is not there (`Level.dustPower`,
   `Level.itemCount`, the readers of `Redstone/Theorems/Pulse/Trace.lean` and of
   `Redstone/Theorems/Memory/Observe.lean`), so that `some false` or `some 0` is a block in its
-  place that is off. A reader of several blocks returns `Option` of the tuple (`do return
-  (← leverOn l lever, ← l.dustPower out)`). Never write a reader that answers `false` or `0`
-  for a missing block.
+  place that is off. A reader of several blocks returns an `Option` of the tuple (`do return
+  (← leverOn l lever, ← l.dustPower out)`) or a tuple of `Option`s. A reader of a block entity
+  (the output a comparator stores, the items of a container) is `none` when there is no block
+  entity. Never write a reader that answers `false` or `0` for a missing block.
 * **Always state `overflow = false`.** A level with `overflow` is not an image of the game.
 * **For ever.** If the checkpoint is quiescent, use `rules.steps_of_quiescent`,
   `rules.blockAt_steps_of_quiescent`, `rules.overflow_steps_of_quiescent` with
@@ -241,11 +242,13 @@ committing.
   the example of the certificate.
 * Every theorem is followed by `assert_standard_axioms name`.
 * An observation never reads "off" off a missing block. The helpers that read a block's state
-  answer `none` when the block is not there (`Arithmetic/Cell.lean`: `lampState`,
-  `lampStates`, and `LampsShow`, which states the lamps of an adder block by block), or the
-  statement names the blocks themselves (`blocksAt`). The shared helpers of
-  `Pulse/Trace.lean` answer `false` for a missing block; a theorem built on them states the
-  blocks separately, as that file says.
+  answer `none` when the block is not there (`Level.dustPower`, `Level.itemCount`, the readers
+  of `Pulse/Trace.lean`, `Memory/Observe.lean`, `Analog/Common.lean`, `Dropper/Basic.lean`,
+  `Hopper/Common.lean`; `Arithmetic/Cell.lean`: `lampState`, `lampStates`, and `LampsShow`,
+  which states the lamps of an adder block by block), or the statement names the blocks
+  themselves (`blocksAt`). The one reader left that counts a missing block as off,
+  `Arithmetic/Cell.lean`'s `lampLit` and `reading`, appears in no statement: the theorems state
+  `LampsShow`, and `reading_of_lampsShow` derives `reading` from it.
 
 ## What it costs
 

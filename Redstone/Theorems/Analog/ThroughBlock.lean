@@ -72,9 +72,12 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the comparator, the power of the dust at the output, and the signal the
-stone block receives. -/
-def observe (l : Level) : Option ((Bool × ℕ) × ℕ × ℕ) := do
-  return (← comparator l cmp, ← l.dustPower out, l.signalTo block)
+stone block receives; `none` unless the comparator, the dust and the stone block are in their
+places. -/
+def observe (l : Level) : Option ((Bool × ℕ) × ℕ × ℕ) :=
+  match l.blockAt block with
+  | .plain .stone => do return (← comparator l cmp, ← l.dustPower out, l.signalTo block)
+  | _ => none
 
 /-- **The comparator measures the composter behind the stone block**, two game ticks after the
 composter changes. -/
