@@ -33,16 +33,12 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
   (damage to mobs), and the extinguishing and burning of entities in water and lava.
 * `WetSpongeBlock.onPlace` dries the sponge only where water evaporates (the Nether); the model
   is the Overworld.
-* `ConduitBlockEntity` (the conduit's power acts on players and mobs) and
-  `LightBlock.useWithoutItem` (for players that can use game-master blocks).
+* An active conduit: one in a cube of water with a frame of at least 16 blocks of prismarine or
+  sea lanterns acts on players and mobs and draws from the level's generator for its sounds.
+  The block entity ticks and looks at its frame every 40 game ticks as in the game
+  (`conduitTick`); when it would become active the model sets `Level.overflow`.
+* `LightBlock.useWithoutItem` (for players that can use game-master blocks).
 * `getStateForPlacement`: players do not place blocks.
-
-## Scenarios that wait for other components
-
-A block that holds water asks for a fluid tick in its own `updateShape`, so the scheduled fluid
-ticks of a scenario are only right once every block in it does. The last scenario that waited
-for that, `extra/adv-sulfur-column-2`, agrees with the server since seagrass asks for its tick
-(`Redstone.Component.Supported`).
 -/
 
 @[expose] public section
@@ -184,6 +180,36 @@ def waterlogged (self : Block) : Behaviour :=
       if self.waterlogged? = some true then scheduleWaterTick p
       return self }
 
+/-! ### The conduit -/
+
+/-- `ConduitBlockEntity.updateShape(level, pos, effectBlocks)`: the conduit at `p` is active
+when the 27 cells of the cube around it hold water and at least 16 cells of the frame around
+that cube (the three squares of side 5 through the conduit, without what lies in the cube) hold
+a block of `#minecraft:conduit_effect_block`. -/
+def conduitActive (l : Level) (p : Pos) : Bool :=
+  let near : List ℤ := [-1, 0, 1]
+  let far : List ℤ := [-2, -1, 0, 1, 2]
+  let water := near.all fun ox => near.all fun oy => near.all fun oz =>
+    (l.blockAt ⟨p.x + ox, p.y + oy, p.z + oz⟩).fluidState.fluid.isWater
+  let frame (ox oy oz : ℤ) : Bool :=
+    let ax := ox.natAbs
+    let ay := oy.natAbs
+    let az := oz.natAbs
+    (ax > 1 || ay > 1 || az > 1) &&
+      (ox == 0 && (ay == 2 || az == 2) || oy == 0 && (ax == 2 || az == 2) ||
+        oz == 0 && (ax == 2 || ay == 2))
+  let effect (b : Block) : Bool :=
+    b.is .prismarine || b.is .prismarine_bricks || b.is .sea_lantern || b.is .dark_prismarine
+  let count := (far.flatMap fun ox => far.flatMap fun oy => far.filter fun oz =>
+    frame ox oy oz && effect (l.blockAt ⟨p.x + ox, p.y + oy, p.z + oz⟩)).length
+  water && count ≥ 16
+
+/-- `ConduitBlockEntity.serverTick`: every 40 game ticks the conduit looks whether it is
+active. An inactive conduit does nothing more; an active one is not modelled. -/
+def conduitTick (p : Pos) : M Unit := do
+  let l ← get
+  if l.gameTime % 40 == 0 && conduitActive l p then Level.setOverflow
+
 /-! ### Coral -/
 
 /-- The dead block of a coral block (`CoralBlock.deadBlock`). -/
@@ -303,6 +329,8 @@ def behaviour (self : Block) : Behaviour :=
   | .coralWallFan id s =>
     coral self s.waterlogged (some (.baseCoralWallFan (deadCoralWallFan id) ⟨s.facing, false⟩))
       s.facing.toDirection.opposite true
+  | .conduit _ =>
+    { waterlogged self with ticksBlockEntity := true, blockEntityTick := conduitTick }
   | _ => waterlogged self
 
 end Redstone.Component.Fluid

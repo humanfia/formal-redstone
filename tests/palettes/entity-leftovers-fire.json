@@ -1,0 +1,127 @@
+{
+  "floor": "minecraft:stone",
+  "blocks": [
+    {
+      "state": "minecraft:air",
+      "weight": 22
+    },
+    {
+      "state": "minecraft:stone",
+      "weight": 3
+    },
+    {
+      "state": "minecraft:powder_snow",
+      "weight": 6
+    },
+    {
+      "state": "minecraft:cobweb",
+      "weight": 4
+    },
+    {
+      "state": "minecraft:scaffolding[bottom=*,distance=*,waterlogged=false]",
+      "weight": 5
+    },
+    {
+      "state": "minecraft:sand",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:gravel",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:smooth_stone_slab[type=*]",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:farmland[moisture=0]",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:dirt_path",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:magma_block",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:soul_sand",
+      "weight": 2
+    },
+    {
+      "state": "minecraft:ice",
+      "weight": 1
+    },
+    {
+      "state": "minecraft:slime_block",
+      "weight": 1
+    },
+    {
+      "state": "minecraft:sweet_berry_bush[age=*]",
+      "weight": 1
+    },
+    {
+      "state": "minecraft:campfire[facing=*,lit=true,signal_fire=false,waterlogged=false]",
+      "weight": 1
+    },
+    {
+      "state": "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]",
+      "weight": 4
+    },
+    {
+      "state": "minecraft:soul_fire",
+      "weight": 1
+    },
+    {
+      "state": "minecraft:cactus[age=0]",
+      "weight": 3
+    },
+    {
+      "state": "minecraft:hopper[enabled=true,facing=down]",
+      "weight": 2,
+      "nbt": "{TransferCooldown:0}"
+    }
+  ],
+  "actions": {
+    "set": {
+      "count": [
+        6,
+        12
+      ],
+      "states": [
+        "minecraft:stone",
+        "minecraft:air",
+        "minecraft:powder_snow",
+        "minecraft:cobweb",
+        "minecraft:scaffolding[bottom=false,distance=0,waterlogged=false]",
+        "minecraft:sand",
+        "minecraft:smooth_stone_slab[type=*]",
+        "minecraft:magma_block",
+        "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]",
+        "minecraft:cactus[age=0]"
+      ]
+    },
+    "destroy": {
+      "count": [
+        4,
+        8
+      ],
+      "targets": [
+        "minecraft:stone",
+        "minecraft:powder_snow",
+        "minecraft:cobweb",
+        "minecraft:scaffolding",
+        "minecraft:sand",
+        "minecraft:gravel",
+        "minecraft:smooth_stone_slab",
+        "minecraft:farmland",
+        "minecraft:dirt_path",
+        "minecraft:magma_block",
+        "minecraft:soul_sand",
+        "minecraft:ice",
+        "minecraft:slime_block"
+      ]
+    }
+  }
+}

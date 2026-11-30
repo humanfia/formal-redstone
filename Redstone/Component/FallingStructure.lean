@@ -51,12 +51,6 @@ number generator in the order of the game.
 * What a stalagmite does to an entity that falls on it (`PointedDripstoneBlock.fallOn`) and
   what a falling stalactite does to the living entities it lands on: `Redstone.Entity.Physics`
   and `Redstone.Entity.FallingBlock` set `Level.overflow` there.
-* The collision shape of scaffolding, which depends on the entity that asks:
-  `Redstone.Entity.Physics` sets `Level.overflow` when an entity comes next to scaffolding. So
-  a scaffolding that falls past another one is not followed: `scaffolding-bridge-built`,
-  `scaffolding-falls-beside-column` and `scaffolding-stack-falls` wait in
-  `tests/pending/scenarios/falling-structure` for that. (The shape of a speleothem, shifted by
-  its position, and that of a block a piston is moving are modelled there.)
 * Brushing. The brush is an item used by a player, so the block entity of a suspicious block
   never counts a brush, and `BrushableBlockEntity.checkReset`, which the tick of the block
   calls first, has nothing to take back. The loot of the block entity is not kept.

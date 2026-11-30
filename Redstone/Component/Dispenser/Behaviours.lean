@@ -52,11 +52,10 @@ slot holds afterwards (`DispenseItemBehavior.dispense`).
 
 Where the game would do one of these, the model sets `Level.overflow`.
 
-* The flight of the projectiles is that of `Redstone.Entity.Projectile`, which flies arrows,
-  eggs and snowballs; a bottle o' enchanting, a fire charge and a wind charge are created and
-  then reach its bounds. The data of a projectile is kept as far as that module keeps it (not
-  the item of an arrow, the potion of a tipped arrow, or the rotation). Potions, fireworks and
-  their entities are not created at all.
+* The flight of the projectiles is that of `Redstone.Entity.Projectile`, with its bounds. The
+  data of a projectile is kept as far as that module keeps it (not the item of an arrow, the
+  potion of a tipped arrow, or the rotation). Potions, fireworks and their entities are not
+  created at all.
 * A lit candle or campfire that takes water (`extinguish`, `douse`), and a dried ghast.
 * Mobs: spawn eggs, armour stands, buckets of fish, axolotls, tadpoles and sulfur cubes, and
   everything a dispenser does to a mob in front of it (equipment, shearing, brushing, a chest on

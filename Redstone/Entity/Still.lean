@@ -414,6 +414,7 @@ def effectPos (l : Level) (e : Entity) (info : TypeInfo) : Option Pos :=
         let box := info.dims.box pos
         l.findSupportingBlock pos
           (AABB.of box.minX (box.minY - Phys.eps6) box.minZ box.maxX box.minY box.maxZ)
+          none ⟨0.0, false, pos.y⟩
       else none
     some (Entity.onPos l pos support (Phys.f 0x3e4ccccd))
 

@@ -358,7 +358,7 @@ def gen_recipes(ids, comps):
         assert set(result) == {"id"} and result["id"] in comps, result
         return result["id"]
 
-    recipes, with_components, special, unmodelled = [], [], [], []
+    recipes, with_components, special = [], [], []
     # The items whose default components the special recipes ask for.
     wanted = []
 
@@ -443,24 +443,43 @@ def gen_recipes(ids, comps):
         elif t == "crafting_special_repairitem":
             special.append((name, ".repair"))
             continue
-        else:
-            # Recipes that are not modelled, reduced to a necessary condition for a match: the
-            # grid holds `count` stacks (0: any number), one item of each of `required`, and
-            # nothing outside them.
-            count = 0
-            if t == "crafting_special_bannerduplicate":
-                count, required = 2, [d["banner"]]
-            elif t == "crafting_special_bookcloning":
-                required = [d["source"], d["material"]]
-            elif t == "crafting_special_mapextending":
-                count, required = 9, [d["map"], d["material"]]
-            elif t == "crafting_special_shielddecoration":
-                count, required = 2, [d["banner"], d["target"]]
-            else:
-                sys.exit(f"unknown recipe type {t} in {path}")
-            unmodelled.append((name, count, [ing(g) for g in required],
-                               [x for g in required for x in ing(g)]))
+        elif t == "crafting_special_bannerduplicate":
+            result = plain_result(d)
+            banners = items_of(d["banner"])
+            # `matches` compares the colours of the two banners: one banner, one colour. The
+            # result is that banner, so its patch is the patch of the source.
+            assert banners == [result] and result.endswith("_banner"), name
+            want(banners)
+            special.append((name, f".bannerDuplicate {ing_term(d['banner'])} "
+                                  f"{lean_str(result)}"))
             continue
+        elif t == "crafting_special_bookcloning":
+            result = plain_result(d)
+            # `BookCloningRecipe.DEFAULT_BOOK_GENERATION_RANGES`
+            bounds = d.get("allowed_generations", {"min": 0, "max": 1})
+            assert isinstance(bounds, dict) and set(bounds) == {"min", "max"}, bounds
+            want([result] + items_of(d["source"]) + items_of(d["material"]))
+            special.append((name, f".bookCloning {ing_term(d['source'])} "
+                                  f"{ing_term(d['material'])}\n      "
+                                  f"{bounds['min']} {bounds['max']} {lean_str(result)}"))
+            continue
+        elif t == "crafting_special_shielddecoration":
+            result = plain_result(d)
+            banners = items_of(d["banner"])
+            # `itemStack.getItem() instanceof BannerItem`, and `BannerItem.getColor()`
+            assert all(b.endswith("_banner") for b in banners), name
+            want([result] + banners + items_of(d["target"]))
+            special.append((name, f".shieldDecoration {ing_term(d['banner'])} "
+                                  f"{ing_term(d['target'])}\n      {lean_str(result)}"))
+            continue
+        elif t == "crafting_special_mapextending":
+            assert d["result"] == {}, name
+            want(items_of(d["map"]) + items_of(d["material"]))
+            special.append((name, f".mapExtending {ing_term(d['map'])} "
+                                  f"{ing_term(d['material'])}"))
+            continue
+        else:
+            sys.exit(f"unknown recipe type {t} in {path}")
         result = d["result"]
         assert set(result) <= {"id", "count", "components"}, result
         assert result["id"] in comps, result
@@ -516,13 +535,6 @@ def gen_recipes(ids, comps):
              "(`Special.craft`). -/\n"
              "def special : List (String × Special) := [\n")
     body += ",\n".join(f"  ({lean_str(n)},\n    {term})" for n, term in special) + "]\n"
-    body += ("\n/-- The crafting recipes that are not modelled (banner copying, book cloning, "
-             "map extending,\nshield decoration), reduced to a necessary condition for a match. "
-             "-/\n"
-             "def unmodelled : List SpecialRecipe := [\n")
-    body += ",\n".join(f"  ⟨{lean_str(n)}, {c}, {lists(g, 4)},\n{lean_list(a, indent=4)}⟩"
-                       for n, c, g, a in unmodelled) + "]\n"
-
     damageable = [i for i in ids if "minecraft:max_damage" in comps[i]]
     for i in ids:
         # `RepairItemRecipe` starts from a new stack of the item: what it has by default.
@@ -544,9 +556,10 @@ def gen_recipes(ids, comps):
     assert all(not c.startswith("#") for c in curses), curses
     body += ("\n/-- The enchantment tag `#minecraft:curse`. -/\n"
              f"def curses : List String :=\n{lean_list(curses, indent=2)}\n")
-    body += ("\n/-- The components that the result items of the special recipes have by "
-             "default, each with\nits value as `Nbt.render` writes the saved form, where the "
-             "data of the game determines it. -/\n"
+    body += ("\n/-- The components that the result items of the special recipes, and the "
+             "items whose\ncomponents they read, have by default, each with its value as "
+             "`Nbt.render` writes the\nsaved form, where the data of the game determines it. "
+             "-/\n"
              "def defaults : List (String × List (String × Option String)) := [\n")
     rows = []
     for i in wanted:
@@ -572,7 +585,7 @@ def gen_recipes(ids, comps):
     out += "\nend Redstone.Component.Crafter.Data\n"
     write("Redstone/Component/Crafter/Data.lean", out)
     print(f"{len(recipes)} recipes, {len(with_components)} with components, "
-          f"{len(special)} special, {len(unmodelled)} unmodelled, {len(used_tags)} tags")
+          f"{len(special)} special, {len(used_tags)} tags")
 
 
 def write(rel, text):

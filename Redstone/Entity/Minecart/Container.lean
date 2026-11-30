@@ -25,13 +25,14 @@ Java classes: `AbstractMinecartContainer`, `MinecartChest`, `MinecartHopper`,
 
 ## What is left out
 
-* Loot tables, boats with a chest and the choice between several container entities: see
-  `Redstone.Entity.Minecart.Slots`.
-* What a comparator reads behind a detector rail in two cases (`detectorUnknown`, which the
-  tick of the minecart turns into `Level.overflow`): a minecart on the rail whose container still
-  has a loot table, which the game fills when the comparator reads it; and two command block
-  minecarts, or two minecarts with a container, on one rail, of which the game reads the first in
-  the order of its entity sections, which the model does not keep for minecarts.
+* Loot tables and boats with a chest: see `Redstone.Entity.Minecart.Slots`. (Of several
+  container entities in one place the game takes one at random, and so does the model:
+  `getEntityContainer`.)
+* What a comparator reads behind a detector rail on which a minecart stands whose container
+  still has a loot table, which the game fills when the comparator reads it (`detectorUnknown`,
+  which the tick of the minecart turns into `Level.overflow`). Of two command block minecarts, or
+  two minecarts with a container, on one rail, the game reads the first in the order of its
+  entity sections, and so does `detectorSignal`.
 * A negative success count of a command block minecart, which reads as zero behind a detector
   rail (the signals of the model are natural numbers, as for command blocks).
 * The components of the stack of an item entity (`Entities.Item`), as for hoppers: a hopper
@@ -41,13 +42,12 @@ Java classes: `AbstractMinecartContainer`, `MinecartChest`, `MinecartHopper`,
 * The output of a command (`LastOutput`), and the entity as the source of the command: the
   oracle is given the position only.
 
-Scenarios that wait in `tests/pending/scenarios/minecart`:
+Scenarios that wait in `tests/pending/scenarios/minecart`, both for loot tables (the table
+`chests/simple_dungeon`, whose items and enchantments the model does not have):
 
-* `container-hopper-cart-under-two-carts`: two minecarts with a chest above a hopper minecart, of
-  which the game takes one at random (`Redstone.Entity.Minecart.Slots`).
 * `container-unload-loot-table`: a hopper under a minecart whose chest has a loot table.
-* `container-detector-chest-cart-loot-table` and `container-detector-two-chest-carts`: the two
-  cases of `detectorUnknown`.
+* `container-detector-chest-cart-loot-table`: a comparator reads such a minecart on a detector
+  rail.
 -/
 
 @[expose] public section
@@ -205,23 +205,14 @@ def detectorSignal (l : Level) (p : Pos) : ℕ :=
   (commands.head?.orElse fun _ => containers.head?).getD 0
 
 /-- The model cannot tell what a comparator reads behind a detector rail on which the minecart
-with index `i`, of the given kind and data, at `pos`, is: the minecart has a container with a
-loot table, which reading would fill, or another minecart of its sort (with a command block, or
-with a container) is on the same rail, and the model does not know which of the two the game
-finds first. -/
-def detectorUnknown (l : Level) (i : ℕ) (kind : MinecartKind) (d : Entities.Minecart)
-    (pos : Vec3) : Bool :=
-  let isCommand := kind == .commandBlock
-  if !isCommand && (size kind).isNone then false
+of the given kind and data, at `pos`, is: the minecart has a container with a loot table, which
+reading would fill. -/
+def detectorUnknown (l : Level) (kind : MinecartKind) (d : Entities.Minecart) (pos : Vec3) :
+    Bool :=
+  if (size kind).isNone then false
   else
     let box := dims.box pos
     box.blocks.any fun p =>
-      (l.blockAt p matches .detectorRail _) && box.intersects (searchBB p) &&
-        ((!isCommand && d.hasLootTable) ||
-          l.entities.any fun o =>
-            o.index != i && (dims.box o.base.pos).intersects (searchBB p) &&
-              match o.data with
-              | .minecart k _ => if isCommand then k == .commandBlock else (size k).isSome
-              | _ => false)
+      (l.blockAt p matches .detectorRail _) && box.intersects (searchBB p) && d.hasLootTable
 
 end Redstone.Entity.MinecartContainer

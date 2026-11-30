@@ -210,9 +210,9 @@ def canSurvive (self : Block) (l : Level) (p : Pos) : Bool :=
 /-! ### Shape updates -/
 
 /-- `updateShape` of `CarpetBlock`, `SnowLayerBlock`, `VegetationBlock`, `SeaPickleBlock` and
-`MangrovePropaguleBlock`: a block that cannot stay becomes air. A waterlogged sea pickle and
-seagrass (`SeagrassBlock.updateShape`) that stay ask for a tick of their water, and a
-waterlogged propagule does so in any case. -/
+`MangrovePropaguleBlock`: a block that cannot stay becomes air. A waterlogged sea pickle that
+stays asks for a tick of its water, and so does seagrass, which always holds water
+(`SeagrassBlock.updateShape`); a waterlogged propagule does so in any case. -/
 def updateShape (self : Block) (p : Pos) : M Block := do
   let logged := self.waterlogged? = some true
   if logged && self.is .mangrove_propagule then

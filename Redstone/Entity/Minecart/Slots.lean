@@ -22,9 +22,6 @@ minecarts whose box meets a given box, as hoppers and droppers look for them. Th
   then.
 * Boats with a chest, which are containers as well and are not modelled: finding one sets
   `Level.overflow`.
-* The order in which `Level.getEntities` returns several entities. When more than one container
-  entity is found, the game takes one of them at random; the model draws the random number, but
-  it does not know which of them the number stands for, and sets `Level.overflow`.
 -/
 
 @[expose] public section
@@ -110,8 +107,24 @@ stack that is in the slot (`ItemStack.grow`, `setCount`). -/
 def putItem (i slot : ℕ) (s : ItemStack) : M Unit := do
   setItems i ((← getItems i).setItem slot s)
 
+/-- The place of an entity in the order of the game's entity sections: `Entity.Item.sectionKey`,
+with what a minecart knows about when it entered its section
+(`Entities.Minecart.sectionEntry`). -/
+def sectionKey (e : Entity) : List ℤ :=
+  match e.data with
+  | .minecart _ d =>
+    let p := e.base.pos
+    [Phys.floor p.x / 16, (Phys.floor p.z / 16) % 2 ^ 22, (Phys.floor p.y / 16) % 2 ^ 20,
+      d.sectionEntry.1, d.sectionEntry.2, e.index]
+  | _ => Entity.Item.sectionKey e
+
+/-- Inserts an entity into a list ordered by `sectionKey`. -/
+def insertBySection (e : Entity) : List Entity → List Entity
+  | [] => [e]
+  | o :: os => if sectionKey e < sectionKey o then e :: o :: os else o :: insertBySection e os
+
 /-- The entities of `l` that pass `test` and whose box meets `box`, in the order of the game's
-entity sections (`Entity.Item.sectionKey`), as `Level.getEntities` returns them. An entity
+entity sections (`sectionKey`), as `Level.getEntities` returns them. An entity
 without a box in the model is taken to meet every box. -/
 def entitiesIn (l : Level) (box : AABB) (test : Entity → Bool) (boxOf : Entity → Option AABB) :
     List Entity :=
@@ -120,7 +133,7 @@ def entitiesIn (l : Level) (box : AABB) (test : Entity → Bool) (boxOf : Entity
       match boxOf e with
       | some b => b.intersects box
       | none => true
-  found.foldl (fun acc e => Entity.Item.insertBySection e acc) []
+  found.foldl (fun acc e => insertBySection e acc) []
 
 /-- The minecarts with a container whose box meets `box`. -/
 def containersIn (l : Level) (box : AABB) : List Entity :=
@@ -135,17 +148,16 @@ def unmodelledContainerNear (l : Level) (box : AABB) : Bool :=
 
 /-- `HopperBlockEntity.getEntityContainer`: one of the container entities whose box meets `box`,
 by index, chosen with the level's random numbers (`nextInt(entities.size())`, which is drawn
-for a single entity as well). With more than one entity the model cannot tell which one the
-game takes, and with a boat it has no container to give: both set `Level.overflow`. -/
+for a single entity as well) among the entities in the order of their sections. With a boat the
+model has no container to give, which sets `Level.overflow`. -/
 def getEntityContainer (box : AABB) : M (Option ℕ) := do
   let l ← get
   if unmodelledContainerNear l box then Level.setOverflow
   match containersIn l box with
   | [] => return none
-  | found@(first :: rest) =>
+  | found@(first :: _) =>
     let (k, random) := l.random.nextInt found.length
     modify fun l => { l with random }
-    if !rest.isEmpty then Level.setOverflow
     return some ((found.getD k first).index)
 
 end Redstone.Entity.MinecartContainer

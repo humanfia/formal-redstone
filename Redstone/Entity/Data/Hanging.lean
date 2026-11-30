@@ -24,10 +24,8 @@ A frame whose saved data the model cannot represent is not decoded (`ofNbt?` giv
 stays an `EntityData.other`, which a comparator that looks for frames treats as unknown
 (`Component.Comparator.inputSignal`):
 
-* a frame without `block_pos`, which is what a scenario's `summon` gives unless it writes the
-  tag itself, since the game only computes it when the entity is loaded;
-* a negative `ItemRotation` that is not a multiple of 8: the game keeps `rotation % 8`, which is
-  then negative, and so is the signal a comparator reads;
+* a frame without `block_pos` (the game then takes the block the entity is in: an input that
+  summons a frame writes the tag, `Redstone.Input.apply`);
 * a `Facing` outside 0 to 5;
 * a frame with a custom name, which the frame's own item would carry when it drops;
 * an `Item` whose count is not from 1 to 99, which the game does not accept
@@ -56,8 +54,10 @@ structure ItemFrame where
   item : String := "minecraft:air"
   /-- The item has data components that differ from those of the item. -/
   hasComponents : Bool := false
-  /-- `ItemFrame.getRotation()`, saved as `ItemRotation`: from 0 to 7. -/
-  rotation : ℕ := 0
+  /-- `ItemFrame.getRotation()`, saved as `ItemRotation`: from 0 to 7, or from -7 to -1 for a
+  frame that was loaded with a negative `ItemRotation` (`setRotation` keeps `rotation % 8`, the
+  remainder of Java). -/
+  rotation : ℤ := 0
   /-- `ItemFrame.dropChance`, saved as `ItemDropChance`, as the bits of a `float`. -/
   dropChance : ℕ := 0x3f800000
   /-- `ItemFrame.fixed`, saved as `Fixed`: the frame never falls off. -/
@@ -96,7 +96,6 @@ def ofNbt? (nbt : Nbt) : Option ItemFrame := do
     | _ => none
   let facing ← directionOfId? (nbt.intD "Facing" 0)
   let rotation := nbt.intD "ItemRotation" 0
-  if rotation < 0 ∧ rotation % 8 ≠ 0 then none
   if (nbt.get? "CustomName").isSome then none
   let stack := nbt.get? "Item"
   let count := (stack.map fun (t : Nbt) => t.intD "count" 1).getD 0
@@ -111,7 +110,7 @@ def ofNbt? (nbt : Nbt) : Option ItemFrame := do
     pos, facing
     item := if empty then "minecraft:air" else id
     hasComponents := !empty && (stack.bind (·.get? "components")).isSome
-    rotation := (rotation % 8).toNat
+    rotation := rotation.tmod 8
     dropChance
     fixed := nbt.boolD "Fixed" false }
 
@@ -119,8 +118,16 @@ def ofNbt? (nbt : Nbt) : Option ItemFrame := do
 def isEmpty (d : ItemFrame) : Bool := d.item == "minecraft:air"
 
 /-- `ItemFrame.getAnalogOutput()`: what a comparator reads from the frame, nothing if it is
-empty and otherwise one more than the rotation of the item. -/
-def analogOutput (d : ItemFrame) : ℕ := if d.isEmpty then 0 else d.rotation % 8 + 1
+empty and otherwise one more than the rotation of the item.
+
+For a negative rotation the game's number is `rotation % 8 + 1`, from -6 to 0, and here it is 0.
+To the only reader, `ComparatorBlock.getInputSignal`, that is the same: it takes the larger of
+this and the measure of the block the frame is in, which is never negative, and a comparator
+whose input is negative does what one whose input is 0 does (`calculateOutputSignal` gives 0 and
+`shouldTurnOn` is false as soon as the signal from the sides, which is never negative, exceeds
+the input). -/
+def analogOutput (d : ItemFrame) : ℕ :=
+  if d.isEmpty then 0 else (d.rotation.tmod 8 + 1).toNat
 
 /-- The size (width, height) of an item frame as `float` bits, which is what
 `Component.Tripwire.entitySize` asks for. `none`: the box of a frame is not the box of a width

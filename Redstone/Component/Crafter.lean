@@ -21,9 +21,9 @@ disabled.
   from the server's data pack), and so are these recipes with code of their own
   (`Data.special`, `Special.craft`): firework rockets, firework stars and their fade colours,
   item repair, shulker box and bundle dyeing, map cloning, armour dyeing, tipped arrows and
-  decorated pots. Banner copying, book cloning, map extending and shield decoration are not
-  (`Data.unmodelled`): when one of them may match (`SpecialRecipe.mayMatch` is a necessary
-  condition), the model sets `Level.overflow`, even if a modelled recipe matches as well.
+  decorated pots, banner copying, book cloning and shield decoration. Map extending is not: it
+  asks for the saved data of the map, so a grid of eight sheets of paper around a map that has
+  `minecraft:map_id` sets `Level.overflow` (`Special.craftMapExtending`).
 * Which recipe the game picks when several match the same grid: unless they all give the same
   stack, the model sets `Level.overflow`. No two of the plain recipes match the same grid (the
   generator of `Data` checks this).
@@ -57,45 +57,40 @@ assembles from it. -/
 inductive Potential
   /-- No recipe matches. -/
   | none
-  /-- The modelled recipes that match all assemble this stack. -/
-  | found (result : ItemStack)
-  /-- A recipe that is not modelled may match, or several recipes match, or the model cannot
-  tell what a recipe gives. -/
+  /-- The recipes that match all assemble this stack and leave `remaining` behind
+  (`getRemainingItems`, one entry per cell of the grid). -/
+  | found (result : ItemStack) (remaining : List ItemStack)
+  /-- Several recipes match and differ, or the model cannot tell what a recipe gives. -/
   | unmodelled
 
 /-- `CrafterBlock.getPotentialResults(level, input)` and `assemble(input)` of the recipe it
 finds. The cache of the game (`RecipeCache`) does not change the answer. The order in which the
 game tries recipes is not modelled: when several recipes match, a result is only returned if
-they all assemble the same stack (a rocket without a star is both a shapeless recipe and a
-`FireworkRocketRecipe`). All modelled recipes leave the same items behind. -/
+they all assemble the same stack and leave the same items behind (a rocket without a star is
+both a shapeless recipe and a `FireworkRocketRecipe`). -/
 def getPotentialResults (input : CraftingInput) : Potential :=
   if input.ingredientCount == 0 then .none
   else
-    let other := Data.unmodelled.any (·.mayMatch Data.tags input)
-    let plain : List Crafted := (Data.recipes.filter (·.matches Data.tags input)).map fun r =>
-      .result (.of r.result r.count)
-    let withComponents : List Crafted :=
+    let default := Special.defaultRemainingItems input
+    let plain : List (Crafted × List ItemStack) :=
+      (Data.recipes.filter (·.matches Data.tags input)).map fun r =>
+        (.result (.of r.result r.count), default)
+    let withComponents : List (Crafted × List ItemStack) :=
       (Data.componentRecipes.filter (·.1.matches Data.tags input)).map fun (r, components) =>
-        .result { id := r.result, count := r.count, components }
-    let special : List Crafted := (Data.special.map (·.2.craft Data.tables input)).filter
-      (!· matches .noMatch)
+        (.result { id := r.result, count := r.count, components }, default)
+    let special : List (Crafted × List ItemStack) :=
+      (Data.special.map fun (_, r) =>
+        (r.craft Data.tables input, r.remainingItems Data.tables input)).filter
+        (!·.1 matches .noMatch)
     match plain ++ withComponents ++ special with
-    | [] => if other then .unmodelled else .none
-    | .result stack :: rest =>
-      let same (c : Crafted) : Bool :=
-        match c with
-        | .result s => s == stack
+    | [] => .none
+    | (.result stack, remaining) :: rest =>
+      let same (c : Crafted × List ItemStack) : Bool :=
+        match c.1 with
+        | .result s => s == stack && c.2 == remaining
         | _ => false
-      if !other && rest.all same then .found stack else .unmodelled
+      if rest.all same then .found stack remaining else .unmodelled
     | _ => .unmodelled
-
-/-- `Item.getCraftingRemainder`: what an item leaves behind when it is used in a recipe. -/
-def craftingRemainder (id : String) : ItemStack :=
-  if id == "minecraft:water_bucket" || id == "minecraft:lava_bucket" ||
-      id == "minecraft:milk_bucket" then .of "minecraft:bucket"
-  else if id == "minecraft:dragon_breath" || id == "minecraft:honey_bottle" then
-    .of "minecraft:glass_bottle"
-  else .empty
 
 /-- `CrafterBlockEntity.getRedstoneSignal`: the number of slots that are filled or disabled. -/
 def redstoneSignal (c : BlockEntities.Crafter) : ℕ :=
@@ -144,14 +139,13 @@ def dispenseFrom (s : Blocks.Crafter) (p : Pos) : M Unit := do
   match getPotentialResults input with
   | .none => pure ()
   | .unmodelled => Level.setOverflow
-  | .found results =>
+  | .found results remaining =>
     if results.isEmpty then return
     Level.setBlockEntity p (.crafter { be with craftingTicksRemaining := 6 })
     discard <| Level.setBlock p (.crafter { s with crafting := true }) 2
     let d := front s.orientation
     dispenseItem p d results
-    for stack in input.items do
-      let remainder := craftingRemainder stack.item
+    for remainder in remaining do
       if !remainder.isEmpty then dispenseItem p d remainder
     if let some (.crafter be) ← Level.getBlockEntity p then
       let items := be.items.map fun stack => stack.withCount (stack.count - 1)

@@ -230,6 +230,10 @@ structure Scenario where
   lo : Pos
   hi : Pos
   actions : List (ℕ × Action)
+  /-- The entities of the setup (`entities`), in order: the type of each, and whether it
+  discards itself as it is loaded (an item whose stack is empty), so that it takes an entity id
+  and is in no frame. -/
+  setup : List (String × Bool)
   dayTime : ℕ
   advanceTime : Bool
   weather : Weather
@@ -288,6 +292,18 @@ def parseScenario (j : Json) : Except String Scenario := do
     lo := ← parsePos (← box.getObjVal? "min")
     hi := ← parsePos (← box.getObjVal? "max")
     actions := ← actions.toList.mapM parseAction
+    setup := ← ((j.getObjVal? "entities" >>= (·.getArr?)).toOption.getD #[]).toList.mapM
+      fun e => do
+        let type ← (← e.getObjVal? "type").getStr?
+        let nbt : Nbt :=
+          match e.getObjVal? "nbt" >>= (·.getStr?) >>= Snbt.parse with
+          | .ok v => v
+          | .error _ => .compound []
+        let emptyItem := type == "minecraft:item" &&
+          match Entities.Item.ofNbt? nbt with
+          | some d => d.count == 0 || d.item == "minecraft:air"
+          | none => false
+        return (type, emptyItem)
     dayTime := ← setting ℕ "dayTime" 6000
     advanceTime := ← setting Bool "advanceTime" false
     weather
@@ -385,8 +401,57 @@ the ticks inside the box of the scenario, so those of the model outside it are n
 tick, so a scenario should keep its fluids inside). -/
 def compareFluidTicks : Bool := true
 
+/-! ### The numbers of the entities
+
+A trace numbers the entities that were in the world after the setup, after an action or at a
+frame, in the order of their creation (`tests/FORMAT.md`): an entity that is created and removed
+within one tick never gets a number. The model numbers every entity it creates
+(`Level.nextEntityIndex`), as the game gives every entity an id, because the id decides what an
+entity does (the seed of its generator, the phase of some of its checks). So the two numberings
+drift apart when an entity lives for less than a tick, and the runner keeps the translation. -/
+
+/-- The translation between the numbers of a trace and those of the model. -/
+structure Numbering where
+  /-- Each number of the trace with the index of the entity in the model, last first. -/
+  pairs : List (ℕ × ℕ) := []
+  /-- The next number of the trace. -/
+  next : ℕ := 0
+
+namespace Numbering
+
+/-- The index in the model of the entity with the given number in the trace. -/
+def modelIndex (n : Numbering) (traceIndex : ℕ) : Option ℕ :=
+  (n.pairs.find? (·.1 == traceIndex)).map (·.2)
+
+/-- The entities of the level that have no number yet get the next ones, in the order of their
+creation: what the harness does after the setup, after an action and at a frame. -/
+def see (n : Numbering) (l : Level) : Numbering :=
+  ((l.entities.map (·.index)).mergeSort (· ≤ ·)).foldl (init := n) fun n i =>
+    if n.pairs.any (·.2 == i) then n else ⟨(n.next, i) :: n.pairs, n.next + 1⟩
+
+end Numbering
+
+/-- The place among the entities of the setup of each entity of frame 0: the entities of the
+setup are created in order, and one that discards itself as it is loaded (an item of air) was
+created all the same. `none` when the frame does not go with the setup that way (a mob that
+brings its passengers, say): then the entities are taken to have been created one after the
+other. -/
+def alignSetup (setup : List (String × Bool)) (found : List Entity) : Option (List ℕ) :=
+  let kept := setup.zipIdx.filter fun ((_, discarded), _) => !discarded
+  if kept.length == found.length &&
+      (kept.zip found).all (fun (((type, _), _), e) => type == e.data.typeName) then
+    some (kept.map (·.2))
+  else none
+
 def initialLevel (s : Scenario) (f : Frame) : Level :=
   let e := ({} : Expected).apply f
+  -- the entities of frame 0 with the indices of their creation
+  let (entities, created) :=
+    match alignSetup s.setup f.entities with
+    | some places =>
+      ((f.entities.zip places).map fun ((ent : Entity), i) => { ent with index := i },
+        s.setup.length)
+    | none => (f.entities, 0)
   let l := normalize s { Level.empty with
     world := World.ofList (e.blocks.toList.map fun (k, b) => (posOfKey k, b))
     blockEntities := PosMap.ofList (e.blockEntities.toList.map fun (k, be) => (posOfKey k, be))
@@ -397,8 +462,8 @@ def initialLevel (s : Scenario) (f : Frame) : Level :=
       ⟨p, fluid, (f.gameTime + delay).toNat, .ofValue prio, f.scheduled.length + i⟩
     subTickCount := f.scheduled.length + f.fluidTicks.length
     blockEvents := f.blockEvents
-    entities := f.entities
-    nextEntityIndex := f.entities.foldl (fun n e => max n (e.index + 1)) 0
+    entities := entities
+    nextEntityIndex := entities.foldl (fun n e => max n (e.index + 1)) created
     gameTime := f.gameTime
     dayTime := s.dayTime
     advanceTime := s.advanceTime
@@ -411,8 +476,10 @@ def initialLevel (s : Scenario) (f : Frame) : Level :=
 
 def applyAction (a : Action) : M Unit := a.apply
 
-/-- The differences between the model and the server after a tick. -/
-def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String := Id.run do
+/-- The differences between the model and the server after a tick. `numbering` translates the
+numbers of the entities. -/
+def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) (numbering : Numbering) :
+    List String := Id.run do
   let mut out : List String := []
   if l.overflow then out := "the model reached one of its bounds (Level.overflow)" :: out
   if l.gameTime ≠ f.gameTime then
@@ -424,7 +491,7 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
     let wantBe := e.blockEntities.get? (Pos.key p)
     -- A trace shows saved data only: the fields the game does not save are left out.
     let gotBe := (l.blockEntities p).map
-      (Component.Sculk.savedData ∘ Component.Container.savedData)
+      (Component.Sculk.savedData ∘ Component.Container.savedData ∘ Component.Ground.savedData)
     if wantBe ≠ gotBe then
       out := s!"block entity at {showPos p}: expected {repr wantBe}, got {repr gotBe}" :: out
   let tickers := l.blockEntityTickers ++ l.pendingBlockEntityTickers
@@ -454,9 +521,10 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
   if l.entities.length ≠ f.entities.length then
     out := s!"entities: expected {f.entities.length}, got {l.entities.length}" :: out
   for want in f.entities do
-    match l.entity? want.index with
+    match (numbering.modelIndex want.index).bind l.entity? with
     | none => out := s!"entity {want.index}: missing" :: out
     | some got =>
+      let got := { got with index := want.index }
       if !(want == got) then
         out := s!"entity {want.index}: expected {repr want}, got {repr got}" :: out
   return out.reverse
@@ -469,14 +537,23 @@ def runScenario (s : Scenario) (frames : List Frame) :
   if rest.length ≠ s.ticks then throw s!"the trace has {rest.length} ticks, the scenario {s.ticks}"
   let mut e := ({} : Expected).apply f0
   let mut l := initialLevel s f0
+  let mut numbering := ({} : Numbering).see l
   let mut t := 0
   for f in rest do
     t := t + 1
     for (tick, a) in s.actions do
-      if tick = t then l := (rules.run (applyAction a) l).2
+      if tick = t then
+        -- an action names an entity by its number in the trace
+        let a :=
+          match a with
+          | .kill index => Input.kill ((numbering.modelIndex index).getD l.nextEntityIndex)
+          | a => a
+        l := (rules.run (applyAction a) l).2
+        numbering := numbering.see l
     l := normalize s l.step
+    numbering := numbering.see l
     e := e.apply f
-    let diffs := compare s l e f
+    let diffs := compare s l e f numbering
     if !diffs.isEmpty then return some (t, diffs)
   return none
 

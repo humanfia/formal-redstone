@@ -6,6 +6,7 @@ public import Redstone.Entity.Geometry
 public import Redstone.World.Light
 public import Redstone.Component.Growth
 public import Redstone.Component.Supported
+public import Redstone.Entity.Minecart
 public import Redstone.Component.Sculk
 
 /-!
@@ -56,9 +57,9 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 * The spreading of glow lichen with bone meal and of sculk veins with a charge
   (`MultifaceSpreader`, `SculkVeinBlock.attemptUseCharge`): bone meal on glow lichen sets
   `Level.overflow`. Neither block gets random ticks.
-* What a cactus does to entities other than items, falling blocks, primed TNT, projectiles and
-  lightning (none of the last four is hurt): a minecart, whose damage the model does not keep,
-  an item frame, an experience orb and any other entity set `Level.overflow`. So does an item
+* What a cactus does to entities other than items, experience orbs, minecarts, falling blocks,
+  primed TNT, projectiles and lightning (none of the last four is hurt): any other entity sets
+  `Level.overflow`. (An item frame never touches blocks.) So does an item
   with data components, which may resist the damage or spill what it contains
   (`ItemStack.canBeHurtBy`, `Item.onDestroyed`). The flag `Invulnerable` of an entity is not
   kept, so an item that has it is hurt all the same.
@@ -75,11 +76,11 @@ These blocks stay only where `canSurvive` holds, and they find out through shape
 
 ## Scenarios that wait in `tests/pending/scenarios/vine`
 
-* `kelp-open-dry`, `lichen-waterlogged-open`: the water of kelp or of a waterlogged glow lichen
-  flows out once the block is updated, and in these two it flows out of the box of the
-  scenario, where the model has no world. `kelp-open-dry-wide` and
-  `lichen-waterlogged-open-wide` are the same scenarios in a box that holds the water, and they
-  agree.
+(The water of kelp or of a waterlogged glow lichen flows out once the block is updated:
+`tests/scenarios/vine/kelp-open-dry-wide` and `lichen-waterlogged-open-wide`. Their boxes hold
+the water; two earlier versions in which it left the box, where the test runner keeps no world,
+were removed.)
+
 * `lichen-shulker`: a shulker box opens under glow lichen, a sculk vein, a resin clump and a
   vine. It waits for the lid of the shulker box.
 -/
@@ -149,8 +150,11 @@ def cactusCanSurvive (l : Level) (p : Pos) : Bool :=
 with index `i`.
 
 An item loses one health point, announces `entity_damage` and is discarded when no health is
-left (`ItemEntity.hurtServer`). A falling block, primed TNT, a projectile and lightning are not
-hurt. The damage of the other entities is not modelled. -/
+left (`ItemEntity.hurtServer`). An experience orb loses one of its five health points and is
+discarded with the last (`ExperienceOrb.hurtServer`). A minecart takes 10 points of damage and
+breaks when it has more than 40 (`Entity.Minecart.hurtByBlock`; what it drops is made by its own
+tick, which is where a minecart touches blocks). A falling block, primed TNT, a projectile and
+lightning are not hurt. The damage of the other entities is not modelled. -/
 def cactusEntityInside (i : ℕ) : M Unit := do
   let some e := (← get).entity? i | return
   match e.data with
@@ -162,6 +166,16 @@ def cactusEntityInside (i : ℕ) : M Unit := do
     -- cactus is no entity
     Component.Sculk.onGameEventAt "minecraft:entity_damage" e.base.pos {}
     if health ≤ 0 then Level.removeEntity i
+  | .experienceOrb dt =>
+    let health := dt.health - 1
+    Level.modifyEntity i fun e => { e with data := .experienceOrb { dt with health := health } }
+    if health ≤ 0 then Level.removeEntity i
+  | .minecart _ _ =>
+    -- the items of a minecart that breaks are made by what moves it: its own tick, or a piston,
+    -- which moves entities while the block entities are ticked (`Entity.Minecart.Cart.actor`)
+    let l ← get
+    let actor := if l.tickingBlockEntities then l.nextEntityIndex + 1 else i + 1
+    Entity.Minecart.hurtByBlock i actor 1.0 false
   | .fallingBlock _ | .tnt _ | .projectile _ _ | .lightning _ => pure ()
   | _ => Level.setOverflow
 

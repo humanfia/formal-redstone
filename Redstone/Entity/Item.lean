@@ -20,8 +20,9 @@ fire.
 
 ## What is left out
 
-* Fire blocks, explosions and cactus hurting an item, portals, and being picked up by players.
-  (Hoppers pick items up: see `Redstone.Component.Hopper`.)
+* Portals, and being picked up by players. (Hoppers pick items up: see
+  `Redstone.Component.Hopper`; a block of fire burns an item through `Redstone.Entity.Touch`, a
+  cactus hurts it in `Redstone.Component.Vine`, explosions in `Redstone.Entity.Tnt.Explosion`.)
 * An item with data components that is hurt by fire sets `Level.overflow`: components can make
   an item resist fire, and a container item drops its contents when destroyed.
 * The tags `Invulnerable` and `Silent`.
@@ -98,6 +99,23 @@ def hurtByFire (i : ℕ) (damage : ℤ) : M Bool := do
   if health ≤ 0 then Level.removeEntity i
   return true
 
+/-- `Entity.thunderHit(level, lightningBolt)` for the item with index `i`: the item burns one
+tick longer (for eight seconds, if that makes the count zero), and the bolt takes 5 points of
+health (`ItemEntity.hurtServer` with the damage type `lightning_bolt`, which is not a fire: an
+item of netherite is hurt as well), which is a game event; an item with none left is destroyed.
+An item with data components sets `Level.overflow`, as in `hurtByFire`. -/
+def thunderHit (i : ℕ) : M Unit := do
+  let some (e, dt) ← get? i | return
+  if dt.hasComponents then Level.setOverflow
+  let fire := e.phys.remainingFireTicks + 1
+  -- `igniteForSeconds(8.0F)`
+  let fire := if fire == 0 then 160 else fire
+  Level.setEntity (e.modifyPhys fun p => { p with remainingFireTicks := fire })
+  let health := dt.health - 5
+  modifyData i fun dt => { dt with health := health }
+  Level.gameEvent "minecraft:entity_damage" e.base.pos.blockPos
+  if health ≤ 0 then Level.removeEntity i
+
 /-- `Entity.lavaHurt()` for an item that is not immune to fire: lava takes 4 points of health.
 An item that is still there makes a sound every tenth tick (`shouldPlayLavaHurtSound`), whose
 pitch takes a number from the entity's generator. -/
@@ -119,6 +137,7 @@ def kind : Entity.Kind where
   movementOffset := Phys.f 0x3f7fffef
   fireImmune := fireImmune
   lavaHurt := lavaHurt
+  fireHurt := some fun i damage => discard <| hurtByFire i damage
   initialRandom := initialRandom
 
 /-- `ItemEntity.setFluidMovement(multiplier)`, where `multiplier` is a `float`: an item in a
