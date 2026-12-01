@@ -15,10 +15,11 @@ random number generator, together with the working state of the neighbour update
 Only one dimension is modelled, every chunk is loaded and ticking, and there are no build
 limits.
 
-The level has the state of the parts of the game that are not modelled yet, so that adding them
-does not change this structure: the scheduled fluid ticks, the seed of the random ticks and the
-game rules `random_tick_speed` and `block_drops`. With their default values (no fluid tick,
-speed zero, no drops) these parts do nothing.
+The level also has the state of the parts of the game that most circuits never use: the
+scheduled fluid ticks (`Redstone.Mechanics.Fluid`), the generators of the random ticks and the
+game rules `random_tick_speed` (`Redstone.Mechanics.RandomTick`) and `block_drops`
+(`Level.dropResources`). With their default values (no fluid tick, speed zero, no drops) these
+parts do nothing. What the model leaves out of the game is listed in `docs/scope.md`.
 -/
 
 @[expose] public section

@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Prints the voxel grid of every collision shape of the game, for tests/palettes/minecart-tables.py:
+ * Prints the voxel grid of every collision shape of the game, for tools/gen/gen_minecart_tables.py:
  *
- *   java -cp "$(cat $MC_HOME/harness-build/classpath)" tests/palettes/MinecartShapeGrid.java > tests/palettes/minecart-grid.txt
+ *   java -cp "$(cat $MC_HOME/harness-build/classpath)" tools/gen/MinecartShapeGrid.java > tools/gen/minecart-grid.txt
  *
  * A line is `boxes<TAB>x coordinates<TAB>y coordinates<TAB>z coordinates`: the boxes of the shape as
  * the block dump of the harness writes them (the key of its shape table), and the coordinates of the
