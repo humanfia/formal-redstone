@@ -13,6 +13,9 @@ import Redstone.Theorems.Memory.Counter3
 import Redstone.Theorems.Memory.AnalogMemoryWrite
 import Redstone.Theorems.Memory.TwoPistonTFF
 import Redstone.Theorems.Memory.ShiftRegister
+import Redstone.Theorems.Memory.Ram2x2
+import Redstone.Theorems.Memory.TorchTFF
+import Redstone.Theorems.Memory.TorchJKFlipFlop
 
 /-!
 # Memory: latches, flip-flops and a counter
@@ -74,6 +77,21 @@ table proved for the real rules, game tick by game tick, from a level at rest, t
   rising edge and the new one eleven after it, that a falling edge moves nothing, and the last
   state for ever.
 
+* `Ram2x2`: a RAM of two words of two bits: four repeater latches, each locked by `not WE` from
+  one side and by "the address is not this word" from the other, and a 2-to-1 multiplexer of
+  two subtracting comparators per bit. Eight writes give every word every value, each word is
+  read back after the other one is written, and nothing is written while `WE` is off. No dust:
+  the lines of `A`, `not A` and `not WE` are repeaters.
+
+* `TorchTFF`, `TorchJKFlipFlop`: the T flip-flop and the JK flip-flop of torches and dust only,
+  the designs "A" of the Minecraft Wiki, built as its diagrams show them (10 and 12 torches, no
+  repeater). Every rising edge toggles the T flip-flop, however long the input stays on, and a
+  pulse of two game ticks toggles it once; the JK flip-flop has the eight rows of its table, and
+  a falling clock edge changes nothing. The wiki's layout keeps every line of dust short, but
+  dust is what the kernel evaluates slowly: about two minutes for the two cycles of the T
+  flip-flop and four and a half for the eight rows of the JK flip-flop (in two files), with a
+  peak of 5 to 6 GB, so all three files are on the heavy chain.
+
 `Observe.lean` has the readers the theorems use. The generic lemmas about the two components
 that carry these circuits are in `Redstone/Lemmas/RepeaterLock.lean` (a locked repeater does
 not tick and does not look at its input; when a repeater is locked) and
@@ -93,13 +111,14 @@ them, takes 54 s of processor time (41 s of it in the kernel, for 184 game ticks
 
 ## Designs that differ from the ones usually named
 
-Several of the circuits above have the state table of the classic circuit and another build.
-The T flip-flop (`TorchRepeaterTFF`) and the JK flip-flop (`JKFlipFlop`) are the repeater D
-flip-flop with one torch or two comparators in front of it, not the designs made of torches
-only; the RS-NOR latch (`RSNorLatch`) is the one with a line of dust between the torches, not
-the compact one, and the compact one (`RSNorCompact`) has two repeaters where a layout of two
-torches would need dust; and the analog memory cell (`AnalogMemory`) is the loop of two
-comparators, not a single comparator. What is missing is listed next.
+Several of the circuits above have the state table of the classic circuit and another build. The
+T flip-flop (`TorchRepeaterTFF`) and the JK flip-flop (`JKFlipFlop`) are the repeater D
+flip-flop with one torch or two comparators in front of it; the designs made of torches and dust
+only are `TorchTFF` and `TorchJKFlipFlop`; the RS-NOR latch (`RSNorLatch`) is the one with a
+line of dust between the torches, not the compact one, and the compact one (`RSNorCompact`) has
+two repeaters where a layout of two torches would need dust; and the analog memory cell
+(`AnalogMemory`) is the loop of two comparators, not a single comparator. What is missing is
+listed next.
 
 ## Not yet proved
 
@@ -121,30 +140,6 @@ comparators, not a single comparator. What is missing is listed next.
   pistons facing each other with a block between them, driven by one pulse, do not toggle in
   the model unless the pulse is as short as the observer's, and then one piston suffices
   (`PistonTFF`).
-* **The T and JK flip-flops made of torches only.** Still not built. The obstacle is the
-  wiring, not one evaluation: a torch strongly powers only the block above it, so without dust
-  the block of a NOR gate takes at most one torch as an input (the one under it; several
-  torches may stand on that block, so fan-out is not the limit). An edge-triggered flip-flop of
-  NOR gates needs gates of fan-in two and three (six torches for the three-latch D flip-flop
-  with its output fed back, nine for master and slave, three more for J and K), so most of its
-  thirteen to seventeen connections are lines of dust.
-  Each edge switches most of them. By `docs/theorem-build-times.md` a line of four pieces of
-  dust that goes off costs about 5 s of kernel time (`Clock/TorchRing3`), so with ten such
-  lines an edge is close to a minute and a table of eight edges several minutes, and only if
-  every line stays that short. No layout that keeps them that short has been found or
-  searched for systematically. The flip-flops proved
-  here have the same tables and are built from repeater latches, one torch or two
-  comparators, and at most two pieces of dust; `Redstone/Theorems/Pulse/TorchFallingEdge.lean`
-  is an edge detector made of torches only.
-* **A RAM or register file of two words of two bits** (write enable, address, read). Not
-  built. Four repeater latches suffice for the store, and a latch is locked from either side,
-  so "locked unless `WE` and the address match" is an OR of two lock repeaters per latch, one
-  reading the address (a lever, or a torch on the lever's block for the other word) and one
-  reading `not WE`. The two latches of one word, one per bit, can share the address source
-  when they stand on both sides of it; but then the four `not WE` lock repeaters stand two by
-  two at opposite ends of the row, eight blocks apart, and joining them is a line of about
-  twenty pieces of dust with a repeater in it, switched twice for every write; with the read
-  multiplexer (two subtracting comparators per bit) the layout was not finished.
 * **A counter of more than three bits, and a press while the carry is on its way.** `Counter3`
   waits 22 game ticks between presses: the 20 game ticks of the button and two more for the
   level to come to rest.

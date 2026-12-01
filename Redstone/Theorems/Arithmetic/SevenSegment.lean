@@ -51,8 +51,9 @@ R: a block of redstone                     a … g: the seven lamps
 * `b` is lit in all four digits: it stands beside a block of redstone.
 
 The layout is this file's own, made to need no line of dust; the lamps do not stand in the
-shape of a display. A decoder for a 4-bit input (ten or sixteen digits) is not proved here:
-each of its segments is a sum of products of four inputs, where this one has at most two.
+shape of a display. The decoder for a 4-bit input and the digits 0 to 9 is
+`SevenSegmentDecimal.lean`: each of its segments is a sum of products of up to four inputs,
+where this one has at most two.
 
 What is proved, about the real rules of the model:
 
