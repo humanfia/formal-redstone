@@ -625,9 +625,12 @@ random number generator, up to that state. Then `i` game ticks after `k` periods
 the level `i` game ticks into the first period, shifted `k` times, up to the state of the
 generator.
 
-The hypothesis is not proved for any component. It holds for a circuit whose random numbers
-are drawn for sounds only (pistons); it is false for one whose random numbers decide what
-happens (a dropper with several filled slots). -/
+The hypothesis holds for a circuit whose random numbers are drawn for sounds only (pistons);
+it is false for one whose random numbers decide what happens (a dropper with several filled
+slots). It is proved for the levels of `ShiftInvariant.Calm` (plain blocks, redstone
+components and pistons; `step_upToRandom` in `Redstone/Lemmas/ShiftInvariant.lean`, which gives
+`steps_cycleUpToRandom_take`) and of `ShiftInvariant.Joint`
+(`Redstone/Lemmas/ShiftInvariant/Joint.lean`), and for no other level. -/
 theorem periodic_upToRandom {l : Level} {period dc : ℕ} (hc : r.CycleUpToRandom l period dc)
     (hinv : ∀ k, ∀ i < period, ∀ g, ∃ g',
       r.step (((r.steps i l).shiftStamped (k * period) (k * dc)).withRandom g) =

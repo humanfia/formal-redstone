@@ -8,6 +8,22 @@ only works if the kernel can evaluate the model in reasonable time and memory.
 This file records the spike that was run before any proof was written: what was measured, what
 did not work, what was changed, and the recipe that follows from it.
 
+**It is a record, not the current state.** The sections are kept as they were written, with
+the numbers of their time (a scenario count such as "9826 of 9826" is the count of `lake test`
+on the day of that change, not today's). Where the spike left something open that has been
+done since, a note says so. The method as it is used today is
+[Redstone/Proof/README.md](../Redstone/Proof/README.md); what every proof file costs today is
+[theorem-build-times.md](theorem-build-times.md). In short, since the spike:
+
+* the per-tick method is committed and joined: `Level.beqBlocks` with its soundness lemma
+  `Level.eq_of_beqBlocks`, the command `checkpoints` that writes the literals and proves the
+  per-tick lemmas, and the lemmas that join them into statements about a run
+  (`Rules.steps_of_runs` and the `runSchedule_*` lemmas) are in `Redstone/Proof`, and over
+  three hundred proof files use them;
+* the container signal of a chest or hopper minecart (`Minecart.containerSignal`) uses the
+  exact `Container.redstoneSignal`, like the blocks;
+* levels with entities are still out of reach: entity motion is `Float`.
+
 ## Summary
 
 * On the model as it was (`origin/main` at `7e155d75`), one game tick of a lever and a lamp is
@@ -246,7 +262,11 @@ about a run of several ticks, and they do not reach every kind of circuit.
   (`Redstone/Proof`), and its first deliverable should be those together with one end-to-end
   theorem of the repeater clock, with the 16-tick clock probe (about 9 s) kept in
   `Redstone/Proof/` as a regression file.
-* **The lemmas were never joined.** The spike proved isolated facts
+  (Done since: `Redstone/Proof/Checkpoint.lean` and `Tactic.lean`; the repeater clock is
+  `Redstone/Theorems/Basics/RepeaterClock.lean`.)
+* **The lemmas were never joined.** (Done since: `Rules.steps_of_runs` and the
+  `runSchedule_*` lemmas of `Redstone/Proof/Checkpoint.lean` join them by the names of the
+  checkpoints, without unfolding a literal; 2 to 5 ms per game tick.) The spike proved isolated facts
   `beqL (step L_k) L_{k+1} = true`. It did not derive from them a statement about the run, such
   as `rules.runSchedule s L0 = L_n` or the state of a block after `n` ticks. That step needs
   the soundness lemma, and whether the kernel unfolds the large literals again while rewriting
@@ -265,8 +285,9 @@ about a run of several ticks, and they do not reach every kind of circuit.
     `Float32` when the spike was run, and stuck in the kernel. It is exact now, and
     `comparator_reads_hopper` in `Smoke.lean` guards it: a comparator reads a hopper with four
     stacks in it, three game ticks, and the whole of `Smoke.lean` still builds in 10 to 30
-    seconds. The same function for a chest or hopper minecart (`Minecart.containerSignal`) is
-    still `Float32`.
+    seconds. The same function for a chest or hopper minecart (`Minecart.containerSignal`) was
+    still `Float32` then; it uses the exact `Container.redstoneSignal` now
+    (`Redstone/Entity/Minecart/Container.lean`).
   * `destroyBlock` raises the game event `minecraft:block_destroy`. Without a listener only the
     list of tickers is walked and neither the name nor the position (`Float`) is forced, which
     is why the lever that loses its support is provable. A sculk sensor in the level puts the

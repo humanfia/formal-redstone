@@ -278,6 +278,10 @@ the line of 15 dust was measured with a probe file of its own, not with the file
 table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
 switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
+The tables of this section are dated by the work that measured them and were not taken
+again; what every proof file costs today is the table of `docs/theorem-build-times.md`, last
+measured on 2026-11-30 on `main` at `4d788b58` (320 files, 109 minutes of processor time).
+
 **The table above was measured before checkpoints were written as they are now**
 (`Level.withWorlds`, world constants as tries; "A complete example" above). What changed, and
 what every file costs today, is in `docs/theorem-build-times.md`; in short:
@@ -367,13 +371,14 @@ rule is for the whole repository, not for one directory:
   are ever checked at the same time. A heavy file imports the heavy file before it, on a line
   under the comment `-- Heavy chain:`, which is how the chain is found:
   `python3 tools/check_heavy_chain.py` prints it, first file first, and names its end. The
-  chain today is `Redstone/Proof/Smoke.lean` (5.4 GB, for its line of 15 dust) ←
-  `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.5 GB), these three in
-  `Redstone/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (3.4 GB) ← `PistonDoor/Simple2x2.lean`
-  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB) ←
-  `Compact3x3.lean` (about 7 GB) ← `Memory/TorchTFF.lean` ← `Memory/TorchJKFlipFlop.lean` ←
-  `Memory/TorchJKFlipFlop/SetToggle.lean` (5 to 6 GB each, dust) ←
-  `Arithmetic/SevenSegmentDecimal.lean` (4.5 GB). **Its end today is
+  chain today is (peak memory as measured on 2026-11-30, `docs/theorem-build-times.md`)
+  `Redstone/Proof/Smoke.lean` (5.0 GB, for its line of 15 dust) ←
+  `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.2 GB), these three in
+  `Redstone/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (2.9 GB) ← `PistonDoor/Simple2x2.lean`
+  ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (5.0 GB) ←
+  `Compact3x3.lean` (5.9 GB) ← `Memory/TorchTFF.lean` ← `Memory/TorchJKFlipFlop.lean` ←
+  `Memory/TorchJKFlipFlop/SetToggle.lean` (4.4 to 4.7 GB each, dust) ←
+  `Arithmetic/SevenSegmentDecimal.lean` (4.4 GB). **Its end today is
   `Redstone/Theorems/Arithmetic/SevenSegmentDecimal.lean`**; run the script rather than
   trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
   latches, the smaller doors) and stay in it as they are.
@@ -589,15 +594,15 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Logic` | Gates with levers as inputs: NOT (two forms), AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, AND and OR of three inputs, the majority of three (all 24 switches of one lever), a multiplexer, the comparator XOR, AND and XOR made of pistons; full truth tables. | `Logic/Overview.lean` |
 | `Pulse` | Pulse circuits: button pulse, monostable, pulse limiters (comparator, repeater lock), pulse extenders (the fade-out loop in three lengths), dual-edge and falling-edge detectors, one of them made of torches only. | each file (`Pulse/Trace.lean` has the helper for traces) |
 | `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, the comparator fader clock, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
-| `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb, torches and dust only), a JK flip-flop of torches and dust only, piston memory bit, analog memory, ripple counter, a RAM of two words of two bits; transition tables. | `Memory/Index.lean` |
-| `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps for all sixteen strengths, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
-| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"), a line decoder, the 7-segment decoder for a 2-bit input and for the digits 0 to 9 of a 4-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
+| `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb, torches and dust only), a JK flip-flop of torches and dust only, piston memory bit, analog memory, ripple counter, a three-stage shift register, a RAM of two words of two bits; transition tables. | `Memory/Index.lean` |
+| `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps and a thermometer for all sixteen strengths, an encoder of a strength into four binary bits, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
+| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"); a full adder of comparators and the analog adder (`min (a + b) 15`); a line decoder, the 7-segment decoder for a 2-bit input and for the digits 0 to 9 of a 4-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
 | `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
 | `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Contraption/PistonDoor.lean` |
 | `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter, a pulse multiplier. | `Observer/Overview.lean` |
 | `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
 | `Misc` | The ABBA circuit, a sequencer, a comparator combination lock (full truth table), a hopper delay line. | `Misc/Overview.lean` |
-| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots, the dropper elevator on a button and on an observer clock, the hopper loop, the randomizer (analog 2-RNG). | each file |
+| `Dropper` | Droppers, dispensers and crafters as components: one item per pulse, several slots, into a container, a full target, quasi-connectivity, crafter slots (also disabled ones), the `triggered` state of a dispenser, the dropper elevator on a button, on an observer clock and on a torch tower, the hopper loop, the randomizer (analog 2-RNG). | each file |
 | `RailMisc` | Rails as blocks (powered and activator lines, slope, junction) and the remaining components: bell, note block, lamp and copper bulb, target, tripwire hooks, dripleaf, sensors, doors and gates. | `RailMisc/Overview.lean` |
 | `ContainerSignal` | Circuits on a comparator that measures a container: fullness, a barrel filling tick by tick, item counter, item sorter (at any time, and locked for ever after), Etho's hopper clock (certificates), two hoppers that pass items to and fro read by a comparator (for ever; not Etho's clock, and the lamp blinks with one item only), dropper pair, dropper T flip-flop, dropper and hopper pulse. | `ContainerSignal/Overview.lean` |

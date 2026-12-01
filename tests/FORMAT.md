@@ -261,8 +261,10 @@ compares it with their traces after every tick; without arguments it runs everyt
 `tests/scenarios`, which is what `lake test` and the CI do.
 
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill`,
-  `blocks` or `entities`. From the scenario it uses `ticks`, `box`, `actions` and the
-  `settings`. The settings `randomTickSpeed` and `blockDrops` are loaded into the level. With
+  `blocks` or `entities` (it reads the type of each entity of `entities`, and the `nbt` of an
+  item to see whether its stack is empty, only to number them as the server did). From the scenario it uses `ticks`, `box`, `actions` and the `settings`, which are all
+  loaded into the level (`dayTime`, `advanceTime`, `weather`, `randomTickSpeed`, `blockDrops`,
+  `fireSpreadRadiusAroundPlayer`). With
   `blockDrops` a destroyed block leaves its loot and its experience (`Level.dropResources`).
   With a positive `randomTickSpeed` the model gives random ticks to the blocks inside `box`,
   with the chunks of the harness world in the server's order (`Redstone.Mechanics.RandomTick`).
@@ -279,11 +281,36 @@ compares it with their traces after every tick; without arguments it runs everyt
   position in the box; `blockEntityTickers`; `scheduled`; `blockEvents`; and the entities.
   Block entities and entities are compared after decoding the server's NBT into the model's
   types (`ofNbt?`), so data the model does not represent is not compared. In particular a
-  block entity or entity type whose model is still an empty structure always compares equal.
+  block entity or entity type whose model is an empty structure always compares equal.
   A model type may also keep data that the game does not save (the openers counter of a chest,
   for instance). A trace cannot show such data, so those fields are reset before the comparison
   (`Redstone.Component.Container.savedData`).
+* A tick after which the model has set `Level.overflow` (it met something it leaves out,
+  `docs/scope.md`) is a difference, whatever the blocks show.
+* A run without arguments (`lake test`) first checks the model's exact container signal
+  against the same computation in `Float32` on about 50000 inventories, and prints
+  `container signal: N of N cases agree with Float32`. Its last line is
+  `N of N scenarios agree with the server`; the exit status is 0 only when both agree
+  everywhere.
 * `tests/pending/scenarios` and `tests/pending/traces` hold scenarios that have been recorded
-  but that the model does not reproduce yet. They are not run by `lake test`. Run them with
+  but that the model does not reproduce. They are not run by `lake test`. Each is named, with
+  the reason, in the docstring of the module that owns it. Run them with
   `lake exe difftest tests/pending/scenarios/<unit>` and move them to `tests/scenarios` and
   `tests/traces` once they pass.
+
+## Scenarios that come from the theorems
+
+Three directories of `tests/scenarios` are written from the proofs rather than by hand or by a
+fuzzer, so that what is proved about the model is also checked against the server:
+
+* `tests/scenarios/theorems`: a scenario for every run that a theorem under `Redstone/Theorems`
+  talks about, written by `tools/theorems/export.sh` (the initial level of the run as `blocks`,
+  its inputs as `actions`), and for every initial level two more that ask whether it is at rest
+  (`--settle-idle`, `--settle-poke`). `INDEX.tsv` maps each scenario to its theorem
+  modules; `NOT-EXPORTED.txt` lists the theorem files that state no run, with the reason; CI
+  checks that every theorem file is in one of the two (`tools/theorems/check_coverage.py`).
+  `README.md` there is written by `tools/theorems/readme.py`.
+* `tests/scenarios/exhaustive`: a sample of the runs of the exhaustive 4-bit adder
+  (`tools/exhaustive/AdderScenarios.lean`).
+* `tests/scenarios/frame`: the counterexample to the frame rule at distance 2 and the level on
+  which it is checked at distance 3 (`Redstone/Proof/Frame.lean`).

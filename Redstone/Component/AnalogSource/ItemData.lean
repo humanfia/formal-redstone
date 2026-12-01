@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 
 Tables taken from the 26.3 server: the item component reports (`compostable`,
 `jukebox_playable`) and the data pack (`jukebox_song`, `context_int_provider/compostable`), by
-`tests/scenarios/analog/gen_item_data.py`. An item is given by its registry name with its
+`tools/gen/gen_item_data.py`. An item is given by its registry name with its
 default components, as in the test scenarios.
 -/
 
