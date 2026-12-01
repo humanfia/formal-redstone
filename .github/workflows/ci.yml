@@ -45,6 +45,10 @@ jobs:
         run: python3 tools/check_heavy_chain.py
       - name: Every theorem file has a scenario on the server or is listed as not exported
         run: python3 tools/theorems/check_coverage.py
+      # A warning, not an error: the exhaustive library is hours of kernel time on a cluster,
+      # and every change to the model makes it stale (Redstone/Proof/README.md).
+      - name: The exhaustive library was built on these sources
+        run: python3 tools/exhaustive/stamp.py check
 
   model:
     name: Model and scenarios
