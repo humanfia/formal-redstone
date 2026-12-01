@@ -2,7 +2,7 @@
 # `python3 tools/exhaustive/stamp.py write`; CI compares them with the tree.
 # Each line: the git object id of a file, and its path. `RedstoneExhaustive/<dir>/**` is
 # one id for all files of that directory (tools/exhaustive/stamp.py says how it is made).
-commit b43a4c51bf154932f303907be3f63961f4bcb430
+commit 76c3ad129343fb0469d50724f1d5c918edf04d60
 bd89db91fa0af1ac14c504cdf392d7b473aa7817 Redstone/Basic/Direction.lean
 eaf5bfaedbf89f18f9b639ef13d56f3a09c9244a Redstone/Basic/Float32.lean
 857d91d4f0b5c24a5da6331ac3fa59b761f10d7b Redstone/Basic/ItemKey.lean
@@ -80,7 +80,7 @@ c39d844d3aa00efa9f5829bbabad704c734703e0 Redstone/Block/Generated/Tags.lean
 ab237964a61c9968030c9de7b4c8e84374285b2e Redstone/Block/Support.lean
 dabf182586ec3bc692d8c4f70c20c3356af85e80 Redstone/Block/Weathering.lean
 8660b996eb0d732814a9d8ecc6bb553be474dd1e Redstone/Component/AnalogSource.lean
-523b217e75f937aa7a889ae94b4ac37b1f557458 Redstone/Component/AnalogSource/ItemData.lean
+f486828744d82ddd15dd379dbe25d2521be9dd9d Redstone/Component/AnalogSource/ItemData.lean
 83c4b159bf3849647fb7a0f5263a8e82f26a92d8 Redstone/Component/Attached.lean
 b3b676ec3c9546b4e555e3443058ad4d26d66b8d Redstone/Component/Bell.lean
 9585f094113247db1660bd546a17f951edec9c33 Redstone/Component/BoneMeal.lean
@@ -133,7 +133,7 @@ a83237c05cd4d9797e4c2bca6e3c174f76a6ed23 Redstone/Component/Tnt.lean
 f96b6dae1581c1a0722cb1ffa8ba176149917186 Redstone/Component/Tripwire.lean
 b7d57cbf120939938fdacf2045527d0a5cf7789d Redstone/Component/Vine.lean
 61f5b5a4c5e19ed87a85cf5df8c8c46b4605c138 Redstone/Component/Weathering.lean
-9c247ed9910c5b7cfdc839cbf2e60e9caa2dabf6 Redstone/Entity/Basic.lean
+a10fe5e33508643f97ecd1f4f939f4bf1eb905f7 Redstone/Entity/Basic.lean
 d4fe2127d2e5ba458e11b0b5113b3858bcad7c3a Redstone/Entity/Clip.lean
 b0c9c512f8edc2c2b9ff63ba0fcf78bffa9effdf Redstone/Entity/Data/Base.lean
 958ac957f3873648a9452a96cff7d29ede0804bd Redstone/Entity/Data/ExperienceOrb.lean
@@ -155,7 +155,7 @@ ef19f4350c598ba536158c77369191e923e15fae Redstone/Entity/Item.lean
 8022421196aec16e53e9bc864a80582dd138dace Redstone/Entity/Minecart.lean
 4d5de3fd755b8c57596324454debfa8d6fcab781 Redstone/Entity/Minecart/Container.lean
 e62d70c2df99566070368662afbb50b0e206327f Redstone/Entity/Minecart/Slots.lean
-71835b309ffa8d5e71ce721d183f4e6de9fbb5e6 Redstone/Entity/Minecart/Tables.lean
+d673c69a75c35dc243c162885c250ff2bda9dae8 Redstone/Entity/Minecart/Tables.lean
 b0cdc84128397c6ebce8e063ae39d369f2e3774c Redstone/Entity/Physics.lean
 21e0cf0b0ca5593e83cc872767284a4cfb1d4cfb Redstone/Entity/PistonPush.lean
 987dfdf44dcf06d5b25e81e4c836b449ba417fbb Redstone/Entity/PrimedTnt.lean
@@ -177,20 +177,20 @@ c1d5a9a0a1b5f0efc2925045c17cf06a8ea20418 Redstone/Mechanics/Power.lean
 570321ebd9617fd97b21cf3a4d2bf4ae1a7e7501 Redstone/Mechanics/RandomTick.lean
 d9aa3f1afd806d6478984c23e258d3b00ef6cc53 Redstone/Mechanics/Tick.lean
 11b7cf1199a4d2fe9d56b8e11fa12780f8373873 Redstone/Mechanics/Update.lean
-380f7b813a4ec6375fc6aa10a1e5ee5f4d8c4bc3 Redstone/Proof/Axioms.lean
+12e365eb602b08d00ed03de7e866e947c0143201 Redstone/Proof/Axioms.lean
 456b26ec9d839441350179660fb4218c8a758a6c Redstone/Proof/Build.lean
 33257ab7fc4eb52b8c55c94a112f1859bbde7d7b Redstone/Proof/Checkpoint.lean
 a79a0351043ffc86172345ec72284248ecda8f05 Redstone/Proof/Circuit.lean
-db23ffb30c49f69eb144e856bbefda1b03b51ce1 Redstone/Proof/Quiescent.lean
+e9317597a11921f5d367d7a38d2d1ff89841f635 Redstone/Proof/Quiescent.lean
 6226a64ae75858b9aea537f4c7d4c7d97fcdc4c0 Redstone/Proof/Tactic.lean
 8c86206e77db04d28c485fc1f200984ed9cbc65d Redstone/Proof/Translate.lean
 f06e42ca992e717c9883b384d57269aa4e615cf8 Redstone/Theorems/Arithmetic/Cell.lean
 915e847394a97799ef8937a141faaf8581017b3e Redstone/Theorems/Arithmetic/FourBitAdder.lean
 8f344445725faf05ca69a0243b72338eb29bd8e2 Redstone/Theorems/ContainerSignal/DropperTFF.lean
-c90ffc3342334fb67e068deaf6c58ce9d7973d64 Redstone/Theorems/ContainerSignal/HopperClock.lean
+ccd004c7fdc877c791b7205513fbd4fed49d69b5 Redstone/Theorems/ContainerSignal/HopperClock.lean
 34238e82323ab1ba2869de381630ada98120f350 Redstone/Theorems/ContainerSignal/ItemSorter.lean
 7a5fbba88d3a612d566e96b6da271cacc717682a Redstone/World/Basic.lean
-f33ec34e45ffeb6686f16f1413ddde3ad1bc7f7a Redstone/World/Level.lean
+c6c631ebc98046e4f7d0161774f02001acb264d3 Redstone/World/Level.lean
 2ee94e68d8352fb917a7c93c50a0929368b5340b Redstone/World/Light.lean
 ee637436d647fe60e06a30a0e3760920ea092d3f RedstoneExhaustive.lean
 f53b745ff3a1715e7845bf6ec2565e84e39ce356 RedstoneExhaustive/DropperTFF/**
