@@ -179,7 +179,7 @@ theorem set_zero :
     flipFlop (rules.runSchedule (schedule.take 76) circuit) =
         (some true, some false, some false, some false) ∧
       (rules.runSchedule (schedule.take 76) circuit).Quiescent ∧
-      (rules.runSchedule (schedule.take 76) circuit).dustPower dust = 15 ∧
+      (rules.runSchedule (schedule.take 76) circuit).dustPower dust = some 15 ∧
       repeaterAt? (rules.runSchedule (schedule.take 76) circuit) master = some (true, false) ∧
       flipFlop (rules.runSchedule (schedule.take 81) circuit) =
         (some true, some false, some true, some false) ∧
@@ -230,7 +230,7 @@ theorem reset_one :
     flipFlop (rules.runSchedule (schedule.take 178) circuit) =
         (some false, some true, some false, some true) ∧
       (rules.runSchedule (schedule.take 178) circuit).Quiescent ∧
-      (rules.runSchedule (schedule.take 178) circuit).dustPower dust = 0 ∧
+      (rules.runSchedule (schedule.take 178) circuit).dustPower dust = some 0 ∧
       repeaterAt? (rules.runSchedule (schedule.take 178) circuit) master = some (false, false) ∧
       flipFlop (rules.runSchedule (schedule.take 183) circuit) =
         (some false, some true, some true, some true) ∧

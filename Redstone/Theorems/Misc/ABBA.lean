@@ -101,9 +101,9 @@ def schedule : Schedule := .first [.use lever .up] 20 ++ .first [.use lever .up]
 /-- What is observed: the power of the dust `a` and `b`, whether the output repeaters A and B
 are on, and the two lamps (the blocks themselves, so that a dark lamp is a lamp in its
 place). -/
-def observe (l : Level) : ℕ × ℕ × Bool × Bool × Block × Block :=
-  (l.dustPower dustA, l.dustPower dustB, repeaterOn l outA, repeaterOn l outB, l.blockAt lampA,
-    l.blockAt lampB)
+def observe (l : Level) : Option (ℕ × ℕ × Bool × Bool × Block × Block) := do
+  return (← l.dustPower dustA, ← l.dustPower dustB, ← repeaterOn l outA, ← repeaterOn l outB,
+    l.blockAt lampA, l.blockAt lampB)
 
 /-- A dark lamp. -/
 abbrev dark : Block := .redstoneLamp ⟨false⟩
@@ -115,7 +115,7 @@ checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with everything off. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ observe circuit = (0, 0, false, false, dark, dark) := by
+    circuit.Quiescent ∧ observe circuit = some (0, 0, false, false, dark, dark) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -126,15 +126,15 @@ output B after game tick 6; output B switches off after game tick 26 and output 
 tick 28. At the end the level has its initial blocks and is at rest. -/
 theorem abba :
     after observe schedule circuit (List.range' 1 40) =
-        [(0, 0, false, false, dark, dark)] ++
-        List.replicate 2 (15, 0, false, false, dark, dark) ++
-        List.replicate 2 (15, 15, true, false, lit, dark) ++
-        List.replicate 18 (15, 15, true, true, lit, lit) ++
-        List.replicate 2 (15, 0, true, true, lit, lit) ++
-        List.replicate 2 (0, 0, true, false, lit, lit) ++
-        List.replicate 2 (0, 0, false, false, lit, lit) ++
-        List.replicate 2 (0, 0, false, false, lit, dark) ++
-        List.replicate 9 (0, 0, false, false, dark, dark) ∧
+        [some (0, 0, false, false, dark, dark)] ++
+        List.replicate 2 (some (15, 0, false, false, dark, dark)) ++
+        List.replicate 2 (some (15, 15, true, false, lit, dark)) ++
+        List.replicate 18 (some (15, 15, true, true, lit, lit)) ++
+        List.replicate 2 (some (15, 0, true, true, lit, lit)) ++
+        List.replicate 2 (some (0, 0, true, false, lit, lit)) ++
+        List.replicate 2 (some (0, 0, false, false, lit, lit)) ++
+        List.replicate 2 (some (0, 0, false, false, lit, dark)) ++
+        List.replicate 9 (some (0, 0, false, false, dark, dark)) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by

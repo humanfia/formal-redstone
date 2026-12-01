@@ -72,17 +72,20 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the comparator, the power of the dust at the output, and the signal the
-stone block receives. -/
-def observe (l : Level) : (Bool × ℕ) × ℕ × ℕ :=
-  (comparator l cmp, l.dustPower out, l.signalTo block)
+stone block receives; `none` unless the comparator, the dust and the stone block are in their
+places. -/
+def observe (l : Level) : Option ((Bool × ℕ) × ℕ × ℕ) :=
+  match l.blockAt block with
+  | .plain .stone => do return (← comparator l cmp, ← l.dustPower out, l.signalTo block)
+  | _ => none
 
 /-- **The comparator measures the composter behind the stone block**, two game ticks after the
 composter changes. -/
 theorem reads_through :
-    observe circuit = ((false, 0), 0, 0) ∧
-      observe (rules.runSchedule (schedule.take 1) circuit) = ((false, 0), 0, 0) ∧
-      observe (rules.runSchedule (schedule.take 2) circuit) = ((true, 5), 5, 0) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = ((true, 5), 5, 0) ∧
+    observe circuit = some ((false, 0), 0, 0) ∧
+      observe (rules.runSchedule (schedule.take 1) circuit) = some ((false, 0), 0, 0) ∧
+      observe (rules.runSchedule (schedule.take 2) circuit) = some ((true, 5), 5, 0) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some ((true, 5), 5, 0) ∧
       (rules.runSchedule (schedule.take 4) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_4]
@@ -94,12 +97,12 @@ assert_standard_axioms reads_through
 the comparator emits 15, not the 5 of the composter; when the lever is off again, it emits 5
 again. Each change takes two game ticks. -/
 theorem full_signal_wins :
-    observe (rules.runSchedule (schedule.take 5) circuit) = ((true, 5), 5, 15) ∧
-      observe (rules.runSchedule (schedule.take 6) circuit) = ((true, 15), 15, 15) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = ((true, 15), 15, 15) ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = ((true, 15), 15, 0) ∧
-      observe (rules.runSchedule (schedule.take 10) circuit) = ((true, 5), 5, 0) ∧
-      observe (rules.runSchedule schedule circuit) = ((true, 5), 5, 0) ∧
+    observe (rules.runSchedule (schedule.take 5) circuit) = some ((true, 5), 5, 15) ∧
+      observe (rules.runSchedule (schedule.take 6) circuit) = some ((true, 15), 15, 15) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some ((true, 15), 15, 15) ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some ((true, 15), 15, 0) ∧
+      observe (rules.runSchedule (schedule.take 10) circuit) = some ((true, 5), 5, 0) ∧
+      observe (rules.runSchedule schedule circuit) = some ((true, 5), 5, 0) ∧
       (rules.runSchedule (schedule.take 8) circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by

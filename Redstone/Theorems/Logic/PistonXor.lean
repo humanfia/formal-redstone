@@ -125,8 +125,11 @@ def circuit : Level :=
 /-- The output: the lamp, lit or not. -/
 def output (l : Level) : Block := l.blockAt out
 
-/-- Is the lamp lit? -/
-def lit (l : Level) : Bool := decide (l.blockAt out = .redstoneLamp ⟨true⟩)
+/-- Is the lamp lit? `none` if the lamp is not there. -/
+def lit (l : Level) : Option Bool :=
+  match l.blockAt out with
+  | .redstoneLamp s => some s.lit
+  | _ => none
 
 /-- The state of the lamp for the inputs `a` and `b`. -/
 def expected (a b : Bool) : Block := .redstoneLamp ⟨a != b⟩
@@ -229,10 +232,11 @@ assert_standard_axioms truth_table
 /-- The lamp over the four switches of one round: lit in the game tick of the first lever;
 dark from the twelfth game tick of the second; lit from the tenth game tick after one of the
 two goes off; dark from the fourth game tick after the last goes off. -/
-def roundTrace : List Bool :=
-  List.replicate 14 true ++ (List.replicate 11 true ++ List.replicate 3 false) ++
-    (List.replicate 9 false ++ List.replicate 5 true) ++
-    (List.replicate 3 true ++ List.replicate 11 false)
+def roundTrace : List (Option Bool) :=
+  List.replicate 14 (some true) ++
+    (List.replicate 11 (some true) ++ List.replicate 3 (some false)) ++
+    (List.replicate 9 (some false) ++ List.replicate 5 (some true)) ++
+    (List.replicate 3 (some true) ++ List.replicate 11 (some false))
 
 /-- **The two rounds, game tick by game tick.** Whether the lamp is lit after each of the 112
 game ticks: the same trace in both orders of the levers. -/
@@ -287,7 +291,7 @@ time reaches for 11. Both are switched off before game tick 15: the lamp stays d
 game tick 28 the blocks are those the circuit was built with. -/
 theorem both_at_once :
     after lit together circuit (List.range' 1 28) =
-        List.replicate 11 true ++ List.replicate 17 false ∧
+        List.replicate 11 (some true) ++ List.replicate 17 (some false) ∧
       (rules.runSchedule (together.take 14) circuit).world = (settled true true).world ∧
       (rules.runSchedule (together.take 14) circuit).Quiescent ∧
       (rules.runSchedule together circuit).world = circuit.world ∧

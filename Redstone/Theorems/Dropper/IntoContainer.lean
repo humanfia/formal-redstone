@@ -59,8 +59,8 @@ checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with both items in the dropper. -/
 theorem start :
-    circuit.Quiescent ∧ contents circuit dropper = [(0, "minecraft:redstone", 2)] ∧
-      contents circuit chest = [] := by
+    circuit.Quiescent ∧ contents circuit dropper = some [(0, "minecraft:redstone", 2)] ∧
+      contents circuit chest = some [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -73,8 +73,8 @@ theorem rising_edge :
         [.lever ⟨.floor, .north, true⟩, .dropper ⟨.east, true⟩] ∧
       (rules.runSchedule (schedule.take 1) circuit).pending = [(dropper, .dropper, 3, .normal)] ∧
       contents (rules.runSchedule (schedule.take 1) circuit) dropper =
-        [(0, "minecraft:redstone", 2)] ∧
-      contents (rules.runSchedule (schedule.take 1) circuit) chest = [] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
+      contents (rules.runSchedule (schedule.take 1) circuit) chest = some [] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -84,14 +84,14 @@ assert_standard_axioms rising_edge
 /-- **The delay is four game ticks.** After the game ticks 2 and 3 both items are still in the
 dropper; after game tick 4 one of them is in the chest. -/
 theorem delay :
-    contents (rules.runSchedule (schedule.take 2) circuit) chest = [] ∧
-      contents (rules.runSchedule (schedule.take 3) circuit) chest = [] ∧
+    contents (rules.runSchedule (schedule.take 2) circuit) chest = some [] ∧
+      contents (rules.runSchedule (schedule.take 3) circuit) chest = some [] ∧
       contents (rules.runSchedule (schedule.take 3) circuit) dropper =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       contents (rules.runSchedule (schedule.take 4) circuit) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.runSchedule (schedule.take 4) circuit) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_2, state_run_3, state_run_4]
   circuit_decide
@@ -105,9 +105,9 @@ theorem one_item_while_on (n : ℕ) :
     (rules.steps n (rules.runSchedule (schedule.take 4) circuit)).blockAt dropper =
         .dropper ⟨.east, true⟩ ∧
       contents (rules.steps n (rules.runSchedule (schedule.take 4) circuit)) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.steps n (rules.runSchedule (schedule.take 4) circuit)) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       (rules.steps n (rules.runSchedule (schedule.take 4) circuit)).overflow = false := by
   rw [state_run_4, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blockAt_advance, Level.overflow_advance, contents_advance]
@@ -122,9 +122,9 @@ theorem falling_edge :
         [.lever ⟨.floor, .north, false⟩, .dropper ⟨.east, false⟩] ∧
       (rules.runSchedule (schedule.take 7) circuit).pending = [] ∧
       contents (rules.runSchedule (schedule.take 7) circuit) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.runSchedule (schedule.take 7) circuit) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       (rules.runSchedule (schedule.take 7) circuit).overflow = false := by
   rw [state_run_7]
   circuit_decide
@@ -138,10 +138,10 @@ theorem second_edge :
     (rules.runSchedule (schedule.take 9) circuit).blockAt dropper = .dropper ⟨.east, true⟩ ∧
       (rules.runSchedule (schedule.take 9) circuit).pending = [(dropper, .dropper, 3, .normal)] ∧
       contents (rules.runSchedule (schedule.take 11) circuit) dropper =
-        [(0, "minecraft:redstone", 1)] ∧
-      contents (rules.runSchedule (schedule.take 12) circuit) dropper = [] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
+      contents (rules.runSchedule (schedule.take 12) circuit) dropper = some [] ∧
       contents (rules.runSchedule (schedule.take 12) circuit) chest =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       (rules.runSchedule (schedule.take 12) circuit).overflow = false := by
   rw [state_run_9, state_run_11, state_run_12]
   circuit_decide
@@ -155,9 +155,9 @@ theorem empty_dropper :
       (rules.runSchedule (schedule.take 17) circuit).pending =
         [(dropper, .dropper, 3, .normal)] ∧
       (rules.runSchedule (schedule.take 20) circuit).pending = [] ∧
-      contents (rules.runSchedule (schedule.take 20) circuit) dropper = [] ∧
+      contents (rules.runSchedule (schedule.take 20) circuit) dropper = some [] ∧
       contents (rules.runSchedule (schedule.take 20) circuit) chest =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       (rules.runSchedule (schedule.take 20) circuit).overflow = false := by
   rw [state_run_17, state_run_20]
   circuit_decide
@@ -165,11 +165,12 @@ theorem empty_dropper :
 assert_standard_axioms empty_dropper
 
 /-- The items in the dropper and in the chest, together, after `k` game ticks. -/
-def total (k : ℕ) : ℕ := itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper, chest]
+def total (k : ℕ) : Option ℕ :=
+  itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper, chest]
 
 /-- **No item is lost or made**: at the start and after every one of the 24 game ticks the
 dropper and the chest hold two items together. -/
-theorem conservation (k : ℕ) (hk : k ≤ 24) : total k = 2 := by
+theorem conservation (k : ℕ) (hk : k ≤ 24) : total k = some 2 := by
   unfold total
   interval_cases k
   · rw [List.take_zero, Rules.runSchedule_nil]
@@ -207,9 +208,9 @@ one stack in the chest, and the level is at rest: it stays so for ever. -/
 theorem final (n : ℕ) :
     (rules.steps n (rules.runSchedule schedule circuit)).blocksAt [lever, dropper] =
         [.lever ⟨.floor, .north, false⟩, .dropper ⟨.east, false⟩] ∧
-      contents (rules.steps n (rules.runSchedule schedule circuit)) dropper = [] ∧
+      contents (rules.steps n (rules.runSchedule schedule circuit)) dropper = some [] ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) chest =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]
   simp only [Level.blocksAt_advance, Level.overflow_advance, contents_advance]

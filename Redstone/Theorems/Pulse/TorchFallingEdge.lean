@@ -96,10 +96,10 @@ def schedule : Schedule := .first [.use lever .up] 8 ++ Schedule.first [.use lev
 checkpoints state := schedule from circuit
 
 /-- Is the output torch lit? -/
-def lit (l : Level) : Bool := torchLit l out
+def lit (l : Level) : Option Bool := torchLit l out
 
 /-- The circuit as built is at rest, with the output torch out. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ lit circuit = false := by circuit_decide
+theorem circuit_quiescent : circuit.Quiescent ∧ lit circuit = some false := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
@@ -107,8 +107,8 @@ assert_standard_axioms circuit_quiescent
 torch is out after each of the game ticks 1 to 8, and after game tick 8 the level is at rest
 with the lever on. -/
 theorem rising_edge_no_pulse :
-    after lit schedule circuit [1, 2, 3, 4, 5, 6, 7, 8] = List.replicate 8 false ∧
-      leverOn (rules.runSchedule (schedule.take 8) circuit) lever = true ∧
+    after lit schedule circuit [1, 2, 3, 4, 5, 6, 7, 8] = List.replicate 8 (some false) ∧
+      leverOn (rules.runSchedule (schedule.take 8) circuit) lever = some true ∧
       (rules.runSchedule (schedule.take 8) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 8) circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
@@ -120,7 +120,7 @@ assert_standard_axioms rising_edge_no_pulse
 /-- **While the lever stays on the output stays out**, for ever. The output torch stays in its
 place, out. -/
 theorem on_for_ever (n : ℕ) :
-    lit (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) = false ∧
+    lit (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) = some false ∧
       (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).blocksAt [out] =
         [blk% "minecraft:redstone_torch[lit=false]"] ∧
       (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).overflow = false := by
@@ -135,7 +135,7 @@ tick 9. The output torch is out after game tick 9, lit after the game ticks 10 t
 after the game ticks 16, 17 and 18. -/
 theorem falling_edge_pulse :
     after lit schedule circuit [9, 10, 11, 12, 13, 14, 15, 16, 17, 18] =
-        [false] ++ List.replicate 6 true ++ List.replicate 3 false ∧
+        [some false] ++ List.replicate 6 (some true) ++ List.replicate 3 (some false) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 9 18

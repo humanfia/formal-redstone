@@ -69,8 +69,8 @@ def grid (n : ℕ) : List (ℕ × String × ℕ) := (List.range 9).map fun i => 
 
 /-- At the start the grid is full, the chest is empty, and a comparator reads 9. -/
 theorem start :
-    contents circuit crafter = grid 2 ∧ contents circuit chest = [] ∧
-      analog circuit crafter = 9 ∧ circuit.blockEntityTickers = [crafter] := by
+    contents circuit crafter = some (grid 2) ∧ contents circuit chest = some [] ∧
+      analog circuit crafter = some 9 ∧ circuit.blockEntityTickers = [crafter] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -82,8 +82,8 @@ theorem rising_edge :
     (rules.runSchedule (schedule.take 1) circuit).blockAt crafter =
         .crafter ⟨false, .east_up, true⟩ ∧
       (rules.runSchedule (schedule.take 1) circuit).pending = [(crafter, .crafter, 3, .normal)] ∧
-      contents (rules.runSchedule (schedule.take 1) circuit) crafter = grid 2 ∧
-      contents (rules.runSchedule (schedule.take 1) circuit) chest = [] ∧
+      contents (rules.runSchedule (schedule.take 1) circuit) crafter = some (grid 2) ∧
+      contents (rules.runSchedule (schedule.take 1) circuit) chest = some [] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -94,14 +94,14 @@ assert_standard_axioms rising_edge
 after game tick 4 a block of redstone is in the chest, every slot has lost one item, and the
 crafter shows `crafting=true`. A comparator still reads 9. -/
 theorem crafts :
-    contents (rules.runSchedule (schedule.take 3) circuit) crafter = grid 2 ∧
-      contents (rules.runSchedule (schedule.take 3) circuit) chest = [] ∧
-      contents (rules.runSchedule (schedule.take 4) circuit) crafter = grid 1 ∧
+    contents (rules.runSchedule (schedule.take 3) circuit) crafter = some (grid 2) ∧
+      contents (rules.runSchedule (schedule.take 3) circuit) chest = some [] ∧
+      contents (rules.runSchedule (schedule.take 4) circuit) crafter = some (grid 1) ∧
       contents (rules.runSchedule (schedule.take 4) circuit) chest =
-        [(0, "minecraft:redstone_block", 1)] ∧
+        some [(0, "minecraft:redstone_block", 1)] ∧
       (rules.runSchedule (schedule.take 4) circuit).blockAt crafter =
         .crafter ⟨true, .east_up, true⟩ ∧
-      analog (rules.runSchedule (schedule.take 4) circuit) crafter = 9 ∧
+      analog (rules.runSchedule (schedule.take 4) circuit) crafter = some 9 ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_3, state_run_4]
   circuit_decide
@@ -116,9 +116,9 @@ theorem crafting_flag :
         .crafter ⟨true, .east_up, true⟩ ∧
       (rules.runSchedule (schedule.take 9) circuit).blockAt crafter =
         .crafter ⟨false, .east_up, true⟩ ∧
-      contents (rules.runSchedule (schedule.take 12) circuit) crafter = grid 1 ∧
+      contents (rules.runSchedule (schedule.take 12) circuit) crafter = some (grid 1) ∧
       contents (rules.runSchedule (schedule.take 12) circuit) chest =
-        [(0, "minecraft:redstone_block", 1)] ∧
+        some [(0, "minecraft:redstone_block", 1)] ∧
       (rules.runSchedule (schedule.take 12) circuit).overflow = false := by
   rw [state_run_8, state_run_9, state_run_12]
   circuit_decide
@@ -143,12 +143,12 @@ comparator reads 0. -/
 theorem second_craft :
     (rules.runSchedule (schedule.take 15) circuit).blockAt crafter =
         .crafter ⟨false, .east_up, true⟩ ∧
-      contents (rules.runSchedule (schedule.take 17) circuit) crafter = grid 1 ∧
-      analog (rules.runSchedule (schedule.take 17) circuit) crafter = 9 ∧
-      contents (rules.runSchedule (schedule.take 18) circuit) crafter = [] ∧
+      contents (rules.runSchedule (schedule.take 17) circuit) crafter = some (grid 1) ∧
+      analog (rules.runSchedule (schedule.take 17) circuit) crafter = some 9 ∧
+      contents (rules.runSchedule (schedule.take 18) circuit) crafter = some [] ∧
       contents (rules.runSchedule (schedule.take 18) circuit) chest =
-        [(0, "minecraft:redstone_block", 2)] ∧
-      analog (rules.runSchedule (schedule.take 18) circuit) crafter = 0 ∧
+        some [(0, "minecraft:redstone_block", 2)] ∧
+      analog (rules.runSchedule (schedule.take 18) circuit) crafter = some 0 ∧
       (rules.runSchedule (schedule.take 18) circuit).overflow = false := by
   rw [state_run_15, state_run_17, state_run_18]
   circuit_decide
@@ -167,7 +167,7 @@ theorem empty_grid :
       (rules.runSchedule (schedule.take 32) circuit).blockAt crafter =
         .crafter ⟨false, .east_up, true⟩ ∧
       contents (rules.runSchedule (schedule.take 32) circuit) chest =
-        [(0, "minecraft:redstone_block", 2)] ∧
+        some [(0, "minecraft:redstone_block", 2)] ∧
       (rules.runSchedule (schedule.take 32) circuit).overflow = false := by
   rw [state_run_29, state_run_32]
   circuit_decide
@@ -179,9 +179,9 @@ and the 18 pieces of redstone have become two blocks in the chest. -/
 theorem final :
     (rules.runSchedule schedule circuit).blocksAt [lever, crafter] =
         [.lever ⟨.floor, .north, false⟩, .crafter ⟨false, .east_up, false⟩] ∧
-      contents (rules.runSchedule schedule circuit) crafter = [] ∧
+      contents (rules.runSchedule schedule circuit) crafter = some [] ∧
       contents (rules.runSchedule schedule circuit) chest =
-        [(0, "minecraft:redstone_block", 2)] ∧
+        some [(0, "minecraft:redstone_block", 2)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run]
   circuit_decide

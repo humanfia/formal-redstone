@@ -83,17 +83,17 @@ checkpoints fourTwo := scheduleTwo from circuit4
 
 /-- What is observed: is the lever on, is the repeater powered, and the power of the dust at
 its output. -/
-def observe (l : Level) : Bool × Bool × ℕ :=
-  (leverOn l lever, repeaterOn l repeater, l.dustPower dust)
+def observe (l : Level) : Option (Bool × Bool × ℕ) := do
+  return (← leverOn l lever, ← repeaterOn l repeater, ← l.dustPower dust)
 
 /-- The input is on and the output off. -/
-def input : Bool × Bool × ℕ := (true, false, 0)
+def input : Option (Bool × Bool × ℕ) := some (true, false, 0)
 
 /-- Everything is off. -/
-def off : Bool × Bool × ℕ := (false, false, 0)
+def off : Option (Bool × Bool × ℕ) := some (false, false, 0)
 
 /-- The input is off and the output on. -/
-def output : Bool × Bool × ℕ := (false, true, 15)
+def output : Option (Bool × Bool × ℕ) := some (false, true, 15)
 
 /-- Before the lever is used, each of the four circuits is at rest. -/
 theorem circuit_quiescent :

@@ -61,18 +61,19 @@ def schedule : Schedule := .idle 72
 checkpoints state := schedule from circuit
 
 /-- The level of the composter: 0 (empty) to 7 (full), and 8 when the bone meal is ready. -/
-def level (l : Level) : ℕ :=
+def level (l : Level) : Option ℕ :=
   match l.blockAt composter with
-  | .composter s => s.level.val
-  | _ => 0
+  | .composter s => some s.level.val
+  | _ => none
 
 /-- What is to be seen: the number of pies in the upper hopper, the level of the composter,
 and the number of items in the lower hopper. -/
-def view (l : Level) : ℕ × ℕ × ℕ := (count l above, level l, count l below)
+def view (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← count l above, ← level l, ← count l below)
 
 /-- At the start the composter is empty and the upper hopper holds eight pies. -/
 theorem start :
-    view circuit = (8, 0, 0) ∧ circuit.blockEntityTickers = [above, below] := by
+    view circuit = some (8, 0, 0) ∧ circuit.blockEntityTickers = [above, below] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -80,15 +81,15 @@ assert_standard_axioms start
 /-- **One pie, one layer, every 8 game ticks.** The level is 1 after game tick 1 and rises by
 one in each of the game ticks 9, 17, 25, 33, 41 and 49; between them nothing moves. -/
 theorem fills :
-    view (rules.runSchedule (schedule.take 1) circuit) = (7, 1, 0) ∧
-      view (rules.runSchedule (schedule.take 8) circuit) = (7, 1, 0) ∧
-      view (rules.runSchedule (schedule.take 9) circuit) = (6, 2, 0) ∧
-      view (rules.runSchedule (schedule.take 17) circuit) = (5, 3, 0) ∧
-      view (rules.runSchedule (schedule.take 25) circuit) = (4, 4, 0) ∧
-      view (rules.runSchedule (schedule.take 33) circuit) = (3, 5, 0) ∧
-      view (rules.runSchedule (schedule.take 41) circuit) = (2, 6, 0) ∧
-      view (rules.runSchedule (schedule.take 48) circuit) = (2, 6, 0) ∧
-      view (rules.runSchedule (schedule.take 49) circuit) = (1, 7, 0) := by
+    view (rules.runSchedule (schedule.take 1) circuit) = some (7, 1, 0) ∧
+      view (rules.runSchedule (schedule.take 8) circuit) = some (7, 1, 0) ∧
+      view (rules.runSchedule (schedule.take 9) circuit) = some (6, 2, 0) ∧
+      view (rules.runSchedule (schedule.take 17) circuit) = some (5, 3, 0) ∧
+      view (rules.runSchedule (schedule.take 25) circuit) = some (4, 4, 0) ∧
+      view (rules.runSchedule (schedule.take 33) circuit) = some (3, 5, 0) ∧
+      view (rules.runSchedule (schedule.take 41) circuit) = some (2, 6, 0) ∧
+      view (rules.runSchedule (schedule.take 48) circuit) = some (2, 6, 0) ∧
+      view (rules.runSchedule (schedule.take 49) circuit) = some (1, 7, 0) := by
   rw [state_run_1, state_run_8, state_run_9, state_run_17, state_run_25, state_run_33,
     state_run_41, state_run_48, state_run_49]
   circuit_decide
@@ -103,10 +104,10 @@ bone meal, which leaves the composter empty. -/
 theorem bone_meal :
     (rules.runSchedule (schedule.take 49) circuit).pending =
         [(composter, .composter, 20, .normal)] ∧
-      view (rules.runSchedule (schedule.take 57) circuit) = (1, 7, 0) ∧
-      view (rules.runSchedule (schedule.take 68) circuit) = (1, 7, 0) ∧
-      view (rules.runSchedule (schedule.take 69) circuit) = (1, 0, 1) ∧
-      slots (rules.runSchedule (schedule.take 69) circuit) below = [(0, boneMeal, 1)] ∧
+      view (rules.runSchedule (schedule.take 57) circuit) = some (1, 7, 0) ∧
+      view (rules.runSchedule (schedule.take 68) circuit) = some (1, 7, 0) ∧
+      view (rules.runSchedule (schedule.take 69) circuit) = some (1, 0, 1) ∧
+      slots (rules.runSchedule (schedule.take 69) circuit) below = some [(0, boneMeal, 1)] ∧
       (rules.runSchedule (schedule.take 69) circuit).pending = [] := by
   rw [state_run_49, state_run_57, state_run_68, state_run_69]
   circuit_decide
@@ -117,9 +118,9 @@ assert_standard_axioms bone_meal
 into the emptied composter. After game tick 72 the composter is at level 1, the lower hopper
 holds the one bone meal, and the model has not reached a bound. -/
 theorem starts_again :
-    view (rules.runSchedule (schedule.take 70) circuit) = (0, 1, 1) ∧
-      view (rules.runSchedule schedule circuit) = (0, 1, 1) ∧
-      slots (rules.runSchedule schedule circuit) below = [(0, boneMeal, 1)] ∧
+    view (rules.runSchedule (schedule.take 70) circuit) = some (0, 1, 1) ∧
+      view (rules.runSchedule schedule circuit) = some (0, 1, 1) ∧
+      slots (rules.runSchedule schedule circuit) below = some [(0, boneMeal, 1)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run, state_run_70]
   circuit_decide

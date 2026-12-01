@@ -65,15 +65,16 @@ checkpoints up := schedule from upperFirst
 checkpoints low := schedule from lowerFirst
 
 /-- The number of items in the upper and in the lower hopper. -/
-def counts (l : Level) : ℕ × ℕ := (count l upper, count l lower)
+def counts (l : Level) : Option (ℕ × ℕ) := do return (← count l upper, ← count l lower)
 
 /-- The transfer cooldowns of the upper and of the lower hopper. -/
-def cooldowns (l : Level) : ℤ × ℤ := (cooldown l upper, cooldown l lower)
+def cooldowns (l : Level) : Option (ℤ × ℤ) := do
+  return (← cooldown l upper, ← cooldown l lower)
 
 /-- The two levels hold the same blocks and the same items; they differ in the order in which
 the hoppers are ticked. -/
 theorem start :
-    counts upperFirst = (4, 0) ∧ counts lowerFirst = (4, 0) ∧
+    counts upperFirst = some (4, 0) ∧ counts lowerFirst = some (4, 0) ∧
       upperFirst.world = lowerFirst.world ∧
       upperFirst.blockEntities = lowerFirst.blockEntities ∧
       upperFirst.blockEntityTickers = [upper, lower] ∧
@@ -86,16 +87,16 @@ assert_standard_axioms start
 game ticks 1 and 9; the lower hopper, on a cooldown of 7 after the first push, pulls in the
 game ticks 8 and 16. -/
 theorem upper_first :
-    counts (rules.runSchedule (schedule.take 1) upperFirst) = (3, 1) ∧
-      cooldowns (rules.runSchedule (schedule.take 1) upperFirst) = (8, 7) ∧
-      counts (rules.runSchedule (schedule.take 7) upperFirst) = (3, 1) ∧
-      counts (rules.runSchedule (schedule.take 8) upperFirst) = (2, 2) ∧
-      cooldowns (rules.runSchedule (schedule.take 8) upperFirst) = (1, 8) ∧
-      counts (rules.runSchedule (schedule.take 9) upperFirst) = (1, 3) ∧
-      cooldowns (rules.runSchedule (schedule.take 9) upperFirst) = (8, 7) ∧
-      counts (rules.runSchedule (schedule.take 15) upperFirst) = (1, 3) ∧
-      counts (rules.runSchedule (schedule.take 16) upperFirst) = (0, 4) ∧
-      counts (rules.runSchedule schedule upperFirst) = (0, 4) ∧
+    counts (rules.runSchedule (schedule.take 1) upperFirst) = some (3, 1) ∧
+      cooldowns (rules.runSchedule (schedule.take 1) upperFirst) = some (8, 7) ∧
+      counts (rules.runSchedule (schedule.take 7) upperFirst) = some (3, 1) ∧
+      counts (rules.runSchedule (schedule.take 8) upperFirst) = some (2, 2) ∧
+      cooldowns (rules.runSchedule (schedule.take 8) upperFirst) = some (1, 8) ∧
+      counts (rules.runSchedule (schedule.take 9) upperFirst) = some (1, 3) ∧
+      cooldowns (rules.runSchedule (schedule.take 9) upperFirst) = some (8, 7) ∧
+      counts (rules.runSchedule (schedule.take 15) upperFirst) = some (1, 3) ∧
+      counts (rules.runSchedule (schedule.take 16) upperFirst) = some (0, 4) ∧
+      counts (rules.runSchedule schedule upperFirst) = some (0, 4) ∧
       (rules.runSchedule schedule upperFirst).overflow = false := by
   rw [up_run, up_run_1, up_run_7, up_run_8, up_run_9, up_run_15, up_run_16]
   circuit_decide
@@ -105,12 +106,12 @@ assert_standard_axioms upper_first
 /-- **Lower hopper first: two items in game tick 1 and two in game tick 9.** The lower hopper
 pulls, then the upper hopper pushes, in the same game tick; both then wait 8 game ticks. -/
 theorem lower_first :
-    counts (rules.runSchedule (schedule.take 1) lowerFirst) = (2, 2) ∧
-      cooldowns (rules.runSchedule (schedule.take 1) lowerFirst) = (8, 8) ∧
-      counts (rules.runSchedule (schedule.take 8) lowerFirst) = (2, 2) ∧
-      cooldowns (rules.runSchedule (schedule.take 8) lowerFirst) = (1, 1) ∧
-      counts (rules.runSchedule (schedule.take 9) lowerFirst) = (0, 4) ∧
-      counts (rules.runSchedule schedule lowerFirst) = (0, 4) ∧
+    counts (rules.runSchedule (schedule.take 1) lowerFirst) = some (2, 2) ∧
+      cooldowns (rules.runSchedule (schedule.take 1) lowerFirst) = some (8, 8) ∧
+      counts (rules.runSchedule (schedule.take 8) lowerFirst) = some (2, 2) ∧
+      cooldowns (rules.runSchedule (schedule.take 8) lowerFirst) = some (1, 1) ∧
+      counts (rules.runSchedule (schedule.take 9) lowerFirst) = some (0, 4) ∧
+      counts (rules.runSchedule schedule lowerFirst) = some (0, 4) ∧
       (rules.runSchedule schedule lowerFirst).overflow = false := by
   rw [low_run, low_run_1, low_run_8, low_run_9]
   circuit_decide
@@ -122,11 +123,11 @@ holds all four items if it is ticked first, and three of them if the upper hoppe
 first; the fourth follows in game tick 16. After that the two levels hold the same items in
 the same slots. -/
 theorem order_matters :
-    counts (rules.runSchedule (schedule.take 9) lowerFirst) = (0, 4) ∧
-      counts (rules.runSchedule (schedule.take 9) upperFirst) = (1, 3) ∧
-      counts (rules.runSchedule (schedule.take 16) upperFirst) = (0, 4) ∧
-      slots (rules.runSchedule schedule upperFirst) lower = [(0, redstone, 4)] ∧
-      slots (rules.runSchedule schedule lowerFirst) lower = [(0, redstone, 4)] := by
+    counts (rules.runSchedule (schedule.take 9) lowerFirst) = some (0, 4) ∧
+      counts (rules.runSchedule (schedule.take 9) upperFirst) = some (1, 3) ∧
+      counts (rules.runSchedule (schedule.take 16) upperFirst) = some (0, 4) ∧
+      slots (rules.runSchedule schedule upperFirst) lower = some [(0, redstone, 4)] ∧
+      slots (rules.runSchedule schedule lowerFirst) lower = some [(0, redstone, 4)] := by
   rw [up_run, low_run, low_run_9, up_run_9, up_run_16]
   circuit_decide
 

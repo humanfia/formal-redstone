@@ -93,20 +93,22 @@ def ironIngot : String := "minecraft:iron_ingot"
 /-- A piece of coal. -/
 def coal : String := "minecraft:coal"
 
-/-- The non-empty slots of the container at `p`, in order: slot number, item and count. Empty
-if there is no container. -/
-def slots (l : Level) (p : Pos) : List (ℕ × String × ℕ) :=
-  (((l.containerItems p).getD []).zipIdx.filter fun e => !e.1.isEmpty).map fun e =>
-    (e.2, e.1.id, e.1.count)
+/-- The non-empty slots of the container at `p`, in order: slot number, item and count; `none`
+if there is no container, so that an empty container (`some []`) is never read off a missing
+one. -/
+def slots (l : Level) (p : Pos) : Option (List (ℕ × String × ℕ)) :=
+  (l.containerItems p).map fun items =>
+    (items.zipIdx.filter fun e => !e.1.isEmpty).map fun e => (e.2, e.1.id, e.1.count)
 
-/-- The number of items in the container at `p`; zero if there is no container. -/
-def count (l : Level) (p : Pos) : ℕ := (((l.containerItems p).getD []).map (·.count)).sum
+/-- The number of items in the container at `p`; `none` if there is no container. -/
+def count (l : Level) (p : Pos) : Option ℕ :=
+  (l.containerItems p).map fun items => (items.map (·.count)).sum
 
-/-- The transfer cooldown of the hopper at `p`; zero if there is no hopper. -/
-def cooldown (l : Level) (p : Pos) : ℤ :=
+/-- The transfer cooldown of the hopper at `p`; `none` if there is no hopper. -/
+def cooldown (l : Level) (p : Pos) : Option ℤ :=
   match l.blockEntities p with
-  | some (.hopper d) => d.cooldownTime
-  | _ => 0
+  | some (.hopper d) => some d.cooldownTime
+  | _ => none
 
 /-- Whether the hopper at `p` is enabled: its block state has `enabled = true`. A hopper that
 receives a signal is not. `none` if there is no hopper at `p`, so that "not enabled" is never

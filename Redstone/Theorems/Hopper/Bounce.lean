@@ -54,13 +54,14 @@ def schedule : Schedule := .idle 30
 checkpoints state := schedule from circuit
 
 /-- The number of items in the left and in the right hopper. -/
-def counts (l : Level) : ℕ × ℕ := (count l left, count l right)
+def counts (l : Level) : Option (ℕ × ℕ) := do return (← count l left, ← count l right)
 
 /-- The transfer cooldowns of the left and of the right hopper. -/
-def cooldowns (l : Level) : ℤ × ℤ := (cooldown l left, cooldown l right)
+def cooldowns (l : Level) : Option (ℤ × ℤ) := do
+  return (← cooldown l left, ← cooldown l right)
 
 /-- At the start the item is in the left hopper, and the left hopper is ticked first. -/
-theorem start : counts circuit = (1, 0) ∧ circuit.blockEntityTickers = [left, right] := by
+theorem start : counts circuit = some (1, 0) ∧ circuit.blockEntityTickers = [left, right] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -69,35 +70,35 @@ assert_standard_axioms start
 ticks 1 to 7, in the left one after 8 to 14, in the right one after 15 to 21, in the left one
 after 22 to 28, and in the right one again after game tick 29. -/
 theorem back_and_forth :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 2) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 3) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 4) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 5) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 6) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 7) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 8) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 9) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 10) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 11) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 12) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 13) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 14) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 15) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 16) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 17) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 18) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 19) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 20) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 21) circuit) = (0, 1) ∧
-      counts (rules.runSchedule (schedule.take 22) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 23) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 24) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 25) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 26) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 27) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 28) circuit) = (1, 0) ∧
-      counts (rules.runSchedule (schedule.take 29) circuit) = (0, 1) ∧
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 2) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 3) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 4) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 5) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 6) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 7) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 8) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 9) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 10) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 11) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 12) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 13) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 14) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 15) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 16) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 17) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 18) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 19) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 20) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 21) circuit) = some (0, 1) ∧
+      counts (rules.runSchedule (schedule.take 22) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 23) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 24) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 25) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 26) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 27) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 28) circuit) = some (1, 0) ∧
+      counts (rules.runSchedule (schedule.take 29) circuit) = some (0, 1) ∧
       (rules.runSchedule (schedule.take 29) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,
@@ -113,11 +114,11 @@ cooldown left and the receiver (right) 7: it got 8 and was then ticked. After ga
 sender (right) has 8 and the receiver (left) 7: it had been ticked already, so it got 7. After
 game tick 15 the cooldowns are those after game tick 1. -/
 theorem cooldowns_after_hop :
-    cooldowns (rules.runSchedule (schedule.take 1) circuit) = (8, 7) ∧
-      cooldowns (rules.runSchedule (schedule.take 7) circuit) = (2, 1) ∧
-      cooldowns (rules.runSchedule (schedule.take 8) circuit) = (7, 8) ∧
-      cooldowns (rules.runSchedule (schedule.take 14) circuit) = (1, 2) ∧
-      cooldowns (rules.runSchedule (schedule.take 15) circuit) = (8, 7) := by
+    cooldowns (rules.runSchedule (schedule.take 1) circuit) = some (8, 7) ∧
+      cooldowns (rules.runSchedule (schedule.take 7) circuit) = some (2, 1) ∧
+      cooldowns (rules.runSchedule (schedule.take 8) circuit) = some (7, 8) ∧
+      cooldowns (rules.runSchedule (schedule.take 14) circuit) = some (1, 2) ∧
+      cooldowns (rules.runSchedule (schedule.take 15) circuit) = some (8, 7) := by
   rw [state_run_1, state_run_7, state_run_8, state_run_14, state_run_15]
   circuit_decide
 

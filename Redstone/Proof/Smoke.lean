@@ -104,11 +104,11 @@ assert_standard_axioms sticky_piston_extends
 
 /-! ### An item moves between two hoppers -/
 
-/-- The number of items in the hopper at `p`. -/
-def hopperCount (l : Level) (p : Pos) : ℕ :=
+/-- The number of items in the hopper at `p`; `none` if there is no hopper. -/
+def hopperCount (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.hopper d) => (d.items.map (·.count)).sum
-  | _ => 0
+  | some (.hopper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
 /-- Two hoppers, one on top of the other, both pointing down. The upper one holds one piece of
 redstone. -/
@@ -125,8 +125,9 @@ def hopperPairMoved : Level := run (.idle 1) hopperPair
 
 /-- After one game tick the piece of redstone is in the lower hopper. -/
 theorem hopper_moves_item :
-    hopperCount hopperPair ⟨0, 2, 0⟩ = 1 ∧ hopperCount hopperPair ⟨0, 1, 0⟩ = 0 ∧
-      hopperCount hopperPairMoved ⟨0, 2, 0⟩ = 0 ∧ hopperCount hopperPairMoved ⟨0, 1, 0⟩ = 1 ∧
+    hopperCount hopperPair ⟨0, 2, 0⟩ = some 1 ∧ hopperCount hopperPair ⟨0, 1, 0⟩ = some 0 ∧
+      hopperCount hopperPairMoved ⟨0, 2, 0⟩ = some 0 ∧
+      hopperCount hopperPairMoved ⟨0, 1, 0⟩ = some 1 ∧
       hopperPairMoved.overflow = false := by
   decide +kernel
 
@@ -140,11 +141,11 @@ run that lookup, for an item that is in the table and one that is not. With a sc
 item names instead of the search tree on `itemKey`, a game tick of these hoppers costs about a
 third of a second more. -/
 
-/-- The number of items in each slot of the hopper at `p`. -/
-def hopperSlots (l : Level) (p : Pos) : List ℕ :=
+/-- The number of items in each slot of the hopper at `p`; `none` if there is no hopper. -/
+def hopperSlots (l : Level) (p : Pos) : Option (List ℕ) :=
   match l.blockEntities p with
-  | some (.hopper d) => d.items.map (·.count)
-  | _ => []
+  | some (.hopper d) => some (d.items.map (·.count))
+  | _ => none
 
 /-- Two hoppers, one on top of the other, both pointing down, with the given stacks in their
 first slots. -/
@@ -166,13 +167,13 @@ the first game tick, after which both hoppers wait eight ticks; the second is pu
 lower hopper in the eighth tick and the third is pushed in the ninth. They gather in one stack
 of the lower hopper. -/
 theorem hopper_moves_three_items :
-    hopperSlots (hopperThreeAfter 1) ⟨0, 2, 0⟩ = [2, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 1) ⟨0, 1, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 7) ⟨0, 1, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 8) ⟨0, 2, 0⟩ = [1, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 8) ⟨0, 1, 0⟩ = [2, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 9) ⟨0, 2, 0⟩ = [0, 0, 0, 0, 0] ∧
-      hopperSlots (hopperThreeAfter 9) ⟨0, 1, 0⟩ = [3, 0, 0, 0, 0] ∧
+    hopperSlots (hopperThreeAfter 1) ⟨0, 2, 0⟩ = some [2, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 1) ⟨0, 1, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 7) ⟨0, 1, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 8) ⟨0, 2, 0⟩ = some [1, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 8) ⟨0, 1, 0⟩ = some [2, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 9) ⟨0, 2, 0⟩ = some [0, 0, 0, 0, 0] ∧
+      hopperSlots (hopperThreeAfter 9) ⟨0, 1, 0⟩ = some [3, 0, 0, 0, 0] ∧
       (hopperThreeAfter 9).overflow = false := by
   decide +kernel
 
@@ -190,8 +191,8 @@ def hopperPearlsMoved : Level := run (.idle 1) hopperPearls
 lower one pulls the other: the first completes the stack of sixteen, and the second starts a
 new stack in the next slot. -/
 theorem hopper_fills_pearl_stack :
-    hopperSlots hopperPearlsMoved ⟨0, 2, 0⟩ = [0, 0, 0, 0, 0] ∧
-      hopperSlots hopperPearlsMoved ⟨0, 1, 0⟩ = [16, 1, 0, 0, 0] ∧
+    hopperSlots hopperPearlsMoved ⟨0, 2, 0⟩ = some [0, 0, 0, 0, 0] ∧
+      hopperSlots hopperPearlsMoved ⟨0, 1, 0⟩ = some [16, 1, 0, 0, 0] ∧
       hopperPearlsMoved.overflow = false := by
   decide +kernel
 
@@ -199,11 +200,11 @@ assert_standard_axioms hopper_fills_pearl_stack
 
 /-! ### A comparator measures a hopper -/
 
-/-- The output a comparator at `p` holds in its block entity. -/
-def comparatorOutput (l : Level) (p : Pos) : ℕ :=
+/-- The output a comparator at `p` holds in its block entity; `none` if there is none. -/
+def comparatorOutput (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
 /-- A hopper that is locked, so that it keeps what it holds: three full stacks of redstone and
 four ender pearls, which stack to 16. That is three and a quarter of its five slots. East of
@@ -228,8 +229,8 @@ fullness of a container is computed as the game does, in single precision; the k
 check this because the model does it with exact arithmetic that is rounded after each
 operation (`Redstone.F32`). -/
 theorem comparator_reads_hopper :
-    comparatorOutput hopperComparator ⟨1, 1, 0⟩ = 0 ∧
-      comparatorOutput hopperComparatorRead ⟨1, 1, 0⟩ = 10 ∧
+    comparatorOutput hopperComparator ⟨1, 1, 0⟩ = some 0 ∧
+      comparatorOutput hopperComparatorRead ⟨1, 1, 0⟩ = some 10 ∧
       hopperComparatorRead.blockAt ⟨1, 1, 0⟩ = .comparator ⟨.west, .compare, true⟩ ∧
       hopperComparatorRead.overflow = false := by
   decide +kernel

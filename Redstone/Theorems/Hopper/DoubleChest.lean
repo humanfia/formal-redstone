@@ -65,10 +65,10 @@ checkpoints right := schedule from underRight
 /-- At the start the redstone is in slot 0 of the left half and the iron ingot in slot 26 of
 the right half, in both levels. -/
 theorem start :
-    slots underLeft leftHalf = [(0, redstone, 1)] ∧
-      slots underLeft rightHalf = [(26, ironIngot, 1)] ∧
-      slots underRight leftHalf = [(0, redstone, 1)] ∧
-      slots underRight rightHalf = [(26, ironIngot, 1)] := by
+    slots underLeft leftHalf = some [(0, redstone, 1)] ∧
+      slots underLeft rightHalf = some [(26, ironIngot, 1)] ∧
+      slots underRight leftHalf = some [(0, redstone, 1)] ∧
+      slots underRight rightHalf = some [(26, ironIngot, 1)] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -77,13 +77,13 @@ assert_standard_axioms start
 takes the iron ingot out of the last slot of the right half, although the redstone lies in the
 first slot of the half directly above it; the redstone follows in game tick 9. -/
 theorem under_left :
-    slots (rules.runSchedule (schedule.take 1) underLeft) belowLeft = [(0, ironIngot, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) underLeft) leftHalf = [(0, redstone, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) underLeft) rightHalf = [] ∧
-      slots (rules.runSchedule (schedule.take 8) underLeft) belowLeft = [(0, ironIngot, 1)] ∧
+    slots (rules.runSchedule (schedule.take 1) underLeft) belowLeft = some [(0, ironIngot, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) underLeft) leftHalf = some [(0, redstone, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) underLeft) rightHalf = some [] ∧
+      slots (rules.runSchedule (schedule.take 8) underLeft) belowLeft = some [(0, ironIngot, 1)] ∧
       slots (rules.runSchedule (schedule.take 9) underLeft) belowLeft =
-        [(0, ironIngot, 1), (1, redstone, 1)] ∧
-      slots (rules.runSchedule schedule underLeft) leftHalf = [] ∧
+        some [(0, ironIngot, 1), (1, redstone, 1)] ∧
+      slots (rules.runSchedule schedule underLeft) leftHalf = some [] ∧
       (rules.runSchedule schedule underLeft).overflow = false := by
   rw [left_run, left_run_1, left_run_8, left_run_9]
   circuit_decide
@@ -93,13 +93,13 @@ assert_standard_axioms under_left
 /-- **Under the right half the order is the same**: the iron ingot in game tick 1, the
 redstone, from the half that is not above the hopper, in game tick 9. -/
 theorem under_right :
-    slots (rules.runSchedule (schedule.take 1) underRight) belowRight = [(0, ironIngot, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) underRight) leftHalf = [(0, redstone, 1)] ∧
-      slots (rules.runSchedule (schedule.take 8) underRight) belowRight = [(0, ironIngot, 1)] ∧
+    slots (rules.runSchedule (schedule.take 1) underRight) belowRight = some [(0, ironIngot, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) underRight) leftHalf = some [(0, redstone, 1)] ∧
+      slots (rules.runSchedule (schedule.take 8) underRight) belowRight = some [(0, ironIngot, 1)] ∧
       slots (rules.runSchedule (schedule.take 9) underRight) belowRight =
-        [(0, ironIngot, 1), (1, redstone, 1)] ∧
-      slots (rules.runSchedule schedule underRight) leftHalf = [] ∧
-      slots (rules.runSchedule schedule underRight) rightHalf = [] ∧
+        some [(0, ironIngot, 1), (1, redstone, 1)] ∧
+      slots (rules.runSchedule schedule underRight) leftHalf = some [] ∧
+      slots (rules.runSchedule schedule underRight) rightHalf = some [] ∧
       (rules.runSchedule schedule underRight).overflow = false := by
   rw [right_run, right_run_1, right_run_8, right_run_9]
   circuit_decide

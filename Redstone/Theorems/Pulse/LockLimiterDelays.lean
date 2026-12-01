@@ -121,15 +121,19 @@ blocks it started with. -/
 theorem delay_long :
     after observe long slowDelay [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false), (true, false, true, false, false, false), (true, false,
-          true, false, false, false), (true, false, false, false, false, true), (true, false,
-          false, false, false, true)] ++
-          List.replicate 5 (true, false, false, false, false, false) ++
-          [(false, false, false, false, false, false), (false, true, false, false, false, false),
-            (false, true, false, false, false, false), (false, true, false, true, true, false),
-            (false, true, false, true, true, false)] ++
-          List.replicate 7 (false, true, true, true, true, false) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false),
+          some (true, false, true, false, false, false),
+          some (true, false, true, false, false, false),
+          some (true, false, false, false, false, true),
+          some (true, false, false, false, false, true)] ++
+          List.replicate 5 (some (true, false, false, false, false, false)) ++
+          [some (false, false, false, false, false, false),
+            some (false, true, false, false, false, false),
+            some (false, true, false, false, false, false),
+            some (false, true, false, true, true, false),
+            some (false, true, false, true, true, false)] ++
+          List.replicate 7 (some (false, true, true, true, true, false)) ∧
       (rules.runSchedule long slowDelay).world = slowDelay.world ∧
       (rules.runSchedule long slowDelay).Quiescent ∧
       (rules.runSchedule long slowDelay).overflow = false := by
@@ -144,13 +148,17 @@ assert_standard_axioms delay_long
 level comes back to the blocks it started with. -/
 theorem delay_six :
     after observe six slowDelay [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false), (true, false, true, false, false, false), (true, false,
-          true, false, false, false), (true, false, false, false, false, true), (false, false,
-          false, false, false, true), (false, true, false, false, false, false), (false, true,
-          false, false, false, false), (false, true, false, true, true, false), (false, true,
-          false, true, true, false)] ++
-          List.replicate 7 (false, true, true, true, true, false) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false),
+          some (true, false, true, false, false, false),
+          some (true, false, true, false, false, false),
+          some (true, false, false, false, false, true),
+          some (false, false, false, false, false, true),
+          some (false, true, false, false, false, false),
+          some (false, true, false, false, false, false),
+          some (false, true, false, true, true, false),
+          some (false, true, false, true, true, false)] ++
+          List.replicate 7 (some (false, true, true, true, true, false)) ∧
       (rules.runSchedule six slowDelay).world = slowDelay.world ∧
       (rules.runSchedule six slowDelay).Quiescent ∧
       (rules.runSchedule six slowDelay).overflow = false := by
@@ -165,12 +173,15 @@ assert_standard_axioms delay_six
 output repeater goes on and is locked while it is on; the level is at rest in that state. -/
 theorem delay_four_jams :
     after observe four slowDelay [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false), (true, false, true, false, false, false), (false, false,
-          true, false, false, false), (false, true, false, false, false, true), (false, true,
-          false, false, false, true), (false, true, false, true, true, true), (false, true, false,
-          true, true, true)] ++
-          List.replicate 5 (false, true, true, true, true, true) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false),
+          some (true, false, true, false, false, false),
+          some (false, false, true, false, false, false),
+          some (false, true, false, false, false, true),
+          some (false, true, false, false, false, true),
+          some (false, true, false, true, true, true),
+          some (false, true, false, true, true, true)] ++
+          List.replicate 5 (some (false, true, true, true, true, true)) ∧
       observe (rules.runSchedule four slowDelay) = jammed ∧
       (rules.runSchedule four slowDelay).Quiescent ∧
       (rules.runSchedule four slowDelay).overflow = false := by
@@ -200,14 +211,15 @@ level is at rest with the blocks it started with. -/
 theorem output_long :
     after observe longer slowOutput [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24, 25, 26, 27, 28] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false)] ++
-          List.replicate 4 (true, false, false, false, false, false) ++
-          List.replicate 4 (true, false, false, false, false, true) ++
-          List.replicate 5 (true, false, false, false, false, false) ++
-          [(false, false, false, false, false, false), (false, true, false, false, false, false),
-            (false, true, false, false, false, false)] ++
-          List.replicate 9 (false, true, true, true, true, false) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false)] ++
+          List.replicate 4 (some (true, false, false, false, false, false)) ++
+          List.replicate 4 (some (true, false, false, false, false, true)) ++
+          List.replicate 5 (some (true, false, false, false, false, false)) ++
+          [some (false, false, false, false, false, false),
+            some (false, true, false, false, false, false),
+            some (false, true, false, false, false, false)] ++
+          List.replicate 9 (some (false, true, true, true, true, false)) ∧
       (rules.runSchedule longer slowOutput).world = slowOutput.world ∧
       (rules.runSchedule longer slowOutput).Quiescent ∧
       (rules.runSchedule longer slowOutput).overflow = false := by
@@ -222,12 +234,13 @@ assert_standard_axioms output_long
 output repeater goes on and is locked while it is on; the level is at rest in that state. -/
 theorem output_six_jams :
     after observe six slowOutput [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false)] ++
-          List.replicate 3 (true, false, false, false, false, false) ++
-          [(false, false, false, false, false, false), (false, true, false, false, false, true),
-            (false, true, false, false, false, true)] ++
-          List.replicate 9 (false, true, true, true, true, true) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false)] ++
+          List.replicate 3 (some (true, false, false, false, false, false)) ++
+          [some (false, false, false, false, false, false),
+            some (false, true, false, false, false, true),
+            some (false, true, false, false, false, true)] ++
+          List.replicate 9 (some (false, true, true, true, true, true)) ∧
       observe (rules.runSchedule six slowOutput) = jammed ∧
       (rules.runSchedule six slowOutput).Quiescent ∧
       (rules.runSchedule six slowOutput).overflow = false := by
@@ -253,11 +266,13 @@ assert_standard_axioms output_jammed_for_ever
 repeater never goes on, and the level comes back to the blocks it started with. -/
 theorem output_four :
     after observe four slowOutput [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] =
-        [(true, true, true, true, true, false), (true, false, true, true, true, false), (true,
-          false, true, true, true, false), (true, false, false, false, false, false), (false,
-          false, false, false, false, false), (false, true, false, false, false, false), (false,
-          true, false, false, false, false)] ++
-          List.replicate 7 (false, true, true, true, true, false) ∧
+        [some (true, true, true, true, true, false), some (true, false, true, true, true, false),
+          some (true, false, true, true, true, false),
+          some (true, false, false, false, false, false),
+          some (false, false, false, false, false, false),
+          some (false, true, false, false, false, false),
+          some (false, true, false, false, false, false)] ++
+          List.replicate 7 (some (false, true, true, true, true, false)) ∧
       (rules.runSchedule four slowOutput).world = slowOutput.world ∧
       (rules.runSchedule four slowOutput).Quiescent ∧
       (rules.runSchedule four slowOutput).overflow = false := by

@@ -70,12 +70,13 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- The number of items in the upper chest, in the hopper and in the lower chest. -/
-def counts (l : Level) : ℕ × ℕ × ℕ := (count l top, count l hopper, count l bottom)
+def counts (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← count l top, ← count l hopper, ← count l bottom)
 
 /-- At the start the three items are in the upper chest, the hopper is enabled and the lever
 is off. -/
 theorem start :
-    counts circuit = (3, 0, 0) ∧ enabled circuit hopper = some true ∧
+    counts circuit = some (3, 0, 0) ∧ enabled circuit hopper = some true ∧
       circuit.blockAt lever = .lever ⟨.floor, .north, false⟩ ∧
       circuit.blockEntityTickers = [hopper] := by
   circuit_decide
@@ -85,9 +86,9 @@ assert_standard_axioms start
 /-- Before the lever is used the pipe runs: the hopper pulls the first item in game tick 1 and
 is on cooldown. -/
 theorem runs_before :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (2, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 2) circuit) = (2, 1, 0) ∧
-      cooldown (rules.runSchedule (schedule.take 2) circuit) hopper = 7 ∧
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (2, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 2) circuit) = some (2, 1, 0) ∧
+      cooldown (rules.runSchedule (schedule.take 2) circuit) hopper = some 7 ∧
       enabled (rules.runSchedule (schedule.take 2) circuit) hopper = some true := by
   rw [state_run_1, state_run_2]
   circuit_decide
@@ -112,15 +113,15 @@ to 22) the upper chest keeps its two items, the hopper its one, and the lower ch
 empty. The hopper's cooldown, 6 after game tick 3, has run out after game tick 9; an enabled
 hopper would have moved in game tick 9. -/
 theorem holds_while_locked :
-    counts (rules.runSchedule (schedule.take 3) circuit) = (2, 1, 0) ∧
-      cooldown (rules.runSchedule (schedule.take 3) circuit) hopper = 6 ∧
-      counts (rules.runSchedule (schedule.take 8) circuit) = (2, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 9) circuit) = (2, 1, 0) ∧
-      cooldown (rules.runSchedule (schedule.take 9) circuit) hopper = 0 ∧
-      counts (rules.runSchedule (schedule.take 10) circuit) = (2, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 16) circuit) = (2, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 22) circuit) = (2, 1, 0) ∧
-      cooldown (rules.runSchedule (schedule.take 22) circuit) hopper = 0 ∧
+    counts (rules.runSchedule (schedule.take 3) circuit) = some (2, 1, 0) ∧
+      cooldown (rules.runSchedule (schedule.take 3) circuit) hopper = some 6 ∧
+      counts (rules.runSchedule (schedule.take 8) circuit) = some (2, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 9) circuit) = some (2, 1, 0) ∧
+      cooldown (rules.runSchedule (schedule.take 9) circuit) hopper = some 0 ∧
+      counts (rules.runSchedule (schedule.take 10) circuit) = some (2, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 16) circuit) = some (2, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 22) circuit) = some (2, 1, 0) ∧
+      cooldown (rules.runSchedule (schedule.take 22) circuit) hopper = some 0 ∧
       enabled (rules.runSchedule (schedule.take 22) circuit) hopper = some false := by
   rw [state_run_3, state_run_8, state_run_9, state_run_10, state_run_16, state_run_22]
   circuit_decide
@@ -139,9 +140,9 @@ on, the level keeps two items in the upper chest, one in the hopper and none in 
 chest after any number `n` of further game ticks; the hopper stays locked, and the model never
 reaches a bound. -/
 theorem locked_for_ever (n : ℕ) :
-    counts (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) = (2, 1, 0) ∧
+    counts (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) = some (2, 1, 0) ∧
       slots (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) hopper =
-        [(0, redstone, 1)] ∧
+        some [(0, redstone, 1)] ∧
       enabled (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) hopper = some false ∧
       (rules.steps n (rules.runSchedule (schedule.take 3) circuit)).overflow = false := by
   have h := locked_at_rest
@@ -158,13 +159,13 @@ into the lower chest and pulled the next from the upper one. The last two items 
 game ticks 31 and 39. The model has not reached a bound. -/
 theorem resumes :
     enabled (rules.runSchedule (schedule.take 23) circuit) hopper = some true ∧
-      counts (rules.runSchedule (schedule.take 23) circuit) = (1, 1, 1) ∧
-      cooldown (rules.runSchedule (schedule.take 23) circuit) hopper = 8 ∧
-      counts (rules.runSchedule (schedule.take 30) circuit) = (1, 1, 1) ∧
-      counts (rules.runSchedule (schedule.take 31) circuit) = (0, 1, 2) ∧
-      counts (rules.runSchedule (schedule.take 38) circuit) = (0, 1, 2) ∧
-      counts (rules.runSchedule (schedule.take 39) circuit) = (0, 0, 3) ∧
-      counts (rules.runSchedule schedule circuit) = (0, 0, 3) ∧
+      counts (rules.runSchedule (schedule.take 23) circuit) = some (1, 1, 1) ∧
+      cooldown (rules.runSchedule (schedule.take 23) circuit) hopper = some 8 ∧
+      counts (rules.runSchedule (schedule.take 30) circuit) = some (1, 1, 1) ∧
+      counts (rules.runSchedule (schedule.take 31) circuit) = some (0, 1, 2) ∧
+      counts (rules.runSchedule (schedule.take 38) circuit) = some (0, 1, 2) ∧
+      counts (rules.runSchedule (schedule.take 39) circuit) = some (0, 0, 3) ∧
+      counts (rules.runSchedule schedule circuit) = some (0, 0, 3) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run, state_run_23, state_run_30, state_run_31, state_run_38, state_run_39]
   circuit_decide

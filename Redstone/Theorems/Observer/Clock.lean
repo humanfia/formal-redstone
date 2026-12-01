@@ -63,9 +63,12 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
-/-- Whether the first and the second observer are on. -/
-def lit (l : Level) : Bool × Bool :=
-  (decide (l.blockAt a = .observer ⟨.east, true⟩), decide (l.blockAt b = .observer ⟨.west, true⟩))
+/-- Whether the first and the second observer are on; `none` unless both observers are in their
+places, facing as built. -/
+def lit (l : Level) : Option (Bool × Bool) :=
+  match l.blockAt a, l.blockAt b with
+  | .observer ⟨.east, x⟩, .observer ⟨.west, y⟩ => some (x, y)
+  | _, _ => none
 
 /-- **The two observers pulse in turn, with period 6 game ticks.** After game tick 1 both are
 off (the second has just been placed). The first is on after game ticks 2 and 3, the second
@@ -75,20 +78,20 @@ throughout. The model reaches no bound. -/
 theorem pulses_alternate :
     (rules.runSchedule (schedule.take 1) circuit).blocksAt [a, b] =
         [.observer ⟨.east, false⟩, .observer ⟨.west, false⟩] ∧
-      lit (rules.runSchedule (schedule.take 1) circuit) = (false, false) ∧
-      lit (rules.runSchedule (schedule.take 2) circuit) = (true, false) ∧
-      lit (rules.runSchedule (schedule.take 3) circuit) = (true, false) ∧
-      lit (rules.runSchedule (schedule.take 4) circuit) = (false, true) ∧
-      lit (rules.runSchedule (schedule.take 5) circuit) = (false, true) ∧
-      lit (rules.runSchedule (schedule.take 6) circuit) = (false, false) ∧
-      lit (rules.runSchedule (schedule.take 7) circuit) = (false, false) ∧
-      lit (rules.runSchedule (schedule.take 8) circuit) = (true, false) ∧
-      lit (rules.runSchedule (schedule.take 9) circuit) = (true, false) ∧
-      lit (rules.runSchedule (schedule.take 10) circuit) = (false, true) ∧
-      lit (rules.runSchedule (schedule.take 11) circuit) = (false, true) ∧
-      lit (rules.runSchedule (schedule.take 12) circuit) = (false, false) ∧
-      lit (rules.runSchedule (schedule.take 13) circuit) = (false, false) ∧
-      lit (rules.runSchedule (schedule.take 14) circuit) = (true, false) ∧
+      lit (rules.runSchedule (schedule.take 1) circuit) = some (false, false) ∧
+      lit (rules.runSchedule (schedule.take 2) circuit) = some (true, false) ∧
+      lit (rules.runSchedule (schedule.take 3) circuit) = some (true, false) ∧
+      lit (rules.runSchedule (schedule.take 4) circuit) = some (false, true) ∧
+      lit (rules.runSchedule (schedule.take 5) circuit) = some (false, true) ∧
+      lit (rules.runSchedule (schedule.take 6) circuit) = some (false, false) ∧
+      lit (rules.runSchedule (schedule.take 7) circuit) = some (false, false) ∧
+      lit (rules.runSchedule (schedule.take 8) circuit) = some (true, false) ∧
+      lit (rules.runSchedule (schedule.take 9) circuit) = some (true, false) ∧
+      lit (rules.runSchedule (schedule.take 10) circuit) = some (false, true) ∧
+      lit (rules.runSchedule (schedule.take 11) circuit) = some (false, true) ∧
+      lit (rules.runSchedule (schedule.take 12) circuit) = some (false, false) ∧
+      lit (rules.runSchedule (schedule.take 13) circuit) = some (false, false) ∧
+      lit (rules.runSchedule (schedule.take 14) circuit) = some (true, false) ∧
       (rules.runSchedule (schedule.take 14) circuit).blocksAt [a, b] =
         [.observer ⟨.east, true⟩, .observer ⟨.west, false⟩] ∧
       (rules.runSchedule (schedule.take 14) circuit).overflow = false := by

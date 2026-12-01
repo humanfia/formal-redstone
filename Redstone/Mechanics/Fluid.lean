@@ -30,6 +30,16 @@ empty nor the full cube; a level without scheduled fluid ticks never runs it.
 The caches of the game (`OCCLUSION_CACHE`, `SpreadContext`) only save work: nothing changes
 the level while they are alive, so they are left out.
 
+Waterlogged blocks that are not full cubes are sources like any other: their water passes
+where their collision shape leaves the face open, as above, and the flow around them agrees
+with the server in the random basins of `tests/scenarios/fluid-waterlogged` (rods in every
+direction, chains, slabs, stairs, trapdoors, walls, fences, bars, panes, lanterns, candles,
+sea pickles, amethyst buds, big dripleaf; `tests/palettes/waterlogged_flow_gen.py`). The model
+has no bug at waterlogged blocks: `tests/scenarios/sensor/dd-roof-rod-water` (rod and detector on
+a bare 3 × 3 floor, water running out of the box) waited in `tests/pending` because the test
+runner used to forget the blocks outside the box after every tick, which the runner no longer
+does; `tests/scenarios/sensor/dd-roof-rod-water-basin` is the same rod inside a basin of stone.
+
 ## What is left out
 
 * Dimensions and game rules. The parameters are those of the Overworld (lava is slow) and of

@@ -65,7 +65,7 @@ def lever : Pos := ⟨-2, 1, 0⟩
 def out : Pos := ⟨1, 1, 0⟩
 
 /-- The power of the output. -/
-def power (l : Level) : ℕ := l.dustPower out
+def power (l : Level) : Option ℕ := l.dustPower out
 
 theorem power_advance (l : Level) (n : ℕ) : power (l.advance n) = power l := rfl
 
@@ -104,14 +104,14 @@ def schedule : Schedule := .first [.use lever .up] 6 ++ Schedule.first [.use lev
 checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with the output off. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ power circuit = 0 := by circuit_decide
+theorem circuit_quiescent : circuit.Quiescent ∧ power circuit = some 0 := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
 /-- **While the input is on the output is at 15**, for ever: the level is at rest after game
 tick 6. -/
 theorem charged_for_ever (n : ℕ) :
-    power (rules.steps n (rules.runSchedule (schedule.take 6) circuit)) = 15 ∧
+    power (rules.steps n (rules.runSchedule (schedule.take 6) circuit)) = some 15 ∧
       (rules.steps n (rules.runSchedule (schedule.take 6) circuit)).overflow = false := by
   rw [state_run_6, rules.steps_of_quiescent (by circuit_decide), power_advance,
     Level.overflow_advance]
@@ -124,8 +124,8 @@ game tick 7, then 11, 7 and 3 for four game ticks each, and nothing from game ti
 outlasts the input by 14 game ticks. -/
 theorem fade_out :
     after power schedule circuit (List.range' 7 18) =
-        [15] ++ List.replicate 4 11 ++ List.replicate 4 7 ++ List.replicate 4 3 ++
-          List.replicate 5 0 ∧
+        [some 15] ++ List.replicate 4 (some 11) ++ List.replicate 4 (some 7) ++
+          List.replicate 4 (some 3) ++ List.replicate 5 (some 0) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 7 18 = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
     24] from by decide]
@@ -171,14 +171,14 @@ def schedule : Schedule := .first [.use lever .up] 6 ++ Schedule.first [.use lev
 checkpoints state := schedule from circuit
 
 /-- The circuit as built is at rest, with the output off. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ power circuit = 0 := by circuit_decide
+theorem circuit_quiescent : circuit.Quiescent ∧ power circuit = some 0 := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
 /-- **While the input is on the output is at 15**, for ever: the level is at rest after game
 tick 6. -/
 theorem charged_for_ever (n : ℕ) :
-    power (rules.steps n (rules.runSchedule (schedule.take 6) circuit)) = 15 ∧
+    power (rules.steps n (rules.runSchedule (schedule.take 6) circuit)) = some 15 ∧
       (rules.steps n (rules.runSchedule (schedule.take 6) circuit)).overflow = false := by
   rw [state_run_6, rules.steps_of_quiescent (by circuit_decide), power_advance,
     Level.overflow_advance]
@@ -191,7 +191,8 @@ game tick 7, then 9 and 3 for four game ticks each, and nothing from game tick 1
 outlasts the input by 10 game ticks. -/
 theorem fade_out :
     after power schedule circuit (List.range' 7 14) =
-        [15] ++ List.replicate 4 9 ++ List.replicate 4 3 ++ List.replicate 5 0 ∧
+        [some 15] ++ List.replicate 4 (some 9) ++ List.replicate 4 (some 3) ++
+          List.replicate 5 (some 0) ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [show List.range' 7 14 = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] from by
     decide]

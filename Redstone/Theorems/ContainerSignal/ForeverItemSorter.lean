@@ -57,9 +57,10 @@ namespace Redstone.Theorems.ContainerSignal.ForeverItemSorter
 
 open ItemSorter
 
-/-- The number of items in the chest of the cell at `z`, read off its slots. -/
-def stored (l : Level) (z : ℤ) : ℕ :=
-  (((l.containerItems (chest z)).getD []).map (·.count)).sum
+/-- The number of items in the chest of the cell at `z`, read off its slots; `none` if there is
+no chest. -/
+def stored (l : Level) (z : ℤ) : Option ℕ :=
+  (l.containerItems (chest z)).map fun items => (items.map (·.count)).sum
 
 /-! ### Whenever the item arrives -/
 
@@ -140,10 +141,10 @@ of the sorting cell holds 22 items, the item is in the lower hopper, the compara
 the dust has power 1 and 0, the repeater is off, the torch is lit and the lower hopper is
 locked; the neighbouring cell has not moved; no bound of the model was reached. -/
 theorem one_sorted_whenever (dt dc : ℕ) :
-    items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 = (0, 22, 1, 0) ∧
+    items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 = some (0, 22, 1, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 0 =
         some (1, 1, 0, false, true, false) ∧
-      items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 = (0, 22, 0, 0) ∧
+      items (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 = some (0, 22, 0, 0) ∧
       redstone (rules.runSchedule schedule (circuit.shiftStamped dt dc)) 1 =
         some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule (circuit.shiftStamped dt dc)).overflow = false := by
@@ -157,7 +158,7 @@ assert_standard_axioms one_sorted_whenever
 the chest and one in the locked lower hopper, the filter holds its 22 items, and the redstone
 of the cell is at rest. -/
 theorem two_sorted_whenever (dt dc : ℕ) :
-    items (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 = (0, 22, 1, 1) ∧
+    items (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 = some (0, 22, 1, 1) ∧
       redstone (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)) 0 =
         some (1, 1, 0, false, true, false) ∧
       (rules.runSchedule schedule2 (circuit2.shiftStamped dt dc)).overflow = false := by
@@ -176,9 +177,9 @@ no bound of the model was reached. -/
 theorem locked_for_ever (n : ℕ) :
     (positions.map fun p => (rules.steps n (rules.runSchedule schedule circuit)).blockAt p) =
         positions.map circuit.blockAt ∧
-      (rules.steps n (rules.runSchedule schedule circuit)).itemCount (filter 0) = 22 ∧
-      (rules.steps n (rules.runSchedule schedule circuit)).itemCount (lower 0) = 1 ∧
-      stored (rules.steps n (rules.runSchedule schedule circuit)) 0 = 0 ∧
+      (rules.steps n (rules.runSchedule schedule circuit)).itemCount (filter 0) = some 22 ∧
+      (rules.steps n (rules.runSchedule schedule circuit)).itemCount (lower 0) = some 1 ∧
+      stored (rules.steps n (rules.runSchedule schedule circuit)) 0 = some 0 ∧
       (rules.steps n (rules.runSchedule schedule circuit)).blockAt (lower 0) =
         .hopper ⟨false, .west⟩ ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
@@ -195,9 +196,9 @@ locked lower hopper, 22 in the filter, every block as it was before the items ca
 theorem two_locked_for_ever (n : ℕ) :
     (positions.map fun p => (rules.steps n (rules.runSchedule schedule2 circuit2)).blockAt p) =
         positions.map circuit2.blockAt ∧
-      (rules.steps n (rules.runSchedule schedule2 circuit2)).itemCount (filter 0) = 22 ∧
-      (rules.steps n (rules.runSchedule schedule2 circuit2)).itemCount (lower 0) = 1 ∧
-      stored (rules.steps n (rules.runSchedule schedule2 circuit2)) 0 = 1 ∧
+      (rules.steps n (rules.runSchedule schedule2 circuit2)).itemCount (filter 0) = some 22 ∧
+      (rules.steps n (rules.runSchedule schedule2 circuit2)).itemCount (lower 0) = some 1 ∧
+      stored (rules.steps n (rules.runSchedule schedule2 circuit2)) 0 = some 1 ∧
       (rules.steps n (rules.runSchedule schedule2 circuit2)).blockAt (lower 0) =
         .hopper ⟨false, .west⟩ ∧
       (rules.steps n (rules.runSchedule schedule2 circuit2)).overflow = false := by
@@ -214,10 +215,10 @@ lower hoppers stay locked and empty, every block stays as it is. -/
 theorem idle_for_ever (n : ℕ) :
     (positions.map fun p => (rules.steps n (rules.runSchedule idleSchedule idleSorter)).blockAt p) =
         positions.map idleSorter.blockAt ∧
-      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (filter 0) = 22 ∧
-      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (filter 1) = 22 ∧
-      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (lower 0) = 0 ∧
-      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (lower 1) = 0 ∧
+      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (filter 0) = some 22 ∧
+      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (filter 1) = some 22 ∧
+      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (lower 0) = some 0 ∧
+      (rules.steps n (rules.runSchedule idleSchedule idleSorter)).itemCount (lower 1) = some 0 ∧
       (rules.steps n (rules.runSchedule idleSchedule idleSorter)).overflow = false := by
   have h : idle_4.QuiescentBE := by circuit_decide
   rw [idle_run]

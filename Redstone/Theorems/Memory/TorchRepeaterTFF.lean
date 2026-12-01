@@ -118,8 +118,8 @@ The master is locked and keeps the old value: `Q` does not toggle a second time.
 theorem feedback :
     torchAt? (rules.runSchedule (schedule.take 7) circuit) feedbackTorch = some true ∧
       torchAt? (rules.runSchedule (schedule.take 8) circuit) feedbackTorch = some false ∧
-      (rules.runSchedule (schedule.take 11) circuit).dustPower dust = 15 ∧
-      (rules.runSchedule (schedule.take 12) circuit).dustPower dust = 0 ∧
+      (rules.runSchedule (schedule.take 11) circuit).dustPower dust = some 15 ∧
+      (rules.runSchedule (schedule.take 12) circuit).dustPower dust = some 0 ∧
       repeaterAt? (rules.runSchedule (schedule.take 12) circuit) master = some (true, true) ∧
       (rules.runSchedule (schedule.take 12) circuit).overflow = false := by
   rw [state_run_7, state_run_8, state_run_11, state_run_12]

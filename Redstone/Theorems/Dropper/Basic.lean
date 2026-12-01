@@ -39,7 +39,9 @@ of redstone power and act four game ticks later (`DispenserBlock`, `DropperBlock
 The generic lemmas about the blocks are in `Redstone/Lemmas/Dropper.lean` and
 `Redstone/Lemmas/Crafter.lean`.
 
-This file has what the circuits share: the observation of what a container holds.
+This file has what the circuits share: the observation of what a container holds. It is
+`none` where there is no container, so that an empty container (`some []`, `some 0`) is never
+read off a missing one.
 
 ## Not yet proved
 
@@ -80,24 +82,27 @@ This file has what the circuits share: the observation of what a container holds
 namespace Redstone.Theorems.Dropper
 
 /-- The slots of the container at `p` (dropper, dispenser, crafter, hopper or chest);
-no slots if there is none. -/
-def slotsAt (l : Level) (p : Pos) : Inventory :=
+`none` if there is none. -/
+def slotsAt (l : Level) (p : Pos) : Option Inventory :=
   match l.blockEntities p with
-  | some (.dropper d) => d.items
-  | some (.dispenser d) => d.items
-  | some (.crafter d) => d.items
-  | some (.hopper d) => d.items
-  | some (.chest d) => d.items
-  | _ => []
+  | some (.dropper d) => some d.items
+  | some (.dispenser d) => some d.items
+  | some (.crafter d) => some d.items
+  | some (.hopper d) => some d.items
+  | some (.chest d) => some d.items
+  | _ => none
 
 /-- What the container at `p` holds: for every slot that is not empty, in order, the number of
-the slot, the name of the item and the count. -/
-def contents (l : Level) (p : Pos) : List (ℕ × String × ℕ) :=
-  (slotsAt l p).zipIdx.filterMap fun (s, i) => if s.isEmpty then none else some (i, s.id, s.count)
+the slot, the name of the item and the count. `none` if there is no container at `p`. -/
+def contents (l : Level) (p : Pos) : Option (List (ℕ × String × ℕ)) :=
+  (slotsAt l p).map fun slots =>
+    slots.zipIdx.filterMap fun (s, i) => if s.isEmpty then none else some (i, s.id, s.count)
 
-/-- The number of items in the containers at the positions `ps`, all kinds together. -/
-def itemTotal (l : Level) (ps : List Pos) : ℕ :=
-  (ps.map fun p => ((slotsAt l p).map (·.count)).sum).sum
+/-- The number of items in the containers at the positions `ps`, all kinds together; `none`
+unless there is a container at each of them. -/
+def itemTotal (l : Level) (ps : List Pos) : Option ℕ := do
+  let counts ← ps.mapM fun p => (slotsAt l p).map fun slots => (slots.map (·.count)).sum
+  return counts.sum
 
 /-- The game time does not matter for what a container holds. -/
 @[simp]
@@ -112,7 +117,9 @@ theorem itemTotal_advance (l : Level) (n : ℕ) : itemTotal (l.advance n) = item
 assert_standard_axioms itemTotal_advance
 
 /-- The signal a comparator reads from the block at `p` (`getAnalogOutputSignal`), under the
-rules of the game. -/
-def analog (l : Level) (p : Pos) : ℕ := (rules.block (l.blockAt p)).analogSignal l p .north
+rules of the game; `none` if there is no block entity at `p`, so that a signal of 0 is never
+read off a missing container. -/
+def analog (l : Level) (p : Pos) : Option ℕ :=
+  (l.blockEntities p).map fun _ => (rules.block (l.blockAt p)).analogSignal l p .north
 
 end Redstone.Theorems.Dropper

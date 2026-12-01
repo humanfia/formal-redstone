@@ -64,9 +64,9 @@ the six items. -/
 theorem start :
     circuit.Quiescent ∧ circuit.random = .ofSeed 0 ∧
       contents circuit dropper =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:cobblestone", 2),
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:cobblestone", 2),
           (2, "minecraft:iron_ingot", 2)] ∧
-      contents circuit chest = [] := by
+      contents circuit chest = some [] := by
   circuit_decide
 
 assert_standard_axioms start
@@ -76,17 +76,17 @@ game ticks after each of the six rising edges (after the game ticks 4, 10, 16, 2
 34): the slots are emptied in the order 0, 0, 2, 1, 2, 1. -/
 theorem slot_order :
     contents (rules.runSchedule (schedule.take 4) circuit) dropper =
-        [(0, "minecraft:redstone", 1), (1, "minecraft:cobblestone", 2),
+        some [(0, "minecraft:redstone", 1), (1, "minecraft:cobblestone", 2),
           (2, "minecraft:iron_ingot", 2)] ∧
       contents (rules.runSchedule (schedule.take 10) circuit) dropper =
-        [(1, "minecraft:cobblestone", 2), (2, "minecraft:iron_ingot", 2)] ∧
+        some [(1, "minecraft:cobblestone", 2), (2, "minecraft:iron_ingot", 2)] ∧
       contents (rules.runSchedule (schedule.take 16) circuit) dropper =
-        [(1, "minecraft:cobblestone", 2), (2, "minecraft:iron_ingot", 1)] ∧
+        some [(1, "minecraft:cobblestone", 2), (2, "minecraft:iron_ingot", 1)] ∧
       contents (rules.runSchedule (schedule.take 22) circuit) dropper =
-        [(1, "minecraft:cobblestone", 1), (2, "minecraft:iron_ingot", 1)] ∧
+        some [(1, "minecraft:cobblestone", 1), (2, "minecraft:iron_ingot", 1)] ∧
       contents (rules.runSchedule (schedule.take 28) circuit) dropper =
-        [(1, "minecraft:cobblestone", 1)] ∧
-      contents (rules.runSchedule (schedule.take 34) circuit) dropper = [] ∧
+        some [(1, "minecraft:cobblestone", 1)] ∧
+      contents (rules.runSchedule (schedule.take 34) circuit) dropper = some [] ∧
       (rules.runSchedule (schedule.take 34) circuit).overflow = false := by
   rw [state_run_4, state_run_10, state_run_16, state_run_22, state_run_28, state_run_34]
   circuit_decide
@@ -97,19 +97,19 @@ assert_standard_axioms slot_order
 the order of their arrival, redstone first, then iron, then cobblestone. -/
 theorem arrivals :
     contents (rules.runSchedule (schedule.take 4) circuit) chest =
-        [(0, "minecraft:redstone", 1)] ∧
+        some [(0, "minecraft:redstone", 1)] ∧
       contents (rules.runSchedule (schedule.take 10) circuit) chest =
-        [(0, "minecraft:redstone", 2)] ∧
+        some [(0, "minecraft:redstone", 2)] ∧
       contents (rules.runSchedule (schedule.take 16) circuit) chest =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 1)] ∧
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 1)] ∧
       contents (rules.runSchedule (schedule.take 22) circuit) chest =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 1),
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 1),
           (2, "minecraft:cobblestone", 1)] ∧
       contents (rules.runSchedule (schedule.take 28) circuit) chest =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
           (2, "minecraft:cobblestone", 1)] ∧
       contents (rules.runSchedule (schedule.take 34) circuit) chest =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
           (2, "minecraft:cobblestone", 2)] := by
   rw [state_run_4, state_run_10, state_run_16, state_run_22, state_run_28, state_run_34]
   circuit_decide
@@ -117,16 +117,17 @@ theorem arrivals :
 assert_standard_axioms arrivals
 
 /-- The number of items in the dropper and in the chest after `k` game ticks. -/
-def counts (k : ℕ) : ℕ × ℕ :=
-  (itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper],
-    itemTotal (rules.runSchedule (schedule.take k) circuit) [chest])
+def counts (k : ℕ) : Option (ℕ × ℕ) := do
+  return (← itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper],
+    ← itemTotal (rules.runSchedule (schedule.take k) circuit) [chest])
 
 /-- **One item per rising edge** in this run: the dropper loses one item and the chest gains
 one in the fourth game tick after each rising edge, and not in the game tick before. -/
 theorem one_item_per_edge :
-    counts 3 = (6, 0) ∧ counts 4 = (5, 1) ∧ counts 9 = (5, 1) ∧ counts 10 = (4, 2) ∧
-      counts 15 = (4, 2) ∧ counts 16 = (3, 3) ∧ counts 21 = (3, 3) ∧ counts 22 = (2, 4) ∧
-      counts 27 = (2, 4) ∧ counts 28 = (1, 5) ∧ counts 33 = (1, 5) ∧ counts 34 = (0, 6) := by
+    counts 3 = some (6, 0) ∧ counts 4 = some (5, 1) ∧ counts 9 = some (5, 1) ∧
+      counts 10 = some (4, 2) ∧ counts 15 = some (4, 2) ∧ counts 16 = some (3, 3) ∧
+      counts 21 = some (3, 3) ∧ counts 22 = some (2, 4) ∧ counts 27 = some (2, 4) ∧
+      counts 28 = some (1, 5) ∧ counts 33 = some (1, 5) ∧ counts 34 = some (0, 6) := by
   unfold counts
   rw [state_run_3, state_run_4, state_run_9, state_run_10, state_run_15, state_run_16,
     state_run_21, state_run_22, state_run_27, state_run_28, state_run_33, state_run_34]
@@ -139,9 +140,9 @@ the level is at rest: it stays so for ever. -/
 theorem final (n : ℕ) :
     (rules.steps n (rules.runSchedule schedule circuit)).blocksAt [lever, dropper] =
         [.lever ⟨.floor, .north, false⟩, .dropper ⟨.east, false⟩] ∧
-      contents (rules.steps n (rules.runSchedule schedule circuit)) dropper = [] ∧
+      contents (rules.steps n (rules.runSchedule schedule circuit)) dropper = some [] ∧
       contents (rules.steps n (rules.runSchedule schedule circuit)) chest =
-        [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
+        some [(0, "minecraft:redstone", 2), (1, "minecraft:iron_ingot", 2),
           (2, "minecraft:cobblestone", 2)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   rw [state_run, rules.steps_of_quiescent (by circuit_decide)]

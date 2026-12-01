@@ -108,27 +108,27 @@ assert_standard_axioms circuit_quiescent
 
 /-- What the four comparators of the ring emit, in the order of the ring: the stored output of
 each while it is powered, and 0 while it is not. -/
-def stored (l : Level) : List ℕ := ring.map (emitted l)
+def stored (l : Level) : Option (List ℕ) := ring.mapM (emitted l)
 
 /-- The powers of the four pieces of dust of the ring. -/
-def powers (l : Level) : List ℕ := dust.map l.dustPower
+def powers (l : Level) : Option (List ℕ) := dust.mapM l.dustPower
 
 /-- **Writing 3.** The input comparator emits 3 two game ticks after the source appears, and
 the 3 goes round the ring, one comparator every two game ticks. -/
 theorem writes_three :
-    stored circuit = [0, 0, 0, 0] ∧
-      comparator (rules.runSchedule (schedule.take 1) circuit) input = (false, 0) ∧
-      comparator (rules.runSchedule (schedule.take 2) circuit) input = (true, 3) ∧
-      stored (rules.runSchedule (schedule.take 2) circuit) = [0, 0, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 3) circuit) = [0, 0, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 4) circuit) = [3, 0, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 5) circuit) = [3, 0, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 6) circuit) = [3, 3, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 7) circuit) = [3, 3, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 8) circuit) = [3, 3, 3, 0] ∧
-      stored (rules.runSchedule (schedule.take 9) circuit) = [3, 3, 3, 0] ∧
-      stored (rules.runSchedule (schedule.take 10) circuit) = [3, 3, 3, 3] ∧
-      powers (rules.runSchedule (schedule.take 10) circuit) = [3, 3, 3, 3] ∧
+    stored circuit = some [0, 0, 0, 0] ∧
+      comparator (rules.runSchedule (schedule.take 1) circuit) input = some (false, 0) ∧
+      comparator (rules.runSchedule (schedule.take 2) circuit) input = some (true, 3) ∧
+      stored (rules.runSchedule (schedule.take 2) circuit) = some [0, 0, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 3) circuit) = some [0, 0, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 4) circuit) = some [3, 0, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 5) circuit) = some [3, 0, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 6) circuit) = some [3, 3, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 7) circuit) = some [3, 3, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 8) circuit) = some [3, 3, 3, 0] ∧
+      stored (rules.runSchedule (schedule.take 9) circuit) = some [3, 3, 3, 0] ∧
+      stored (rules.runSchedule (schedule.take 10) circuit) = some [3, 3, 3, 3] ∧
+      powers (rules.runSchedule (schedule.take 10) circuit) = some [3, 3, 3, 3] ∧
       (rules.runSchedule (schedule.take 12) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 12) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
@@ -140,10 +140,10 @@ assert_standard_axioms writes_three
 /-- **Holding 3.** The source is removed before game tick 13: the input comparator is off in
 game tick 14, and the ring keeps 3; the level is at rest. -/
 theorem holds_three :
-    comparator (rules.runSchedule (schedule.take 13) circuit) input = (true, 3) ∧
-      comparator (rules.runSchedule (schedule.take 14) circuit) input = (false, 0) ∧
-      stored (rules.runSchedule (schedule.take 16) circuit) = [3, 3, 3, 3] ∧
-      powers (rules.runSchedule (schedule.take 16) circuit) = [3, 3, 3, 3] ∧
+    comparator (rules.runSchedule (schedule.take 13) circuit) input = some (true, 3) ∧
+      comparator (rules.runSchedule (schedule.take 14) circuit) input = some (false, 0) ∧
+      stored (rules.runSchedule (schedule.take 16) circuit) = some [3, 3, 3, 3] ∧
+      powers (rules.runSchedule (schedule.take 16) circuit) = some [3, 3, 3, 3] ∧
       (rules.runSchedule (schedule.take 16) circuit).blockAt source = .AIR ∧
       (rules.runSchedule (schedule.take 16) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 16) circuit).overflow = false := by
@@ -155,11 +155,11 @@ assert_standard_axioms holds_three
 /-- **The cell holds its strength for ever.** With no source and the reset lever off, the ring
 keeps 3, keeps 14 and keeps 15: each of the three levels is at rest. -/
 theorem holds_for_ever (n : ℕ) :
-    stored (rules.steps n (rules.runSchedule (schedule.take 16) circuit)) = [3, 3, 3, 3] ∧
+    stored (rules.steps n (rules.runSchedule (schedule.take 16) circuit)) = some [3, 3, 3, 3] ∧
       stored (rules.steps n (rules.runSchedule (schedule.take 32) circuit)) =
-        [14, 14, 14, 14] ∧
+        some [14, 14, 14, 14] ∧
       stored (rules.steps n (rules.runSchedule (scheduleFifteen.take 16) circuit)) =
-        [15, 15, 15, 15] ∧
+        some [15, 15, 15, 15] ∧
       (rules.steps n (rules.runSchedule (schedule.take 16) circuit)).overflow = false ∧
       (rules.steps n (rules.runSchedule (schedule.take 32) circuit)).overflow = false ∧
       (rules.steps n (rules.runSchedule (scheduleFifteen.take 16) circuit)).overflow = false := by
@@ -177,19 +177,19 @@ ring to 14, again one comparator every two game ticks, and the 14 stays when the
 removed. With 14 stored, a composter of level 8 at the source makes the input comparator emit
 8 and changes nothing in the ring. -/
 theorem keeps_the_stronger :
-    comparator (rules.runSchedule (schedule.take 18) circuit) input = (true, 14) ∧
-      stored (rules.runSchedule (schedule.take 18) circuit) = [3, 3, 3, 3] ∧
-      stored (rules.runSchedule (schedule.take 20) circuit) = [14, 3, 3, 3] ∧
-      stored (rules.runSchedule (schedule.take 22) circuit) = [14, 14, 3, 3] ∧
-      stored (rules.runSchedule (schedule.take 24) circuit) = [14, 14, 14, 3] ∧
-      stored (rules.runSchedule (schedule.take 26) circuit) = [14, 14, 14, 14] ∧
-      stored (rules.runSchedule (schedule.take 32) circuit) = [14, 14, 14, 14] ∧
+    comparator (rules.runSchedule (schedule.take 18) circuit) input = some (true, 14) ∧
+      stored (rules.runSchedule (schedule.take 18) circuit) = some [3, 3, 3, 3] ∧
+      stored (rules.runSchedule (schedule.take 20) circuit) = some [14, 3, 3, 3] ∧
+      stored (rules.runSchedule (schedule.take 22) circuit) = some [14, 14, 3, 3] ∧
+      stored (rules.runSchedule (schedule.take 24) circuit) = some [14, 14, 14, 3] ∧
+      stored (rules.runSchedule (schedule.take 26) circuit) = some [14, 14, 14, 14] ∧
+      stored (rules.runSchedule (schedule.take 32) circuit) = some [14, 14, 14, 14] ∧
       (rules.runSchedule (schedule.take 32) circuit).blockAt source = .AIR ∧
       (rules.runSchedule (schedule.take 32) circuit).Quiescent ∧
-      comparator (rules.runSchedule (schedule.take 34) circuit) input = (true, 8) ∧
-      stored (rules.runSchedule (schedule.take 38) circuit) = [14, 14, 14, 14] ∧
+      comparator (rules.runSchedule (schedule.take 34) circuit) input = some (true, 8) ∧
+      stored (rules.runSchedule (schedule.take 38) circuit) = some [14, 14, 14, 14] ∧
       (rules.runSchedule (schedule.take 38) circuit).Quiescent ∧
-      stored (rules.runSchedule (schedule.take 42) circuit) = [14, 14, 14, 14] ∧
+      stored (rules.runSchedule (schedule.take 42) circuit) = some [14, 14, 14, 14] ∧
       (rules.runSchedule (schedule.take 42) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 42) circuit).overflow = false := by
   rw [state_run_18, state_run_20, state_run_22, state_run_24, state_run_26, state_run_32,
@@ -203,13 +203,13 @@ assert_standard_axioms keeps_the_stronger
 game ticks after the lever. The lever is released before game tick 53, and the blocks and
 block entities are then those the circuit started with. -/
 theorem resets :
-    (rules.runSchedule (schedule.take 43) circuit).dustPower resetDust = 15 ∧
-      stored (rules.runSchedule (schedule.take 43) circuit) = [14, 14, 14, 14] ∧
-      stored (rules.runSchedule (schedule.take 44) circuit) = [14, 14, 0, 14] ∧
-      stored (rules.runSchedule (schedule.take 46) circuit) = [14, 14, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 48) circuit) = [0, 14, 0, 0] ∧
-      stored (rules.runSchedule (schedule.take 50) circuit) = [0, 0, 0, 0] ∧
-      powers (rules.runSchedule (schedule.take 50) circuit) = [0, 0, 0, 0] ∧
+    (rules.runSchedule (schedule.take 43) circuit).dustPower resetDust = some 15 ∧
+      stored (rules.runSchedule (schedule.take 43) circuit) = some [14, 14, 14, 14] ∧
+      stored (rules.runSchedule (schedule.take 44) circuit) = some [14, 14, 0, 14] ∧
+      stored (rules.runSchedule (schedule.take 46) circuit) = some [14, 14, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 48) circuit) = some [0, 14, 0, 0] ∧
+      stored (rules.runSchedule (schedule.take 50) circuit) = some [0, 0, 0, 0] ∧
+      powers (rules.runSchedule (schedule.take 50) circuit) = some [0, 0, 0, 0] ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).blockEntities = circuit.blockEntities ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
@@ -223,13 +223,13 @@ assert_standard_axioms resets
 15: the ring holds 15 after the block is gone, and the reset empties it, because `C3`
 subtracts the 15 at its side from the 15 at its back. -/
 theorem resets_fifteen :
-    stored (rules.runSchedule (scheduleFifteen.take 10) circuit) = [15, 15, 15, 15] ∧
-      stored (rules.runSchedule (scheduleFifteen.take 16) circuit) = [15, 15, 15, 15] ∧
+    stored (rules.runSchedule (scheduleFifteen.take 10) circuit) = some [15, 15, 15, 15] ∧
+      stored (rules.runSchedule (scheduleFifteen.take 16) circuit) = some [15, 15, 15, 15] ∧
       (rules.runSchedule (scheduleFifteen.take 16) circuit).blockAt source = .AIR ∧
-      comparator (rules.runSchedule (scheduleFifteen.take 16) circuit) input = (false, 0) ∧
+      comparator (rules.runSchedule (scheduleFifteen.take 16) circuit) input = some (false, 0) ∧
       (rules.runSchedule (scheduleFifteen.take 16) circuit).Quiescent ∧
-      stored (rules.runSchedule (scheduleFifteen.take 18) circuit) = [15, 15, 0, 15] ∧
-      stored (rules.runSchedule (scheduleFifteen.take 24) circuit) = [0, 0, 0, 0] ∧
+      stored (rules.runSchedule (scheduleFifteen.take 18) circuit) = some [15, 15, 0, 15] ∧
+      stored (rules.runSchedule (scheduleFifteen.take 24) circuit) = some [0, 0, 0, 0] ∧
       (rules.runSchedule scheduleFifteen circuit).world = circuit.world ∧
       (rules.runSchedule scheduleFifteen circuit).Quiescent ∧
       (rules.runSchedule scheduleFifteen circuit).overflow = false := by

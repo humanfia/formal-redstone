@@ -75,6 +75,8 @@ during a tick changes the light of the next tick.
 
 `tests/scenarios/sensor/dd-roof-rod-water` (a daylight detector under a waterlogged lightning
 rod) agrees with the server; it waited while the test runner forgot the water that left its box.
+`tests/scenarios/sensor/dd-roof-rod-water-basin` is the same detector inside a basin of stone, so
+the water stays in the box.
 -/
 
 @[expose] public section

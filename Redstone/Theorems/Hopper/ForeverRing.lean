@@ -73,26 +73,27 @@ def schedule : Schedule := .idle 57
 checkpoints state := schedule from circuit
 
 /-- The number of items in the four hoppers, in the order of the ring. -/
-def counts (l : Level) : ℕ × ℕ × ℕ × ℕ := (count l a, count l b, count l c, count l d)
+def counts (l : Level) : Option (ℕ × ℕ × ℕ × ℕ) := do
+  return (← count l a, ← count l b, ← count l c, ← count l d)
 
 /-- At the start the item is in the first hopper, and the hoppers are ticked in the order of
 the ring. -/
-theorem start : counts circuit = (1, 0, 0, 0) ∧ circuit.blockEntityTickers = [a, b, c, d] := by
+theorem start : counts circuit = some (1, 0, 0, 0) ∧ circuit.blockEntityTickers = [a, b, c, d] := by
   circuit_decide
 
 assert_standard_axioms start
 
 /-- **The item moves on every 7 game ticks.** -/
 theorem round :
-    counts (rules.runSchedule (schedule.take 1) circuit) = (0, 1, 0, 0) ∧
-      counts (rules.runSchedule (schedule.take 7) circuit) = (0, 1, 0, 0) ∧
-      counts (rules.runSchedule (schedule.take 8) circuit) = (0, 0, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 14) circuit) = (0, 0, 1, 0) ∧
-      counts (rules.runSchedule (schedule.take 15) circuit) = (0, 0, 0, 1) ∧
-      counts (rules.runSchedule (schedule.take 21) circuit) = (0, 0, 0, 1) ∧
-      counts (rules.runSchedule (schedule.take 22) circuit) = (1, 0, 0, 0) ∧
-      counts (rules.runSchedule (schedule.take 28) circuit) = (1, 0, 0, 0) ∧
-      counts (rules.runSchedule (schedule.take 29) circuit) = (0, 1, 0, 0) := by
+    counts (rules.runSchedule (schedule.take 1) circuit) = some (0, 1, 0, 0) ∧
+      counts (rules.runSchedule (schedule.take 7) circuit) = some (0, 1, 0, 0) ∧
+      counts (rules.runSchedule (schedule.take 8) circuit) = some (0, 0, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 14) circuit) = some (0, 0, 1, 0) ∧
+      counts (rules.runSchedule (schedule.take 15) circuit) = some (0, 0, 0, 1) ∧
+      counts (rules.runSchedule (schedule.take 21) circuit) = some (0, 0, 0, 1) ∧
+      counts (rules.runSchedule (schedule.take 22) circuit) = some (1, 0, 0, 0) ∧
+      counts (rules.runSchedule (schedule.take 28) circuit) = some (1, 0, 0, 0) ∧
+      counts (rules.runSchedule (schedule.take 29) circuit) = some (0, 1, 0, 0) := by
   rw [state_run_1, state_run_7, state_run_8, state_run_14, state_run_15, state_run_21,
     state_run_22, state_run_28, state_run_29]
   circuit_decide
@@ -130,7 +131,8 @@ theorem level_for_ever (n : ℕ) :
 assert_standard_axioms level_for_ever
 
 /-- The counts of the four hoppers do not depend on the time stamps. -/
-theorem counts_shiftStamped (l : Level) (dt dc : ℕ) : counts (l.shiftStamped dt dc) = counts l := by
+theorem counts_shiftStamped (l : Level) (dt dc : ℕ) :
+    counts (l.shiftStamped dt dc) = counts l := by
   unfold counts count
   rw [ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped,
     ShiftInvariant.containerItems_shiftStamped, ShiftInvariant.containerItems_shiftStamped]
@@ -139,9 +141,9 @@ assert_standard_axioms counts_shiftStamped
 
 /-- Where the item is in the `i`-th game tick of a round that starts with the item in the
 second hopper. -/
-def place (i : ℕ) : ℕ × ℕ × ℕ × ℕ :=
-  if i < 7 then (0, 1, 0, 0) else if i < 14 then (0, 0, 1, 0) else if i < 21 then (0, 0, 0, 1)
-  else (1, 0, 0, 0)
+def place (i : ℕ) : Option (ℕ × ℕ × ℕ × ℕ) :=
+  some (if i < 7 then (0, 1, 0, 0) else if i < 14 then (0, 0, 1, 0)
+    else if i < 21 then (0, 0, 0, 1) else (1, 0, 0, 0))
 
 /-- One round, game tick by game tick: where the item is after the game ticks 29 to 56, and
 that no bound of the model is reached. -/

@@ -75,35 +75,46 @@ theorem circuit_quiescent : circuit.Quiescent := by circuit_decide
 
 assert_standard_axioms circuit_quiescent
 
+/-- Is the lamp at `p` lit? `none` if there is no lamp at `p`. -/
+def lampOn (l : Level) (p : Pos) : Option Bool :=
+  match l.blockAt p with
+  | .redstoneLamp s => some s.lit
+  | _ => none
+
+/-- Is the observer, facing west, on? `none` if it is not in its place. -/
+def observerOn (l : Level) : Option Bool :=
+  match l.blockAt observer with
+  | .observer ⟨.west, x⟩ => some x
+  | _ => none
+
 /-- Whether the observer is on; which of the three lamps on the block are lit; which of the
-two lamps beside the observer are lit. -/
-def reading (l : Level) : Bool × List Bool × List Bool :=
-  (decide (l.blockAt observer = .observer ⟨.west, true⟩),
-    throughBlock.map fun p => decide (l.blockAt p = .redstoneLamp ⟨true⟩),
-    beside.map fun p => decide (l.blockAt p = .redstoneLamp ⟨true⟩))
+two lamps beside the observer are lit. `none` unless the observer and the five lamps are in
+their places, so that a dark lamp is never read off a missing one. -/
+def reading (l : Level) : Option (Bool × List Bool × List Bool) := do
+  return (← observerOn l, ← throughBlock.mapM (lampOn l), ← beside.mapM (lampOn l))
 
 /-- **The pulse of an observer goes through the block behind it, and nowhere else.** The
 observer is on after game ticks 2 and 3. The three lamps on the stone block are lit after
 game ticks 2 to 7 and dark after game tick 8; the two lamps beside the observer are dark after
 every game tick. The lamps are all in place at the end, and the model reaches no bound. -/
 theorem powers_through_block :
-    reading circuit = (false, [false, false, false], [false, false]) ∧
+    reading circuit = some (false, [false, false, false], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 1) circuit) =
-        (false, [false, false, false], [false, false]) ∧
+        some (false, [false, false, false], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 2) circuit) =
-        (true, [true, true, true], [false, false]) ∧
+        some (true, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 3) circuit) =
-        (true, [true, true, true], [false, false]) ∧
+        some (true, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 4) circuit) =
-        (false, [true, true, true], [false, false]) ∧
+        some (false, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 5) circuit) =
-        (false, [true, true, true], [false, false]) ∧
+        some (false, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 6) circuit) =
-        (false, [true, true, true], [false, false]) ∧
+        some (false, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 7) circuit) =
-        (false, [true, true, true], [false, false]) ∧
+        some (false, [true, true, true], [false, false]) ∧
       reading (rules.runSchedule (schedule.take 8) circuit) =
-        (false, [false, false, false], [false, false]) ∧
+        some (false, [false, false, false], [false, false]) ∧
       (rules.runSchedule (schedule.take 8) circuit).blocksAt (block :: throughBlock ++ beside) =
         [.plain .stone, .redstoneLamp ⟨false⟩, .redstoneLamp ⟨false⟩, .redstoneLamp ⟨false⟩,
           .redstoneLamp ⟨false⟩, .redstoneLamp ⟨false⟩] ∧
@@ -118,7 +129,7 @@ assert_standard_axioms powers_through_block
 for ever. -/
 theorem rests_after_pulse (n : ℕ) :
     reading (rules.steps n (rules.runSchedule schedule circuit)) =
-        (false, [false, false, false], [false, false]) ∧
+        some (false, [false, false, false], [false, false]) ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   have hreading : ∀ l : Level, reading (l.advance n) = reading l := fun _ => rfl
   rw [state_run, rules.steps_of_quiescent (by circuit_decide), hreading, Level.overflow_advance]

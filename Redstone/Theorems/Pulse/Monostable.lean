@@ -107,34 +107,34 @@ checkpoints four := schedule4 from circuit4
 
 /-- What is observed: is the lever on, is the repeater powered, is the inverting torch lit, is
 the output torch lit. -/
-def observe (l : Level) : Bool × Bool × Bool × Bool :=
-  (leverOn l lever, repeaterOn l repeater, torchLit l inverter, torchLit l out)
+def observe (l : Level) : Option (Bool × Bool × Bool × Bool) := do
+  return (← leverOn l lever, ← repeaterOn l repeater, ← torchLit l inverter, ← torchLit l out)
 
 /-- At rest with the lever off: only the inverting torch is lit. -/
-def rest : Bool × Bool × Bool × Bool := (false, false, true, false)
+def rest : Option (Bool × Bool × Bool × Bool) := some (false, false, true, false)
 
 /-- The lever is on and nothing has followed yet: the first game tick. -/
-def started : Bool × Bool × Bool × Bool := (true, false, true, false)
+def started : Option (Bool × Bool × Bool × Bool) := some (true, false, true, false)
 
 /-- The lever is on and the inverting torch is out; the output torch has not followed yet. -/
-def inverted : Bool × Bool × Bool × Bool := (true, false, false, false)
+def inverted : Option (Bool × Bool × Bool × Bool) := some (true, false, false, false)
 
 /-- The output torch is lit: the pulse. -/
-def pulse : Bool × Bool × Bool × Bool := (true, false, false, true)
+def pulse : Option (Bool × Bool × Bool × Bool) := some (true, false, false, true)
 
 /-- The repeater is on and the output torch is still lit: the two game ticks the output torch
 takes to follow the repeater. -/
-def pulseEnding : Bool × Bool × Bool × Bool := (true, true, false, true)
+def pulseEnding : Option (Bool × Bool × Bool × Bool) := some (true, true, false, true)
 
 /-- The lever and the repeater are on, both torches are out: the state in which the circuit
 waits while the input stays on. -/
-def waiting : Bool × Bool × Bool × Bool := (true, true, false, false)
+def waiting : Option (Bool × Bool × Bool × Bool) := some (true, true, false, false)
 
 /-- The lever is off, the repeater still on, the inverting torch still out. -/
-def releasing : Bool × Bool × Bool × Bool := (false, true, false, false)
+def releasing : Option (Bool × Bool × Bool × Bool) := some (false, true, false, false)
 
 /-- The lever is off, the repeater still on, the inverting torch lit again. -/
-def relit : Bool × Bool × Bool × Bool := (false, true, true, false)
+def relit : Option (Bool × Bool × Bool × Bool) := some (false, true, true, false)
 
 /-- Before the lever is used, each of the four circuits is at rest, with the inverting torch
 lit and the output torch dark. -/

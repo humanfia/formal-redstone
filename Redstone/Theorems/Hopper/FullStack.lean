@@ -82,8 +82,27 @@ def schedule : Schedule := .idle 520
 
 checkpoints state := schedule from circuit
 
-/-- The number of items in the upper chest, in the hopper and in the lower chest. -/
-def counts (l : Level) : ℕ × ℕ × ℕ := (count l top, count l hopper, count l bottom)
+/-- The number of items in the upper chest, in the hopper and in the lower chest; `none`
+unless the three containers are there. -/
+def counts (l : Level) : Option (ℕ × ℕ × ℕ) :=
+  match count l top, count l hopper, count l bottom with
+  | some a, some b, some c => some (a, b, c)
+  | _, _, _ => none
+
+/-- The number of items in the three containers together; `none` unless the three are
+there. -/
+def total (l : Level) : Option ℕ := (counts l).map fun x => x.1 + x.2.1 + x.2.2
+
+/-- The three counts read off `counts`. -/
+theorem count_of_counts {l : Level} {x : ℕ × ℕ × ℕ} (h : counts l = some x) :
+    count l top = some x.1 ∧ count l hopper = some x.2.1 ∧ count l bottom = some x.2.2 := by
+  unfold counts at h
+  split at h
+  · cases h
+    exact ⟨‹_›, ‹_›, ‹_›⟩
+  · cases h
+
+assert_standard_axioms count_of_counts
 
 /-- The three counts after `t` game ticks, as a formula. -/
 def expected (t : ℕ) : ℕ × ℕ × ℕ :=
@@ -92,7 +111,8 @@ def expected (t : ℕ) : ℕ × ℕ × ℕ :=
 set_option maxRecDepth 100000 in
 /-- **The counts after each of the 520 game ticks** are those of the formula. -/
 theorem trace_table :
-    after counts schedule circuit (List.range' 1 520) = (List.range' 1 520).map expected := by
+    after counts schedule circuit (List.range' 1 520) =
+      (List.range' 1 520).map fun t => some (expected t) := by
   unfold_ticks 1 520
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 520
@@ -104,7 +124,7 @@ assert_standard_axioms trace_table
 chest holds `64 - min 64 ((t + 7) / 8)` items, the hopper one item from game tick 1 to game
 tick 512, and the lower chest `min 64 ((t - 1) / 8)` items. -/
 theorem count_formula (t : ℕ) (ht : t ≤ 520) :
-    counts (rules.runSchedule (schedule.take t) circuit) = expected t := by
+    counts (rules.runSchedule (schedule.take t) circuit) = some (expected t) := by
   rcases Nat.eq_zero_or_pos t with rfl | hpos
   · rw [List.take_zero, Rules.runSchedule_nil]
     circuit_decide
@@ -115,11 +135,11 @@ assert_standard_axioms count_formula
 /-- **The `k`-th item arrives in game tick `8 k + 1`**, for every `k` from 1 to 64: after game
 tick `8 k` the lower chest holds `k - 1` items, after game tick `8 k + 1` it holds `k`. -/
 theorem arrival (k : ℕ) (h1 : 1 ≤ k) (h64 : k ≤ 64) :
-    count (rules.runSchedule (schedule.take (8 * k)) circuit) bottom = k - 1 ∧
-      count (rules.runSchedule (schedule.take (8 * k + 1)) circuit) bottom = k := by
-  have a := congrArg (·.2.2) (count_formula (8 * k) (by omega))
-  have b := congrArg (·.2.2) (count_formula (8 * k + 1) (by omega))
-  simp only [counts, expected] at a b
+    count (rules.runSchedule (schedule.take (8 * k)) circuit) bottom = some (k - 1) ∧
+      count (rules.runSchedule (schedule.take (8 * k + 1)) circuit) bottom = some k := by
+  rw [(count_of_counts (count_formula (8 * k) (by omega))).2.2,
+    (count_of_counts (count_formula (8 * k + 1) (by omega))).2.2]
+  simp only [expected, Option.some.injEq]
   exact ⟨by omega, by omega⟩
 
 assert_standard_axioms arrival
@@ -128,11 +148,11 @@ assert_standard_axioms arrival
 64: after game tick `8 k - 8` the upper chest still holds `64 - (k - 1)` items, after game
 tick `8 k - 7` it holds `64 - k`. -/
 theorem departure (k : ℕ) (h1 : 1 ≤ k) (h64 : k ≤ 64) :
-    count (rules.runSchedule (schedule.take (8 * k - 8)) circuit) top = 64 - (k - 1) ∧
-      count (rules.runSchedule (schedule.take (8 * k - 7)) circuit) top = 64 - k := by
-  have a := congrArg (·.1) (count_formula (8 * k - 8) (by omega))
-  have b := congrArg (·.1) (count_formula (8 * k - 7) (by omega))
-  simp only [counts, expected] at a b
+    count (rules.runSchedule (schedule.take (8 * k - 8)) circuit) top = some (64 - (k - 1)) ∧
+      count (rules.runSchedule (schedule.take (8 * k - 7)) circuit) top = some (64 - k) := by
+  rw [(count_of_counts (count_formula (8 * k - 8) (by omega))).1,
+    (count_of_counts (count_formula (8 * k - 7) (by omega))).1]
+  simp only [expected, Option.some.injEq]
   exact ⟨by omega, by omega⟩
 
 assert_standard_axioms departure
@@ -140,15 +160,9 @@ assert_standard_axioms departure
 /-- **No item is lost**: after every game tick of the run the three containers hold 64 items
 together. -/
 theorem conserved (t : ℕ) (ht : t ≤ 520) :
-    count (rules.runSchedule (schedule.take t) circuit) top +
-        count (rules.runSchedule (schedule.take t) circuit) hopper +
-        count (rules.runSchedule (schedule.take t) circuit) bottom = 64 := by
-  have h := count_formula t ht
-  have a := congrArg (·.1) h
-  have b := congrArg (·.2.1) h
-  have c := congrArg (·.2.2) h
-  simp only [counts, expected] at a b c
-  rw [a, b, c]
+    total (rules.runSchedule (schedule.take t) circuit) = some 64 := by
+  rw [total, count_formula t ht]
+  simp only [Option.map_some, expected, Option.some.injEq]
   split <;> omega
 
 assert_standard_axioms conserved
@@ -159,8 +173,9 @@ chest above it is empty: the level is at rest but for the ticking of the hopper
 first slot of the lower chest, the upper chest and the hopper are empty, and the model has
 reached no bound. -/
 theorem finished_for_ever (n : ℕ) :
-    counts (rules.steps n (rules.runSchedule schedule circuit)) = (0, 0, 64) ∧
-      slots (rules.steps n (rules.runSchedule schedule circuit)) bottom = [(0, redstone, 64)] ∧
+    counts (rules.steps n (rules.runSchedule schedule circuit)) = some (0, 0, 64) ∧
+      slots (rules.steps n (rules.runSchedule schedule circuit)) bottom =
+        some [(0, redstone, 64)] ∧
       (rules.steps n (rules.runSchedule schedule circuit)).overflow = false := by
   have h : state_520.QuiescentBE := by circuit_decide
   rw [state_run]

@@ -157,14 +157,15 @@ def tickingSchedule : Schedule :=
 /-- The same for the barrel; two game ticks. -/
 def barrelSchedule : Schedule := .first [.set (lamp 0) (.redstoneLamp ⟨false⟩)] 2
 
-/-- The output the comparator at `p` has stored. -/
-def output (l : Level) (p : Pos) : ℕ :=
+/-- The output the comparator at `p` has stored; `none` if there is no comparator. -/
+def output (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
-/-- The outputs of the comparators of the rows `zs`. -/
-def outputs (l : Level) (zs : List ℤ) : List ℕ := zs.map fun z => output l (comparator z)
+/-- The outputs of the comparators of the rows `zs`; `none` unless all of them are there. -/
+def outputs (l : Level) (zs : List ℤ) : Option (List ℕ) :=
+  zs.mapM fun z => output l (comparator z)
 
 /-- Which lamps of the rows `zs` are lit; `none` unless all of them are in their places. -/
 def lit (l : Level) (zs : List ℤ) : Option (List Bool) :=
@@ -178,7 +179,7 @@ checkpoints tick := tickingSchedule from ticking
 
 /-- The level with the containers that are not ticked is at rest, and every comparator has
 output 0. -/
-theorem passive_at_rest : passive.Quiescent ∧ outputs passive rows = [0, 0, 0, 0, 0, 0] := by
+theorem passive_at_rest : passive.Quiescent ∧ outputs passive rows = some [0, 0, 0, 0, 0, 0] := by
   circuit_decide
 
 assert_standard_axioms passive_at_rest
@@ -188,8 +189,8 @@ tick 1 every output is still 0. After game tick 2: the empty chest 0, the chest 
 1, the chest with 124 items 2, the double chest that is half full 8, the dropper with five
 swords 8, the dropper with 32 ender pearls 4; every lamp but the first is lit. -/
 theorem reads_after_two_ticks :
-    outputs (rules.runSchedule (schedule.take 1) passive) rows = [0, 0, 0, 0, 0, 0] ∧
-      outputs (rules.runSchedule (schedule.take 2) passive) rows = [0, 1, 2, 8, 8, 4] ∧
+    outputs (rules.runSchedule (schedule.take 1) passive) rows = some [0, 0, 0, 0, 0, 0] ∧
+      outputs (rules.runSchedule (schedule.take 2) passive) rows = some [0, 1, 2, 8, 8, 4] ∧
       lit (rules.runSchedule (schedule.take 2) passive) rows =
         some [false, true, true, true, true, true] ∧
       (rules.runSchedule (schedule.take 2) passive).overflow = false := by
@@ -203,7 +204,7 @@ chest (27 slots) with 0, 123 and 124 items, a double chest (54 slots) with 1728,
 slots) with 5 items that do not stack, and a dropper with 32 items that stack to 16. -/
 theorem reads_closed_form :
     outputs (rules.runSchedule (schedule.take 2) passive) rows =
-      [signalOf 27 64 0, signalOf 27 64 123, signalOf 27 64 124, signalOf 54 64 1728,
+      some [signalOf 27 64 0, signalOf 27 64 123, signalOf 27 64 124, signalOf 54 64 1728,
         signalOf 9 1 5, signalOf 9 16 32] := by
   rw [state_run_2]
   circuit_decide
@@ -225,7 +226,7 @@ assert_standard_axioms lit_advance
 any number of further game ticks the outputs and the lamps are the same, and the model reaches
 no bound. -/
 theorem reads_for_ever (n : ℕ) :
-    outputs (rules.steps n (rules.runSchedule schedule passive)) rows = [0, 1, 2, 8, 8, 4] ∧
+    outputs (rules.steps n (rules.runSchedule schedule passive)) rows = some [0, 1, 2, 8, 8, 4] ∧
       lit (rules.steps n (rules.runSchedule schedule passive)) rows =
         some [false, true, true, true, true, true] ∧
       (rules.steps n (rules.runSchedule schedule passive)).overflow = false := by
@@ -239,14 +240,14 @@ assert_standard_axioms reads_for_ever
 three gives 5.** After game tick 1 the comparators still have output 0; after game ticks 2 to 4
 they have 1, 2 and 5, the values of the closed form, and the lamps are lit. -/
 theorem ticking_read :
-    outputs (rules.runSchedule (tickingSchedule.take 1) ticking) tickingRows = [0, 0, 0] ∧
-      outputs (rules.runSchedule (tickingSchedule.take 2) ticking) tickingRows = [1, 2, 5] ∧
-      outputs (rules.runSchedule (tickingSchedule.take 3) ticking) tickingRows = [1, 2, 5] ∧
-      outputs (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows = [1, 2, 5] ∧
+    outputs (rules.runSchedule (tickingSchedule.take 1) ticking) tickingRows = some [0, 0, 0] ∧
+      outputs (rules.runSchedule (tickingSchedule.take 2) ticking) tickingRows = some [1, 2, 5] ∧
+      outputs (rules.runSchedule (tickingSchedule.take 3) ticking) tickingRows = some [1, 2, 5] ∧
+      outputs (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows = some [1, 2, 5] ∧
       lit (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows =
           some [true, true, true] ∧
       outputs (rules.runSchedule (tickingSchedule.take 4) ticking) tickingRows =
-        [signalOf 5 64 22, signalOf 5 64 23, signalOf 3 64 64] ∧
+        some [signalOf 5 64 22, signalOf 5 64 23, signalOf 3 64 64] ∧
       (rules.runSchedule (tickingSchedule.take 4) ticking).overflow = false := by
   rw [tick_run_1, tick_run_2, tick_run_3, tick_run_4]
   circuit_decide
@@ -256,7 +257,7 @@ assert_standard_axioms ticking_read
 /-- **A full barrel gives 15**, the value of the closed form for 1728 items in 27 slots. Two
 game ticks after the comparator is updated its output is 15 and the lamp is lit. -/
 theorem barrel_reads :
-    output (rules.runSchedule barrelSchedule barrel) (comparator 0) = 15 ∧
+    output (rules.runSchedule barrelSchedule barrel) (comparator 0) = some 15 ∧
       signalOf 27 64 1728 = 15 ∧
       lit (rules.runSchedule barrelSchedule barrel) [0] = some [true] ∧
       (rules.runSchedule barrelSchedule barrel).overflow = false := by
