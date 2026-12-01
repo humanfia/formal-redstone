@@ -47,8 +47,8 @@ every body is walked again here, down to the axioms themselves. One cache is sha
 declarations, so each constant is walked once.
 
 An axiom that the library declares itself is in its own closure and is reported like any
-other. Compiled code that `implemented_by` or `extern` puts in place of a definition is not an
-axiom and is never seen by the kernel. A proof that trusts compiled code instead of the kernel
+other. Compiled code that `implemented_by` or `extern` puts in place of a definition is not
+an axiom and is never seen by the kernel. A proof that trusts compiled code instead of the kernel
 depends on an axiom, and is reported: in this version of Lean, `decide` with compiled
 evaluation declares one next to the theorem (`t._native.decide.ax_1_1`), which neither the word
 check of the CI nor its check for lines that start with `axiom` can see; the older form depends

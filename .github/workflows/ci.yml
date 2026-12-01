@@ -179,4 +179,3 @@ jobs:
             .lake/build/ir/Redstone/Theorems
             .lake/build/ir/Redstone/Contraption
           key: ${{ steps.proofs.outputs.cache-primary-key }}
-
