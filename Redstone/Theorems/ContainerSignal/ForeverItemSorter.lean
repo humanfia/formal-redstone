@@ -40,8 +40,9 @@ is why rest is stated with `QuiescentBE` and not with a cycle certificate.
   invariance under a change of what a container holds, on the levels of the run. The time
   shift is not such a change, a hopper that pushes into the chest does look at what the chest
   holds (the stack it adds to, and whether a slot is full), and no such invariance is proved.
-  Evaluating the run for every number of items up to the 1728 a chest takes is out of reach of
-  the kernel (hundreds of game ticks cost minutes; this would be fourteen thousand).
+  Evaluating the run for every number of items up to the 1728 a chest takes is hours of kernel
+  time; it is done outside the default build, one item per round of 16 game ticks
+  (`RedstoneExhaustive/ItemSorter/Sorts.lean`).
 * The sorter with a stream of items that does not wait for it to come to rest, beyond the two
   items of `ItemSorter.two_items_sorted`.
 -/

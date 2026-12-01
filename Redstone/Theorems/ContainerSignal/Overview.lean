@@ -23,7 +23,9 @@ each other, a comparator reading each of them, and two sticky pistons that move 
 redstone over whichever hopper is to be locked. The period is 14, 20 and 36 game ticks for 1,
 2 and 3 items, proved game tick by game tick over two periods, with a cycle certificate of
 one period up to the random number generator (every piston stroke draws a number for its
-sound). That it runs **for ever** is not proved; why is under "Not yet proved" below.
+sound). That it runs **for ever** is not proved; why is under "Not yet proved" below. That it
+keeps its period for some 10 000 game ticks is proved by evaluation, outside the default build
+(`RedstoneExhaustive/HopperClock/Runs.lean`).
 
 `ForeverHopperClock` is **not** Etho's clock and not a clock players build: two hoppers that
 pass their items to and fro and one comparator that reads one of them, without pistons. It is
@@ -49,6 +51,9 @@ next to a comparator that reacts, not as the clock of this directory.
   neighbouring cell is triggered and loses its filter items.
 * `ForeverItemSorter`: the same sorter does the same to an item at any game time, and stays
   locked for ever after it.
+* Outside the default build, `RedstoneExhaustive/ItemSorter`: the same sorter fed one item per
+  round of 16 game ticks is locked again, with its filter unchanged and `n` items stored, after
+  each of the 1729 items it takes until its chest is full.
 * `ItemSorter41`: two cells of the filter with 41 + 4 items and one more piece of dust, which
   reacts to the signal 3. One item is sorted, and the neighbouring cell is not triggered by
   the signal 3.
@@ -59,7 +64,8 @@ next to a comparator that reacts, not as the clock of this directory.
   the same dropper: not a T flip-flop.
 * `DropperTFF`: two droppers facing each other, the trigger of the second one gated by a
   repeater that the comparator locks. A pulse of four game ticks moves the item to the other
-  dropper, from either state; both states are quiescent.
+  dropper, from either state; both states are quiescent. Outside the default build,
+  `RedstoneExhaustive/DropperTFF`: it toggles on each of its first 2048 pulses.
 
 ## Not yet proved
 
@@ -67,9 +73,9 @@ next to a comparator that reacts, not as the clock of this directory.
   game tick commutes with the time shift up to the random number generator and which the game
   tick keeps. The classes of `Redstone/Lemmas/ShiftInvariant` have either pistons and no
   containers (`Calm`) or containers and no pistons (`Joint`, `Kinds.solid`). Two things stand
-  between them:
+  between them; the first is settled:
   1. *What the structure resolver lists.* A piston writes blocks to the positions the resolver
-     computes. This is now proved (`Redstone/Lemmas/ShiftInvariant/PistonResolve.lean`,
+     computes. This is proved (`Redstone/Lemmas/ShiftInvariant/PistonResolve.lean`,
      `PistonMotion.resolve_closed` and `resolve_containerFree`): on a level without slime and
      honey, which every level of the classes is (`ShiftInvariant.noSticky_of_joint`), every
      block to push can be pushed and lands in a listed or empty cell, every block to destroy is
@@ -79,20 +85,39 @@ next to a comparator that reacts, not as the clock of this directory.
      (`PistonBaseBlock.triggerEvent`) without asking the resolver, and the piston that does it
      is whichever piston stands at the position of the block event when the event runs, with
      its facing of that moment; a retracting piston also takes its new facing from the data of
-     the event. A retracted piston may face a hopper (another piston may have pushed it
+     the block event. A retracted piston may face a hopper (another piston may have pushed it
      there), and a block event to retract that was queued in the same game tick for a piston
-     destroyed meanwhile would then remove the hopper. So a class that is kept by the game tick
-     must constrain the pistons at positions *together with* the queue of block events. The
-     classes are stated position by position (`Is`, `BEat`) and say nothing of block events,
-     and the hooks of the behaviours (`HooksOK.triggerEvent`) are not given the event. One way
-     is to give the events to the classes throughout, which touches `Kinds`, `Is`, `BEat`,
-     `Joint` and `HooksOK`. A smaller extension may do for Etho's clock, whose pistons never
-     move and are never destroyed: a field of `Kinds` that fixes the facing of the piston at
-     each position, and a condition on the queue that every event to a piston carries in its
-     data the facing of the piston at its own position (so the removed block is always the
-     block in front of a piston that stays where it is). That was not tried; how far it reaches
-     into `HooksOK` and the step lemmas of the framework is not known. Neither is done here, so
-     the clock keeps its certificates of one period.
+     destroyed meanwhile would then remove the hopper. So a class that the game tick keeps must
+     constrain the pistons at positions *together with* the queue of block events, which the
+     classes, stated position by position (`Is`, `BEat`), do not describe.
+
+  The smaller extension proposed for the second point was tried and does not close: fix in
+  `Kinds` the position and facing of each piston (Etho's pistons never move), and ask of the
+  queue of block events that every event to a piston carries the facing of the piston at its
+  position. The step lemmas of the framework hold for *every* level of a class, and a class
+  stated position by position cannot say how many blocks of redstone there are between the two
+  pistons: a level of that class may hold one over each hopper. With the right piston
+  retracted, the left one then pushes both blocks of redstone and the right piston base, which
+  breaks the dust behind it and ends up where the class has no piston. This was evaluated with
+  compiled code on the layout of `HopperClock.lean` (a block of redstone set on top of the left
+  piston: two game ticks later the sticky piston base stands at `(3, 2, 0)`); it is not stated
+  as a theorem here. So the class of fixed pistons is not kept by the game tick, and the
+  commutation cannot be proved on it. What would close it, and is not done: a layout in which
+  each piston base is backed by an immovable block (obsidian instead of the dust behind it, the
+  signal brought to the piston from a side), so that a push that would move the other base
+  fails (`resolve_closed` lists no cell that cannot be pushed into); a predicate `Is` that knows
+  at which positions a piston base, its head and its moving block may stand (today `Is` asks
+  the same of a block that is no container wherever it stands, so every place in the framework
+  that builds an `Is` would change); and the condition on the queue as a new part of `Joint`,
+  kept by every reaction and given to the hook of block events (`HooksOK.triggerEvent`).
+
+  What is proved instead is bounded: `RedstoneExhaustive/HopperClock/Runs.lean` follows the
+  clock period by period, each evaluated, for 720 periods with one item, 500 with two and 280
+  with three (some 10 000 game ticks each): in every game tick the block of redstone and the
+  items are where they are in the same game tick of the first period, and at the start of
+  every period the whole level is the first one moved on in time, with the random number
+  generator advanced four times a period. That library is not built by `lake build`
+  (`Redstone/Proof/README.md`, "Exhaustive theorems").
 * **The dropper T flip-flop for ever.** Droppers that fire are in none of the classes
   (`NoDispensers`). A dropper chooses its slot by a random number; with one filled slot the
   choice is forced whatever the state of the generator
@@ -100,29 +125,32 @@ next to a comparator that reacts, not as the clock of this directory.
   statement up to the generator needs a class that keeps "at most one filled slot" in every
   dropper. That is not a property of one block entity that the game tick keeps: a dropper
   with one filled slot that receives an item it cannot stack onto that slot (another kind of
-  item, or onto a full stack) puts it into another slot. Whether that can happen depends on
-  how many items there are in the whole level (in `DropperTFF` there is one), a count over all
-  containers that every transfer keeps only because it removes an item before it adds it; the
-  lemmas of the framework prove each operation for an arbitrary stack and do not record that.
-  So the step does not commute with the shift up to the generator on any class proved here,
-  and `DropperTFF` states one pulse from each state.
+  item, or onto a full stack) puts it into another slot. In `DropperTFF` it holds because the
+  whole circuit has one item, a count over all containers that every transfer keeps; but the
+  classes are stated position by position (`Joint`), and every bound on the items of one
+  dropper (one slot, at most `k` items, of one kind) is broken by a level of the class in which
+  the other dropper holds an item too and fires. A global count would be a new part of `Joint`,
+  kept by every reaction of every component, with the reactions of the droppers added to the
+  framework; that is not done. What is proved instead is bounded:
+  `RedstoneExhaustive/DropperTFF/Toggles.lean` gives the circuit its pulse of four game ticks
+  every 16 game ticks and checks each of the first 2048 pulses by evaluation: after `j` pulses
+  the item is in the first dropper with the comparator at 1 if `j` is even and in the second
+  with the comparator at 0 if `j` is odd, the level is at rest, and the whole level is the state
+  of `DropperTFF.lean` with the game time `16 j` and the generator advanced `j` times.
 * **The item sorter for any number of items.** `ForeverItemSorter.lean` proves that the
   sorter does the same to an item whenever it arrives, and that it stays locked for ever after.
-  That it returns to its locked state after every item, for any number of items, is not
-  proved: after an item the chest holds one more, so the sorter is not the sorter before it
-  moved on in time. What is needed is that a game tick commutes with "more items in the chest"
-  on the levels of the run: a second relation between levels, besides the time shift, for
-  which the framework of `Redstone/Lemmas/ShiftInvariant` (which is built for the time shift
-  only) would have to be written again; a hopper that pushes into the chest does look at what
-  it holds (the stack it adds to and whether a slot is full), so the relation holds only below
-  the capacity of the chest. Following every number of items up to the 1728 a chest takes, one
-  round of 16 game ticks after the other, is some 27 000 game ticks of the kernel; that bounded
-  evaluation would belong in the library `RedstoneExhaustive` (built by hand, outside the
-  default build) and was not tried. Another way, also not tried, is a sorter whose storage
-  does not fill: the hopper line under the filter ending in a sink that takes items without
-  bound, so the level after an item is the level before it moved on in time, and the
-  time-shift classes could apply, but only once they cover such a sink (every container they
-  cover now has a capacity).
+  That it returns to its locked state after every item is proved for every number of items up
+  to a full chest, by evaluation: `RedstoneExhaustive/ItemSorter/Sorts.lean` feeds the sorter
+  one piece of redstone per round of 16 game ticks (putting it into the first transport hopper,
+  as the levels of `ItemSorter.lean` are loaded with it; the inputs of the model have no action
+  that puts an item into a hopper) and checks each of the 1729 rounds: after `n` items, for
+  every `n` from 1 to 1729, the sorter is locked, its filter holds its 18 + 4 items slot by
+  slot, one item is in the lower hopper and `n - 1` in the chest, and after the last one the
+  chest's 27 slots are full. Not proved: what follows once the chest is full (the lower hopper
+  keeps the items and the filter backs up; `ItemSorter.backed_up_holds` starts from a level
+  loaded that way), and a stream of items faster than one per round. A sorter whose storage
+  does not fill (a hopper line ending in a sink without bound) is not covered either: no block
+  the time-shift classes cover takes items without bound.
 * **A barrel for every number of items.** `BarrelFilling` follows a barrel under a hopper game
   tick by game tick, through the step of its signal from 1 to 2 at the 124th item, and
   `Fullness.barrel_reads` reads a full one. The signal as a function of a variable number of
