@@ -35,7 +35,8 @@ time of the table.
 ## Before and after
 
 "Before" is `origin/main` at `4c81a020`, 281 proof files. "After" is this change merged with
-`origin/main` at `11daf019`, which is what the table at the end shows. `main` moved between
+`origin/main` at `11daf019`, which is what the table at the end showed until it was measured
+again (see "The table" below). `main` moved between
 the two: the model changed (support through shapes, sculk) and four proof files were added.
 The first two rows are the 281 files that are in both measurements. On the model of
 `4c81a020` the change alone measured 3296 s of CPU time, 1997 s of it kernel.
@@ -202,305 +203,345 @@ to `Difftest.lean`, which this work did not touch.
 
 ## The table
 
-<!-- table:begin -->
-| Files | 285 |
-|---|---|
-| CPU time of all files | 3471 s (58 min) |
-| of which kernel (`type checking`) | 2024 s |
-| Slowest file | 150 s (`Lemmas/ShiftInvariant/Container`) |
-| Largest file | 6.4 GB (`Theorems/PistonDoor/Compact3x3`) |
-| Files above 180 s | 0 |
-| Files above 8 GB | 0 |
-| Before: files, CPU time, kernel | 281, 5253 s (88 min), 2983 s |
-| Before: slowest, largest | 228 s, 6.4 GB |
-| Files in both measurements | 281 |
-| Files only in this measurement | `Lemmas/ShiftInvariant/Container`, `Lemmas/ShiftInvariant/Hopper`, `Theorems/Hopper/ForeverBounce`, `Theorems/Hopper/ForeverRing` |
+Measured again on 2026-11-30, on `main` at `4d788b58` with this documentation change (no
+theorem changed), with `measure --jobs 12` inside `srun -c 16 --mem 64G` on a shared node of
+the cluster, right after a full `lake build` on that node. There are 320 proof files now; the
+35 added since the measurement above are the circuits of the last rounds (decoders, the RAM,
+the flip-flops of torches, the container circuits for ever, ...) and their lemmas. No
+measurement of 285 files on this node was taken, so there is no "before" column; the earlier
+numbers are in "Before and after" above. The groups of the CI's proof jobs are dealt out from
+this table.
 
-| File | CPU (s) | Kernel (s) | Peak memory (GB) | CPU before (s) | Memory before (GB) |
-|---|---:|---:|---:|---:|---:|
-| `Lemmas/ShiftInvariant/Container` | 150.5 | 0.5 | 1.6 | | |
-| `Theorems/Analog/Ladder` | 97.7 | 90.5 | 3.1 | 154.9 | 3.5 |
-| `Theorems/PistonDoor/Door3x3` | 96.6 | 89.3 | 5.8 | 137.6 | 5.9 |
-| `Theorems/Clock/RepeaterLoop` | 78.7 | 72.3 | 3.0 | 84.1 | 2.9 |
-| `Theorems/Arithmetic/FourBitAdderCells` | 71.7 | 64.4 | 2.2 | 227.9 | 3.2 |
-| `Theorems/Clock/TorchRing3` | 60.3 | 54.6 | 3.4 | 73.7 | 3.5 |
-| `Theorems/Arithmetic/FourBitAdder` | 59.3 | 53.1 | 2.1 | 161.6 | 2.8 |
-| `Theorems/Clock/TorchRing5` | 47.9 | 42.1 | 3.4 | 70.7 | 3.6 |
-| `Theorems/Arithmetic/TwoBitAdder/Low` | 46.8 | 40.6 | 1.8 | 131.8 | 2.5 |
-| `Theorems/PistonDoor/Compact3x3` | 45.9 | 41.1 | 6.4 | 56.9 | 6.4 |
-| `Theorems/Logic/XorComparator` | 44.1 | 39.5 | 3.1 | 48.2 | 3.1 |
-| `Theorems/Clock/ComparatorFader` | 42.1 | 36.6 | 3.5 | 52.5 | 3.5 |
-| `Theorems/Memory/RSNorCompact` | 40.2 | 29.3 | 1.5 | 105.7 | 2.1 |
-| `Lemmas/ShiftInvariant/Basic` | 38.9 | 1.2 | 1.8 | 37.1 | 1.7 |
-| `Theorems/Clock/TorchBurnout` | 38.5 | 31.7 | 2.0 | 56.2 | 2.0 |
-| `Theorems/Logic/Mux` | 37.6 | 31.3 | 2.1 | 59.0 | 2.3 |
-| `Theorems/Logic/Xor` | 37.4 | 32.6 | 2.3 | 46.1 | 2.3 |
-| `Theorems/Memory/RSNorLatch` | 37.4 | 32.7 | 3.0 | 57.3 | 3.1 |
-| `Theorems/Hopper/FullStack` | 36.4 | 17.6 | 1.6 | 91.6 | 2.4 |
-| `Theorems/ContainerSignal/HopperClock` | 36.3 | 28.6 | 1.6 | 56.6 | 1.7 |
-| `Theorems/Logic/Or3` | 34.0 | 29.2 | 2.7 | 37.0 | 2.7 |
-| `Theorems/Memory/AnalogMemory` | 33.9 | 26.6 | 2.3 | 64.9 | 2.5 |
-| `Theorems/Arithmetic/FullAdder` | 33.5 | 28.3 | 1.7 | 61.3 | 2.0 |
-| `Theorems/Arithmetic/TwoBitAdder/High3` | 32.5 | 26.6 | 1.7 | 96.1 | 2.2 |
-| `Theorems/Logic/Xnor` | 32.0 | 27.4 | 2.3 | 40.8 | 2.3 |
-| `Theorems/Arithmetic/FourBitAdderMore` | 31.9 | 27.0 | 2.9 | 89.7 | 3.2 |
-| `Theorems/Pulse/FadeOutLonger` | 31.2 | 26.7 | 1.9 | 39.5 | 2.0 |
-| `Theorems/Arithmetic/TwoBitAdder/High1` | 31.0 | 25.2 | 1.7 | 87.1 | 2.2 |
-| `Theorems/PistonDoor/Jeb2x2` | 30.9 | 26.3 | 3.1 | 40.0 | 3.2 |
-| `Theorems/Analog/CompareSubtract` | 30.2 | 25.6 | 2.3 | 51.0 | 2.4 |
-| `Theorems/PistonBasic/TwoPistonClock` | 29.8 | 24.9 | 3.2 | 34.1 | 3.2 |
-| `Theorems/Arithmetic/TwoBitAdder/High2` | 29.5 | 24.0 | 1.7 | 87.0 | 2.2 |
-| `Theorems/Memory/JKFlipFlop` | 29.4 | 21.7 | 1.5 | 143.8 | 2.5 |
-| `Theorems/Pulse/Monostable` | 29.4 | 24.1 | 2.3 | 35.9 | 2.4 |
-| `Theorems/ContainerSignal/ItemSorter` | 29.0 | 19.8 | 2.5 | 50.6 | 2.7 |
-| `Theorems/Arithmetic/TwoBitAdder/High0` | 28.2 | 22.7 | 1.7 | 82.6 | 2.2 |
-| `Theorems/Logic/SimultaneousXor` | 27.4 | 22.9 | 3.1 | 38.0 | 3.1 |
-| `Theorems/Memory/TwoPistonTFF` | 26.7 | 22.1 | 2.0 | 36.7 | 2.1 |
-| `Theorems/Pulse/ComparatorLimiter` | 24.7 | 19.5 | 2.0 | 32.3 | 2.1 |
-| `Theorems/Logic/Majority3Others` | 24.2 | 19.2 | 1.5 | 47.1 | 1.7 |
-| `Theorems/PistonDoor/Hidden2x1` | 23.4 | 19.0 | 2.9 | 30.1 | 2.9 |
-| `Theorems/PistonDoor/Simple2x2` | 22.9 | 18.4 | 2.0 | 30.4 | 2.1 |
-| `Theorems/PistonBasic/StickyPistonClock` | 22.3 | 17.3 | 3.1 | 22.8 | 3.1 |
-| `Theorems/Logic/XnorInverter` | 22.0 | 17.5 | 2.3 | 31.5 | 2.3 |
-| `Theorems/Logic/PistonXor` | 21.1 | 15.2 | 1.5 | 59.4 | 1.8 |
-| `Proof/Smoke` | 20.8 | 16.3 | 4.9 | 21.0 | 4.9 |
-| `Theorems/Arithmetic/TwoBitAdder/AtOnce` | 19.1 | 15.0 | 1.8 | 36.0 | 2.0 |
-| `Theorems/Clock/ComparatorSubtraction` | 19.0 | 14.4 | 3.0 | 19.2 | 3.0 |
-| `Theorems/Logic/Or` | 18.5 | 14.4 | 2.6 | 19.9 | 2.6 |
-| `Theorems/Basics/DustDecay` | 18.3 | 14.7 | 4.1 | 19.1 | 4.0 |
-| `Theorems/Pulse/LockLimiterDelays` | 17.6 | 12.2 | 1.5 | 31.3 | 1.5 |
-| `Theorems/Analog/MemoryCell` | 17.1 | 12.3 | 1.4 | 38.9 | 1.6 |
-| `Theorems/Dropper/TorchTowerElevator` | 16.7 | 8.6 | 1.4 | 35.3 | 1.6 |
-| `Lemmas/ShiftInvariant/Piston` | 16.4 | 0.1 | 1.7 | 16.6 | 1.7 |
-| `Theorems/Clock/RapidClock` | 16.0 | 10.2 | 2.2 | 22.0 | 2.3 |
-| `Theorems/ContainerSignal/DropperTFF` | 16.0 | 11.4 | 2.0 | 24.3 | 2.0 |
-| `Theorems/PistonDoor/Hidden1x2` | 15.7 | 11.4 | 2.2 | 22.8 | 2.2 |
-| `Theorems/Memory/DFlipFlop` | 15.4 | 9.4 | 1.4 | 51.0 | 1.7 |
-| `Theorems/Analog/FadingLoop` | 15.3 | 10.0 | 2.2 | 19.6 | 2.3 |
-| `Theorems/Arithmetic/HalfAdder` | 14.8 | 10.4 | 1.5 | 23.8 | 1.6 |
-| `Theorems/Logic/And3` | 14.8 | 9.2 | 1.4 | 28.3 | 1.5 |
-| `Theorems/Pulse/FadeOutExtender` | 14.8 | 10.3 | 1.4 | 19.2 | 1.5 |
-| `Theorems/Logic/Majority3` | 14.5 | 10.0 | 1.5 | 25.0 | 1.6 |
-| `Theorems/Basics/RSLatch` | 13.8 | 10.0 | 2.9 | 17.5 | 2.9 |
-| `Theorems/Hopper/DustLock` | 13.8 | 8.4 | 2.4 | 29.4 | 2.5 |
-| `Theorems/Memory/Counter3` | 13.7 | 8.0 | 1.4 | 38.4 | 1.6 |
-| `Theorems/Clock/RepeaterRing` | 13.0 | 6.0 | 2.2 | 32.7 | 2.4 |
-| `Theorems/Pulse/LockLimiter` | 12.8 | 7.8 | 1.5 | 21.2 | 1.6 |
-| `Lemmas/Dust` | 12.5 | 1.6 | 1.7 | 13.4 | 1.7 |
-| `Theorems/Memory/AnalogMemoryWrite` | 12.4 | 7.8 | 1.4 | 37.7 | 1.6 |
-| `Theorems/RailMisc/PoweredRailBothWays` | 12.4 | 8.8 | 2.8 | 15.2 | 2.8 |
-| `Theorems/Pulse/BlockDualEdge` | 12.3 | 8.0 | 2.0 | 13.4 | 2.0 |
-| `Theorems/Analog/MaxLines` | 12.0 | 8.0 | 1.6 | 16.2 | 1.6 |
-| `Lemmas/Comparator` | 11.8 | 0.2 | 1.2 | 10.8 | 1.0 |
-| `Theorems/ContainerSignal/ItemSorter41` | 11.5 | 5.7 | 2.4 | 19.1 | 2.4 |
-| `Theorems/Logic/SimultaneousAnd` | 11.5 | 6.9 | 1.4 | 18.9 | 1.5 |
-| `Lemmas/Piston` | 11.3 | 0.4 | 0.9 | 12.0 | 0.9 |
-| `Theorems/Logic/Implies` | 11.0 | 6.9 | 1.9 | 12.6 | 1.9 |
-| `Theorems/Hopper/FurnaceSlots` | 10.7 | 7.0 | 1.6 | 11.0 | 1.6 |
-| `Theorems/Pulse/TorchFallingEdge` | 10.5 | 6.6 | 2.0 | 12.6 | 2.0 |
-| `Theorems/Wire/DiagonalCut` | 10.5 | 6.5 | 2.0 | 12.0 | 2.0 |
-| `Theorems/Analog/Sources` | 10.2 | 5.9 | 1.4 | 13.9 | 1.4 |
-| `Theorems/Basics/RepeaterClock` | 10.2 | 5.5 | 2.3 | 12.8 | 2.3 |
-| `Theorems/Wire/DustRedirect` | 10.2 | 5.9 | 3.4 | 11.2 | 3.4 |
-| `Theorems/Clock/TorchRepeater` | 10.0 | 4.5 | 2.2 | 23.7 | 2.3 |
-| `Theorems/Hopper/ForeverRing` | 10.0 | 4.9 | 1.3 | | |
-| `Theorems/Hopper/Chain` | 9.7 | 4.6 | 1.3 | 13.2 | 1.4 |
-| `Theorems/Hopper/Composter` | 9.7 | 4.7 | 1.4 | 11.8 | 1.4 |
-| `Theorems/Pulse/FallingEdgeLock` | 9.6 | 5.1 | 1.4 | 13.6 | 1.4 |
-| `Theorems/Pulse/PistonLimiter` | 9.6 | 4.9 | 1.4 | 17.3 | 1.5 |
-| `Theorems/Memory/TorchRepeaterTFF` | 9.5 | 4.7 | 1.4 | 24.6 | 1.6 |
-| `Theorems/Pulse/RepeaterStretch` | 9.2 | 3.6 | 2.2 | 12.4 | 2.2 |
-| `Theorems/Arithmetic/Decoder` | 8.7 | 4.9 | 1.5 | 13.6 | 1.5 |
-| `Theorems/ContainerSignal/Fullness` | 8.7 | 3.0 | 2.3 | 10.5 | 2.3 |
-| `Theorems/Dropper/Crafter` | 8.7 | 4.5 | 1.6 | 11.2 | 1.6 |
-| `Theorems/PistonStructure/FlyingMachineStop` | 8.7 | 4.6 | 1.4 | 10.0 | 1.4 |
-| `Theorems/PistonStructure/FlyingMachine` | 8.6 | 4.6 | 1.4 | 9.0 | 1.4 |
-| `Theorems/Pulse/RepeaterExtender` | 8.6 | 4.5 | 1.4 | 13.4 | 1.5 |
-| `Theorems/Dropper/Elevator` | 8.5 | 3.2 | 1.4 | 15.5 | 1.4 |
-| `Theorems/Wire/DustRange` | 8.5 | 4.0 | 2.8 | 9.6 | 2.9 |
-| `Theorems/Memory/ForeverTorchRepeaterTFF` | 8.4 | 4.2 | 1.4 | 23.0 | 1.5 |
-| `Theorems/Arithmetic/SevenSegment` | 8.3 | 4.2 | 1.5 | 12.0 | 1.5 |
-| `Theorems/Observer/DustPower` | 8.3 | 4.4 | 1.9 | 10.2 | 1.9 |
-| `Lemmas/ShiftInvariant` | 8.2 | 0.3 | 1.4 | 8.6 | 1.4 |
-| `Theorems/Analog/Max` | 8.2 | 3.7 | 1.4 | 12.4 | 1.4 |
-| `Theorems/ContainerSignal/DropperHopperPulse` | 8.2 | 3.8 | 1.3 | 11.6 | 1.4 |
-| `Theorems/Memory/RippleCounter` | 8.2 | 3.4 | 1.3 | 17.7 | 1.4 |
-| `Theorems/Analog/SubtractionChain` | 8.0 | 4.0 | 1.4 | 15.2 | 1.4 |
-| `Theorems/Observer/WatchesComposter` | 8.0 | 3.5 | 1.4 | 10.6 | 1.4 |
-| `Theorems/PistonStructure/FlyingMachineWest` | 8.0 | 4.1 | 1.4 | 8.9 | 1.4 |
-| `Theorems/Dropper/ObserverClockElevator` | 7.9 | 3.6 | 1.4 | 11.4 | 1.4 |
-| `Theorems/Memory/ForeverRippleCounter` | 7.9 | 3.3 | 1.3 | 17.4 | 1.4 |
-| `Theorems/Wire/SlabStaircase` | 7.9 | 4.3 | 1.5 | 9.5 | 1.5 |
-| `Theorems/Analog/Composter` | 7.7 | 3.7 | 1.3 | 9.7 | 1.4 |
-| `Theorems/Analog/Inverter` | 7.7 | 3.7 | 1.3 | 12.2 | 1.4 |
-| `Theorems/PistonDoor/DoubleDoor` | 7.7 | 4.1 | 2.0 | 8.7 | 2.0 |
-| `Theorems/RailMisc/PoweredRailLine` | 7.7 | 4.2 | 1.9 | 8.4 | 1.9 |
-| `Proof/QuiescentBE` | 7.6 | 0.2 | 1.4 | 7.4 | 1.4 |
-| `Theorems/Logic/PistonAnd` | 7.6 | 3.2 | 1.4 | 12.8 | 1.4 |
-| `Theorems/Memory/PistonTFF` | 7.6 | 3.5 | 1.4 | 11.5 | 1.4 |
-| `Theorems/PistonBasic/BlockDropping` | 7.6 | 3.6 | 1.3 | 8.9 | 1.4 |
-| `Theorems/RailMisc/ActivatorRailLine` | 7.6 | 4.1 | 1.9 | 8.5 | 1.9 |
-| `Theorems/Logic/And` | 7.5 | 3.4 | 1.4 | 10.3 | 1.4 |
-| `Theorems/Memory/RepeaterLatch` | 7.4 | 2.6 | 1.3 | 18.6 | 1.5 |
-| `Lemmas/Light` | 7.3 | 3.7 | 1.6 | 7.8 | 1.6 |
-| `Theorems/PistonStructure/PushLimit` | 7.1 | 2.4 | 2.4 | 8.1 | 2.4 |
-| `Theorems/PistonStructure/StickyPull` | 7.1 | 2.6 | 2.1 | 7.7 | 2.2 |
-| `Theorems/Dropper/CrafterDisabledSlots` | 7.0 | 3.2 | 1.8 | 8.3 | 1.8 |
-| `Theorems/Memory/PistonMemoryBit` | 6.9 | 3.0 | 1.3 | 10.4 | 1.4 |
-| `Theorems/ContainerSignal/ItemCounter` | 6.8 | 2.6 | 1.4 | 9.2 | 1.4 |
-| `Theorems/ContainerSignal/DropperPair` | 6.7 | 2.6 | 1.3 | 9.5 | 1.4 |
-| `Theorems/PistonBasic/PushLimit` | 6.7 | 2.2 | 2.3 | 8.0 | 2.4 |
-| `Theorems/Analog/SideInput` | 6.6 | 2.6 | 1.4 | 11.0 | 1.4 |
-| `Theorems/Logic/Nand` | 6.6 | 2.6 | 1.4 | 8.4 | 1.4 |
-| `Lemmas/ContainerSignal` | 6.5 | 0.3 | 1.3 | 7.0 | 1.3 |
-| `Theorems/PistonStructure/ZeroTick` | 6.5 | 1.8 | 2.3 | 7.0 | 2.3 |
-| `Theorems/Analog/Cake` | 6.4 | 2.4 | 1.3 | 7.7 | 1.4 |
-| `Theorems/Dropper/SeveralSlots` | 6.4 | 2.3 | 1.3 | 8.4 | 1.3 |
-| `Theorems/PistonBasic/DoubleExtender` | 6.4 | 2.6 | 1.4 | 7.6 | 1.4 |
-| `Theorems/Analog/Thermometer` | 6.3 | 2.3 | 1.3 | 10.2 | 1.4 |
-| `Lemmas/PistonMotion` | 6.2 | 0.2 | 0.8 | 6.4 | 0.8 |
-| `Theorems/Wire/DotCross` | 6.2 | 1.6 | 2.2 | 7.5 | 2.2 |
-| `Theorems/Wire/TorchLadder` | 6.2 | 2.3 | 1.4 | 8.4 | 1.4 |
-| `Proof/Literals` | 6.1 | 0.0 | 1.3 | 6.3 | 1.3 |
-| `Theorems/Analog/Stored` | 6.1 | 2.3 | 1.4 | 7.1 | 1.4 |
-| `Theorems/Logic/Nor` | 6.1 | 2.0 | 1.4 | 7.5 | 1.4 |
-| `Theorems/Memory/CopperBulbTFF` | 6.0 | 1.4 | 1.3 | 9.3 | 1.4 |
-| `Theorems/PistonDoor/Airlock` | 6.0 | 2.1 | 1.4 | 7.9 | 1.4 |
-| `Theorems/PistonStructure/SlimeStructure` | 6.0 | 1.7 | 2.1 | 7.0 | 2.1 |
-| `Theorems/Pulse/ButtonPulse` | 6.0 | 1.8 | 1.3 | 8.9 | 1.4 |
-| `Lemmas/ShiftInvariant/Hopper` | 5.8 | 0.1 | 1.3 | | |
-| `Theorems/Observer/MovedByPiston` | 5.8 | 1.9 | 1.4 | 7.2 | 1.4 |
-| `Theorems/Hopper/ChestPipe` | 5.7 | 1.4 | 1.3 | 9.1 | 1.3 |
-| `Theorems/Observer/UpdateDetector` | 5.7 | 1.8 | 1.3 | 6.6 | 1.3 |
-| `Proof/Tactic` | 5.6 | 0.0 | 1.3 | 4.6 | 1.3 |
-| `Theorems/Hopper/PairOrder` | 5.6 | 1.5 | 1.3 | 6.3 | 1.3 |
-| `Theorems/Observer/NoRetrigger` | 5.6 | 1.7 | 1.3 | 6.9 | 1.3 |
-| `Theorems/Observer/WatchesBulb` | 5.6 | 1.6 | 1.3 | 6.7 | 1.3 |
-| `Theorems/PistonBasic/Upward` | 5.6 | 1.9 | 1.3 | 6.2 | 1.4 |
-| `Theorems/PistonDoor/LeverDoors` | 5.6 | 1.0 | 2.2 | 5.7 | 2.2 |
-| `Theorems/PistonStructure/HoneyStructure` | 5.6 | 1.2 | 2.2 | 5.8 | 2.1 |
-| `Theorems/RailMisc/PoweredRailSlope` | 5.6 | 2.0 | 1.5 | 5.9 | 1.6 |
-| `Lemmas/ShiftInvariant/Diode` | 5.5 | 0.0 | 1.3 | 5.6 | 1.3 |
-| `Theorems/Hopper/Locking` | 5.5 | 1.4 | 1.3 | 9.1 | 1.3 |
-| `Theorems/Analog/Delay` | 5.4 | 0.8 | 2.1 | 6.3 | 2.1 |
-| `Theorems/Dropper/FullTarget` | 5.4 | 0.9 | 2.1 | 6.1 | 2.1 |
-| `Theorems/Observer/Doorbell` | 5.4 | 1.8 | 1.4 | 5.5 | 1.4 |
-| `Theorems/PistonBasic/Downward` | 5.4 | 1.7 | 1.3 | 6.0 | 1.3 |
-| `Theorems/PistonDoor/ButtonDoors` | 5.4 | 0.8 | 2.2 | 7.0 | 2.2 |
-| `Theorems/RailMisc/TripwireHooks` | 5.4 | 1.5 | 1.4 | 7.3 | 1.4 |
-| `Theorems/Wire/DustIntoBlock` | 5.4 | 1.7 | 1.4 | 6.2 | 1.4 |
-| `Theorems/Wire/RepeaterChain` | 5.4 | 1.3 | 1.3 | 9.8 | 1.4 |
-| `Theorems/Dropper/IntoContainer` | 5.3 | 1.3 | 1.3 | 6.7 | 1.3 |
-| `Theorems/Pulse/DualEdge` | 5.3 | 1.4 | 1.3 | 6.5 | 1.4 |
-| `Theorems/RailMisc/Openables` | 5.3 | 0.9 | 2.2 | 5.6 | 2.2 |
-| `Proof/Quiescent` | 5.2 | 0.1 | 1.3 | 5.1 | 1.3 |
-| `Theorems/Dropper/HopperLoop` | 5.2 | 1.1 | 1.3 | 6.1 | 1.3 |
-| `Theorems/Wire/TorchTower` | 5.2 | 1.5 | 1.3 | 6.8 | 1.3 |
-| `Theorems/Hopper/Bounce` | 5.1 | 1.0 | 1.3 | 5.9 | 1.3 |
-| `Theorems/PistonStructure/DustEventOrder` | 5.1 | 1.4 | 1.4 | 5.1 | 1.4 |
-| `Theorems/PistonStructure/SlimeHoney` | 5.1 | 1.5 | 1.4 | 5.8 | 1.4 |
-| `Theorems/RailMisc/TargetRedirect` | 5.1 | 1.4 | 1.4 | 6.6 | 1.4 |
-| `Theorems/ContainerSignal/BarrelFilling` | 5.0 | 1.2 | 1.4 | 6.8 | 1.4 |
-| `Theorems/Observer/PistonWatched` | 5.0 | 1.2 | 1.3 | 6.0 | 1.3 |
-| `Theorems/PistonBasic/Horizontal` | 5.0 | 1.4 | 1.3 | 5.6 | 1.3 |
-| `Lemmas/ShiftInvariant/Simple` | 4.9 | 0.0 | 1.3 | 4.9 | 1.3 |
-| `Theorems/Observer/RepeaterLock` | 4.9 | 1.1 | 1.3 | 6.3 | 1.3 |
-| `Theorems/PistonBasic/QuasiConnectivity` | 4.9 | 1.2 | 1.4 | 5.4 | 1.4 |
-| `Theorems/PistonBasic/RedstoneBlockLamp` | 4.9 | 1.2 | 1.3 | 5.3 | 1.3 |
-| `Theorems/RailMisc/NoteBlock` | 4.9 | 1.3 | 1.3 | 5.4 | 1.3 |
-| `Theorems/Analog/CopperBulb` | 4.8 | 1.3 | 1.3 | 5.9 | 1.3 |
-| `Theorems/Analog/ThroughBlock` | 4.8 | 1.1 | 1.3 | 5.4 | 1.3 |
-| `Theorems/Basics/RepeaterDelay` | 4.8 | 1.0 | 1.3 | 5.8 | 1.3 |
-| `Theorems/Hopper/DoubleChest` | 4.8 | 0.9 | 1.3 | 6.7 | 1.3 |
-| `Theorems/PistonBasic/BudSwitch` | 4.8 | 1.1 | 1.3 | 5.4 | 1.3 |
-| `Theorems/PistonBasic/Immovable` | 4.8 | 1.0 | 1.3 | 5.3 | 1.3 |
-| `Theorems/RailMisc/LampAndBulb` | 4.7 | 1.1 | 1.3 | 5.6 | 1.3 |
-| `Theorems/RailMisc/RailJunction` | 4.7 | 0.9 | 1.3 | 5.6 | 1.3 |
-| `Lemmas/ShiftInvariant/Dust` | 4.6 | 0.0 | 1.3 | 4.6 | 1.3 |
-| `Proof/Translate` | 4.6 | 0.0 | 1.3 | 4.4 | 1.3 |
-| `Theorems/Clock/ForeverTorchBurnout` | 4.6 | 0.1 | 1.3 | 4.8 | 1.3 |
-| `Theorems/Hopper/BrewingStandSlots` | 4.6 | 1.0 | 1.3 | 4.9 | 1.3 |
-| `Theorems/PistonStructure/BlockEventOrder` | 4.6 | 0.8 | 1.3 | 4.7 | 1.3 |
-| `Theorems/RailMisc/MixedRailLine` | 4.6 | 1.1 | 1.4 | 5.3 | 1.4 |
-| `Theorems/Wire/LeverOnBlock` | 4.6 | 0.9 | 1.4 | 5.1 | 1.4 |
-| `Theorems/Basics/StickyPiston` | 4.5 | 0.9 | 1.3 | 4.9 | 1.3 |
-| `Theorems/Logic/NotSide` | 4.5 | 0.8 | 1.3 | 4.8 | 1.3 |
-| `Theorems/Logic/NotTop` | 4.5 | 0.8 | 1.3 | 4.8 | 1.3 |
-| `Theorems/Dropper/QuasiConnectivity` | 4.4 | 0.8 | 1.3 | 5.6 | 1.3 |
-| `Theorems/Wire/RepeaterIntoBlock` | 4.4 | 0.9 | 1.3 | 5.3 | 1.4 |
-| `Contraption/PistonDoor` | 4.3 | 0.1 | 1.3 | 4.7 | 1.3 |
-| `Theorems/Arithmetic/TwoBitAdder/Layout` | 4.3 | 0.9 | 1.5 | 4.4 | 1.5 |
-| `Theorems/Observer/Chain` | 4.3 | 0.7 | 1.3 | 5.1 | 1.3 |
-| `Theorems/Observer/LeverPulse` | 4.3 | 0.7 | 1.3 | 5.0 | 1.3 |
-| `Theorems/Observer/VerticalChain` | 4.3 | 0.7 | 1.3 | 5.0 | 1.3 |
-| `Theorems/PistonBasic/UpdateOrder` | 4.3 | 0.8 | 1.3 | 4.7 | 1.3 |
-| `Theorems/RailMisc/Bell` | 4.3 | 0.7 | 1.3 | 4.5 | 1.3 |
-| `Lemmas/Hopper` | 4.2 | 0.1 | 0.8 | 4.2 | 0.8 |
-| `Proof/Checkpoint` | 4.2 | 0.1 | 1.2 | 3.7 | 1.1 |
-| `Theorems/Observer/Clock` | 4.2 | 0.5 | 1.3 | 4.4 | 1.3 |
-| `Theorems/Observer/NoteBlockTuned` | 4.2 | 0.6 | 1.3 | 4.7 | 1.3 |
-| `Theorems/Observer/StrongPower` | 4.2 | 0.6 | 1.3 | 4.8 | 1.3 |
-| `Theorems/Basics/HopperPair` | 4.1 | 0.5 | 1.3 | 4.3 | 1.3 |
-| `Theorems/Basics/TorchInverter` | 4.1 | 0.5 | 1.3 | 4.2 | 1.3 |
-| `Theorems/RailMisc/PlacedSensors` | 4.1 | 0.4 | 1.3 | 4.6 | 1.3 |
-| `Lemmas/AnalogSource` | 4.0 | 0.1 | 1.3 | 4.1 | 1.2 |
-| `Lemmas/ShiftInvariant/Torch` | 4.0 | 0.0 | 1.3 | 4.1 | 1.3 |
-| `Theorems/PistonBasic/BreaksWhenPushed` | 4.0 | 0.4 | 1.3 | 4.1 | 1.3 |
-| `Theorems/RailMisc/DripleafReset` | 4.0 | 0.4 | 1.3 | 4.0 | 1.3 |
-| `Theorems/RailMisc/IdleSensors` | 3.9 | 0.5 | 1.3 | 4.1 | 1.3 |
-| `Lemmas/Rail` | 3.8 | 0.1 | 0.8 | 4.1 | 0.8 |
-| `Theorems/Arithmetic/Cell` | 3.8 | 0.0 | 1.3 | 3.7 | 1.3 |
-| `Theorems/Basics/LeverLamp` | 3.8 | 0.3 | 1.3 | 3.9 | 1.3 |
-| `Theorems/Dropper/DispenserTrigger` | 3.8 | 0.3 | 1.3 | 4.2 | 1.3 |
-| `Lemmas/Conduction` | 3.7 | 0.2 | 0.8 | 3.5 | 0.7 |
-| `Proof/Build` | 3.7 | 0.0 | 1.3 | 3.7 | 1.3 |
-| `Theorems/Memory/Observe` | 3.7 | 0.1 | 1.2 | 3.6 | 1.2 |
-| `Theorems/Pulse/Trace` | 3.7 | 0.1 | 1.3 | 3.6 | 1.2 |
-| `Theorems/Clock/ForeverRepeaterLoop` | 3.6 | 0.0 | 1.2 | 3.5 | 1.2 |
-| `Theorems/Hopper/Common` | 3.6 | 0.0 | 1.3 | 3.6 | 1.3 |
-| `Theorems/Memory/ForeverPistonTFF` | 3.6 | 0.1 | 1.2 | 3.6 | 1.3 |
-| `Theorems/Analog/Common` | 3.5 | 0.0 | 1.3 | 3.5 | 1.2 |
-| `Theorems/Analog/Index` | 3.5 |  | 1.2 | 3.5 | 1.2 |
-| `Theorems/Clock/ForeverComparatorFader` | 3.5 | 0.0 | 1.2 | 3.5 | 1.2 |
-| `Theorems/Clock/ForeverRepeaterClock` | 3.5 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Theorems/Clock/ForeverTorchRing3` | 3.5 | 0.0 | 1.2 | 3.4 | 1.3 |
-| `Theorems/Clock/ForeverTorchRing5` | 3.5 | 0.0 | 1.2 | 3.5 | 1.3 |
-| `Theorems/Hopper/ForeverBounce` | 3.5 | 0.0 | 1.2 | | |
-| `Theorems/Memory/ForeverCopperBulbTFF` | 3.5 | 0.0 | 1.2 | 3.5 | 1.3 |
-| `Theorems/PistonBasic/ForeverStickyPistonClock` | 3.5 | 0.0 | 1.2 | 3.5 | 1.2 |
-| `Theorems/PistonBasic/ForeverTwoPistonClock` | 3.5 | 0.0 | 1.2 | 3.5 | 1.2 |
-| `Theorems/PistonDoor3x3` | 3.5 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Lemmas/Dropper` | 3.4 | 0.0 | 0.7 | 3.4 | 0.7 |
-| `Lemmas/ItemStackSize` | 3.4 | 1.1 | 0.9 | 3.4 | 0.9 |
-| `Lemmas/NoteBlock` | 3.4 | 0.1 | 0.8 | 3.5 | 0.8 |
-| `Proof/Circuit` | 3.4 |  | 1.2 | 3.5 | 1.2 |
-| `Theorems/Arithmetic/TwoBitAdder` | 3.4 | 0.0 | 1.2 | 3.5 | 1.2 |
-| `Theorems/Clock/ForeverComparatorSubtraction` | 3.4 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Theorems/Hopper/CycleStamps` | 3.4 | 0.0 | 1.2 | 3.6 | 1.2 |
-| `Theorems/Memory/Index` | 3.4 |  | 1.2 | 3.3 | 1.2 |
-| `Theorems/Observer/ForeverClock` | 3.4 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Theorems/PistonBasic/Cycle` | 3.4 | 0.0 | 1.2 | 3.3 | 1.2 |
-| `Theorems/ContainerSignal/Overview` | 3.3 |  | 1.2 | 3.3 | 1.2 |
-| `Theorems/Dropper/Basic` | 3.3 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Theorems/Hopper/TraceTicks` | 3.3 | 0.0 | 1.2 | 3.4 | 1.2 |
-| `Theorems/PistonBasic/Overview` | 3.3 |  | 1.2 | 3.4 | 1.2 |
-| `Theorems/RailMisc/Overview` | 3.3 |  | 1.2 | 3.5 | 1.2 |
-| `Lemmas/TorchBurnout` | 3.2 | 0.0 | 0.7 | 3.1 | 0.7 |
-| `Lemmas/Button` | 3.1 | 0.0 | 0.7 | 3.1 | 0.7 |
-| `Lemmas/CopperBulb` | 3.1 | 0.0 | 0.7 | 3.0 | 0.7 |
-| `Lemmas/Observer` | 3.1 | 0.0 | 0.7 | 3.1 | 0.7 |
-| `Lemmas/Plate` | 3.1 | 0.0 | 0.7 | 3.2 | 0.7 |
-| `Lemmas/Crafter` | 3.0 | 0.0 | 0.7 | 2.9 | 0.7 |
-| `Lemmas/Door` | 3.0 | 0.0 | 0.7 | 3.1 | 0.7 |
-| `Lemmas/Lever` | 3.0 | 0.1 | 0.7 | 3.1 | 0.7 |
-| `Lemmas/RepeaterLock` | 3.0 | 0.0 | 0.7 | 3.0 | 0.7 |
-| `Lemmas/Torch` | 3.0 | 0.0 | 0.7 | 3.0 | 0.7 |
-| `Lemmas/Lamp` | 2.8 | 0.0 | 0.7 | 2.8 | 0.7 |
-| `Lemmas/RepeaterPulse` | 2.8 | 0.0 | 0.7 | 2.7 | 0.7 |
-| `Lemmas/Repeater` | 2.7 | 0.1 | 0.7 | 2.9 | 0.7 |
-| `Lemmas/Tick` | 2.5 | 0.0 | 0.7 | 2.6 | 0.7 |
-| `Proof/Axioms` | 1.5 | 0.0 | 0.6 | 1.6 | 0.6 |
-| `Theorems/Clock/Overview` | 0.4 |  | 0.1 | 0.4 | 0.1 |
-| `Theorems/Logic/Overview` | 0.3 |  | 0.1 | 0.4 | 0.1 |
-| `Theorems/Observer/Overview` | 0.3 |  | 0.1 | 0.3 | 0.1 |
+<!-- table:begin -->
+| Files | 320 |
+|---|---|
+| CPU time of all files | 6512 s (109 min) |
+| of which kernel (`type checking`) | 4180 s |
+| Slowest file | 263 s (`Theorems/Memory/TorchJKFlipFlop/SetToggle`) |
+| Largest file | 5.9 GB (`Theorems/PistonDoor/Compact3x3`) |
+| Files above 180 s | 3 |
+| Files above 8 GB | 0 |
+
+| File | CPU (s) | Kernel (s) | Peak memory (GB) |
+|---|---:|---:|---:|
+| `Theorems/Memory/TorchJKFlipFlop/SetToggle` | 263.4 | 255.0 | 4.7 |
+| `Theorems/Memory/TorchJKFlipFlop` | 229.4 | 222.0 | 4.6 |
+| `Theorems/Memory/TorchTFF` | 219.8 | 213.0 | 4.4 |
+| `Lemmas/ShiftInvariant/JointContainer` | 170.1 | 0.4 | 1.6 |
+| `Lemmas/ShiftInvariant/Container` | 168.1 | 0.6 | 1.6 |
+| `Theorems/PistonDoor/Door3x3` | 154.8 | 149.0 | 5.0 |
+| `Theorems/Memory/Ram2x2` | 129.8 | 105.0 | 2.5 |
+| `Theorems/Analog/Ladder` | 122.9 | 112.0 | 3.1 |
+| `Theorems/Arithmetic/AnalogAdder` | 118.6 | 94.6 | 2.0 |
+| `Theorems/Arithmetic/SevenSegmentDecimal/High` | 113.4 | 94.7 | 1.9 |
+| `Theorems/PistonDoor/Compact3x3` | 111.2 | 109.0 | 5.9 |
+| `Theorems/Analog/Encoder` | 107.5 | 94.1 | 1.8 |
+| `Theorems/PistonDoor/Jeb2x2` | 94.9 | 91.0 | 2.6 |
+| `Theorems/PistonBasic/TwoPistonClock` | 90.7 | 88.2 | 3.2 |
+| `Theorems/Clock/RepeaterLoop` | 88.4 | 80.5 | 3.0 |
+| `Theorems/PistonDoor/Hidden2x1` | 85.6 | 83.0 | 2.9 |
+| `Theorems/Arithmetic/SevenSegmentDecimal/Low` | 84.0 | 66.8 | 1.8 |
+| `Theorems/PistonDoor/Simple2x2` | 78.8 | 73.6 | 2.0 |
+| `Theorems/Clock/TorchRing3` | 75.4 | 67.7 | 3.5 |
+| `Theorems/Arithmetic/FourBitAdderCells` | 73.3 | 65.8 | 2.2 |
+| `Lemmas/ShiftInvariant/Basic` | 67.6 | 3.2 | 2.0 |
+| `Theorems/Memory/RSNorLatch` | 62.3 | 56.4 | 2.9 |
+| `Theorems/Arithmetic/FourBitAdder` | 60.7 | 53.7 | 2.1 |
+| `Theorems/Clock/TorchRing5` | 59.3 | 52.0 | 3.5 |
+| `Theorems/Memory/RSNorCompact` | 58.5 | 45.5 | 1.4 |
+| `Theorems/Clock/ComparatorFader` | 57.4 | 49.5 | 3.6 |
+| `Theorems/Memory/ShiftRegister` | 56.8 | 48.3 | 1.4 |
+| `Theorems/Logic/XorComparator` | 55.3 | 49.3 | 3.1 |
+| `Theorems/Memory/JKFlipFlop` | 52.2 | 42.2 | 1.5 |
+| `Theorems/Memory/TwoPistonTFF` | 47.2 | 42.4 | 2.0 |
+| `Theorems/PistonStructure/DustEventOrder` | 46.7 | 30.8 | 1.3 |
+| `Theorems/Logic/Mux` | 45.9 | 38.7 | 2.2 |
+| `Theorems/Logic/Xor` | 45.9 | 39.4 | 2.3 |
+| `Theorems/Hopper/FullStack` | 44.8 | 21.7 | 1.7 |
+| `Theorems/Arithmetic/TwoBitAdder/Low` | 44.2 | 38.1 | 1.8 |
+| `Theorems/Logic/Xnor` | 43.5 | 37.6 | 2.3 |
+| `Theorems/Arithmetic/TwoBitAdder/High3` | 42.4 | 35.4 | 1.7 |
+| `Theorems/Logic/Or3` | 42.3 | 36.4 | 2.7 |
+| `Theorems/Arithmetic/FourBitAdderMore` | 42.1 | 35.5 | 2.9 |
+| `Theorems/Memory/AnalogMemory` | 41.9 | 32.3 | 2.3 |
+| `Theorems/ContainerSignal/HopperClock` | 41.7 | 32.2 | 1.6 |
+| `Theorems/Arithmetic/TwoBitAdder/High2` | 40.8 | 33.2 | 1.7 |
+| `Theorems/Arithmetic/FullAdder` | 39.9 | 33.5 | 1.8 |
+| `Theorems/ContainerSignal/ItemSorter` | 38.6 | 25.8 | 2.5 |
+| `Theorems/Analog/CompareSubtract` | 38.2 | 32.9 | 2.3 |
+| `Theorems/Logic/SimultaneousXor` | 37.5 | 31.8 | 3.2 |
+| `Theorems/Pulse/Monostable` | 36.3 | 29.5 | 2.4 |
+| `Theorems/Arithmetic/SevenSegmentDecimal` | 35.1 | 25.7 | 4.4 |
+| `Theorems/Clock/TorchBurnout` | 34.2 | 28.0 | 2.0 |
+| `Theorems/Wire/TwoWayRepeater` | 34.1 | 28.4 | 2.8 |
+| `Theorems/Pulse/FadeOutLonger` | 33.7 | 28.8 | 1.9 |
+| `Theorems/Arithmetic/TwoBitAdder/High1` | 30.0 | 24.4 | 1.7 |
+| `Theorems/PistonStructure/FlyingMachine` | 28.8 | 4.1 | 1.0 |
+| `Theorems/Arithmetic/TwoBitAdder/High0` | 28.7 | 22.3 | 1.7 |
+| `Proof/Smoke` | 27.9 | 20.1 | 5.0 |
+| `Theorems/Logic/Majority3Others` | 27.7 | 22.0 | 1.5 |
+| `Theorems/Logic/XnorInverter` | 27.5 | 21.4 | 2.3 |
+| `Theorems/Logic/PistonXor` | 26.7 | 18.9 | 1.5 |
+| `Theorems/PistonStructure/FlyingMachineStop` | 26.5 | 4.3 | 1.2 |
+| `Theorems/Pulse/ComparatorLimiter` | 26.0 | 20.5 | 2.0 |
+| `Theorems/PistonBasic/StickyPistonClock` | 25.8 | 19.3 | 3.2 |
+| `Lemmas/ShiftInvariant/Piston` | 25.4 | 0.1 | 1.7 |
+| `Theorems/Clock/ComparatorSubtraction` | 22.8 | 16.9 | 3.1 |
+| `Theorems/Logic/Or` | 22.8 | 18.2 | 2.7 |
+| `Theorems/Dropper/Randomizer` | 22.7 | 14.3 | 2.3 |
+| `Theorems/Dropper/TorchTowerElevator` | 22.7 | 12.6 | 1.4 |
+| `Theorems/ContainerSignal/DropperTFF` | 22.1 | 16.7 | 2.0 |
+| `Theorems/Arithmetic/ComparatorFullAdder` | 22.0 | 14.7 | 1.5 |
+| `Theorems/PistonDoor/Hidden1x2` | 22.0 | 16.9 | 2.2 |
+| `Theorems/Pulse/LockLimiterDelays` | 20.8 | 14.6 | 1.5 |
+| `Theorems/RailMisc/PoweredRailBothWays` | 20.8 | 21.7 | 1.9 |
+| `Theorems/Analog/MemoryCell` | 20.3 | 14.5 | 1.4 |
+| `Theorems/Analog/FadingLoop` | 19.7 | 11.0 | 2.2 |
+| `Theorems/Misc/HopperDelayLine` | 19.3 | 7.2 | 2.0 |
+| `Theorems/Clock/RapidClock` | 18.9 | 12.0 | 2.2 |
+| `Theorems/Memory/Counter3` | 18.9 | 11.4 | 1.4 |
+| `Theorems/Arithmetic/TwoBitAdder/AtOnce` | 18.8 | 14.8 | 1.8 |
+| `Theorems/Basics/DustDecay` | 18.0 | 14.3 | 4.2 |
+| `Theorems/Pulse/FadeOutExtender` | 18.0 | 13.2 | 1.4 |
+| `Lemmas/Dust` | 17.6 | 1.8 | 1.7 |
+| `Theorems/Logic/Majority3` | 17.3 | 12.0 | 1.5 |
+| `Theorems/Logic/And3` | 17.2 | 10.2 | 1.4 |
+| `Lemmas/Comparator` | 16.9 | 0.3 | 1.0 |
+| `Theorems/Hopper/DustLock` | 16.9 | 10.2 | 2.4 |
+| `Theorems/Memory/AnalogMemoryWrite` | 16.7 | 10.4 | 1.4 |
+| `Theorems/Memory/DFlipFlop` | 16.5 | 9.9 | 1.4 |
+| `Theorems/Misc/CombinationLock` | 15.9 | 6.0 | 2.1 |
+| `Theorems/Analog/MaxLines` | 15.8 | 10.8 | 1.6 |
+| `Theorems/Clock/RepeaterRing` | 15.5 | 7.0 | 2.2 |
+| `Theorems/ContainerSignal/ItemSorter41` | 15.4 | 7.4 | 2.4 |
+| `Theorems/RailMisc/PoweredRailLine` | 15.1 | 14.0 | 1.6 |
+| `Theorems/Arithmetic/HalfAdder` | 15.0 | 10.2 | 1.5 |
+| `Theorems/Wire/DiagonalCut` | 14.8 | 7.3 | 2.1 |
+| `Theorems/Hopper/ForeverRing` | 14.2 | 7.4 | 1.3 |
+| `Theorems/Hopper/FurnaceSlots` | 14.2 | 9.3 | 1.6 |
+| `Theorems/Hopper/Composter` | 13.8 | 7.1 | 1.4 |
+| `Theorems/Logic/Implies` | 13.8 | 8.8 | 1.9 |
+| `Theorems/Pulse/LockLimiter` | 13.8 | 8.4 | 1.5 |
+| `Theorems/Basics/RSLatch` | 13.6 | 9.8 | 2.9 |
+| `Theorems/PistonStructure/FlyingMachineWest` | 13.5 | 4.2 | 1.4 |
+| `Theorems/Pulse/BlockDualEdge` | 13.3 | 7.4 | 2.0 |
+| `Theorems/Logic/SimultaneousAnd` | 13.1 | 7.5 | 1.4 |
+| `Theorems/Pulse/FallingEdgeLock` | 13.1 | 7.3 | 1.4 |
+| `Theorems/RailMisc/PoweredRailSlope` | 13.1 | 12.6 | 1.3 |
+| `Lemmas/ShiftInvariant/PistonResolve` | 13.0 | 1.2 | 1.7 |
+| `Theorems/Hopper/Chain` | 13.0 | 6.3 | 1.3 |
+| `Theorems/Dropper/Elevator` | 12.8 | 5.0 | 1.4 |
+| `Theorems/Basics/RepeaterClock` | 12.4 | 6.5 | 2.3 |
+| `Theorems/Memory/ForeverTorchRepeaterTFF` | 12.4 | 6.2 | 1.4 |
+| `Lemmas/ContainerSignal` | 12.3 | 1.2 | 1.3 |
+| `Lemmas/Piston` | 12.2 | 0.4 | 0.9 |
+| `Theorems/PistonStructure/PushLimit` | 12.1 | 2.4 | 1.7 |
+| `Theorems/PistonStructure/StickyPull` | 12.0 | 2.6 | 1.5 |
+| `Theorems/Pulse/PistonLimiter` | 12.0 | 6.5 | 1.4 |
+| `Theorems/Pulse/RepeaterStretch` | 12.0 | 3.2 | 1.6 |
+| `Theorems/PistonBasic/InstantWire` | 11.8 | 3.8 | 2.4 |
+| `Theorems/ContainerSignal/DropperHopperPulse` | 11.7 | 5.6 | 1.4 |
+| `Theorems/Clock/TorchRepeater` | 11.4 | 4.9 | 2.2 |
+| `Theorems/ContainerSignal/Fullness` | 11.4 | 3.9 | 2.3 |
+| `Theorems/PistonStructure/ZeroTick` | 11.4 | 1.7 | 1.7 |
+| `Theorems/Dropper/Crafter` | 11.3 | 6.2 | 1.6 |
+| `Theorems/Observer/DustPower` | 11.3 | 5.6 | 1.9 |
+| `Theorems/Observer/PulseMultiplier` | 11.3 | 4.6 | 2.2 |
+| `Theorems/Pulse/TorchFallingEdge` | 11.3 | 7.1 | 2.1 |
+| `Theorems/ContainerSignal/ForeverHopperClock` | 11.2 | 4.5 | 1.3 |
+| `Theorems/Memory/TorchRepeaterTFF` | 11.2 | 5.0 | 1.4 |
+| `Theorems/Logic/And` | 11.1 | 5.2 | 1.4 |
+| `Theorems/PistonBasic/BlockDropping` | 11.1 | 5.6 | 1.4 |
+| `Theorems/Wire/DustRedirect` | 11.1 | 6.4 | 3.4 |
+| `Theorems/Analog/SubtractionChain` | 10.9 | 5.7 | 1.4 |
+| `Theorems/PistonStructure/SlimeStructure` | 10.9 | 1.8 | 1.5 |
+| `Theorems/PistonStructure/HoneyStructure` | 10.8 | 1.3 | 1.5 |
+| `Theorems/Misc/Sequencer` | 10.4 | 2.1 | 2.2 |
+| `Theorems/Wire/DotCross` | 10.4 | 1.9 | 2.2 |
+| `Theorems/Logic/PistonAnd` | 10.3 | 4.6 | 1.4 |
+| `Theorems/Memory/RepeaterLatch` | 10.3 | 3.8 | 1.3 |
+| `Theorems/Analog/Sources` | 10.2 | 6.0 | 1.4 |
+| `Theorems/Dropper/ObserverClockElevator` | 10.2 | 4.5 | 1.3 |
+| `Lemmas/ShiftInvariant/Joint` | 10.1 | 0.2 | 1.5 |
+| `Theorems/Observer/WatchesComposter` | 9.9 | 4.3 | 1.3 |
+| `Theorems/Memory/RippleCounter` | 9.8 | 4.2 | 1.3 |
+| `Theorems/PistonDoor/DoubleDoor` | 9.7 | 5.3 | 2.0 |
+| `Theorems/RailMisc/TripwireHooks` | 9.7 | 2.4 | 1.4 |
+| `Lemmas/ShiftInvariant/Rules` | 9.5 | 0.4 | 1.4 |
+| `Lemmas/Light` | 9.4 | 5.8 | 1.6 |
+| `Theorems/Memory/PistonTFF` | 9.4 | 4.1 | 1.4 |
+| `Theorems/Misc/ABBA` | 9.4 | 4.2 | 1.4 |
+| `Theorems/Dropper/CrafterDisabledSlots` | 9.3 | 4.4 | 1.8 |
+| `Theorems/Memory/ForeverRippleCounter` | 9.3 | 3.5 | 1.3 |
+| `Contraption/PistonDoor` | 9.2 | 0.1 | 1.3 |
+| `Theorems/Arithmetic/Decoder` | 9.2 | 5.1 | 1.5 |
+| `Theorems/Logic/Nand` | 9.2 | 3.9 | 1.4 |
+| `Theorems/Pulse/RepeaterExtender` | 9.2 | 4.9 | 1.4 |
+| `Theorems/Wire/SlabStaircase` | 9.2 | 4.6 | 1.5 |
+| `Theorems/Analog/Delay` | 9.1 | 1.1 | 2.1 |
+| `Theorems/Arithmetic/SevenSegment` | 9.1 | 4.8 | 1.5 |
+| `Theorems/Dropper/SeveralSlots` | 9.1 | 3.5 | 1.3 |
+| `Theorems/Analog/Composter` | 9.0 | 3.9 | 1.3 |
+| `Theorems/ContainerSignal/DropperPair` | 8.9 | 3.4 | 1.3 |
+| `Theorems/Memory/PistonMemoryBit` | 8.9 | 4.0 | 1.3 |
+| `Theorems/PistonBasic/DoubleExtender` | 8.9 | 4.0 | 1.4 |
+| `Lemmas/DustWhole` | 8.8 | 0.4 | 1.3 |
+| `Theorems/PistonBasic/PushLimit` | 8.8 | 2.9 | 2.3 |
+| `Theorems/RailMisc/TargetRedirect` | 8.7 | 1.5 | 1.3 |
+| `Theorems/Wire/DustRange` | 8.7 | 3.9 | 2.9 |
+| `Theorems/Analog/SideInput` | 8.6 | 3.7 | 1.4 |
+| `Theorems/RailMisc/ActivatorRailLine` | 8.6 | 4.6 | 1.9 |
+| `Theorems/RailMisc/RailJunction` | 8.6 | 1.2 | 1.3 |
+| `Theorems/PistonStructure/BlockEventOrder` | 8.5 | 1.5 | 1.3 |
+| `Lemmas/AnalogSource` | 8.4 | 0.2 | 1.2 |
+| `Proof/QuiescentBE` | 8.4 | 0.2 | 1.4 |
+| `Theorems/RailMisc/Openables` | 8.4 | 0.8 | 1.6 |
+| `Theorems/Analog/Cake` | 8.3 | 3.1 | 1.3 |
+| `Theorems/Analog/Thermometer` | 8.3 | 3.4 | 1.3 |
+| `Proof/Literals` | 8.1 | 0.0 | 1.3 |
+| `Theorems/Analog/Max` | 8.1 | 3.5 | 1.4 |
+| `Theorems/Analog/Stored` | 8.1 | 3.2 | 1.4 |
+| `Theorems/Pulse/ButtonPulse` | 8.1 | 2.4 | 1.3 |
+| `Proof/Frame` | 8.0 | 3.0 | 1.4 |
+| `Theorems/ContainerSignal/ItemCounter` | 8.0 | 2.9 | 1.4 |
+| `Theorems/Hopper/ChestPipe` | 8.0 | 1.9 | 1.3 |
+| `Theorems/Observer/NoRetrigger` | 7.9 | 2.5 | 1.3 |
+| `Theorems/Analog/Inverter` | 7.8 | 3.6 | 1.3 |
+| `Theorems/Observer/MovedByPiston` | 7.6 | 2.6 | 1.4 |
+| `Theorems/PistonDoor/LeverDoors` | 7.6 | 1.6 | 2.2 |
+| `Lemmas/Conduction` | 7.5 | 0.2 | 0.8 |
+| `Theorems/Hopper/PairOrder` | 7.5 | 2.1 | 1.3 |
+| `Lemmas/Dropper` | 7.4 | 0.2 | 0.8 |
+| `Theorems/Dropper/HopperLoop` | 7.4 | 1.8 | 1.3 |
+| `Proof/Tactic` | 7.3 | 0.0 | 1.3 |
+| `Theorems/Logic/Nor` | 7.3 | 2.5 | 1.4 |
+| `Theorems/PistonDoor/Airlock` | 7.3 | 2.5 | 1.4 |
+| `Theorems/PistonStructure/SlimeHoney` | 7.3 | 1.6 | 1.4 |
+| `Lemmas/Button` | 7.2 | 0.0 | 0.7 |
+| `Theorems/PistonDoor3x3` | 7.2 | 0.0 | 1.2 |
+| `Theorems/PistonBasic/Downward` | 7.1 | 2.4 | 1.3 |
+| `Lemmas/ShiftInvariant/Hopper` | 7.0 | 0.1 | 1.3 |
+| `Theorems/Observer/Chain` | 7.0 | 0.9 | 1.3 |
+| `Theorems/Observer/WatchesBulb` | 7.0 | 1.9 | 1.3 |
+| `Theorems/PistonDoor/ButtonDoors` | 7.0 | 1.1 | 2.2 |
+| `Lemmas/CopperBulb` | 6.9 | 0.0 | 0.7 |
+| `Lemmas/Door` | 6.9 | 1.3 | 0.7 |
+| `Theorems/Memory/CopperBulbTFF` | 6.9 | 1.4 | 1.3 |
+| `Lemmas/ShiftInvariant/Diode` | 6.8 | 0.1 | 1.4 |
+| `Theorems/PistonBasic/Upward` | 6.8 | 2.1 | 1.4 |
+| `Theorems/Wire/TorchLadder` | 6.8 | 2.4 | 1.4 |
+| `Lemmas/Crafter` | 6.7 | 0.0 | 0.7 |
+| `Theorems/Observer/UpdateDetector` | 6.7 | 1.9 | 1.3 |
+| `Theorems/PistonBasic/Horizontal` | 6.7 | 1.9 | 1.3 |
+| `Theorems/Dropper/FullTarget` | 6.6 | 0.9 | 2.1 |
+| `Theorems/Dropper/IntoContainer` | 6.6 | 1.7 | 1.3 |
+| `Theorems/Hopper/Locking` | 6.6 | 1.7 | 1.3 |
+| `Theorems/Observer/Doorbell` | 6.6 | 1.3 | 1.3 |
+| `Theorems/Observer/RepeaterLock` | 6.6 | 1.6 | 1.3 |
+| `Lemmas/PistonMotion` | 6.5 | 0.2 | 0.8 |
+| `Theorems/ContainerSignal/BarrelFilling` | 6.5 | 1.9 | 1.4 |
+| `Theorems/Wire/RepeaterChain` | 6.4 | 1.8 | 1.3 |
+| `Theorems/Hopper/BrewingStandSlots` | 6.3 | 1.4 | 1.3 |
+| `Theorems/Observer/PistonWatched` | 6.3 | 1.4 | 1.3 |
+| `Theorems/Hopper/Bounce` | 6.2 | 1.1 | 1.3 |
+| `Theorems/Wire/DustIntoBlock` | 6.2 | 2.1 | 1.4 |
+| `Proof/Quiescent` | 6.1 | 0.1 | 1.3 |
+| `Theorems/Analog/ThroughBlock` | 6.1 | 1.7 | 1.3 |
+| `Theorems/PistonBasic/QuasiConnectivity` | 6.0 | 1.8 | 1.4 |
+| `Lemmas/ShiftInvariant/Simple` | 5.9 | 0.0 | 1.3 |
+| `Theorems/PistonBasic/RedstoneBlockLamp` | 5.9 | 1.4 | 1.3 |
+| `Theorems/Pulse/DualEdge` | 5.9 | 1.7 | 1.3 |
+| `Theorems/Analog/CopperBulb` | 5.8 | 1.2 | 1.3 |
+| `Theorems/Logic/NotTop` | 5.8 | 1.0 | 1.3 |
+| `Theorems/Observer/Clock` | 5.8 | 0.5 | 1.3 |
+| `Theorems/Observer/LeverPulse` | 5.8 | 1.0 | 1.3 |
+| `Theorems/Observer/VerticalChain` | 5.8 | 1.1 | 1.3 |
+| `Theorems/PistonBasic/BudSwitch` | 5.8 | 1.3 | 1.3 |
+| `Theorems/PistonBasic/Immovable` | 5.8 | 1.3 | 1.3 |
+| `Theorems/ContainerSignal/ForeverItemSorter` | 5.6 | 1.1 | 1.3 |
+| `Theorems/Logic/NotSide` | 5.6 | 1.1 | 1.3 |
+| `Theorems/Wire/TorchTower` | 5.6 | 1.5 | 1.3 |
+| `Theorems/RailMisc/NoteBlock` | 5.5 | 1.8 | 1.3 |
+| `Lemmas/RepeaterWhole` | 5.4 | 0.1 | 1.3 |
+| `Theorems/Hopper/DoubleChest` | 5.4 | 1.1 | 1.3 |
+| `Theorems/Observer/StrongPower` | 5.4 | 1.0 | 1.3 |
+| `Theorems/RailMisc/LampAndBulb` | 5.3 | 1.3 | 1.3 |
+| `Theorems/PistonBasic/BreaksWhenPushed` | 5.2 | 0.6 | 1.3 |
+| `Theorems/PistonStructure/Overview` | 5.2 |  | 1.2 |
+| `Proof/Checkpoint` | 5.1 | 0.1 | 1.1 |
+| `Proof/Translate` | 5.1 | 0.1 | 1.3 |
+| `Theorems/Arithmetic/Cell` | 5.1 | 0.1 | 1.3 |
+| `Theorems/Dropper/QuasiConnectivity` | 5.1 | 1.1 | 1.3 |
+| `Theorems/RailMisc/MixedRailLine` | 5.1 | 1.3 | 1.4 |
+| `Theorems/Wire/LeverOnBlock` | 5.1 | 1.2 | 1.4 |
+| `Lemmas/ShiftInvariant/Torch` | 5.0 | 0.0 | 1.3 |
+| `Theorems/Dropper/DispenserTrigger` | 5.0 | 0.5 | 1.3 |
+| `Theorems/Hopper/Common` | 4.9 | 0.0 | 1.3 |
+| `Theorems/Memory/ForeverPistonTFF` | 4.9 | 0.1 | 1.2 |
+| `Theorems/Observer/NoteBlockTuned` | 4.9 | 0.7 | 1.3 |
+| `Theorems/PistonBasic/UpdateOrder` | 4.9 | 0.9 | 1.3 |
+| `Theorems/RailMisc/Bell` | 4.9 | 1.1 | 1.3 |
+| `Lemmas/ShiftInvariant` | 4.8 | 0.0 | 1.3 |
+| `Lemmas/ShiftInvariant/Dust` | 4.8 | 0.1 | 1.3 |
+| `Proof/Build` | 4.8 | 0.1 | 1.3 |
+| `Theorems/Observer/ForeverClock` | 4.8 | 0.0 | 1.2 |
+| `Lemmas/Hopper` | 4.7 | 0.1 | 0.8 |
+| `Theorems/PistonBasic/ForeverTwoPistonClock` | 4.7 | 0.0 | 1.2 |
+| `Theorems/Wire/RepeaterIntoBlock` | 4.7 | 1.1 | 1.3 |
+| `Theorems/Basics/RepeaterDelay` | 4.6 | 0.9 | 1.3 |
+| `Theorems/Clock/ForeverTorchBurnout` | 4.6 | 0.1 | 1.3 |
+| `Theorems/Hopper/CycleStamps` | 4.5 | 0.0 | 1.2 |
+| `Theorems/Hopper/ForeverBounce` | 4.5 | 0.1 | 1.3 |
+| `Theorems/Memory/Observe` | 4.5 | 0.2 | 1.2 |
+| `Theorems/RailMisc/PlacedSensors` | 4.5 | 0.5 | 1.3 |
+| `Lemmas/Rail` | 4.4 | 0.1 | 0.8 |
+| `Theorems/Basics/StickyPiston` | 4.4 | 0.9 | 1.3 |
+| `Theorems/Dropper/Basic` | 4.4 | 0.0 | 1.3 |
+| `Theorems/RailMisc/IdleSensors` | 4.4 | 0.6 | 1.3 |
+| `Theorems/ContainerSignal/Overview` | 4.3 |  | 1.2 |
+| `Theorems/PistonDoor/Overview` | 4.3 |  | 1.2 |
+| `Theorems/Memory/ForeverCopperBulbTFF` | 4.2 | 0.1 | 1.2 |
+| `Theorems/Memory/Index` | 4.2 |  | 1.2 |
+| `Theorems/RailMisc/DripleafReset` | 4.2 | 0.4 | 1.3 |
+| `Proof/Circuit` | 4.1 |  | 1.2 |
+| `Theorems/Analog/Common` | 4.1 | 0.0 | 1.3 |
+| `Theorems/Arithmetic/TwoBitAdder/Layout` | 4.1 | 0.9 | 1.5 |
+| `Theorems/Basics/HopperPair` | 4.1 | 0.4 | 1.3 |
+| `Theorems/PistonBasic/ForeverStickyPistonClock` | 4.1 | 0.0 | 1.2 |
+| `Theorems/PistonBasic/Overview` | 4.1 |  | 1.2 |
+| `Theorems/PistonBasic/Cycle` | 4.0 | 0.0 | 1.2 |
+| `Lemmas/NoteBlock` | 3.9 | 0.3 | 0.8 |
+| `Lemmas/RandomTick` | 3.9 | 0.0 | 1.2 |
+| `Lemmas/TorchBurnout` | 3.9 | 0.1 | 0.7 |
+| `Theorems/Analog/Index` | 3.9 |  | 1.2 |
+| `Theorems/Basics/TorchInverter` | 3.9 | 0.5 | 1.3 |
+| `Theorems/Pulse/Trace` | 3.9 | 0.1 | 1.3 |
+| `Lemmas/Plate` | 3.8 | 0.0 | 0.7 |
+| `Lemmas/Torch` | 3.7 | 0.1 | 0.7 |
+| `Theorems/Basics/LeverLamp` | 3.7 | 0.3 | 1.3 |
+| `Lemmas/ItemStackSize` | 3.6 | 1.1 | 0.9 |
+| `Theorems/Clock/ForeverComparatorFader` | 3.6 | 0.2 | 1.2 |
+| `Theorems/Hopper/TraceTicks` | 3.6 | 0.0 | 1.2 |
+| `Theorems/RailMisc/Overview` | 3.6 |  | 1.2 |
+| `Lemmas/Repeater` | 3.4 | 0.0 | 0.7 |
+| `Theorems/Arithmetic/SevenSegmentDecimal/Table` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Clock/ForeverComparatorSubtraction` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Clock/ForeverRepeaterClock` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Clock/ForeverRepeaterLoop` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Clock/ForeverTorchRing3` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Clock/ForeverTorchRing5` | 3.4 | 0.0 | 1.2 |
+| `Theorems/Arithmetic/TwoBitAdder` | 3.3 | 0.0 | 1.2 |
+| `Theorems/Wire/Overview` | 3.3 |  | 1.2 |
+| `Lemmas/Lamp` | 3.1 | 0.0 | 0.7 |
+| `Lemmas/Observer` | 3.1 | 0.0 | 0.7 |
+| `Lemmas/Tick` | 3.1 | 0.0 | 0.7 |
+| `Theorems/Basics/Overview` | 3.1 |  | 1.2 |
+| `Lemmas/Lever` | 3.0 | 0.1 | 0.7 |
+| `Lemmas/RepeaterLock` | 2.9 | 0.0 | 0.7 |
+| `Lemmas/RepeaterPulse` | 2.7 | 0.0 | 0.7 |
+| `Proof/Axioms` | 1.9 | 0.0 | 0.6 |
+| `Theorems/Misc/Overview` | 0.4 |  | 0.1 |
+| `Theorems/Observer/Overview` | 0.4 |  | 0.1 |
+| `Theorems/Clock/Overview` | 0.3 |  | 0.1 |
+| `Theorems/Logic/Overview` | 0.3 |  | 0.1 |
 <!-- table:end -->
