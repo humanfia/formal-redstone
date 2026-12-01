@@ -88,9 +88,9 @@ says that `LampsShow` gives `reading`.
 * **Inputs that change while the circuit is not at rest, and changes back to zero**, except
   for the half adder (`HalfAdder.walk`). Every other run here starts from a circuit at rest
   and only switches levers on.
-* **The binary to 7-segment decoder for four bits.** `SevenSegment.lean` is the decoder for a
-  2-bit input (the digits 0 to 3, seven lamps). For four bits each segment is a sum of products
-  of four inputs; neither the whole decoder nor one of its segments is built.
+* **The binary to 7-segment decoder for the letters A to F.** `SevenSegment.lean` is the
+  decoder for a 2-bit input (the digits 0 to 3), `SevenSegmentDecimal.lean` the one for four
+  bits and the digits 0 to 9 (inputs 10 to 15 do not count); a hexadecimal display is not built.
 * **The comparator full adder and the analog (hex) adder** of the catalogue: not built here.
 -/
 

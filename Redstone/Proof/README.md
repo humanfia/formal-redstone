@@ -361,8 +361,10 @@ rule is for the whole repository, not for one directory:
   `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.5 GB), these three in
   `Redstone/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (3.4 GB) ← `PistonDoor/Simple2x2.lean`
   ← `Jeb2x2.lean` ← `Hidden1x2.lean` ← `Hidden2x1.lean` ← `Door3x3.lean` (about 7 GB) ←
-  `Compact3x3.lean` (about 7 GB). **Its end today is
-  `Redstone/Theorems/PistonDoor/Compact3x3.lean`**; run the script rather than
+  `Compact3x3.lean` (about 7 GB) ← `Memory/TorchTFF.lean` ← `Memory/TorchJKFlipFlop.lean` ←
+  `Memory/TorchJKFlipFlop/SetToggle.lean` (5 to 6 GB each, dust) ←
+  `Arithmetic/SevenSegmentDecimal.lean` (4.5 GB). **Its end today is
+  `Redstone/Theorems/Arithmetic/SevenSegmentDecimal.lean`**; run the script rather than
   trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
   latches, the smaller doors) and stay in it as they are.
 * The rule is checked: CI runs `python3 tools/check_heavy_chain.py`, which fails when a
@@ -557,9 +559,9 @@ components are in `Redstone/Lemmas`, one file per component.
 | `Logic` | Gates with levers as inputs: NOT (two forms), AND, OR, NAND, NOR, XOR, XNOR, IMPLIES, AND and OR of three inputs, the majority of three (all 24 switches of one lever), a multiplexer, the comparator XOR, AND and XOR made of pistons; full truth tables. | `Logic/Overview.lean` |
 | `Pulse` | Pulse circuits: button pulse, monostable, pulse limiters (comparator, repeater lock), pulse extenders (the fade-out loop in three lengths), dual-edge and falling-edge detectors, one of them made of torches only. | each file (`Pulse/Trace.lean` has the helper for traces) |
 | `Clock` | Clocks with cycle certificates: repeater loop and ring, torch rings of three and five, torch and repeater, comparator subtraction, the comparator fader clock, rapid clock, the torch that burns out and restarts. All but the rapid clock, which burns out and stays out, are proved to run for ever. | `Clock/Overview.lean` |
-| `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb), piston memory bit, analog memory, ripple counter; transition tables. | `Memory/Index.lean` |
+| `Memory` | One bit and more: RS NOR latch, repeater latch, D and JK flip-flops, T flip-flops (torch and repeater, piston, two pistons, copper bulb, torches and dust only), a JK flip-flop of torches and dust only, piston memory bit, analog memory, ripple counter, a RAM of two words of two bits; transition tables. | `Memory/Index.lean` |
 | `Analog` | Signal strength: the comparator in compare and subtract mode, side inputs, through a block, subtraction chain, fading loop, memory cell, inverter, delay, the maximum of two comparators and of two dust lines, the signal-strength ladder of dust over lamps for all sixteen strengths, and the sources that are not containers (cake, composter, copper bulb, ...). | `Analog/Index.lean` |
-| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"), a line decoder, the 7-segment decoder for a 2-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
+| `Arithmetic` | Adders from gates: half adder, full adder, two-bit and four-bit adder (ten of its 512 inputs; all 512 are in `RedstoneExhaustive`, see "Exhaustive theorems"), a line decoder, the 7-segment decoder for a 2-bit input and for the digits 0 to 9 of a 4-bit input; each evaluated as a whole level. | each file (`Arithmetic/Cell.lean` has the shared cell) |
 | `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
 | `PistonDoor` | Doors that satisfy `Contraption.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Contraption/PistonDoor.lean` |
