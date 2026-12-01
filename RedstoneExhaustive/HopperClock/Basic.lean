@@ -48,8 +48,10 @@ structure Clock where
   /-- What `observe` sees `i` game ticks into a period, for `i < period`. -/
   table : List (Bool × Bool × ℕ × ℕ)
 
-/-- What `observe` sees `i` game ticks into a period. -/
-def Clock.obs (c : Clock) (i : ℕ) : Bool × Bool × ℕ × ℕ := c.table.getD i (false, false, 0, 0)
+/-- What `observe` sees `i` game ticks into a period: always `some`, since every block it reads
+is there. -/
+def Clock.obs (c : Clock) (i : ℕ) : Option (Bool × Bool × ℕ × ℕ) :=
+  some (c.table.getD i (false, false, 0, 0))
 
 /-- The clock with one item, from the level after game tick 1: period 14. -/
 def clock1 : Clock where

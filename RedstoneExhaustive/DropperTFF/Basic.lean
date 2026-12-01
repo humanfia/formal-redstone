@@ -62,8 +62,8 @@ theorem process_eq_runSchedule (j : ℕ) :
 /-- What is observed after `j` pulses: the item in the first dropper and the comparator at 1
 for even `j`, in the second dropper and the comparator at 0 for odd `j` (`DropperTFF.observe`:
 items in the first and second dropper, comparator output, gate on, gate locked). -/
-def expected (j : ℕ) : ℕ × ℕ × ℕ × Bool × Bool :=
-  if j % 2 = 0 then (1, 0, 1, false, true) else (0, 1, 0, false, false)
+def expected (j : ℕ) : Option (ℕ × ℕ × ℕ × Bool × Bool) :=
+  some (if j % 2 = 0 then (1, 0, 1, false, true) else (0, 1, 0, false, false))
 
 /-- What is checked on the level after `j` pulses. -/
 def shows (l : Level) (j : ℕ) : Bool :=

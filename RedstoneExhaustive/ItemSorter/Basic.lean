@@ -113,8 +113,8 @@ def slots (l : Level) (p : Pos) : Option Inventory :=
 def shows (l : Level) (n : ℕ) : Bool :=
   decide (slots l (filter 0) = some (filterItems "minecraft:redstone" 18)) &&
     decide (redstone l 0 = some (1, 1, 0, false, true, false)) &&
-    decide (l.itemCount (lower 0) = 1) && decide (chestCount l (chest 0) = n - 1) &&
-    decide (items l 1 = (0, 22, 0, 0)) &&
+    decide (l.itemCount (lower 0) = some 1) && decide (chestCount l (chest 0) = some (n - 1)) &&
+    decide (items l 1 = some (0, 22, 0, 0)) &&
     decide (redstone l 1 = some (1, 1, 0, false, true, false)) &&
     decide (l.pending = []) && !l.overflow
 
@@ -128,12 +128,12 @@ structure Shows (l : Level) (n : ℕ) : Prop where
   and the lower hopper is locked (`ItemSorter.redstone`). -/
   locked : redstone l 0 = some (1, 1, 0, false, true, false)
   /-- The lower hopper holds the last item. -/
-  lowerHolds : l.itemCount (lower 0) = 1
+  lowerHolds : l.itemCount (lower 0) = some 1
   /-- The chest holds the `n - 1` items before it. -/
-  stored : chestCount l (chest 0) = n - 1
+  stored : chestCount l (chest 0) = some (n - 1)
   /-- The neighbouring cell: nothing in its line, 22 items in its filter, nothing stored, and
   its redstone at rest. -/
-  neighbourItems : items l 1 = (0, 22, 0, 0)
+  neighbourItems : items l 1 = some (0, 22, 0, 0)
   /-- See `neighbourItems`. -/
   neighbourLocked : redstone l 1 = some (1, 1, 0, false, true, false)
   /-- Nothing is scheduled. -/
