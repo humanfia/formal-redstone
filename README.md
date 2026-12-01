@@ -209,7 +209,9 @@ trusted but the kernel. `assert_standard_axioms` after a theorem fails the build
 depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1667 of the 1769
 theorems under `Redstone/Theorems` and `Redstone/Contraption` are followed by one; the other
 102 are helpers stated next to them (for instance the sixteen cases of `Analog/Encoder.lean`),
-and most generic lemmas of `Redstone/Lemmas` have none of their own. The method,
+and most generic lemmas of `Redstone/Lemmas` have none of their own. After the proofs are
+built, the CI also runs `lake env lean --run tools/AxiomAudit.lean`, which checks the same of
+every declaration of the library, helpers, lemmas and the model included. The method,
 its cost and its limits are in [Redstone/Proof/README.md](Redstone/Proof/README.md) and
 [docs/proof-feasibility.md](docs/proof-feasibility.md); what every proof file costs to check is
 in [docs/theorem-build-times.md](docs/theorem-build-times.md).
