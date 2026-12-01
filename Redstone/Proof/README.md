@@ -544,16 +544,16 @@ are in `tests/scenarios/exhaustive` and are part of `lake test`.
 
 ### Is it up to date
 
-`RedstoneExhaustive/BUILT_AT` is the stamp of the last full build that succeeded: the commit
-it was built on, and the git object id of every file it depends on. These are the files of
-the library, every file of `Redstone` that one of them imports, directly or not (189 files:
-most of the model, `Redstone/Proof` and the five files of `Redstone/Theorems` its circuits
-come from, two of `Arithmetic` and three of `ContainerSignal`), and `lean-toolchain`,
-`lake-manifest.json`, `lakefile.toml`, which fix Lean and Mathlib. The files of each directory
-of the library (`FourBitAdder`, `ItemSorter`, ...) have one id between them. `python3
-tools/exhaustive/stamp.py files` lists them; `stamp.py check` compares them with the tree and
-names every file that changed, came into the list or left it, and every directory of the
-library that changed or is new.
+`RedstoneExhaustive/BUILT_AT` is the stamp of the last full build that succeeded: the commit it
+was built on, and the git object id of every file it depends on. These are the files of the
+library and its root `RedstoneExhaustive.lean`, every file of `Redstone` that one of them
+imports, directly or not (189 files: most of the model, `Redstone/Proof` and the five files of
+`Redstone/Theorems` its circuits come from, two of `Arithmetic` and three of
+`ContainerSignal`), and `lean-toolchain`, `lake-manifest.json`, `lakefile.toml`, which fix Lean
+and Mathlib. The files of each directory of the library (`FourBitAdder`, `ItemSorter`, ...)
+have one id between them. `python3 tools/exhaustive/stamp.py files` lists them; `stamp.py
+check` compares them with the tree and names every file that changed, came into the list or
+left it, and every directory of the library that changed or is new.
 
 The job "Words and heavy chain" of CI runs `stamp.py check` on every push and pull request. A
 stale library is a **warning** there (an annotation on the run), not an error, and that is a
@@ -565,16 +565,16 @@ this commit; it is the cue to rebuild, as below, and to commit the new stamp.
 (`stamp.py check --strict` exits with 1 when the library is stale, for a script that wants
 that.)
 
-The stamp now: commit `a42ba8b5` (`main` at `87bf336a`, with the container circuits, merged
-into the branch that brought the stamp; 15250 of 15250 scenarios agreeing with the server), on which `lake build
-RedstoneExhaustive` succeeded as a whole. The adder was rebuilt on `5a881bf2` (`main` with
-every unit of the model merged): all 512 inputs (`adds`, `adds_for_ever`, `settles_canonical`,
-`adds_of_ten`) and all 4608 single levers (`flips`, `settled_quiescent`) hold on that model,
-with the same numbers of game ticks as when they were first proved (7940 and 68224; no run
-takes more than 31 and 33). No file of its closure changed between `5a881bf2` and `a42ba8b5`,
-so Lake took its files from that build; the three container circuits were built on
-`a42ba8b5` itself (one job, 48 cores, 24 files at once: 36 min of wall time, 8.0 h of
-processor time, 25 GB at the peak).
+The stamp now: commit `b43a4c51` (`main` at `4d788b58`, with the container circuits and the
+decimal 7-segment decoder, merged into the branch that brought the stamp; 15274 of 15274
+scenarios agreeing with the server), on which `lake build RedstoneExhaustive` succeeded as a
+whole. All 512 inputs of the adder (`adds`, `adds_for_ever`, `settles_canonical`,
+`adds_of_ten`) and all 4608 single levers (`flips`, `settled_quiescent`) hold; on `5a881bf2`,
+whose model is the same, the runs took the same numbers of game ticks as when they were
+first proved (7940 and 68224; no run takes more than 31 and 33). The three container circuits
+were built on `a42ba8b5` (one job, 48 cores, 24 files at once: 36 min of wall time, 8.0 h of
+processor time, 25 GB at the peak), and no file of their closure changed since, so Lake took
+them from that build.
 
 ### How to rebuild it
 
@@ -616,6 +616,11 @@ nodes were shared with other work:
 | the whole adder | 562 files | 1 h 35 min | 42.5 h | | |
 
 The build of the model and of `Case.lean` before it is not counted (`Settled.lean` took 569 s).
+The adder was built again the same way on `73e4572b` (a docstring of
+`Redstone/Theorems/Arithmetic/Cell.lean`, which it imports, had changed), with at most four
+shards at a time: 72 min of wall time and 42.1 h of processor time for the eight shards
+(19 to 38 min each, 47 to 67 GB a shard), then 55 min for the join (`Axx` 413 s, `Table`
+471 s, `Flips` 1085 s, 12.1 GB the job).
 The build output of the library is 5.9 GB. The times of a file are those of a busy node: the
 build before this one, on one node with 28 files at once, took 34.4 h of processor time, 1 h
 46 min of wall time, 213 to 770 s for a row and 87 to 346 s for a file of single levers, and
