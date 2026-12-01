@@ -13,7 +13,9 @@ of them imports, directly or not, and the files that fix the toolchain and Mathl
 
 RedstoneExhaustive/BUILT_AT records the commit on which `lake build RedstoneExhaustive` last
 succeeded and the git object id of every file of the closure at that commit (the files of
-RedstoneExhaustive as one id made of theirs, to keep the stamp short). `check` compares that
+each directory of RedstoneExhaustive, such as FourBitAdder or ItemSorter, as one id made of
+theirs, `RedstoneExhaustive/<directory>/**`, to keep the stamp short and still say which part
+of the library changed). `check` compares that
 with the working tree, so it needs no history: a shallow checkout is enough. It names every
 file that changed, was added to the closure or left it.
 
@@ -87,14 +89,17 @@ def closure():
 def entries():
     """The stamp entries of the working tree: path -> object id."""
     out = {}
-    library = hashlib.sha1()
+    parts = {}
     for rel in closure():
         oid = blob_id(ROOT / rel)
         if rel.startswith(LIBRARY + "/"):
-            library.update(f"{oid} {rel}\n".encode())
+            part = "/".join(rel.split("/")[:2])
+            key = part + "/**" if part != rel else rel
+            parts.setdefault(key, hashlib.sha1()).update(f"{oid} {rel}\n".encode())
         else:
             out[rel] = oid
-    out[LIBRARY + "/**"] = library.hexdigest()
+    for key, digest in parts.items():
+        out[key] = digest.hexdigest()
     return out
 
 
@@ -144,8 +149,8 @@ def write():
     lines = [
         "# The sources on which `lake build RedstoneExhaustive` last succeeded, written by",
         "# `python3 tools/exhaustive/stamp.py write`; CI compares them with the tree.",
-        "# Each line: the git object id of a file, and its path. `RedstoneExhaustive/**` is one",
-        "# id for all files of the library (tools/exhaustive/stamp.py says how it is made).",
+        "# Each line: the git object id of a file, and its path. `RedstoneExhaustive/<dir>/**` is",
+        "# one id for all files of that directory (tools/exhaustive/stamp.py says how it is made).",
         f"commit {head}",
     ]
     lines += [f"{oid} {rel}" for rel, oid in sorted(entries().items())]
