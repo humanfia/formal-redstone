@@ -7,8 +7,9 @@
     python3 tools/exhaustive/stamp.py write            # after a full build that succeeded
 
 The library is not built by CI (Redstone/Proof/README.md, "Exhaustive theorems"). What it
-depends on is its *closure*: every file of RedstoneExhaustive, every file of Redstone that one
-of them imports, directly or not, and the files that fix the toolchain and Mathlib
+depends on is its *closure*: RedstoneExhaustive.lean and every file of RedstoneExhaustive,
+every file of Redstone that one of them imports, directly or not, and the files that fix the
+toolchain and Mathlib
 (lean-toolchain, lake-manifest.json, lakefile.toml). Mathlib itself is fixed by the manifest.
 
 RedstoneExhaustive/BUILT_AT records the commit on which `lake build RedstoneExhaustive` last
@@ -72,6 +73,8 @@ def imports(path):
 def closure():
     """The files of the closure, relative to the root, sorted."""
     todo = sorted((ROOT / LIBRARY).rglob("*.lean"))
+    if (ROOT / (LIBRARY + ".lean")).is_file():
+        todo.append(ROOT / (LIBRARY + ".lean"))
     seen = set()
     while todo:
         path = todo.pop()
