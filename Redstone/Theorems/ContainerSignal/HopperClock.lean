@@ -68,8 +68,11 @@ its cycle after the first game tick with one item, and after the fourth with two
 
 * That the clock runs for ever. A certificate says that the level repeats once, up to time and
   the random number generator; to go on from there one needs that a game tick commutes with the
-  shift and does not depend on the generator on these levels, which is not proved for any
-  component.
+  shift and does not depend on the generator on these levels. That is proved for levels of
+  redstone components and pistons (`ShiftInvariant.Calm`) and for hoppers, chests and barrels
+  beside redstone components without pistons (`ShiftInvariant.Joint`), but not for this level,
+  whose pistons stand next to hoppers. `RedstoneExhaustive/HopperClock` follows the clock for
+  720 periods with one item, 500 with two and 280 with three.
 * The period for an arbitrary number of items. The three periods are evaluated; the formula
   `16 * (n - 1) + 4` for `n ≥ 2` is what they suggest, not a theorem.
 

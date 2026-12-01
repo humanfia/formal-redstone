@@ -85,11 +85,11 @@ inductive EntityData
   | minecart (kind : MinecartKind) (d : Entities.Minecart)
   /-- A projectile of the entity type named `type`. -/
   | projectile (type : String) (d : Entities.Projectile)
-  /-- A lightning bolt (`minecraft:lightning_bolt`). Not used yet. -/
+  /-- A lightning bolt (`minecraft:lightning_bolt`, `Redstone.Entity.Lightning`). -/
   | lightning (d : Entities.Lightning)
   /-- An item frame, or a glow item frame if `glow` (`Redstone.Entity.Hanging`). -/
   | itemFrame (glow : Bool) (d : Entities.ItemFrame)
-  /-- An experience orb (`minecraft:experience_orb`). Not used yet. -/
+  /-- An experience orb (`minecraft:experience_orb`, `Redstone.Entity.ExperienceOrb`). -/
   | experienceOrb (d : Entities.ExperienceOrb)
   /-- Any other entity, of the entity type named `type`. -/
   | other (type : String) (d : Entities.Other := {})

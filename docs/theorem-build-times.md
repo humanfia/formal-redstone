@@ -196,8 +196,8 @@ The groups are dealt out from the table below. When the table is written again, 
 is added, files change groups, and the next run checks the files that moved once more.
 
 What was not reached: a change to the model that rebuilds all of it takes the `model` job
-14 to 17 minutes (9 to build, 4 to 7 to test, one for the rest), not always under 15. The test runner replays its 14486
-scenarios one after the other on one of the four cores; running it on all four is a change
+14 to 17 minutes (9 to build, 4 to 7 to test, one for the rest), not always under 15. The test runner replays its
+scenarios (14486 then) one after the other on one of the four cores; running it on all four is a change
 to `Difftest.lean`, which this work did not touch.
 
 ## The table
