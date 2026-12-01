@@ -7,10 +7,15 @@ import Lean
 three axioms every Mathlib proof may use: `propext`, `Classical.choice` and `Quot.sound`.
 
 Theorems about circuits are proved by letting the kernel evaluate the model
-(`decide +kernel`). That adds no axiom. A proof that trusted the compiler instead would depend
-on `Lean.ofReduceBool` or `Lean.trustCompiler`, and an unfinished one on the axiom Lean puts in
-place of a missing proof. This command catches all of them, and unlike `#print axioms` under
-`#guard_msgs` it does not break when a proof stops needing one of the three.
+(`decide +kernel`). That adds no axiom. A proof that trusted compiled code instead would depend
+on an axiom declared for it (by Lean, or next to the theorem by `decide` with compiled
+evaluation), and an unfinished one on the axiom Lean puts in place of a missing proof. This
+command catches all of them, and unlike `#print axioms` under `#guard_msgs` it does not break
+when a proof stops needing one of the three.
+
+It checks the theorem it names. `tools/AxiomAudit.lean` checks every declaration of the
+library in the same way, also those that are not followed by this command; the CI runs it after
+the proofs are built.
 -/
 
 namespace Redstone.Proof

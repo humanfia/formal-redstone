@@ -12,8 +12,22 @@ The full state of a world between two moments of the game (`ServerLevel`): the b
 block entities, the scheduled ticks, the pending block events, the entities, the clock and the
 random number generator, together with the working state of the neighbour updater.
 
-Only one dimension is modelled, every chunk is loaded and ticking, and there are no build
-limits.
+Only one dimension is modelled, the overworld, and every chunk is loaded and ticking.
+
+Positions are unbounded (`Pos`): `Level.setBlock` writes and `blockAt` reads at any position,
+where the game refuses to set a block outside the build height and reads void air there
+(`Level.isInValidBounds`). Where the game's code checks the build height itself, the model
+checks the overworld's, y from -64 to 319. For example: a piston does not move a block out of
+it (`PistonMotion.isPushable`); an explosion does not reach a position outside the world's
+bounds, which also end 30 000 000 blocks from the origin to the east, west, south and north
+(`Entity.Tnt.isInWorldBounds`; a dispenser empties a bucket of powder snow only inside them);
+plants, roots and dripstone grow only inside it (`Growth.isInsideBuildHeight`); a block does
+not start to fall below it; a falling block that has fallen for more than 100 game ticks is
+removed at y -64 or below or above 319; random ticks are drawn from its sections
+(`Redstone.Mechanics.RandomTick`); a wind charge explodes when it is more than 30 blocks above
+it. Where the game relies on `setBlock` and `getBlockState` to stop at the build height, the
+model does not stop: a lightning bolt, a fluid or a chain of block updates reaches beyond it as
+anywhere else. The world border is not modelled.
 
 The level also has the state of the parts of the game that most circuits never use: the
 scheduled fluid ticks (`Redstone.Mechanics.Fluid`), the generators of the random ticks and the

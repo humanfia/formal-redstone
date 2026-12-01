@@ -240,7 +240,10 @@ committing.
   game tick, is not proved for any block, and for pistons it does not hold on every level
   (the top of `Translate.lean` says why). `PistonStructure/FlyingMachine.lean` (`glides`) is
   the example of the certificate.
-* Every theorem is followed by `assert_standard_axioms name`.
+* Every theorem is followed by `assert_standard_axioms name`. A helper theorem that is not is
+  still checked: `tools/AxiomAudit.lean` (run by the CI after the proofs are built, and by
+  `lake env lean --run tools/AxiomAudit.lean` after `lake build`) fails unless every
+  declaration of the library depends on these three axioms at most.
 * An observation never reads "off" off a missing block. The helpers that read a block's state
   answer `none` when the block is not there (`Level.dustPower`, `Level.itemCount`, the readers
   of `Pulse/Trace.lean`, `Memory/Observe.lean`, `Analog/Common.lean`, `Dropper/Basic.lean`,
