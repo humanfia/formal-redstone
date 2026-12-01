@@ -117,8 +117,8 @@ def setTTT : Schedule := setting true true true
 def observe (l : Level) : Block := l.blockAt lamp
 
 /-- The three levers, and whether the level is at rest. -/
-def settled (l : Level) : Bool × Bool × Bool × Bool :=
-  (leverOn l leverA, leverOn l leverB, leverOn l leverC, decide l.Quiescent)
+def settled (l : Level) : Option (Bool × Bool × Bool × Bool) := do
+  return (← leverOn l leverA, ← leverOn l leverB, ← leverOn l leverC, decide l.Quiescent)
 
 /-- A dark lamp. -/
 abbrev dark : Block := .redstoneLamp ⟨false⟩
@@ -150,7 +150,7 @@ level is at rest. -/
 theorem unlocks :
     after observe setTFT circuit (List.range' 1 12) =
         List.replicate 3 dark ++ List.replicate 9 lit ∧
-      settled (rules.runSchedule setTFT circuit) = (true, false, true, true) ∧
+      settled (rules.runSchedule setTFT circuit) = some (true, false, true, true) ∧
       (rules.runSchedule setTFT circuit).overflow = false := by
   simp only [ticks, after, List.map_cons, List.map_nil]
   rw_runs tft 1 12
@@ -164,19 +164,19 @@ is dark after every one of the game ticks 1 to 12; after game tick 12 the levers
 setting and the level is at rest. -/
 theorem stays_locked :
     after observe setFFF circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setFFF circuit) = (false, false, false, true) ∧
+      settled (rules.runSchedule setFFF circuit) = some (false, false, false, true) ∧
       after observe setFFT circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setFFT circuit) = (false, false, true, true) ∧
+      settled (rules.runSchedule setFFT circuit) = some (false, false, true, true) ∧
       after observe setFTF circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setFTF circuit) = (false, true, false, true) ∧
+      settled (rules.runSchedule setFTF circuit) = some (false, true, false, true) ∧
       after observe setFTT circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setFTT circuit) = (false, true, true, true) ∧
+      settled (rules.runSchedule setFTT circuit) = some (false, true, true, true) ∧
       after observe setTFF circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setTFF circuit) = (true, false, false, true) ∧
+      settled (rules.runSchedule setTFF circuit) = some (true, false, false, true) ∧
       after observe setTTF circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setTTF circuit) = (true, true, false, true) ∧
+      settled (rules.runSchedule setTTF circuit) = some (true, true, false, true) ∧
       after observe setTTT circuit (List.range' 1 12) = List.replicate 12 dark ∧
-      settled (rules.runSchedule setTTT circuit) = (true, true, true, true) ∧
+      settled (rules.runSchedule setTTT circuit) = some (true, true, true, true) ∧
       (rules.runSchedule setFFF circuit).overflow = false ∧
       (rules.runSchedule setFFT circuit).overflow = false ∧
       (rules.runSchedule setFTF circuit).overflow = false ∧

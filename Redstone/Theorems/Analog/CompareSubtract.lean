@@ -132,18 +132,18 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the power of the dust at the back, the power of the dust at the side,
 the comparator (powered, stored output), and the power of the dust at the output. -/
-def observe (l : Level) : ℕ × ℕ × (Bool × ℕ) × ℕ :=
-  (l.dustPower rear, l.dustPower side, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (ℕ × ℕ × (Bool × ℕ) × ℕ) := do
+  return (← l.dustPower rear, ← l.dustPower side, ← comparator l cmp, ← l.dustPower out)
 
 /-- **Compare mode, rear 14 and side 13: the truth table.** Four game ticks after each lever
 change the level is at rest and shows: rear alone 14; both 14 (the side is weaker); side alone
 nothing; neither nothing. -/
 theorem compare_table :
-    observe compareA = (0, 0, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleA.take 4) compareA) = (14, 0, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleA.take 8) compareA) = (14, 13, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleA.take 12) compareA) = (0, 13, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleA.take 16) compareA) = (0, 0, (false, 0), 0) ∧
+    observe compareA = some (0, 0, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleA.take 4) compareA) = some (14, 0, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleA.take 8) compareA) = some (14, 13, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleA.take 12) compareA) = some (0, 13, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleA.take 16) compareA) = some (0, 0, (false, 0), 0) ∧
       (rules.runSchedule (scheduleA.take 4) compareA).Quiescent ∧
       (rules.runSchedule (scheduleA.take 8) compareA).Quiescent ∧
       (rules.runSchedule (scheduleA.take 12) compareA).Quiescent ∧
@@ -157,11 +157,11 @@ assert_standard_axioms compare_table
 /-- **Subtract mode, rear 14 and side 13: the truth table.** Rear alone 14; both `14 - 13 = 1`;
 side alone nothing; neither nothing. -/
 theorem subtract_table :
-    observe subtractA = (0, 0, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleA.take 4) subtractA) = (14, 0, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleA.take 8) subtractA) = (14, 13, (true, 1), 1) ∧
-      observe (rules.runSchedule (scheduleA.take 12) subtractA) = (0, 13, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleA.take 16) subtractA) = (0, 0, (false, 0), 0) ∧
+    observe subtractA = some (0, 0, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleA.take 4) subtractA) = some (14, 0, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleA.take 8) subtractA) = some (14, 13, (true, 1), 1) ∧
+      observe (rules.runSchedule (scheduleA.take 12) subtractA) = some (0, 13, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleA.take 16) subtractA) = some (0, 0, (false, 0), 0) ∧
       (rules.runSchedule (scheduleA.take 4) subtractA).Quiescent ∧
       (rules.runSchedule (scheduleA.take 8) subtractA).Quiescent ∧
       (rules.runSchedule (scheduleA.take 12) subtractA).Quiescent ∧
@@ -177,12 +177,12 @@ assert_standard_axioms subtract_table
 emits 1 after game tick 6. The same when the rear lever is released before game tick 9: the
 rear dust is dark in game tick 9, the comparator goes off in game tick 10. -/
 theorem delay :
-    observe (rules.runSchedule (scheduleA.take 1) subtractA) = (14, 0, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleA.take 2) subtractA) = (14, 0, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleA.take 5) subtractA) = (14, 13, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleA.take 6) subtractA) = (14, 13, (true, 1), 1) ∧
-      observe (rules.runSchedule (scheduleA.take 9) subtractA) = (0, 13, (true, 1), 1) ∧
-      observe (rules.runSchedule (scheduleA.take 10) subtractA) = (0, 13, (false, 0), 0) ∧
+    observe (rules.runSchedule (scheduleA.take 1) subtractA) = some (14, 0, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleA.take 2) subtractA) = some (14, 0, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleA.take 5) subtractA) = some (14, 13, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleA.take 6) subtractA) = some (14, 13, (true, 1), 1) ∧
+      observe (rules.runSchedule (scheduleA.take 9) subtractA) = some (0, 13, (true, 1), 1) ∧
+      observe (rules.runSchedule (scheduleA.take 10) subtractA) = some (0, 13, (false, 0), 0) ∧
       (rules.runSchedule (scheduleA.take 5) subtractA).pending = [(cmp, .comparator, 1, .normal)] ∧
       (rules.runSchedule (scheduleA.take 6) subtractA).pending = [] := by
   rw [sa_run_1, sa_run_2, sa_run_5, sa_run_6, sa_run_9, sa_run_10]
@@ -194,9 +194,9 @@ assert_standard_axioms delay
 rest. Compare mode keeps 14, subtract mode keeps 1. -/
 theorem holds (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (scheduleA.take 8) compareA)) =
-        (14, 13, (true, 14), 14) ∧
+        some (14, 13, (true, 14), 14) ∧
       observe (rules.steps n (rules.runSchedule (scheduleA.take 8) subtractA)) =
-        (14, 13, (true, 1), 1) ∧
+        some (14, 13, (true, 1), 1) ∧
       (rules.steps n (rules.runSchedule (scheduleA.take 8) compareA)).overflow = false ∧
       (rules.steps n (rules.runSchedule (scheduleA.take 8) subtractA)).overflow = false := by
   rw [ca_run_8, sa_run_8, rules.steps_of_quiescent (l := ca_8) (by circuit_decide),
@@ -222,16 +222,16 @@ assert_standard_axioms returns
 with the rear alone the comparator emits 13; two game ticks after the side line is powered it
 is off, and stays off. -/
 theorem side_stronger :
-    observe (rules.runSchedule (scheduleB.take 4) compareB) = (13, 0, (true, 13), 13) ∧
-      observe (rules.runSchedule (scheduleB.take 5) compareB) = (13, 14, (true, 13), 13) ∧
-      observe (rules.runSchedule (scheduleB.take 6) compareB) = (13, 14, (false, 0), 0) ∧
-      observe (rules.runSchedule (scheduleB.take 4) subtractB) = (13, 0, (true, 13), 13) ∧
-      observe (rules.runSchedule (scheduleB.take 5) subtractB) = (13, 14, (true, 13), 13) ∧
-      observe (rules.runSchedule (scheduleB.take 6) subtractB) = (13, 14, (false, 0), 0) ∧
+    observe (rules.runSchedule (scheduleB.take 4) compareB) = some (13, 0, (true, 13), 13) ∧
+      observe (rules.runSchedule (scheduleB.take 5) compareB) = some (13, 14, (true, 13), 13) ∧
+      observe (rules.runSchedule (scheduleB.take 6) compareB) = some (13, 14, (false, 0), 0) ∧
+      observe (rules.runSchedule (scheduleB.take 4) subtractB) = some (13, 0, (true, 13), 13) ∧
+      observe (rules.runSchedule (scheduleB.take 5) subtractB) = some (13, 14, (true, 13), 13) ∧
+      observe (rules.runSchedule (scheduleB.take 6) subtractB) = some (13, 14, (false, 0), 0) ∧
       (rules.runSchedule scheduleB compareB).Quiescent ∧
       (rules.runSchedule scheduleB subtractB).Quiescent ∧
-      observe (rules.runSchedule scheduleB compareB) = (13, 14, (false, 0), 0) ∧
-      observe (rules.runSchedule scheduleB subtractB) = (13, 14, (false, 0), 0) ∧
+      observe (rules.runSchedule scheduleB compareB) = some (13, 14, (false, 0), 0) ∧
+      observe (rules.runSchedule scheduleB subtractB) = some (13, 14, (false, 0), 0) ∧
       (rules.runSchedule scheduleB compareB).overflow = false ∧
       (rules.runSchedule scheduleB subtractB).overflow = false := by
   rw [cb_run_4, cb_run_5, cb_run_6, sb_run_4, sb_run_5, sb_run_6, cb_run, sb_run]
@@ -243,13 +243,13 @@ assert_standard_axioms side_stronger
 compare mode the comparator keeps emitting 14 when the side line is powered; in subtract mode
 it goes off two game ticks later. -/
 theorem equal_inputs :
-    observe (rules.runSchedule (scheduleC.take 4) compareC) = (14, 0, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleC.take 6) compareC) = (14, 14, (true, 14), 14) ∧
-      observe (rules.runSchedule scheduleC compareC) = (14, 14, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleC.take 4) subtractC) = (14, 0, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleC.take 5) subtractC) = (14, 14, (true, 14), 14) ∧
-      observe (rules.runSchedule (scheduleC.take 6) subtractC) = (14, 14, (false, 0), 0) ∧
-      observe (rules.runSchedule scheduleC subtractC) = (14, 14, (false, 0), 0) ∧
+    observe (rules.runSchedule (scheduleC.take 4) compareC) = some (14, 0, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleC.take 6) compareC) = some (14, 14, (true, 14), 14) ∧
+      observe (rules.runSchedule scheduleC compareC) = some (14, 14, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleC.take 4) subtractC) = some (14, 0, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleC.take 5) subtractC) = some (14, 14, (true, 14), 14) ∧
+      observe (rules.runSchedule (scheduleC.take 6) subtractC) = some (14, 14, (false, 0), 0) ∧
+      observe (rules.runSchedule scheduleC subtractC) = some (14, 14, (false, 0), 0) ∧
       (rules.runSchedule scheduleC compareC).Quiescent ∧
       (rules.runSchedule scheduleC subtractC).Quiescent ∧
       (rules.runSchedule scheduleC compareC).overflow = false ∧

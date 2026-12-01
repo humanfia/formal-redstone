@@ -77,10 +77,11 @@ def circuit : Level :=
 
 /-- What is observed: the strength of the first signal, of the second, and the power of the
 dust. -/
-def observe (l : Level) : ℕ × ℕ × ℕ := (emitted l cmpA, emitted l cmpB, l.dustPower out)
+def observe (l : Level) : Option (ℕ × ℕ × ℕ) := do
+  return (← emitted l cmpA, ← emitted l cmpB, ← l.dustPower out)
 
 /-- The power of the dust. -/
-def power (l : Level) : ℕ := l.dustPower out
+def power (l : Level) : Option ℕ := l.dustPower out
 
 /-- Is the level at rest? -/
 def atRest (l : Level) : Bool := decide l.Quiescent
@@ -99,7 +100,7 @@ def schedule : Schedule :=
 checkpoints state := schedule from circuit
 
 /-- The level as built is at rest, with both strengths and the dust at 14. -/
-theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = (14, 14, 14) := by
+theorem circuit_quiescent : circuit.Quiescent ∧ observe circuit = some (14, 14, 14) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -108,8 +109,9 @@ assert_standard_axioms circuit_quiescent
 the fourteen bites; the level is at rest each time. -/
 theorem table :
     after observe schedule circuit [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56] =
-        [(12, 14, 14), (12, 12, 12), (12, 10, 12), (12, 8, 12), (10, 8, 10), (8, 8, 8), (6, 8, 8),
-          (6, 6, 6), (4, 6, 6), (2, 6, 6), (2, 4, 4), (2, 2, 2), (2, 0, 2), (0, 0, 0)] ∧
+        [some (12, 14, 14), some (12, 12, 12), some (12, 10, 12), some (12, 8, 12),
+          some (10, 8, 10), some (8, 8, 8), some (6, 8, 8), some (6, 6, 6), some (4, 6, 6),
+          some (2, 6, 6), some (2, 4, 4), some (2, 2, 2), some (2, 0, 2), some (0, 0, 0)] ∧
       after atRest schedule circuit [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56] =
         List.replicate 14 true ∧
       (rules.runSchedule schedule circuit).overflow = false := by
@@ -125,7 +127,7 @@ assert_standard_axioms table
 maximum of the two strengths. -/
 theorem is_max :
     (after observe schedule circuit [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56]).all
-        (fun t => t.2.2 == max t.1 t.2.1) = true := by
+        (fun t => t.any fun t => t.2.2 == max t.1 t.2.1) = true := by
   simp only [after, List.map_cons, List.map_nil]
   rw [state_run_4, state_run_8, state_run_12, state_run_16, state_run_20, state_run_24,
     state_run_28, state_run_32, state_run_36, state_run_40, state_run_44, state_run_48,
@@ -139,9 +141,9 @@ theorem dust_trace :
     after power schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
       42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56] =
-        List.replicate 5 14 ++ List.replicate 12 12 ++ List.replicate 4 10 ++
-          List.replicate 8 8 ++ List.replicate 12 6 ++ List.replicate 4 4 ++ List.replicate 8 2 ++
-          List.replicate 3 0 := by
+        List.replicate 5 (some 14) ++ List.replicate 12 (some 12) ++ List.replicate 4 (some 10) ++
+          List.replicate 8 (some 8) ++ List.replicate 12 (some 6) ++ List.replicate 4 (some 4) ++
+          List.replicate 8 (some 2) ++ List.replicate 3 (some 0) := by
   simp only [after, List.map_cons, List.map_nil]
   rw_runs state 1 56
   circuit_decide

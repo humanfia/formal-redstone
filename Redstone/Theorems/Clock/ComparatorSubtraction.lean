@@ -68,12 +68,13 @@ def circuit : Level :=
 def schedule : Schedule := [[.set source (.plain .redstone_block)]] ++ Schedule.idle 13
 
 /-- The output signal the comparator keeps in its block entity, and the power of the three
-pieces of dust. -/
-def look (l : Level) : ℕ × List ℕ :=
-  (match l.blockEntities comparator with
-    | some (.comparator d) => d.output
-    | _ => 0,
-    wires.map l.dustPower)
+pieces of dust; `none` unless the block entity of the comparator and the three pieces of dust
+are there. -/
+def look (l : Level) : Option (ℕ × List ℕ) := do
+  let output ← match l.blockEntities comparator with
+    | some (.comparator d) => some d.output
+    | _ => none
+  return (output, ← wires.mapM l.dustPower)
 
 checkpoints state := schedule from circuit
 
@@ -87,20 +88,20 @@ before game tick 1. After game tick 2 the output is 15 and the dust carries 15, 
 game tick 4 the output is 2 and the dust carries 2, 1, 0; and so on, every two game ticks,
 for three periods of four game ticks. The model reaches no bound. -/
 theorem alternates :
-    look (rules.runSchedule (schedule.take 1) circuit) = (0, [0, 0, 0]) ∧
-      look (rules.runSchedule (schedule.take 2) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 3) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 4) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 5) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 6) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 7) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 8) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 9) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 10) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 11) circuit) = (15, [15, 14, 13]) ∧
-      look (rules.runSchedule (schedule.take 12) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 13) circuit) = (2, [2, 1, 0]) ∧
-      look (rules.runSchedule (schedule.take 14) circuit) = (15, [15, 14, 13]) ∧
+    look (rules.runSchedule (schedule.take 1) circuit) = some (0, [0, 0, 0]) ∧
+      look (rules.runSchedule (schedule.take 2) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 3) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 4) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 5) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 6) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 7) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 8) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 9) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 10) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 11) circuit) = some (15, [15, 14, 13]) ∧
+      look (rules.runSchedule (schedule.take 12) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 13) circuit) = some (2, [2, 1, 0]) ∧
+      look (rules.runSchedule (schedule.take 14) circuit) = some (15, [15, 14, 13]) ∧
       (rules.runSchedule (schedule.take 14) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_5, state_run_6, state_run_7,
     state_run_8, state_run_9, state_run_10, state_run_11, state_run_12, state_run_13,

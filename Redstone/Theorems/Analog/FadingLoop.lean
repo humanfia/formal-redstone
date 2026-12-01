@@ -76,22 +76,22 @@ assert_standard_axioms circuit_quiescent
 
 /-- What the two comparators emit: the stored output of each while it is powered, and 0 while
 it is not. -/
-def strengths (l : Level) : ℕ × ℕ := (emitted l c1, emitted l c2)
+def strengths (l : Level) : Option (ℕ × ℕ) := do return (← emitted l c1, ← emitted l c2)
 
 /-- The powers of the four pieces of dust, in the order `w1`, `e1`, `e2`, `w2`. -/
-def powers (l : Level) : List ℕ := dust.map l.dustPower
+def powers (l : Level) : Option (List ℕ) := dust.mapM l.dustPower
 
 /-- **Fed by the lever, the loop is full.** The dust next to the lever has 15 at once; `C1`
 emits 15 after two game ticks and `C2` 14 after four. The level is then at rest. -/
 theorem fed :
-    strengths circuit = (0, 0) ∧
-      powers (rules.runSchedule (schedule.take 1) circuit) = [15, 0, 0, 14] ∧
-      strengths (rules.runSchedule (schedule.take 1) circuit) = (0, 0) ∧
-      strengths (rules.runSchedule (schedule.take 2) circuit) = (15, 0) ∧
-      strengths (rules.runSchedule (schedule.take 3) circuit) = (15, 0) ∧
-      strengths (rules.runSchedule (schedule.take 4) circuit) = (15, 14) ∧
-      strengths (rules.runSchedule (schedule.take 8) circuit) = (15, 14) ∧
-      powers (rules.runSchedule (schedule.take 8) circuit) = [15, 15, 14, 14] ∧
+    strengths circuit = some (0, 0) ∧
+      powers (rules.runSchedule (schedule.take 1) circuit) = some [15, 0, 0, 14] ∧
+      strengths (rules.runSchedule (schedule.take 1) circuit) = some (0, 0) ∧
+      strengths (rules.runSchedule (schedule.take 2) circuit) = some (15, 0) ∧
+      strengths (rules.runSchedule (schedule.take 3) circuit) = some (15, 0) ∧
+      strengths (rules.runSchedule (schedule.take 4) circuit) = some (15, 14) ∧
+      strengths (rules.runSchedule (schedule.take 8) circuit) = some (15, 14) ∧
+      powers (rules.runSchedule (schedule.take 8) circuit) = some [15, 15, 14, 14] ∧
       (rules.runSchedule (schedule.take 8) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 8) circuit).overflow = false := by
   rw [state_run_1, state_run_2, state_run_3, state_run_4, state_run_8]
@@ -101,7 +101,7 @@ assert_standard_axioms fed
 
 /-- While the lever stays on, the loop stays full for ever. -/
 theorem fed_for_ever (n : ℕ) :
-    strengths (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) = (15, 14) ∧
+    strengths (rules.steps n (rules.runSchedule (schedule.take 8) circuit)) = some (15, 14) ∧
       (rules.steps n (rules.runSchedule (schedule.take 8) circuit)).overflow = false := by
   rw [state_run_8, rules.steps_of_quiescent (by circuit_decide)]
   simp only [strengths, emitted_advance, Level.overflow_advance]
@@ -112,23 +112,23 @@ assert_standard_axioms fed_for_ever
 /-- **The loop fades: one less at every comparator, every two game ticks.** The lever is
 released before game tick 9. -/
 theorem fades :
-    strengths (rules.runSchedule (schedule.take 9) circuit) = (15, 14) ∧
-      strengths (rules.runSchedule (schedule.take 10) circuit) = (13, 14) ∧
-      strengths (rules.runSchedule (schedule.take 12) circuit) = (13, 12) ∧
-      strengths (rules.runSchedule (schedule.take 14) circuit) = (11, 12) ∧
-      strengths (rules.runSchedule (schedule.take 16) circuit) = (11, 10) ∧
-      strengths (rules.runSchedule (schedule.take 18) circuit) = (9, 10) ∧
-      strengths (rules.runSchedule (schedule.take 20) circuit) = (9, 8) ∧
-      strengths (rules.runSchedule (schedule.take 22) circuit) = (7, 8) ∧
-      strengths (rules.runSchedule (schedule.take 24) circuit) = (7, 6) ∧
-      strengths (rules.runSchedule (schedule.take 26) circuit) = (5, 6) ∧
-      strengths (rules.runSchedule (schedule.take 28) circuit) = (5, 4) ∧
-      strengths (rules.runSchedule (schedule.take 30) circuit) = (3, 4) ∧
-      strengths (rules.runSchedule (schedule.take 32) circuit) = (3, 2) ∧
-      strengths (rules.runSchedule (schedule.take 34) circuit) = (1, 2) ∧
-      strengths (rules.runSchedule (schedule.take 36) circuit) = (1, 0) ∧
-      strengths (rules.runSchedule (schedule.take 37) circuit) = (1, 0) ∧
-      strengths (rules.runSchedule (schedule.take 38) circuit) = (0, 0) ∧
+    strengths (rules.runSchedule (schedule.take 9) circuit) = some (15, 14) ∧
+      strengths (rules.runSchedule (schedule.take 10) circuit) = some (13, 14) ∧
+      strengths (rules.runSchedule (schedule.take 12) circuit) = some (13, 12) ∧
+      strengths (rules.runSchedule (schedule.take 14) circuit) = some (11, 12) ∧
+      strengths (rules.runSchedule (schedule.take 16) circuit) = some (11, 10) ∧
+      strengths (rules.runSchedule (schedule.take 18) circuit) = some (9, 10) ∧
+      strengths (rules.runSchedule (schedule.take 20) circuit) = some (9, 8) ∧
+      strengths (rules.runSchedule (schedule.take 22) circuit) = some (7, 8) ∧
+      strengths (rules.runSchedule (schedule.take 24) circuit) = some (7, 6) ∧
+      strengths (rules.runSchedule (schedule.take 26) circuit) = some (5, 6) ∧
+      strengths (rules.runSchedule (schedule.take 28) circuit) = some (5, 4) ∧
+      strengths (rules.runSchedule (schedule.take 30) circuit) = some (3, 4) ∧
+      strengths (rules.runSchedule (schedule.take 32) circuit) = some (3, 2) ∧
+      strengths (rules.runSchedule (schedule.take 34) circuit) = some (1, 2) ∧
+      strengths (rules.runSchedule (schedule.take 36) circuit) = some (1, 0) ∧
+      strengths (rules.runSchedule (schedule.take 37) circuit) = some (1, 0) ∧
+      strengths (rules.runSchedule (schedule.take 38) circuit) = some (0, 0) ∧
       (rules.runSchedule (schedule.take 38) circuit).overflow = false := by
   rw [state_run_9, state_run_10, state_run_12, state_run_14, state_run_16, state_run_18,
     state_run_20, state_run_22, state_run_24, state_run_26, state_run_28, state_run_30,
@@ -140,10 +140,10 @@ assert_standard_axioms fades
 /-- The dust shows the loss: in each pair the second piece has one less than the first, which
 the comparator emits. -/
 theorem dust_loses_one :
-    powers (rules.runSchedule (schedule.take 9) circuit) = [13, 15, 14, 14] ∧
-      powers (rules.runSchedule (schedule.take 10) circuit) = [13, 13, 12, 14] ∧
-      powers (rules.runSchedule (schedule.take 12) circuit) = [11, 13, 12, 12] ∧
-      powers (rules.runSchedule (schedule.take 14) circuit) = [11, 11, 10, 12] := by
+    powers (rules.runSchedule (schedule.take 9) circuit) = some [13, 15, 14, 14] ∧
+      powers (rules.runSchedule (schedule.take 10) circuit) = some [13, 13, 12, 14] ∧
+      powers (rules.runSchedule (schedule.take 12) circuit) = some [11, 13, 12, 12] ∧
+      powers (rules.runSchedule (schedule.take 14) circuit) = some [11, 11, 10, 12] := by
   rw [state_run_9, state_run_10, state_run_12, state_run_14]
   circuit_decide
 
@@ -151,7 +151,7 @@ assert_standard_axioms dust_loses_one
 
 /-- **In the end the loop is dark**, with the blocks it started with, and at rest. -/
 theorem dark :
-    powers (rules.runSchedule schedule circuit) = [0, 0, 0, 0] ∧
+    powers (rules.runSchedule schedule circuit) = some [0, 0, 0, 0] ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by

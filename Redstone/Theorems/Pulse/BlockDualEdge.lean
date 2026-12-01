@@ -80,9 +80,9 @@ def circuit : Level :=
 
 /-- What is observed: is the lever on, is the block of redstone in the near cell, is it in the
 far cell, the powers of the two pieces of dust, is the torch lit. -/
-def observe (l : Level) : Bool × Bool × Bool × ℕ × ℕ × Bool :=
-  (leverOn l lever, l.blockAt near == redstoneBlock, l.blockAt far == redstoneBlock,
-    l.dustPower dustNear, l.dustPower dustFar, torchLit l out)
+def observe (l : Level) : Option (Bool × Bool × Bool × ℕ × ℕ × Bool) := do
+  return (← leverOn l lever, l.blockAt near == redstoneBlock, l.blockAt far == redstoneBlock,
+    ← l.dustPower dustNear, ← l.dustPower dustFar, ← torchLit l out)
 
 /-- The lever is switched on before game tick 1 and off before game tick 13; 24 game ticks. -/
 def schedule : Schedule := .first [.use lever .up] 12 ++ Schedule.first [.use lever .up] 12
@@ -91,7 +91,7 @@ checkpoints state := schedule from circuit
 
 /-- Before the lever is used the detector is at rest. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ observe circuit = (false, true, false, 15, 14, false) ∧
+    circuit.Quiescent ∧ observe circuit = some (false, true, false, 15, 14, false) ∧
       circuit.overflow = false := by
   circuit_decide
 
@@ -104,12 +104,12 @@ at rest with the blocks it started with. -/
 theorem both_edges :
     after observe schedule circuit [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
       19, 20, 21, 22, 23, 24] =
-        [(true, false, false, 0, 0, false), (true, false, false, 0, 0, false), (true, false, true,
-          14, 15, true), (true, false, true, 14, 15, true)] ++
-          List.replicate 8 (true, false, true, 14, 15, false) ++
-          [(false, false, false, 0, 0, false), (false, false, false, 0, 0, false), (false, true,
-            false, 15, 14, true), (false, true, false, 15, 14, true)] ++
-          List.replicate 8 (false, true, false, 15, 14, false) ∧
+        [some (true, false, false, 0, 0, false), some (true, false, false, 0, 0, false),
+          some (true, false, true, 14, 15, true), some (true, false, true, 14, 15, true)] ++
+          List.replicate 8 (some (true, false, true, 14, 15, false)) ++
+          [some (false, false, false, 0, 0, false), some (false, false, false, 0, 0, false),
+            some (false, true, false, 15, 14, true), some (false, true, false, 15, 14, true)] ++
+          List.replicate 8 (some (false, true, false, 15, 14, false)) ∧
       (rules.runSchedule schedule circuit).world = circuit.world ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by
@@ -124,7 +124,7 @@ assert_standard_axioms both_edges
 stays on. -/
 theorem rests_on (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 12) circuit)) =
-        (true, false, true, 14, 15, false) ∧
+        some (true, false, true, 14, 15, false) ∧
       (rules.steps n (rules.runSchedule (schedule.take 12) circuit)).overflow = false := by
   rw [state_run_12, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, leverOn, torchLit, Level.blockAt_advance, Level.dustPower_advance,

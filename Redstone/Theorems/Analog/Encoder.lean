@@ -167,7 +167,7 @@ def schedule : Schedule := .first [.set gate .AIR] 30
 
 /-- What is read off a level: the strength `G` emits, then the bits worth 8, 4, 2 (whether
 `W8`, `W4`, `W2` are on) and 1 (whether the lamp is lit). -/
-def reading (l : Level) : ℕ × Option Bool × Option Bool × Option Bool × Option Bool :=
+def reading (l : Level) : Option ℕ × Option Bool × Option Bool × Option Bool × Option Bool :=
   (emitted l g, comparatorAt? l w8, comparatorAt? l w4, comparatorAt? l w2, lampAt? l lamp1)
 
 /-- Moving the clock on does not change the reading. -/
@@ -177,8 +177,8 @@ theorem reading_advance (l : Level) (n : ℕ) : reading (l.advance n) = reading 
 assert_standard_axioms reading_advance
 
 /-- The bits of `s` as `reading` shows them. -/
-def bits (s : ℕ) : ℕ × Option Bool × Option Bool × Option Bool × Option Bool :=
-  (s, some (s / 8 % 2 = 1), some (s / 4 % 2 = 1), some (s / 2 % 2 = 1), some (s % 2 = 1))
+def bits (s : ℕ) : Option ℕ × Option Bool × Option Bool × Option Bool × Option Bool :=
+  (some s, some (s / 8 % 2 = 1), some (s / 4 % 2 = 1), some (s / 2 % 2 = 1), some (s % 2 = 1))
 
 /-- All twelve comparators are in their places. -/
 def inPlace (l : Level) : Bool := comparators.all fun p => (comparatorAt? l p).isSome

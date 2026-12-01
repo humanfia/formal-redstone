@@ -103,13 +103,13 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the block at the north side, the comparator, and the power of the dust
 at the output. -/
-def observe (l : Level) : Block × (Bool × ℕ) × ℕ :=
-  (l.blockAt north, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (Block × (Bool × ℕ) × ℕ) := do
+  return (l.blockAt north, ← comparator l cmp, ← l.dustPower out)
 
 /-- With nothing at the sides the comparator emits the 14 of the cake. -/
 theorem no_side_input :
-    observe circuit = (.AIR, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = (.AIR, (true, 14), 14) ∧
+    observe circuit = some (.AIR, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some (.AIR, (true, 14), 14) ∧
       (rules.runSchedule (schedule.take 4) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 4) circuit).overflow = false := by
   rw [state_run_4]
@@ -123,8 +123,8 @@ theorem powered_block_is_no_side_input :
     (rules.runSchedule (schedule.take 4) circuit).signalTo south = 0 ∧
       (rules.runSchedule (schedule.take 5) circuit).signalTo south = 15 ∧
       (rules.runSchedule (schedule.take 8) circuit).signalTo south = 15 ∧
-      observe (rules.runSchedule (schedule.take 5) circuit) = (.AIR, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = (.AIR, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 5) circuit) = some (.AIR, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some (.AIR, (true, 14), 14) ∧
       (rules.runSchedule (schedule.take 5) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 8) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 10) circuit).signalTo south = 0 ∧
@@ -138,9 +138,9 @@ assert_standard_axioms powered_block_is_no_side_input
 at the north side the comparator goes on emitting 14. -/
 theorem torch_is_no_side_input :
     observe (rules.runSchedule (schedule.take 11) circuit) =
-        (.redstoneTorch ⟨true⟩, (true, 14), 14) ∧
+        some (.redstoneTorch ⟨true⟩, (true, 14), 14) ∧
       observe (rules.runSchedule (schedule.take 14) circuit) =
-        (.redstoneTorch ⟨true⟩, (true, 14), 14) ∧
+        some (.redstoneTorch ⟨true⟩, (true, 14), 14) ∧
       (rules.runSchedule (schedule.take 11) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 14) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 14) circuit).overflow = false := by
@@ -154,14 +154,14 @@ the comparator is off two game ticks after the block is placed, and on again two
 after it is taken away. -/
 theorem redstone_block_is_side_input :
     observe (rules.runSchedule (schedule.take 15) circuit) =
-        (.plain .redstone_block, (true, 14), 14) ∧
+        some (.plain .redstone_block, (true, 14), 14) ∧
       observe (rules.runSchedule (schedule.take 16) circuit) =
-        (.plain .redstone_block, (false, 0), 0) ∧
+        some (.plain .redstone_block, (false, 0), 0) ∧
       observe (rules.runSchedule (schedule.take 18) circuit) =
-        (.plain .redstone_block, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 19) circuit) = (.AIR, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 20) circuit) = (.AIR, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 22) circuit) = (.AIR, (true, 14), 14) ∧
+        some (.plain .redstone_block, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 19) circuit) = some (.AIR, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 20) circuit) = some (.AIR, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 22) circuit) = some (.AIR, (true, 14), 14) ∧
       (rules.runSchedule (schedule.take 18) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 22) circuit).Quiescent ∧
       (rules.runSchedule (schedule.take 22) circuit).overflow = false := by
@@ -176,14 +176,18 @@ switches on in game tick 24, and the comparator is off in game tick 26. The feed
 before game tick 29: the repeater is off in game tick 30 and the comparator emits 14 again in
 game tick 32. -/
 theorem repeater_is_side_input :
-    observe (rules.runSchedule (schedule.take 23) circuit) = (repeater false, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 24) circuit) = (repeater true, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 25) circuit) = (repeater true, (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 26) circuit) = (repeater true, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 28) circuit) = (repeater true, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 30) circuit) = (repeater false, (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 32) circuit) = (repeater false, (true, 14), 14) ∧
-      observe (rules.runSchedule schedule circuit) = (repeater false, (true, 14), 14) ∧
+    observe (rules.runSchedule (schedule.take 23) circuit) = some (repeater false, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 24) circuit) =
+        some (repeater true, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 25) circuit) =
+        some (repeater true, (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 26) circuit) = some (repeater true, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 28) circuit) = some (repeater true, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 30) circuit) =
+        some (repeater false, (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 32) circuit) =
+        some (repeater false, (true, 14), 14) ∧
+      observe (rules.runSchedule schedule circuit) = some (repeater false, (true, 14), 14) ∧
       (rules.runSchedule (schedule.take 28) circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).Quiescent ∧
       (rules.runSchedule schedule circuit).overflow = false := by

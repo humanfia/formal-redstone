@@ -84,11 +84,11 @@ checkpoints gap := gapSchedule from circuit2
 
 /-- What is observed: is the lever on, is the first repeater on, is the second repeater on,
 and the power of the output dust. -/
-def observe (l : Level) : Bool × Bool × Bool × ℕ :=
-  (leverOn l lever, repeaterOn l first, repeaterOn l second, l.dustPower out)
+def observe (l : Level) : Option (Bool × Bool × Bool × ℕ) := do
+  return (← leverOn l lever, ← repeaterOn l first, ← repeaterOn l second, ← l.dustPower out)
 
 /-- Everything is off. -/
-def off : Bool × Bool × Bool × ℕ := (false, false, false, 0)
+def off : Option (Bool × Bool × Bool × ℕ) := some (false, false, false, 0)
 
 /-- Before the lever is used, both circuits are at rest, with everything off. -/
 theorem circuit_quiescent :
@@ -103,9 +103,9 @@ game tick 8 on: first the lever holds it, then the second repeater, which is on 
 ticks 4 to 7. -/
 theorem extend_one :
     after observe schedule1 circuit1 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] =
-        [(true, false, false, 15), (true, true, false, 15), (true, true, false, 15),
-          (true, true, true, 15), (false, true, true, 15), (false, false, true, 15),
-          (false, false, true, 15)] ++ List.replicate 5 off ∧
+        [some (true, false, false, 15), some (true, true, false, 15), some (true, true, false, 15),
+          some (true, true, true, 15), some (false, true, true, 15), some (false, false, true, 15),
+          some (false, false, true, 15)] ++ List.replicate 5 off ∧
       (rules.runSchedule schedule1 circuit1).world = circuit1.world ∧
       (rules.runSchedule schedule1 circuit1).Quiescent ∧
       (rules.runSchedule schedule1 circuit1).overflow = false := by
@@ -121,9 +121,10 @@ game ticks 1 to 8. The output dust has power 15 after the game ticks 1 to 15 and
 game tick 16 on; the second repeater is on after the game ticks 8 to 15. -/
 theorem extend_two :
     after observe schedule2 circuit2 (List.range' 1 20) =
-        List.replicate 3 (true, false, false, 15) ++ List.replicate 4 (true, true, false, 15) ++
-          [(true, true, true, 15)] ++ List.replicate 3 (false, true, true, 15) ++
-          List.replicate 4 (false, false, true, 15) ++ List.replicate 5 off ∧
+        List.replicate 3 (some (true, false, false, 15)) ++
+          List.replicate 4 (some (true, true, false, 15)) ++
+          [some (true, true, true, 15)] ++ List.replicate 3 (some (false, true, true, 15)) ++
+          List.replicate 4 (some (false, false, true, 15)) ++ List.replicate 5 off ∧
       (rules.runSchedule schedule2 circuit2).world = circuit2.world ∧
       (rules.runSchedule schedule2 circuit2).Quiescent ∧
       (rules.runSchedule schedule2 circuit2).overflow = false := by
@@ -141,8 +142,9 @@ the game ticks 1 to 4 only. The output dust has power 15 after the game ticks 1 
 after the game ticks 5 to 7, and has power 15 again after the game ticks 8 to 11. -/
 theorem gap_two :
     after observe gapSchedule circuit2 (List.range' 1 16) =
-        List.replicate 3 (true, false, false, 15) ++ [(true, true, false, 15)] ++
-          List.replicate 3 (false, true, false, 0) ++ List.replicate 4 (false, false, true, 15) ++
+        List.replicate 3 (some (true, false, false, 15)) ++ [some (true, true, false, 15)] ++
+          List.replicate 3 (some (false, true, false, 0)) ++
+          List.replicate 4 (some (false, false, true, 15)) ++
           List.replicate 5 off ∧
       (rules.runSchedule gapSchedule circuit2).world = circuit2.world ∧
       (rules.runSchedule gapSchedule circuit2).Quiescent ∧

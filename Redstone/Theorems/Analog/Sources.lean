@@ -58,8 +58,8 @@ def reader (source : Block) : Level :=
 
 /-- What is observed: the source block, the comparator, and the power of the dust at the
 output. -/
-def observe (l : Level) : Block × (Bool × ℕ) × ℕ :=
-  (l.blockAt src, comparator l cmp, l.dustPower out)
+def observe (l : Level) : Option (Block × (Bool × ℕ) × ℕ) := do
+  return (l.blockAt src, ← comparator l cmp, ← l.dustPower out)
 
 /-! ### Cauldron -/
 
@@ -85,21 +85,21 @@ checkpoints cd := cauldronSchedule from cauldron
 
 /-- **A cauldron gives its level; lava counts as 3.** -/
 theorem cauldron_table :
-    observe cauldron = (.plain .cauldron, (false, 0), 0) ∧
+    observe cauldron = some (.plain .cauldron, (false, 0), 0) ∧
       observe (rules.runSchedule (cauldronSchedule.take 4) cauldron) =
-        (water ⟨3, by decide, by decide⟩, (true, 3), 3) ∧
+        some (water ⟨3, by decide, by decide⟩, (true, 3), 3) ∧
       observe (rules.runSchedule (cauldronSchedule.take 8) cauldron) =
-        (.plain .cauldron, (false, 0), 0) ∧
+        some (.plain .cauldron, (false, 0), 0) ∧
       observe (rules.runSchedule (cauldronSchedule.take 12) cauldron) =
-        (.plain .lava_cauldron, (true, 3), 3) ∧
+        some (.plain .lava_cauldron, (true, 3), 3) ∧
       observe (rules.runSchedule (cauldronSchedule.take 16) cauldron) =
-        (.plain .cauldron, (false, 0), 0) ∧
+        some (.plain .cauldron, (false, 0), 0) ∧
       observe (rules.runSchedule (cauldronSchedule.take 20) cauldron) =
-        (.layeredCauldron .powder_snow_cauldron ⟨⟨3, by decide, by decide⟩⟩, (true, 3), 3) ∧
+        some (.layeredCauldron .powder_snow_cauldron ⟨⟨3, by decide, by decide⟩⟩, (true, 3), 3) ∧
       observe (rules.runSchedule (cauldronSchedule.take 24) cauldron) =
-        (water ⟨1, by decide, by decide⟩, (true, 1), 1) ∧
+        some (water ⟨1, by decide, by decide⟩, (true, 1), 1) ∧
       observe (rules.runSchedule (cauldronSchedule.take 28) cauldron) =
-        (water ⟨2, by decide, by decide⟩, (true, 2), 2) ∧
+        some (water ⟨2, by decide, by decide⟩, (true, 2), 2) ∧
       (rules.runSchedule cauldronSchedule cauldron).Quiescent ∧
       (rules.runSchedule cauldronSchedule cauldron).overflow = false := by
   rw [cd_run_4, cd_run_8, cd_run_12, cd_run_16, cd_run_20,
@@ -112,9 +112,9 @@ assert_standard_axioms cauldron_table
 game tick 1; the comparator is off after game tick 1 and emits 3 after game tick 2. -/
 theorem cauldron_delay :
     observe (rules.runSchedule (cauldronSchedule.take 1) cauldron) =
-        (water ⟨3, by decide, by decide⟩, (false, 0), 0) ∧
+        some (water ⟨3, by decide, by decide⟩, (false, 0), 0) ∧
       observe (rules.runSchedule (cauldronSchedule.take 2) cauldron) =
-        (water ⟨3, by decide, by decide⟩, (true, 3), 3) := by
+        some (water ⟨3, by decide, by decide⟩, (true, 3), 3) := by
   rw [cd_run_1, cd_run_2]
   circuit_decide
 
@@ -136,15 +136,15 @@ checkpoints fr := frameSchedule from frame
 
 /-- **An end portal frame gives 15 with an eye and nothing without.** -/
 theorem frame_table :
-    observe frame = (frameBlock false, (false, 0), 0) ∧
+    observe frame = some (frameBlock false, (false, 0), 0) ∧
       observe (rules.runSchedule (frameSchedule.take 1) frame) =
-        (frameBlock true, (false, 0), 0) ∧
+        some (frameBlock true, (false, 0), 0) ∧
       observe (rules.runSchedule (frameSchedule.take 2) frame) =
-        (frameBlock true, (true, 15), 15) ∧
+        some (frameBlock true, (true, 15), 15) ∧
       observe (rules.runSchedule (frameSchedule.take 4) frame) =
-        (frameBlock true, (true, 15), 15) ∧
+        some (frameBlock true, (true, 15), 15) ∧
       observe (rules.runSchedule (frameSchedule.take 6) frame) =
-        (frameBlock false, (false, 0), 0) ∧
+        some (frameBlock false, (false, 0), 0) ∧
       (rules.runSchedule (frameSchedule.take 4) frame).Quiescent ∧
       (rules.runSchedule frameSchedule frame).Quiescent ∧
       (rules.runSchedule frameSchedule frame).overflow = false := by
@@ -167,15 +167,15 @@ checkpoints an := anchorSchedule from anchor
 /-- **A respawn anchor gives 3, 7, 11 and 15 for one to four charges** (`charges * 15 / 4`,
 rounded down). -/
 theorem anchor_table :
-    observe anchor = (.respawnAnchor ⟨0⟩, (false, 0), 0) ∧
+    observe anchor = some (.respawnAnchor ⟨0⟩, (false, 0), 0) ∧
       observe (rules.runSchedule (anchorSchedule.take 4) anchor) =
-        (.respawnAnchor ⟨1⟩, (true, 3), 3) ∧
+        some (.respawnAnchor ⟨1⟩, (true, 3), 3) ∧
       observe (rules.runSchedule (anchorSchedule.take 8) anchor) =
-        (.respawnAnchor ⟨2⟩, (true, 7), 7) ∧
+        some (.respawnAnchor ⟨2⟩, (true, 7), 7) ∧
       observe (rules.runSchedule (anchorSchedule.take 12) anchor) =
-        (.respawnAnchor ⟨3⟩, (true, 11), 11) ∧
+        some (.respawnAnchor ⟨3⟩, (true, 11), 11) ∧
       observe (rules.runSchedule (anchorSchedule.take 16) anchor) =
-        (.respawnAnchor ⟨4⟩, (true, 15), 15) ∧
+        some (.respawnAnchor ⟨4⟩, (true, 15), 15) ∧
       (rules.runSchedule anchorSchedule anchor).Quiescent ∧
       (rules.runSchedule anchorSchedule anchor).overflow = false := by
   rw [an_run_4, an_run_8, an_run_12, an_run_16, an_run]
@@ -204,15 +204,15 @@ checkpoints st := statueSchedule from statue
 the first. -/
 theorem statue_table :
     observe (rules.runSchedule (statueSchedule.take 4) statue) =
-        (statueBlock .standing, (true, 1), 1) ∧
+        some (statueBlock .standing, (true, 1), 1) ∧
       observe (rules.runSchedule (statueSchedule.take 8) statue) =
-        (statueBlock .sitting, (true, 2), 2) ∧
+        some (statueBlock .sitting, (true, 2), 2) ∧
       observe (rules.runSchedule (statueSchedule.take 12) statue) =
-        (statueBlock .running, (true, 3), 3) ∧
+        some (statueBlock .running, (true, 3), 3) ∧
       observe (rules.runSchedule (statueSchedule.take 16) statue) =
-        (statueBlock .star, (true, 4), 4) ∧
+        some (statueBlock .star, (true, 4), 4) ∧
       observe (rules.runSchedule (statueSchedule.take 20) statue) =
-        (statueBlock .standing, (true, 1), 1) ∧
+        some (statueBlock .standing, (true, 1), 1) ∧
       (rules.runSchedule statueSchedule statue).Quiescent ∧
       (rules.runSchedule statueSchedule statue).overflow = false := by
   rw [st_run_4, st_run_8, st_run_12, st_run_16, st_run_20, st_run]

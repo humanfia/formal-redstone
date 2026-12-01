@@ -64,12 +64,12 @@ def schedule : Schedule := .first [.use lever .up] 4 ++ .first [.use lever .up] 
 checkpoints state := schedule from circuit
 
 /-- What is observed: the power of the dust, whether the lamp is lit, and the repeater. -/
-def observe (l : Level) : ℕ × Block × Block :=
-  (l.dustPower dust, l.blockAt lamp, l.blockAt repeater)
+def observe (l : Level) : Option (ℕ × Block × Block) := do
+  return (← l.dustPower dust, l.blockAt lamp, l.blockAt repeater)
 
 /-- The circuit as built is at rest, with everything off. -/
 theorem circuit_quiescent :
-    circuit.Quiescent ∧ observe circuit = (0, .redstoneLamp ⟨false⟩, repeaterState false) := by
+    circuit.Quiescent ∧ observe circuit = some (0, .redstoneLamp ⟨false⟩, repeaterState false) := by
   circuit_decide
 
 assert_standard_axioms circuit_quiescent
@@ -79,9 +79,9 @@ is switched on, the dust next to the block takes power 15 and the lamp lights; t
 that reads the block is on one redstone tick later. -/
 theorem strong_on :
     observe (rules.runSchedule (schedule.take 1) circuit) =
-        (15, .redstoneLamp ⟨true⟩, repeaterState false) ∧
+        some (15, .redstoneLamp ⟨true⟩, repeaterState false) ∧
       observe (rules.runSchedule (schedule.take 2) circuit) =
-        (15, .redstoneLamp ⟨true⟩, repeaterState true) ∧
+        some (15, .redstoneLamp ⟨true⟩, repeaterState true) ∧
       (rules.runSchedule (schedule.take 2) circuit).overflow = false := by
   rw [state_run_1, state_run_2]
   circuit_decide
@@ -91,7 +91,7 @@ assert_standard_axioms strong_on
 /-- With the lever on, the level is at rest after game tick 3 and stays as it is for ever. -/
 theorem stays_on (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 3) circuit)) =
-        (15, .redstoneLamp ⟨true⟩, repeaterState true) ∧
+        some (15, .redstoneLamp ⟨true⟩, repeaterState true) ∧
       (rules.steps n (rules.runSchedule (schedule.take 3) circuit)).overflow = false := by
   rw [state_run_3, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, Level.dustPower_advance, Level.blockAt_advance, Level.overflow_advance]
@@ -103,13 +103,13 @@ assert_standard_axioms stays_on
 repeater after game tick 6, the lamp after game tick 8 (a lamp waits four game ticks). -/
 theorem strong_off :
     observe (rules.runSchedule (schedule.take 5) circuit) =
-        (0, .redstoneLamp ⟨true⟩, repeaterState true) ∧
+        some (0, .redstoneLamp ⟨true⟩, repeaterState true) ∧
       observe (rules.runSchedule (schedule.take 6) circuit) =
-        (0, .redstoneLamp ⟨true⟩, repeaterState false) ∧
+        some (0, .redstoneLamp ⟨true⟩, repeaterState false) ∧
       observe (rules.runSchedule (schedule.take 7) circuit) =
-        (0, .redstoneLamp ⟨true⟩, repeaterState false) ∧
+        some (0, .redstoneLamp ⟨true⟩, repeaterState false) ∧
       observe (rules.runSchedule (schedule.take 8) circuit) =
-        (0, .redstoneLamp ⟨false⟩, repeaterState false) ∧
+        some (0, .redstoneLamp ⟨false⟩, repeaterState false) ∧
       (rules.runSchedule (schedule.take 8) circuit).overflow = false := by
   rw [state_run_5, state_run_6, state_run_7, state_run_8]
   circuit_decide

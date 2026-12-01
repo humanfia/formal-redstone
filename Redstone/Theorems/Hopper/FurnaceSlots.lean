@@ -69,10 +69,10 @@ checkpoints state := schedule from circuit
 
 /-- At the start the furnace holds only the iron ingot, in its result slot. -/
 theorem start :
-    slots circuit above = [(0, redstone, 1)] ∧
-      slots circuit beside = [(0, redstone, 1), (1, coal, 1)] ∧
-      slots circuit furnace = [(2, ironIngot, 1)] ∧
-      slots circuit below = [] ∧
+    slots circuit above = some [(0, redstone, 1)] ∧
+      slots circuit beside = some [(0, redstone, 1), (1, coal, 1)] ∧
+      slots circuit furnace = some [(2, ironIngot, 1)] ∧
+      slots circuit below = some [] ∧
       circuit.blockEntityTickers = [above, beside, furnace, below] := by
   circuit_decide
 
@@ -84,10 +84,10 @@ its redstone, which the furnace refused; and the lower hopper has taken the iron
 slot 2. -/
 theorem routing :
     slots (rules.runSchedule (schedule.take 1) circuit) furnace =
-        [(0, redstone, 1), (1, coal, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) circuit) above = [] ∧
-      slots (rules.runSchedule (schedule.take 1) circuit) beside = [(0, redstone, 1)] ∧
-      slots (rules.runSchedule (schedule.take 1) circuit) below = [(0, ironIngot, 1)] ∧
+        some [(0, redstone, 1), (1, coal, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) circuit) above = some [] ∧
+      slots (rules.runSchedule (schedule.take 1) circuit) beside = some [(0, redstone, 1)] ∧
+      slots (rules.runSchedule (schedule.take 1) circuit) below = some [(0, ironIngot, 1)] ∧
       (rules.runSchedule (schedule.take 1) circuit).overflow = false := by
   rw [state_run_1]
   circuit_decide
@@ -99,11 +99,11 @@ tick 1: the lower hopper, whose cooldown ran out in game tick 9, has not taken t
 the fuel slot, and the side hopper has not got rid of its redstone. The furnace is not lit,
 and the model has not reached a bound. -/
 theorem settled :
-    slots (rules.runSchedule schedule circuit) furnace = [(0, redstone, 1), (1, coal, 1)] ∧
-      slots (rules.runSchedule schedule circuit) beside = [(0, redstone, 1)] ∧
-      slots (rules.runSchedule schedule circuit) below = [(0, ironIngot, 1)] ∧
-      cooldown (rules.runSchedule (schedule.take 8) circuit) below = 1 ∧
-      cooldown (rules.runSchedule schedule circuit) below = 0 ∧
+    slots (rules.runSchedule schedule circuit) furnace = some [(0, redstone, 1), (1, coal, 1)] ∧
+      slots (rules.runSchedule schedule circuit) beside = some [(0, redstone, 1)] ∧
+      slots (rules.runSchedule schedule circuit) below = some [(0, ironIngot, 1)] ∧
+      cooldown (rules.runSchedule (schedule.take 8) circuit) below = some 1 ∧
+      cooldown (rules.runSchedule schedule circuit) below = some 0 ∧
       (rules.runSchedule schedule circuit).blockAt furnace = .furnace ⟨.north, false⟩ ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run, state_run_8]

@@ -134,28 +134,29 @@ def itemInSecond : Level :=
 game tick 5; 16 game ticks. -/
 def schedule : Schedule := .first [.use lever .up] 4 ++ .first [.use lever .up] 12
 
-/-- The number of items in the dropper at `p`. -/
-def dropperCount (l : Level) (p : Pos) : ℕ :=
+/-- The number of items in the dropper at `p`; `none` if there is no dropper. -/
+def dropperCount (l : Level) (p : Pos) : Option ℕ :=
   match l.blockEntities p with
-  | some (.dropper d) => (d.items.map (·.count)).sum
-  | _ => 0
+  | some (.dropper d) => some (d.items.map (·.count)).sum
+  | _ => none
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
-/-- Whether the gate is on, and whether it is locked. -/
-def gateState (l : Level) : Bool × Bool :=
+/-- Whether the gate is on, and whether it is locked; `none` if the gate is not there. -/
+def gateState (l : Level) : Option (Bool × Bool) :=
   match l.blockAt gate with
-  | .repeater s => (s.powered, s.locked)
-  | _ => (false, false)
+  | .repeater s => some (s.powered, s.locked)
+  | _ => none
 
 /-- What is observed: the numbers of items in the first and in the second dropper, the output
 of the comparator, whether the gate is on, and whether the gate is locked. -/
-def observe (l : Level) : ℕ × ℕ × ℕ × Bool × Bool :=
-  (dropperCount l first, dropperCount l second, output l, (gateState l).1, (gateState l).2)
+def observe (l : Level) : Option (ℕ × ℕ × ℕ × Bool × Bool) := do
+  let (on, locked) ← gateState l
+  return (← dropperCount l first, ← dropperCount l second, ← output l, on, locked)
 
 /-- The positions of all blocks of the circuit. -/
 def positions : List Pos := frame.map (·.1) ++ [comparator, gate]
@@ -170,8 +171,8 @@ gate is locked; with the item in the second dropper the comparator gives 0 and t
 free. The gate is off in both. -/
 theorem at_rest :
     itemInFirst.Quiescent ∧ itemInSecond.Quiescent ∧
-      observe itemInFirst = (1, 0, 1, false, true) ∧
-      observe itemInSecond = (0, 1, 0, false, false) := by
+      observe itemInFirst = some (1, 0, 1, false, true) ∧
+      observe itemInSecond = some (0, 1, 0, false, false) := by
   circuit_decide
 
 assert_standard_axioms at_rest
@@ -184,37 +185,37 @@ after game tick 6; the lever is off by then, so the gate stays off and the secon
 not triggered. -/
 theorem pulse_with_item_in_first :
     observe (rules.runSchedule (schedule.take 1) itemInFirst) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 2) itemInFirst) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 3) itemInFirst) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 4) itemInFirst) =
-        (0, 1, 1, false, true) ∧
+        some (0, 1, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 5) itemInFirst) =
-        (0, 1, 1, false, true) ∧
+        some (0, 1, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 6) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 7) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 8) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 9) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 10) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 11) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 12) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 13) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 14) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 15) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 16) itemInFirst) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       (rules.runSchedule (schedule.take 16) itemInFirst).overflow = false := by
   rw [first_run_1, first_run_2, first_run_3, first_run_4, first_run_5, first_run_6,
     first_run_7, first_run_8, first_run_9, first_run_10, first_run_11, first_run_12,
@@ -229,37 +230,37 @@ two game ticks after the first dropper has fired empty. The comparator gives 1 a
 8 and locks the gate, which is off again. -/
 theorem pulse_with_item_in_second :
     observe (rules.runSchedule (schedule.take 1) itemInSecond) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 2) itemInSecond) =
-        (0, 1, 0, true, false) ∧
+        some (0, 1, 0, true, false) ∧
       observe (rules.runSchedule (schedule.take 3) itemInSecond) =
-        (0, 1, 0, true, false) ∧
+        some (0, 1, 0, true, false) ∧
       observe (rules.runSchedule (schedule.take 4) itemInSecond) =
-        (0, 1, 0, true, false) ∧
+        some (0, 1, 0, true, false) ∧
       observe (rules.runSchedule (schedule.take 5) itemInSecond) =
-        (0, 1, 0, true, false) ∧
+        some (0, 1, 0, true, false) ∧
       observe (rules.runSchedule (schedule.take 6) itemInSecond) =
-        (1, 0, 0, false, false) ∧
+        some (1, 0, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 7) itemInSecond) =
-        (1, 0, 0, false, false) ∧
+        some (1, 0, 0, false, false) ∧
       observe (rules.runSchedule (schedule.take 8) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 9) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 10) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 11) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 12) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 13) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 14) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 15) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.take 16) itemInSecond) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       (rules.runSchedule (schedule.take 16) itemInSecond).overflow = false := by
   rw [second_run_1, second_run_2, second_run_3, second_run_4, second_run_5, second_run_6,
     second_run_7, second_run_8, second_run_9, second_run_10, second_run_11, second_run_12,
@@ -292,9 +293,9 @@ the item away, the second pulse finds the gate free; after the second dropper ha
 away, the second pulse finds the gate locked. -/
 theorem two_pulses :
     observe (rules.runSchedule (schedule.andThen schedule) itemInFirst) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       observe (rules.runSchedule (schedule.andThen schedule) itemInSecond) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       (rules.runSchedule (schedule.andThen schedule) itemInFirst).overflow = false ∧
       (rules.runSchedule (schedule.andThen schedule) itemInSecond).overflow = false := by
   rw [Rules.runSchedule_andThen first_run again_run,
@@ -313,9 +314,9 @@ from either state: any number of further game ticks leaves the item where the pu
 and the comparator at its output, and the model reaches no bound. -/
 theorem stays (n : ℕ) :
     observe (rules.steps n (rules.runSchedule schedule itemInFirst)) =
-        (0, 1, 0, false, false) ∧
+        some (0, 1, 0, false, false) ∧
       observe (rules.steps n (rules.runSchedule schedule itemInSecond)) =
-        (1, 0, 1, false, true) ∧
+        some (1, 0, 1, false, true) ∧
       (rules.steps n (rules.runSchedule schedule itemInFirst)).overflow = false ∧
       (rules.steps n (rules.runSchedule schedule itemInSecond)).overflow = false := by
   rw [first_run, second_run, rules.steps_of_quiescent (by circuit_decide),

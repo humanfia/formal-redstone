@@ -78,23 +78,23 @@ assert_standard_axioms circuit_quiescent
 
 /-- What is observed: the side comparator, the main comparator, and the power of the dust at
 the output. -/
-def observe (l : Level) : (Bool × ℕ) × (Bool × ℕ) × ℕ :=
-  (comparator l side, comparator l main, l.dustPower out)
+def observe (l : Level) : Option ((Bool × ℕ) × (Bool × ℕ) × ℕ) := do
+  return (← comparator l side, ← comparator l main, ← l.dustPower out)
 
 /-- **The inverter gives `15 - s`.** With the side at 0 the output is 15; with the composter
 at level 1, 2, 3, 4, 5, 6, 8 the output is 14, 13, 12, 11, 10, 9, 7; back at level 0 it is 15
 again. -/
 theorem inverts :
-    observe circuit = ((false, 0), (false, 0), 0) ∧
-      observe (rules.runSchedule (schedule.take 4) circuit) = ((false, 0), (true, 15), 15) ∧
-      observe (rules.runSchedule (schedule.take 9) circuit) = ((true, 1), (true, 14), 14) ∧
-      observe (rules.runSchedule (schedule.take 14) circuit) = ((true, 2), (true, 13), 13) ∧
-      observe (rules.runSchedule (schedule.take 19) circuit) = ((true, 3), (true, 12), 12) ∧
-      observe (rules.runSchedule (schedule.take 24) circuit) = ((true, 4), (true, 11), 11) ∧
-      observe (rules.runSchedule (schedule.take 29) circuit) = ((true, 5), (true, 10), 10) ∧
-      observe (rules.runSchedule (schedule.take 34) circuit) = ((true, 6), (true, 9), 9) ∧
-      observe (rules.runSchedule (schedule.take 39) circuit) = ((true, 8), (true, 7), 7) ∧
-      observe (rules.runSchedule (schedule.take 44) circuit) = ((false, 0), (true, 15), 15) ∧
+    observe circuit = some ((false, 0), (false, 0), 0) ∧
+      observe (rules.runSchedule (schedule.take 4) circuit) = some ((false, 0), (true, 15), 15) ∧
+      observe (rules.runSchedule (schedule.take 9) circuit) = some ((true, 1), (true, 14), 14) ∧
+      observe (rules.runSchedule (schedule.take 14) circuit) = some ((true, 2), (true, 13), 13) ∧
+      observe (rules.runSchedule (schedule.take 19) circuit) = some ((true, 3), (true, 12), 12) ∧
+      observe (rules.runSchedule (schedule.take 24) circuit) = some ((true, 4), (true, 11), 11) ∧
+      observe (rules.runSchedule (schedule.take 29) circuit) = some ((true, 5), (true, 10), 10) ∧
+      observe (rules.runSchedule (schedule.take 34) circuit) = some ((true, 6), (true, 9), 9) ∧
+      observe (rules.runSchedule (schedule.take 39) circuit) = some ((true, 8), (true, 7), 7) ∧
+      observe (rules.runSchedule (schedule.take 44) circuit) = some ((false, 0), (true, 15), 15) ∧
       (rules.runSchedule (schedule.take 44) circuit).overflow = false := by
   rw [state_run_4, state_run_9, state_run_14, state_run_19, state_run_24, state_run_29,
     state_run_34, state_run_39, state_run_44]
@@ -123,10 +123,10 @@ assert_standard_axioms rests
 before game tick 5: the side comparator emits 1 in game tick 6, and the main comparator emits
 14 in game tick 8 and not in game tick 7. -/
 theorem delay :
-    observe (rules.runSchedule (schedule.take 5) circuit) = ((false, 0), (true, 15), 15) ∧
-      observe (rules.runSchedule (schedule.take 6) circuit) = ((true, 1), (true, 15), 15) ∧
-      observe (rules.runSchedule (schedule.take 7) circuit) = ((true, 1), (true, 15), 15) ∧
-      observe (rules.runSchedule (schedule.take 8) circuit) = ((true, 1), (true, 14), 14) := by
+    observe (rules.runSchedule (schedule.take 5) circuit) = some ((false, 0), (true, 15), 15) ∧
+      observe (rules.runSchedule (schedule.take 6) circuit) = some ((true, 1), (true, 15), 15) ∧
+      observe (rules.runSchedule (schedule.take 7) circuit) = some ((true, 1), (true, 15), 15) ∧
+      observe (rules.runSchedule (schedule.take 8) circuit) = some ((true, 1), (true, 14), 14) := by
   rw [state_run_5, state_run_6, state_run_7, state_run_8]
   circuit_decide
 
@@ -135,7 +135,7 @@ assert_standard_axioms delay
 /-- With the side input at 8 the inverter gives 7 for ever. -/
 theorem holds (n : ℕ) :
     observe (rules.steps n (rules.runSchedule (schedule.take 39) circuit)) =
-        ((true, 8), (true, 7), 7) ∧
+        some ((true, 8), (true, 7), 7) ∧
       (rules.steps n (rules.runSchedule (schedule.take 39) circuit)).overflow = false := by
   rw [state_run_39, rules.steps_of_quiescent (by circuit_decide)]
   simp only [observe, comparator_advance, Level.dustPower_advance, Level.overflow_advance]

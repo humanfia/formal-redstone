@@ -67,9 +67,8 @@ assert_standard_axioms circuit_quiescent
 /-- What is observed: the first comparator, the second comparator, and whether the lamp is
 lit; `none` unless both comparators and the lamp are in their places. -/
 def observe (l : Level) : Option ((Bool × ℕ) × (Bool × ℕ) × Bool) :=
-  match l.blockAt first, l.blockAt second, l.blockAt lamp with
-  | .comparator _, .comparator _, .redstoneLamp s =>
-    some (comparator l first, comparator l second, s.lit)
+  match comparator l first, comparator l second, l.blockAt lamp with
+  | some a, some b, .redstoneLamp s => some (a, b, s.lit)
   | _, _, _ => none
 
 set_option synthInstance.maxSize 4096 in

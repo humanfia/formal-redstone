@@ -64,23 +64,23 @@ def schedule : Schedule :=
 
 checkpoints state := schedule from circuit
 
-/-- The transfer cooldown of the hopper; zero if there is no hopper. -/
-def cooldown (l : Level) : ℤ :=
+/-- The transfer cooldown of the hopper; `none` if there is no hopper. -/
+def cooldown (l : Level) : Option ℤ :=
   match l.blockEntities hopper with
-  | some (.hopper d) => d.cooldownTime
-  | _ => 0
+  | some (.hopper d) => some d.cooldownTime
+  | _ => none
 
 /-- What the dropper and the hopper hold, in this order. -/
-def pair (l : Level) : List (ℕ × String × ℕ) × List (ℕ × String × ℕ) :=
-  (contents l dropper, contents l hopper)
+def pair (l : Level) : Option (List (ℕ × String × ℕ) × List (ℕ × String × ℕ)) := do
+  return (← contents l dropper, ← contents l hopper)
 
 /-- The item in the dropper, the hopper empty. -/
-def inDropper : List (ℕ × String × ℕ) × List (ℕ × String × ℕ) :=
-  ([(0, "minecraft:redstone", 1)], [])
+def inDropper : Option (List (ℕ × String × ℕ) × List (ℕ × String × ℕ)) :=
+  some ([(0, "minecraft:redstone", 1)], [])
 
 /-- The item in the hopper, the dropper empty. -/
-def inHopper : List (ℕ × String × ℕ) × List (ℕ × String × ℕ) :=
-  ([], [(0, "minecraft:redstone", 1)])
+def inHopper : Option (List (ℕ × String × ℕ) × List (ℕ × String × ℕ)) :=
+  some ([], [(0, "minecraft:redstone", 1)])
 
 /-- At the start the item is in the dropper, and the hopper is the one ticking block
 entity. -/
@@ -121,7 +121,7 @@ ticks and has 7 left after its own tick. -/
 theorem goes_up :
     pair (rules.runSchedule (schedule.take 5) circuit) = inDropper ∧
       pair (rules.runSchedule (schedule.take 6) circuit) = inHopper ∧
-      cooldown (rules.runSchedule (schedule.take 6) circuit) = 7 ∧
+      cooldown (rules.runSchedule (schedule.take 6) circuit) = some 7 ∧
       (rules.runSchedule (schedule.take 6) circuit).overflow = false := by
   rw [state_run_5, state_run_6]
   circuit_decide
@@ -136,7 +136,7 @@ theorem held :
         pair (rules.runSchedule (schedule.take 9) circuit),
         pair (rules.runSchedule (schedule.take 10) circuit),
         pair (rules.runSchedule (schedule.take 11) circuit)] = List.replicate 5 inHopper ∧
-      cooldown (rules.runSchedule (schedule.take 11) circuit) = 2 ∧
+      cooldown (rules.runSchedule (schedule.take 11) circuit) = some 2 ∧
       (rules.runSchedule (schedule.take 11) circuit).overflow = false := by
   rw [state_run_7, state_run_8, state_run_9, state_run_10, state_run_11]
   circuit_decide
@@ -154,7 +154,7 @@ theorem held_off_cooldown :
         pair (rules.runSchedule (schedule.take 16) circuit)] = List.replicate 5 inHopper ∧
       [cooldown (rules.runSchedule (schedule.take 12) circuit),
         cooldown (rules.runSchedule (schedule.take 13) circuit),
-        cooldown (rules.runSchedule (schedule.take 16) circuit)] = [1, 0, 0] ∧
+        cooldown (rules.runSchedule (schedule.take 16) circuit)] = [some 1, some 0, some 0] ∧
       (rules.runSchedule (schedule.take 16) circuit).blocksAt [dropper, hopper] =
         [.dropper ⟨.up, true⟩, .hopper ⟨false, .down⟩] ∧
       (rules.runSchedule (schedule.take 16) circuit).overflow = false := by
@@ -170,7 +170,7 @@ theorem comes_back :
     (rules.runSchedule (schedule.take 17) circuit).blocksAt [lever, dropper, hopper] =
         [.lever ⟨.wall, .east, false⟩, .dropper ⟨.up, false⟩, .hopper ⟨true, .down⟩] ∧
       pair (rules.runSchedule (schedule.take 17) circuit) = inDropper ∧
-      cooldown (rules.runSchedule (schedule.take 17) circuit) = 8 ∧
+      cooldown (rules.runSchedule (schedule.take 17) circuit) = some 8 ∧
       (rules.runSchedule (schedule.take 17) circuit).pending = [] ∧
       (rules.runSchedule (schedule.take 17) circuit).overflow = false := by
   rw [state_run_17]
@@ -179,11 +179,12 @@ theorem comes_back :
 assert_standard_axioms comes_back
 
 /-- The items in the dropper and in the hopper, together, after `k` game ticks. -/
-def total (k : ℕ) : ℕ := itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper, hopper]
+def total (k : ℕ) : Option ℕ :=
+  itemTotal (rules.runSchedule (schedule.take k) circuit) [dropper, hopper]
 
 /-- **No item is lost or made**: at the start and after every one of the 24 game ticks the
 dropper and the hopper hold one item together. -/
-theorem conservation (k : ℕ) (hk : k ≤ 24) : total k = 1 := by
+theorem conservation (k : ℕ) (hk : k ≤ 24) : total k = some 1 := by
   unfold total
   interval_cases k
   · rw [List.take_zero, Rules.runSchedule_nil]
@@ -222,7 +223,7 @@ theorem final :
     pair (rules.runSchedule schedule circuit) = inDropper ∧
       (rules.runSchedule schedule circuit).blocksAt [lever, dropper, hopper] =
         [.lever ⟨.wall, .east, false⟩, .dropper ⟨.up, false⟩, .hopper ⟨true, .down⟩] ∧
-      cooldown (rules.runSchedule schedule circuit) = 1 ∧
+      cooldown (rules.runSchedule schedule circuit) = some 1 ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run]
   circuit_decide

@@ -98,7 +98,7 @@ true. -/
 theorem powered_through_the_position_above :
     circuit.powered piston = false ∧ circuit.powered above = false ∧
       neighborSignal (rules.env maxDepth) circuit piston .south = false ∧
-      (rules.runSchedule (schedule.take 4) circuit).dustPower dust = 15 ∧
+      (rules.runSchedule (schedule.take 4) circuit).dustPower dust = some 15 ∧
       (rules.runSchedule (schedule.take 4) circuit).blockAt above = .AIR ∧
       (rules.runSchedule (schedule.take 4) circuit).powered piston = false ∧
       (rules.runSchedule (schedule.take 4) circuit).powered above = true ∧
@@ -137,7 +137,7 @@ game tick 5: the dust loses its power in game tick 5, the base is moving after g
 and 6 and is a retracted piston after game tick 7. The block stays where it was pushed to,
 and the level ends at rest. -/
 theorem piston_retracts :
-    (rules.runSchedule (schedule.take 5) circuit).dustPower dust = 0 ∧
+    (rules.runSchedule (schedule.take 5) circuit).dustPower dust = some 0 ∧
       (rules.runSchedule (schedule.take 5) circuit).blocksAt [piston, front, beyond] =
         [moving, .AIR, .plain .stone] ∧
       (rules.runSchedule (schedule.take 6) circuit).blocksAt [piston, front, beyond] =

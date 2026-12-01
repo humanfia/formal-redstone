@@ -98,14 +98,14 @@ def pulse : Schedule := .first [.use lever .up] 10 ++ Schedule.first [.use lever
 /-- Four pulses; 96 game ticks. -/
 def schedule : Schedule := pulse ++ pulse ++ pulse ++ pulse
 
-/-- The output the comparator has stored. -/
-def output (l : Level) : ℕ :=
+/-- The output the comparator has stored; `none` if there is no comparator. -/
+def output (l : Level) : Option ℕ :=
   match l.blockEntities comparator with
-  | some (.comparator d) => d.output
-  | _ => 0
+  | some (.comparator d) => some d.output
+  | _ => none
 
 /-- What is observed in every game tick: the comparator's output and the lamp. -/
-def observe (l : Level) : ℕ × Block := (output l, l.blockAt lamp)
+def observe (l : Level) : Option (ℕ × Block) := do return (← output l, l.blockAt lamp)
 
 /-- A dark lamp. -/
 abbrev dark : Block := .redstoneLamp ⟨false⟩
@@ -117,10 +117,10 @@ abbrev lit : Block := .redstoneLamp ⟨true⟩
 its 24 game ticks: nothing for five game ticks, then `s` for seven game ticks; the lamp is
 lit from the sixth to the sixteenth game tick if `s` reaches the lamp through two pieces of
 dust (`s ≥ 2`). -/
-def trace (s : ℕ) : List (ℕ × Block) :=
+def trace (s : ℕ) : List (Option (ℕ × Block)) :=
   let m : Block := if 2 ≤ s then lit else dark
-  List.replicate 5 (0, dark) ++ List.replicate 7 (s, m) ++ List.replicate 4 (0, m) ++
-    List.replicate 8 (0, dark)
+  List.replicate 5 (some (0, dark)) ++ List.replicate 7 (some (s, m)) ++
+    List.replicate 4 (some (0, m)) ++ List.replicate 8 (some (0, dark))
 
 checkpoints state := schedule from circuit
 
@@ -129,8 +129,8 @@ empty, the lamp is dark, nothing is scheduled, and the generator is that of seed
 theorem start :
     circuit.pending = [] ∧ circuit.random = .ofSeed 0 ∧
       contents circuit dropper =
-        [(0, "minecraft:stick", 1), (1, "minecraft:stone_shovel", 1)] ∧
-      contents circuit hopper = [] ∧ observe circuit = (0, dark) := by
+        some [(0, "minecraft:stick", 1), (1, "minecraft:stone_shovel", 1)] ∧
+      contents circuit hopper = some [] ∧ observe circuit = some (0, dark) := by
   circuit_decide
 
 assert_standard_axioms start
@@ -141,19 +141,19 @@ dropper holds both again after the eleventh, the game tick in which the lever go
 ticks 11, 35, 59 and 83), and at the end. -/
 theorem picks :
     contents (rules.runSchedule (schedule.take 4) circuit) hopper =
-        [(0, "minecraft:stick", 1)] ∧
+        some [(0, "minecraft:stick", 1)] ∧
       contents (rules.runSchedule (schedule.take 28) circuit) hopper =
-        [(0, "minecraft:stick", 1)] ∧
+        some [(0, "minecraft:stick", 1)] ∧
       contents (rules.runSchedule (schedule.take 52) circuit) hopper =
-        [(0, "minecraft:stone_shovel", 1)] ∧
+        some [(0, "minecraft:stone_shovel", 1)] ∧
       contents (rules.runSchedule (schedule.take 76) circuit) hopper =
-        [(0, "minecraft:stone_shovel", 1)] ∧
-      itemTotal (rules.runSchedule (schedule.take 11) circuit) [dropper] = 2 ∧
-      itemTotal (rules.runSchedule (schedule.take 35) circuit) [dropper] = 2 ∧
-      itemTotal (rules.runSchedule (schedule.take 59) circuit) [dropper] = 2 ∧
-      itemTotal (rules.runSchedule (schedule.take 83) circuit) [dropper] = 2 ∧
+        some [(0, "minecraft:stone_shovel", 1)] ∧
+      itemTotal (rules.runSchedule (schedule.take 11) circuit) [dropper] = some 2 ∧
+      itemTotal (rules.runSchedule (schedule.take 35) circuit) [dropper] = some 2 ∧
+      itemTotal (rules.runSchedule (schedule.take 59) circuit) [dropper] = some 2 ∧
+      itemTotal (rules.runSchedule (schedule.take 83) circuit) [dropper] = some 2 ∧
       contents (rules.runSchedule schedule circuit) dropper =
-        [(0, "minecraft:stick", 1), (1, "minecraft:stone_shovel", 1)] ∧
+        some [(0, "minecraft:stick", 1), (1, "minecraft:stone_shovel", 1)] ∧
       (rules.runSchedule schedule circuit).overflow = false := by
   rw [state_run_4, state_run_28, state_run_52, state_run_76, state_run_11, state_run_35,
     state_run_59, state_run_83, state_run]
