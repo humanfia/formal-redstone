@@ -514,7 +514,8 @@ theorem), and imports the model and the circuit it is about from `Redstone`, so 
 the model or to that circuit makes all of it stale. The workflow
 `.github/workflows/exhaustive.yml` builds the files with runs (the rows of the adder, the rounds,
 pulses and periods of the container circuits) in shards and runs only when started by hand; the
-files that join them are built by the full build only.
+files that join them are built by the full build only. Whether the library was built on the
+sources of today is recorded, and CI says when it was not (below, "Is it up to date").
 
 What is in it:
 
@@ -549,20 +550,91 @@ by `python3 tools/exhaustive/gen_adder.py`. `tools/exhaustive/AdderScenarios.lea
 sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
 are in `tests/scenarios/exhaustive` and are part of `lake test`.
 
-What the adder costs, measured on the cluster: one node with 48 cores, 96 threads and 200 GB, 28
-files at once (`LEAN_NUM_THREADS=28`), transparent huge pages off (below), on the model and
-the checkpoints as they are on `main` at the time of writing:
+### Is it up to date
 
-| Part | Files | Wall time | Processor time | Time of one file |
-|---|---|---|---|---|
-| 512 runs from rest, and `Table.lean` | 32 files of 16 runs | 17 min | 3.6 h | 213 to 770 s |
-| 4608 single levers, the sixteen `Flip/Axx.lean`, `Flips.lean` | 512 files of 9 runs | 89 min | 30.8 h | 87 to 346 s; `Flips.lean` 965 s |
-| the whole adder, as one job | 563 files | 1 h 46 min | 34.4 h | |
+`RedstoneExhaustive/BUILT_AT` is the stamp of the last full build that succeeded: the commit it
+was built on, and the git object id of every file it depends on. These are the files of the
+library and its root `RedstoneExhaustive.lean`, every file of `Redstone` that one of them
+imports, directly or not (189 files: most of the model, `Redstone/Proof` and the five files of
+`Redstone/Theorems` its circuits come from, two of `Arithmetic` and three of
+`ContainerSignal`), and `lean-toolchain`, `lake-manifest.json`, `lakefile.toml`, which fix Lean
+and Mathlib. The files of each directory of the library (`FourBitAdder`, `ItemSorter`, ...)
+have one id between them. `python3 tools/exhaustive/stamp.py files` lists them; `stamp.py
+check` compares them with the tree and names every file that changed, came into the list or
+left it, and every directory of the library that changed or is new.
 
-The files held 61 GB between them at the peak, a little over 2 GB a file, and the build
-output is 5.9 GB. A file on its own, on a quiet node, needs about **one second for a game
-tick** of this level of 227 blocks, the import and the canonical level of every run included
-(112 game ticks in 121 s, 155 in 149 s).
+The job "Words and heavy chain" of CI runs `stamp.py check` on every push and pull request. A
+stale library is a **warning** there (an annotation on the run), not an error, and that is a
+choice: almost every change to the model is in the list, and an error would hold up every
+such pull request until someone rebuilds the library, hours of processor time on a cluster
+that CI does not have. A pull request that does not touch these files sees no warning. So
+the warning says that the theorems of the library have not been checked against the model of
+this commit; it is the cue to rebuild, as below, and to commit the new stamp.
+(`stamp.py check --strict` exits with 1 when the library is stale, for a script that wants
+that.)
+
+The stamp now: commit `76c3ad12` (`main` at `0473007b` merged into the branch that brought
+the stamp; 15274 of 15274 scenarios agreeing with the server), on which `lake build
+RedstoneExhaustive` succeeded as a whole, every file of the library built on it. All 512 inputs
+of the adder (`adds`, `adds_for_ever`, `settles_canonical`, `adds_of_ten`) and all 4608 single
+levers (`flips`, `settled_quiescent`) hold, and so do the item sorter, the dropper T flip-flop
+and Etho's hopper clock. On `5a881bf2`, whose model is the same, the runs of the adder took
+the same numbers of game ticks as when they were first proved (7940 and 68224; no run takes
+more than 31 and 33).
+
+### How to rebuild it
+
+On a machine that can build everything, `python3 tools/exhaustive/nothp.py lake build
+RedstoneExhaustive` with `LEAN_NUM_THREADS` set to what the memory holds (below). On the
+Slurm cluster it is faster to cut the 544 files of runs of the adder into shards that run on
+several nodes at once, after one job has built what they import, and to join them in a last
+job, which also builds the container circuits (36 minutes on one node, "The stamp now" above):
+
+```
+lake build RedstoneExhaustive.FourBitAdder.Case          # once: the model and the commands
+# shard i of n (i = 0 .. n-1), each in its own job, e.g. srun -c 48 --mem 180G:
+mods=$( (ls RedstoneExhaustive/FourBitAdder/Row*.lean RedstoneExhaustive/FourBitAdder/Flip/A??B??C?.lean) \
+  | awk -v i=$i -v n=$n '(NR-1) % n == i' | sed 's/\.lean$//; s#/#.#g')
+LEAN_NUM_THREADS=36 python3 tools/exhaustive/nothp.py lake build $mods
+# when all shards are done: the sixteen Flip/Axx.lean, Table.lean, Flips.lean and the
+# container circuits
+LEAN_NUM_THREADS=24 python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive
+python3 tools/exhaustive/stamp.py write                   # on a clean tree, then commit BUILT_AT
+```
+
+The shards share the build directory and build disjoint files, so they do not get in each
+other's way once `Case` is built. If a row no longer holds after a change to the model, its
+file fails in the kernel (or `circuit_decide` fails on the reading at rest): find out whether
+the model or the statement is wrong before changing anything, with the scenarios of
+`tests/scenarios/exhaustive` and the real server.
+
+### What it costs
+
+The last rebuild of the adder (on `5a881bf2`): eight shards of 68 files on nodes with 48 cores, 96 threads
+and 200 GB, each job with 48 cores, 180 GB and 36 files at once, transparent huge pages off;
+at most three or four shards ran at the same time (the jobs a user may have queued), and the
+nodes were shared with other work:
+
+| Part | Files | Wall time | Processor time | Time of one file | Memory |
+|---|---|---|---|---|---|
+| the 544 files of runs, 8 shards | 32 rows of 16 runs, 512 files of 9 single levers | 57 min (shards of 17 to 34 min) | 42.2 h | rows 256 to 879 s, single levers 113 to 1142 s | 2.2 to 4.0 GB a file; 48 to 68 GB a shard |
+| the join: 16 `Flip/Axx.lean`, `Table.lean`, `Flips.lean` | 18 | 37 min | 0.3 h (as Slurm counts it) | `Axx` 583 s, `Table` 591 s, `Flips` 1031 s | `Flips.lean` 9.7 GB; 11.7 GB the job |
+| the whole adder | 562 files | 1 h 35 min | 42.5 h | | |
+
+The build of the model and of `Case.lean` before it is not counted (`Settled.lean` took 569 s).
+The build output of the library is 5.9 GB. The times of a file are those of a busy node: the
+build before this one, on one node with 28 files at once, took 34.4 h of processor time, 1 h
+46 min of wall time, 213 to 770 s for a row and 87 to 346 s for a file of single levers, and
+a file on its own, on a quiet node, needs about **one second for a game tick** of this level
+of 227 blocks, the import and the canonical level of every run included (112 game ticks in
+121 s, 155 in 149 s).
+
+The whole library was built again the same way on `76c3ad12`, after changes to docstrings of
+the model it imports: eight shards of the adder with at most four jobs at a time, 82 min of
+wall time and 42.0 h of processor time (18 to 34 min and 51 to 70 GB a shard); the three
+container circuits beside them in one job (48 cores, 24 files at once: 39 min, 8.1 h of
+processor time, 23 GB at the peak); then the join in 27 min (`Axx` 237 s, `Table` 260 s,
+`Flips` 954 s, 12.2 GB the job).
 
 The library was first built before checkpoints were written as they are now ("What it costs"
 above), and it was a different job then: 3.3 s for a game tick, 35 hours of processor time
