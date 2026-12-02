@@ -2,10 +2,13 @@
 
 from dataclasses import dataclass
 from itertools import product
+
 import json
 import math
 from pathlib import Path
 import re
+
+from initial_data import SURVIVAL_LOCATION, TECHNICAL, decode_entry, encoded_entry, entity_contents, initial_contents
 
 
 TASK = json.loads(Path(__file__).with_name("task.json").read_text(encoding="utf-8"))
@@ -17,10 +20,6 @@ PISTONS = {"minecraft:piston", "minecraft:sticky_piston", "minecraft:piston_head
 DIRECTIONS = {"down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
               "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
 STATE = re.compile(r"minecraft:[a-z0-9_]+(?:\[[a-z0-9_]+=[a-z0-9_]+(?:,[a-z0-9_]+=[a-z0-9_]+)*\])?")
-TECHNICAL = set("command_block repeating_command_block chain_command_block structure_block "
-                "structure_void jigsaw barrier light test_block test_instance_block".split())
-SURVIVAL_LOCATION = {"bedrock", "end_portal_frame", "end_gateway", "end_portal",
-                     "reinforced_deepslate", "budding_amethyst"}
 BUTTONS = {"minecraft:" + wood + "_button" for wood in
            "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped".split()}
 DEVICES = BUTTONS | {"minecraft:stone_button", "minecraft:lever"}
@@ -125,11 +124,11 @@ class Doorway:
 
 
 class Build:
-    def __init__(self, data):
+    def __init__(self, data, decoded_nbt=None):
         if not isinstance(data, dict) or not isinstance(data.get("blocks"), list) or not data["blocks"]:
             raise ValueError("submission needs a nonempty blocks list")
         allowed = {"start", "placement", "input", "blocks", "door", "frame_fill", "contained_box",
-                   "entities", "survival_evidence"}
+                   "entities", "survival_evidence", "cycle_period", "transition_ticks"}
         if extra := data.keys() - allowed:
             raise ValueError(f"unknown submission fields: {sorted(extra)}")
         door = data.get("door", {})
@@ -144,14 +143,17 @@ class Build:
             raise ValueError("expected start open/closed and placement normal/raw")
         self.input = position(data["input"])
         self.cells = {}
+        self.cycle_period = data.get("cycle_period", 1)
+        self.transition_ticks = data.get("transition_ticks", 1)
+        if any(type(v) is not int or v < 1 for v in (self.cycle_period, self.transition_ticks)):
+            raise ValueError("cycle_period and transition_ticks must be positive integers")
         self.block_data = {}
-        self.inventory_items = set()
         self.review = []
         self.evidence = data.get("survival_evidence", "")
         if not isinstance(self.evidence, str):
             raise ValueError("survival_evidence must be text")
         for entry in data["blocks"]:
-            if not isinstance(entry, dict) or entry.keys() - {"pos", "state", "nbt", "inventory"}:
+            if not isinstance(entry, dict) or entry.keys() - {"pos", "state", "nbt", "data", "inventory"}:
                 raise ValueError("each block needs pos and state")
             p, state = position(entry["pos"]), entry["state"]
             if not isinstance(state, str) or not STATE.fullmatch(state):
@@ -159,60 +161,25 @@ class Build:
             name = block_id(state).removeprefix("minecraft:")
             if name in TECHNICAL:
                 raise ValueError(f"creative/operator block at {p}: {name}")
-            if "nbt" in entry or name in {"moving_piston", "spawner", "trial_spawner"}:
-                raise Review(f"block entity construction needs review at {p}: {state}")
-            if "inventory" in entry:
-                sizes = {"chest": 27, "trapped_chest": 27, "barrel": 27, "hopper": 5,
-                         "dispenser": 9, "dropper": 9, "crafter": 9}
-                if name not in sizes:
-                    raise Review(f"inventory for {name} needs review")
-                items, slots = [], set()
-                for stack in entry["inventory"]:
-                    slot, item, count = stack["slot"], stack["item"], stack["count"]
-                    if (type(slot) is not int or not 0 <= slot < sizes[name] or slot in slots or
-                            type(count) is not int or not 1 <= count <= 99 or
-                            not isinstance(item, str) or not re.fullmatch(r"minecraft:[a-z0-9_]+", item)):
-                        raise ValueError(f"invalid or duplicate inventory slot at {p}")
-                    item_name = item.removeprefix("minecraft:")
-                    if item_name in TECHNICAL or item_name == "command_block_minecart":
-                        raise ValueError(f"operator item at {p}: {item}")
-                    if (item_name in SURVIVAL_LOCATION or item_name.endswith("_spawn_egg")
-                            or item_name.startswith("infested_") or item_name in {
-                                "spawner", "trial_spawner", "vault", "debug_stick", "knowledge_book",
-                                "petrified_oak_slab", "frogspawn"}):
-                        self.review.append(f"check same-version survival availability of {item} at {p}")
-                    slots.add(slot)
-                    self.inventory_items.add(item)
-                    items.append(f'{{Slot:{slot}b,id:"{item}",count:{count}}}')
-                self.block_data[p] = "{Items:[" + ",".join(items) + "]}"
-            if name in SURVIVAL_LOCATION:
+            entry, raw = decode_entry(entry, decoded_nbt or {})
+            fields = initial_contents(entry, name, self.review, p)
+            if fields:
+                self.block_data[p] = encoded_entry(fields, entry, raw)
+            if name in SURVIVAL_LOCATION or name in {"moving_piston", "spawner", "trial_spawner"}:
                 self.review.append(f"check same-version survival construction at {p}: {name}")
             if p in self.cells:
                 raise ValueError(f"duplicate block at {p}")
             self.cells[p] = state
         self.entities = []
         for ent in data.get("entities", []):
-            if not isinstance(ent, dict) or ent.keys() - {"type", "pos", "data"}:
-                raise Review("entity setup supports type, pos and typed data")
+            if not isinstance(ent, dict) or ent.keys() - {"type", "pos", "data", "nbt", "inventory"}:
+                raise ValueError("entity setup supports type, pos, data and inventory")
             eid, point = ent["type"], ent["pos"]
             if not isinstance(point, list) or len(point) != 3 or not all(type(i) in (int, float) and math.isfinite(i) for i in point):
                 raise ValueError("entity pos must be three finite numbers")
-            if not isinstance(eid, str) or not re.fullmatch(r"minecraft:[a-z0-9_]+", eid):
-                raise ValueError("invalid entity type")
-            if eid in {"minecraft:command_block_minecart", "minecraft:command_block", "minecraft:player",
-                       "minecraft:block_display", "minecraft:text_display", "minecraft:item_display",
-                       "minecraft:interaction", "minecraft:marker"}:
-                raise ValueError("operator command entity")
-            flags = ent.get("data", {})
-            if not isinstance(flags, dict) or flags.keys() - {"NoAI", "NoGravity", "Silent"} or any(type(v) is not bool for v in flags.values()):
-                raise Review("supported entity data are Boolean NoAI, NoGravity and Silent")
-            for key in ("NoGravity", "Silent"):
-                if flags.get(key):
-                    self.review.append(f"check survival construction of {eid} with {key} at {point}")
-            if eid in {"minecraft:spawner_minecart", "minecraft:giant", "minecraft:illusioner"}:
-                self.review.append(f"check same-version survival construction of {eid} at {point}")
-            nbt = "{" + ",".join(f"{k}:{int(v)}b" for k, v in flags.items()) + "}"
-            self.entities.append({"type": eid, "pos": point, "nbt": nbt})
+            ent, raw = decode_entry(ent, decoded_nbt or {})
+            fields = entity_contents(ent, self.review, point)
+            self.entities.append({"type": eid, "pos": point, "nbt": encoded_entry(fields, ent, raw)})
         self.frame_fill = set(map(position, data.get("frame_fill", [])))
         for p in self.frame_fill:
             if not self.door.in_wall(p) or self.cells.get(p, AIR) != AIR:

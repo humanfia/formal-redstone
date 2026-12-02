@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a Redstone Bench submission as a smallest semi seamless 3x3 piston door."""
+"""Verify a regular semi-seamless 3x3 piston door in vanilla Minecraft."""
 
 import argparse
 from dataclasses import asdict
@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from experiment import Experiment, Protocol
+from initial_data import plain_nbt
 from judge import SURROUND_REVIEW, evaluate
 from model import AIR, QUARTZ, TASK, Box, Build, Review
 from server import SHA1, VERSION, default_cache, prepare, record
@@ -64,6 +65,24 @@ class Runner:
             raise ValueError(f"evidence SHA-256 mismatch: {path.name}")
         self.hashes[path.name] = digest
 
+    def initial_data(self, data):
+        strings = list(dict.fromkeys(entry["nbt"] for group in ("blocks", "entities")
+                                     for entry in data.get(group, []) if isinstance(entry, dict)
+                                     and isinstance(entry.get("nbt"), str)))
+        if not strings:
+            return {}
+        path = self.folder / "initial-nbt.json"
+        if not self.replay:
+            self.runtime = prepare(self.cache)
+            decoded = subprocess.run(["java", "-Xmx256m", "-Dfile.encoding=UTF-8", "-cp", self.runtime[1],
+                                      "rsharness.DoorNbt"], input=json.dumps(strings), capture_output=True,
+                                     encoding="utf-8", cwd=self.folder)
+            if decoded.returncode:
+                raise ValueError("invalid native SNBT: " + decoded.stderr.strip())
+            write_json(path, json.loads(decoded.stdout))
+        self.fingerprint(path)
+        return {raw: plain_nbt(tag) for raw, tag in zip(strings, json.loads(path.read_bytes()), strict=True)}
+
     def run(self, experiments):
         jobs = []
         for name, ex in experiments.items():
@@ -100,12 +119,51 @@ class Runner:
         return results
 
 
+def cycle_and_idle(build, protocol, box, **settings):
+    return {key: Experiment(build, protocol, box, idle=idle, resume=bool(idle), **settings)
+            for key, idle in (("cycles", False), ("idle", True), ("opposite-idle", "opposite"))}
+
+
+def adapter_result(observation):
+    if not observation["passed"]:
+        return {"status": "failed", "failure": observation["failure"]}
+    return {"status": "passed", "elapsed_ticks": [p["elapsed_ticks"] for p in observation["phases"]
+                                                  if p["input_tick"] is not None]}
+
+
+def other_repeater_faces(build, protocol, box, name, runner):
+    attempts, tests = {}, {}
+    for side in ("north", "south", "east", "west"):
+        if side == build.door.front:
+            continue
+        try:
+            tests[side] = Experiment(build, protocol, box, remote="repeater", approach=side)
+        except ValueError as exc:
+            attempts[side] = {"status": "untested", "reason": str(exc)}
+    results = runner.run({f"{name}-repeater-{side}": ex for side, ex in tests.items()}) if tests else {}
+    for side in tests:
+        attempts[side] = adapter_result(results[f"{name}-repeater-{side}"])
+    return attempts
+
+
+def observe_cycles(build, protocol, box, name, runner):
+    observed = runner.run({name: Experiment(build, protocol, box)})[name]
+    cycles = observed.get("test_through_depletion_cycles", 0)
+    if cycles > protocol.cycles and (2 * cycles + 1) * (protocol.deadline + protocol.hold + 2) <= 12000:
+        longer = Protocol(cycles, protocol.deadline, protocol.hold)
+        label = name + "-through-depletion"
+        extended = runner.run({label: Experiment(build, longer, box)})[label]
+        extended["depletion_test"] = {"cycles": cycles, "initial_review": observed["review"]}
+        return extended
+    return observed
+
+
 def verify(build, protocol, runner, search):
-    report = {"category": "smallest semi seamless 3x3 piston door", "minecraft": VERSION,
+    report = {"category": "semi seamless 3x3 piston door", "minecraft": VERSION,
               "server_sha1": SHA1, "protocol": asdict(protocol), "status": "failed",
               "evidence": "offline_replay" if runner.replay else "vanilla_run",
               "survival_evidence": build.evidence, "record_eligibility": "finite_test_only"}
-    reference = runner.run({"reference": Experiment(build, protocol)})["reference"]
+    reference = observe_cycles(build, protocol, None, "reference", runner)
     report["reference"] = reference
     if not reference["passed"]:
         return report
@@ -119,12 +177,13 @@ def verify(build, protocol, runner, search):
         if issue:
             trial.update(passed=False, failure=issue)
             continue
-        direct = Experiment(build, protocol, box)
-        observed = runner.run({name: direct})[name]
+        observed = observe_cycles(build, protocol, box, name, runner)
         trial.update(observed)
         if not observed["passed"]:
             continue
-        checks = {"idle": Experiment(build, protocol, box, idle=True)}
+        wait_ticks = 6001 if observed.get("loose_entity_at_rest") else 0
+        checks = {k: Experiment(build, protocol, box, idle=state, resume=True, wait_ticks=wait_ticks)
+                  for k, state in (("idle", True), ("opposite-idle", "opposite"))}
         adapters = {}
         for kind in ("dust", "repeater"):
             try:
@@ -133,35 +192,51 @@ def verify(build, protocol, runner, search):
                 adapters[kind] = {"status": "untested", "reason": str(exc)}
         results = runner.run({f"{name}-{k}": v for k, v in checks.items()})
         trial["no_input"] = results[f"{name}-idle"]
-        if not trial["no_input"]["passed"]:
+        trial["opposite_idle"] = results[f"{name}-opposite-idle"]
+        if not trial["no_input"]["passed"] or not trial["opposite_idle"]["passed"]:
             trial["passed"] = False
             continue
-        review = set(observed["review"]) | set(trial["no_input"].get("review", []))
-        active_ai = set(observed.get("active_mob_ai", [])) | set(trial["no_input"].get("active_mob_ai", []))
+        stable_runs = (observed, trial["no_input"], trial["opposite_idle"])
+        review = set().union(*(v.get("review", []) for v in stable_runs))
+        active_ai = set().union(*(v.get("active_mob_ai", []) for v in stable_runs))
         if active_ai:
-            controls = {"cycles": Experiment(build, protocol, box, disable_mob_ai=True),
-                        "idle": Experiment(build, protocol, box, idle=True, disable_mob_ai=True)}
+            controls = cycle_and_idle(build, protocol, box, disable_mob_ai=True, wait_ticks=wait_ticks)
             probes = runner.run({f"{name}-without-ai-{k}": ex for k, ex in controls.items()})
             trial["without_mob_ai"] = {k: probes[f"{name}-without-ai-{k}"] for k in controls}
             if any(not v["passed"] or v.get("active_mob_ai") for v in trial["without_mob_ai"].values()):
                 review.add("verify reliability of the mob AI used by the door: " + ", ".join(sorted(active_ai)))
+        if any(v.get("randomly_ticking_blocks") for v in stable_runs):
+            controls = cycle_and_idle(build, protocol, box, random_tick_speed=0, wait_ticks=wait_ticks)
+            probes = runner.run({f"{name}-without-random-ticks-{k}": ex for k, ex in controls.items()})
+            trial["without_random_ticks"] = {k: probes[f"{name}-without-random-ticks-{k}"] for k in controls}
+            if any(not v["passed"] for v in trial["without_random_ticks"].values()):
+                review.add("establish a finite completion bound when no random block tick arrives")
+        if any(v.get("exposed_daylight_detectors") for v in stable_runs):
+            daylight_checks = {f"{time}-{kind}": ex for time in (0, 12000, 18000) for kind, ex in
+                               cycle_and_idle(build, protocol, box, day_time=time, wait_ticks=wait_ticks).items()}
+            daylight_results = runner.run({f"{name}-day-{k}": ex for k, ex in daylight_checks.items()})
+            trial["daylight"] = {k: daylight_results[f"{name}-day-{k}"] for k in daylight_checks}
+            if any(not v["passed"] for v in trial["daylight"].values()):
+                trial.update(passed=False, failure={"rule": "time_of_day_dependence"})
+                continue
+            review.update(reason for v in trial["daylight"].values() for reason in v.get("review", []))
         tested = [k for k in ("dust", "repeater") if k in checks]
         for kind in tested:
-            observation = results[f"{name}-{kind}"]
-            if observation["passed"]:
-                adapters[kind] = {"status": "passed",
-                                  "elapsed_ticks": [p["elapsed_ticks"] for p in observation["phases"]
-                                                    if p["input_tick"] is not None]}
-            else:
-                adapters[kind] = {"status": "failed", "failure": observation["failure"]}
-        bonus = "untested"
-        if tested:
-            bonus = "bonus" if any(adapters[k]["status"] == "passed" for k in tested) else "input_bug"
+            adapters[kind] = adapter_result(results[f"{name}-{kind}"])
+        if build.outward in ("up", "down") and adapters["repeater"]["status"] != "passed":
+            approaches = {build.door.front: adapters["repeater"],
+                          **other_repeater_faces(build, protocol, box, name, runner)}
+            best = next((v for v in approaches.values() if v["status"] == "passed"), adapters["repeater"])
+            adapters["repeater"] = dict(best, approaches=approaches)
+        statuses = {v["status"] for v in adapters.values()}
+        bonus = "bonus" if "passed" in statuses else "input_bug" if "failed" in statuses else "untested"
         result = dict(status="passed", contained_box=box.report(), open_layout=observed["open_layout"],
                       open_wiring=observed["open_wiring"], swept_wiring=observed["swept_wiring"],
-                      alternative_input={"status": bonus, "adapters": adapters}, review=sorted(review))
-        if not build.claim and not build.review and SURROUND_REVIEW in review:
-            # A tight box may need the placement exception; a larger box can score outright.
+                      alternative_input={"status": bonus, "adapters": adapters},
+                      record_repeater_input=adapters["repeater"]["status"], review=sorted(review))
+        spatial_review = any(r == SURROUND_REVIEW or "outside vibrations" in r or "pufferfish reacting" in r for r in review)
+        if not build.claim and not build.review and spatial_review:
+            # A larger tested cavity can supply placement clearance or sensor isolation.
             if pending is None:
                 pending = result
             continue
@@ -203,9 +278,14 @@ def main(argv=None):
             protocol = Protocol(**previous["protocol"])
             search = previous["search"]
             expected_hashes = previous["artifacts_sha256"]
-        build = Build(json.loads(raw))
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError("expected a submission object")
         with tempfile.TemporaryDirectory(prefix="redstone-door-") as temp:
             runner = Runner(args.cache, args.replay or bundle or Path(temp), bool(args.replay), expected_hashes)
+            build = Build(data, runner.initial_data(data))
+            if not args.replay:
+                protocol = protocol.for_build(build)
             result = verify(build, protocol, runner, search)
             if bundle or args.replay:
                 result["artifacts_sha256"] = runner.hashes

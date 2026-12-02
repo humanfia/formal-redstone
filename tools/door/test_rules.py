@@ -4,8 +4,9 @@ import unittest
 
 from experiment import Experiment, Protocol
 from judge import (SURROUND_REVIEW, clearance, countable_hitbox, evaluate, first_difference, hitbox_corners,
-                   item_totals, measure_layout, outside_vibrations, requirements)
+                   measure_layout, outside_vibrations, requirements)
 from model import AIR, QUARTZ, Box, Build, Doorway, Review
+from reuse import Reuse, held_items, item_counts, repeated_loss
 from verify import candidates, placement_error, verify
 
 
@@ -160,12 +161,11 @@ class Rules(unittest.TestCase):
 
     def test_stored_items_can_circulate_and_sensors_can_be_isolated(self):
         item = {"c": {"Slot": {"b": 0}, "id": "minecraft:stone", "count": 10}}
-        monitored = {"minecraft:stone"}
-        stock = item_totals({"A": [item]}, [], monitored)
+        stock = item_counts([item])
         cart = {"type": "minecraft:chest_minecart", "nbt": {"c": {"Items": [item]}}}
-        self.assertEqual(stock, item_totals({}, [cart], monitored))
+        self.assertEqual(stock, item_counts(held_items(cart["nbt"])))
         loose = {"type": "minecraft:item", "nbt": {"c": {"Item": item}}}
-        self.assertEqual((stock - item_totals({}, [loose], monitored))["minecraft:stone"], 10)
+        self.assertEqual(stock, item_counts(held_items(loose["nbt"])))
         p = (7, 5, 0)
         cavity = Box((6, 4, -1), (8, 6, 1))
         world = {q: "minecraft:white_wool" for q in clearance({p})}
@@ -229,9 +229,44 @@ class Rules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Build(self.data)
         self.data["blocks"][0]["pos"][0] = 9
-        self.data["blocks"][0]["nbt"] = "{}"
-        with self.assertRaises(Review):
+        self.data["blocks"][0]["nbt"] = "{opaque_raw_text"
+        with self.assertRaises(ValueError):
             Build(self.data)
+
+    def test_container_entity_passengers_and_native_item(self):
+        self.data["entities"] = [{"type": "minecraft:hopper_minecart", "pos": [8, 7, 3],
+                                  "inventory": [{"slot": 4, "item": "minecraft:stone", "count": 2}]},
+                                 {"type": "minecraft:minecart", "pos": [6, 7, 3], "data": {
+                                     "Passengers": [{"id": "minecraft:cow"}]}},
+                                 {"type": "minecraft:item", "pos": [5, 7, 3], "data": {
+                                     "Item": {"id": "minecraft:quartz", "count": 1}}}]
+        b = Build(self.data)
+        self.assertEqual(b.review, [])
+        self.assertIn("Items", b.entities[0]["nbt"])
+        self.assertIn("Passengers", b.entities[1]["nbt"])
+        self.data["entities"][1]["data"]["Passengers"][0]["id"] = "minecraft:command_block_minecart"
+        with self.assertRaisesRegex(ValueError, "operator"):
+            Build(self.data)
+
+    def test_reuse_checks_transfers_wear_and_multi_cycle_reset(self):
+        item = "minecraft:shears"
+        def observations(amounts, damage=0):
+            tr = Reuse()
+            for i, count in enumerate(amounts):
+                stack = {"c": {"id": item, "count": count, "components": {"c": {"minecraft:damage": damage * i}}}}
+                tr.update({"A": {"nbt": {"c": {"Items": [stack]}}} if count else None})
+                tr.sample("closed", [], {})
+            return tr.assessment(False)
+        self.assertFalse(repeated_loss([6, 5, 4, 6, 5, 4]))
+        self.assertTrue(repeated_loss([6, 5, 4, 4]))
+        self.assertTrue(any("wear" in w for w in observations([1, 1, 1, 1], 1)[0]))
+        self.assertTrue(observations([8, 7, 6, 6])[0])
+        self.assertFalse(observations([3, 2, 1, 0, 0, 0])[0])
+        self.data.update(cycle_period=3, transition_ticks=520)
+        self.assertEqual(Protocol(3, 400, 40).for_build(Build(self.data)), Protocol(6, 520, 40))
+        self.data["cycle_period"] = 10000000
+        with self.assertRaises(Review):
+            Protocol(3, 400, 40).for_build(Build(self.data))
 
 
 if __name__ == "__main__":

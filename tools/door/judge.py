@@ -1,9 +1,9 @@
 """Score observations from the vanilla recorder. No redstone physics is simulated here."""
 
-from collections import Counter
 import math
 
 from model import AIR, DIRECTIONS, PISTONS, QUARTZ, SLIPPERY, STONE, Box, add, block_id, properties
+from reuse import Reuse
 from server import VERSION
 
 
@@ -85,19 +85,6 @@ def outside_vibrations(door, cavity, world, pos, radius):
     return False
 
 
-def item_totals(inventories, entities, monitored):
-    stacks = [stack for slots in inventories.values() for stack in slots]
-    for entity in entities:
-        data = entity.get("nbt", {}).get("c", {})
-        stacks.extend(data.get("Items", []))
-    totals = Counter()
-    for entry in stacks:
-        stack = entry["c"]
-        if stack["id"] in monitored:
-            totals[stack["id"]] += stack.get("count", 1)
-    return totals
-
-
 SURROUND_REVIEW = "verify the surrounding layer can be installed around the entity in survival"
 
 
@@ -124,9 +111,12 @@ def evaluate(ex, trace):
     swept, wiring, active_pistons, open_pistons, sticky = set(), set(), set(), set(), set()
     phases = []
     review = set(b.review)
+    review.update(frames[0].get("initialReview", []))
     entity_extent, swept_entities, open_entities = set(), set(), set()
     active_ai = set()
-    inventories, previous_stock, loss = {}, None, Counter()
+    daylight = set()
+    loose_at_rest = False
+    reuse = Reuse()
 
     def failure(tick, target, issue):
         return {"passed": False, "tick": tick, "target": target, "failure": issue, "phases": phases}
@@ -166,13 +156,7 @@ def evaluate(ex, trace):
                         swept.add(p)
             if not frame["inputSupported"] or block_id(world.get(ex.probe, AIR)) != b.device:
                 return failure(tick, target, {"rule": "input_support", "pos": ex.probe})
-            if b.inventory_items:
-                for key, value in frame.get("blockEntities", {}).items():
-                    slots = value["nbt"]["c"].get("Items", []) if value else []
-                    if slots:
-                        inventories[key] = slots
-                    else:
-                        inventories.pop(key, None)
+            reuse.update(frame.get("blockEntities", {}))
             for motion in frame["pistonMotions"]:
                 if "base" in motion:
                     active_pistons.add(tuple(motion["base"]))
@@ -235,8 +219,11 @@ def evaluate(ex, trace):
                     wiring.update(machine)
                     wiring.add(b.support)
                     open_pistons.update((p, s) for p, s in machine.items() if block_id(s) in PISTONS)
-            if ex.idle and b.inventory_items and tick == 0:
-                previous_stock = item_totals(inventories, frame["entities"], b.inventory_items)
+            if tick == end and any(e["type"] in {"minecraft:item", "minecraft:experience_orb"} for e in frame["entities"]):
+                loose_at_rest = True
+            if (tick == end or (ex.wait_phase == (target, begin, end) and consecutive >= ex.protocol.hold and
+                                (tick - begin) % max(1, (end - begin) // 4) == 0)):
+                reuse.sample(target, frame["entities"], machine)
         first = end - consecutive + 1
         elapsed = first - begin + (1 if begin else 0)
         if consecutive < ex.protocol.hold or elapsed > ex.protocol.deadline:
@@ -248,15 +235,11 @@ def evaluate(ex, trace):
                 return failure(end, target, {"rule": "piston_transport", "missing_cells": sorted(missing)})
         if not cavity and not exposed_input(world, b):
             return failure(end, target, {"rule": "input_surface", "pos": b.input})
-        if b.inventory_items and target == b.start:
-            stock = item_totals(inventories, frame["entities"], b.inventory_items)
-            if previous_stock is not None:
-                loss = previous_stock - stock
-            previous_stock = stock
         if cavity:
             for xyz in frame.get("exposedSkySensors", []):
                 p = tuple(xyz)
-                review.add(f"check dependence on daylight or weather at {p}: {block_id(world[p])}")
+                if block_id(world.get(p, AIR)) == "minecraft:daylight_detector":
+                    daylight.add(p)
             for p, state in machine.items():
                 name = block_id(state)
                 if name in {"minecraft:sculk_sensor", "minecraft:calibrated_sculk_sensor"}:
@@ -268,9 +251,17 @@ def evaluate(ex, trace):
         phases.append({"state": target, "input_tick": begin if begin else None, "settled_tick": first,
                        "elapsed_ticks": elapsed, "held_through": end})
 
-    if loss:
-        review.add("check replenishment after observed loss of " + ", ".join(sorted(loss)))
+    reuse_concerns, extend = reuse.assessment(ex.idle)
+    review.update(reuse_concerns)
     details = {"active_mob_ai": sorted(active_ai)} if active_ai else {}
+    if daylight:
+        details["exposed_daylight_detectors"] = sorted(daylight)
+    if cavity and any(f.get("randomlyTickingBlocks") for f in frames):
+        details["randomly_ticking_blocks"] = True
+    if extend:
+        details["test_through_depletion_cycles"] = extend
+    if loose_at_rest:
+        details["loose_entity_at_rest"] = True
     if ex.idle:
         return {"passed": True, "phases": phases, **({"review": sorted(review)} if review else {}), **details}
     # The 4.2 swept envelope omits hardware while inside the passage in transit.

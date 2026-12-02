@@ -48,7 +48,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -129,6 +128,7 @@ final class Recorder {
    private Job job;
    private Scenario scenario;
    private final TreeSet<BlockPos> skySensors = new TreeSet<>(XYZ);
+   private final TreeSet<String> doorSetupReview = new TreeSet<>();
    private int tick;
    private long scenarioStartNanos;
    private StringBuilder out;
@@ -389,6 +389,7 @@ final class Recorder {
       this.prevBlocks = new BlockState[(int)volume];
       java.util.Arrays.fill(this.prevBlocks, Blocks.AIR.defaultBlockState());
       this.prevBlockEntities = new HashMap<>();
+      this.doorSetupReview.clear();
       this.entityIndex = new IdentityHashMap<>();
       this.entitiesByIndex = new ArrayList<>();
       this.nextAction = 0;
@@ -423,18 +424,8 @@ final class Recorder {
             }
             CompoundTag tag = TagParser.parseCompoundFully(spec.nbt());
             blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), tag));
-            if (s.inputProbe != null && blockEntity instanceof Container container && tag.contains("Items")) {
-               // Loading NBT can silently discard an unknown item or clamp an oversized stack.
-               for (var value : tag.getListOrEmpty("Items")) {
-                  CompoundTag stack = value.asCompound().orElseThrow();
-                  int slot = stack.getIntOr("Slot", -1);
-                  int count = stack.getIntOr("count", 1);
-                  ItemStack actual = container.getItem(slot);
-                  if (actual.isEmpty() || actual.getCount() != count || count > actual.getMaxStackSize()
-                        || !BuiltInRegistries.ITEM.getKey(actual.getItem()).toString().equals(stack.getStringOr("id", ""))) {
-                     throw new IllegalArgumentException("invalid inventory stack at " + pos + " slot " + slot);
-                  }
-               }
+            if (s.inputProbe != null) {
+               DoorContents.load(blockEntity, tag, this.level, pos.toShortString(), this.doorSetupReview);
             }
          }
       }
@@ -658,6 +649,9 @@ final class Recorder {
       if ((spec.nbt() == null || (this.scenario.inputProbe != null && "{}".equals(spec.nbt()))) && entity instanceof Mob mob) {
          mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
       }
+      if (this.scenario.inputProbe != null) {
+         DoorContents.load(entity, tag, this.level, spec.type() + " at " + x + "," + y + "," + z, this.doorSetupReview);
+      }
       if (!this.level.tryAddFreshEntityWithPassengers(entity)) {
          throw new IllegalStateException("could not add entity " + spec.type());
       }
@@ -808,6 +802,9 @@ final class Recorder {
          BlockPos p = new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
          BlockState input = this.level.getBlockState(p);
          sb.append(",\"inputSupported\":").append(!input.isAir() && input.canSurvive(this.level, p));
+         if (frameTick == 0 && !this.doorSetupReview.isEmpty()) {
+            sb.append(",\"initialReview\":[").append(String.join(",", this.doorSetupReview.stream().map(Json::str).toList())).append(']');
+         }
          DoorMotion.writeFrame(sb);
       }
 
@@ -817,6 +814,7 @@ final class Recorder {
       }
       sb.append(",\"blocks\":{");
       boolean first = true;
+      boolean randomlyTicking = false;
       BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
       int index = 0;
       for (int x = s.boxMin[0]; x <= s.boxMax[0]; x++) {
@@ -825,6 +823,7 @@ final class Recorder {
                BlockState state = this.level.getBlockState(cursor.set(x, y, z));
                if (state != this.prevBlocks[index]) {
                   if (s.inputProbe != null) {
+                     randomlyTicking |= state.isRandomlyTicking() || state.getFluidState().isRandomlyTicking();
                      if (state.is(Blocks.DAYLIGHT_DETECTOR) || state.getBlock() instanceof LightningRodBlock) {
                         this.skySensors.add(cursor.immutable());
                      } else if (!this.skySensors.isEmpty()) {
@@ -847,6 +846,7 @@ final class Recorder {
       sb.append('}');
 
       // block entities, block ticks, fluid ticks
+      if (randomlyTicking) sb.append(",\"randomlyTickingBlocks\":true");
       if (!this.skySensors.isEmpty()) {
          sb.append(",\"exposedSkySensors\":[");
          boolean firstSensor = true;

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import math
 
-from model import AIR, DIRECTIONS, QUARTZ, STONE, Box, add, properties
+from model import AIR, DIRECTIONS, QUARTZ, STONE, Box, Review, add, properties
 
 
 # A piston cannot push a chain of thirteen ordinary blocks.
@@ -31,8 +31,16 @@ class Protocol:
             end = begin + self.deadline + self.hold - 1 + index % 3
             yield target, begin, end
 
+    def for_build(self, build):
+        period = build.cycle_period
+        cycles = max((self.cycles + period - 1) // period, 2 if period > 1 else 1) * period
+        deadline = max(self.deadline, build.transition_ticks)
+        if (2 * cycles + 1) * (deadline + self.hold + 2) > 100_000:
+            raise Review("requested observation exceeds this recorder's 100000-tick trace budget")
+        return Protocol(cycles, deadline, self.hold)
 
-def remote_fixture(build, kind):
+
+def remote_fixture(build, kind, approach=None):
     """A second player control drives the original input face through dust or a repeater."""
     inp, outward = build.input, build.outward
     on = properties(build.cells[inp]).get("powered", "false")
@@ -51,7 +59,7 @@ def remote_fixture(build, kind):
         # A repeater's facing points toward its source. For a vertical input
         # it strongly powers an ordinary block on the original input face.
         vertical = outward in ("up", "down")
-        side = build.door.front if vertical else outward
+        side = (approach or build.door.front) if vertical else outward
         back = DIRECTIONS[side]
         diode = add(inp, back) if vertical else inp
         if diode != inp:
@@ -68,12 +76,15 @@ def remote_fixture(build, kind):
 
 
 class Experiment:
-    def __init__(self, build, protocol, cavity=None, remote=None, idle=False, disable_mob_ai=False):
+    def __init__(self, build, protocol, cavity=None, remote=None, idle=False, disable_mob_ai=False,
+                 approach=None, day_time=6000, wait_ticks=0, resume=False, random_tick_speed=3):
         self.build = build
         self.protocol = protocol
         self.cavity = cavity
         self.idle = idle
         self.disable_mob_ai = disable_mob_ai
+        self.day_time = day_time
+        self.random_tick_speed = random_tick_speed
         self.kind = "direct"
         self.probe = build.input
         self.fixture = {}
@@ -81,7 +92,7 @@ class Experiment:
         cells = {p: s for p, s in build.cells.items() if s != AIR or not cavity or cavity.contains(p)}
         if remote:
             self.kind = remote
-            self.fixture, self.probe = remote_fixture(build, remote)
+            self.fixture, self.probe = remote_fixture(build, remote, approach)
             for p in self.fixture:
                 if p != build.input and (p in cells or p in build.frame_fill or cavity.contains(p)):
                     raise ValueError(f"no room outside the cavity for the {self.kind} adapter at {p}")
@@ -95,7 +106,7 @@ class Experiment:
         self.world = Box.around(corners).padded(SHELL)
         limits = Box((-96, -64, -96), (223, 319, 223))
         if not limits.contains(self.world.lo) or not limits.contains(self.world.hi) or math.prod(self.world.dimensions()) > 16_000_000:
-            raise ValueError("world plus its 13-block surround exceeds the recorder's observed region")
+            raise Review("world plus its 13-block surround exceeds the recorder's observed region")
         self.depths = door.layers(self.world)
         self.machine_depths = door.layers(build.extent)
         self.walls = set(build.frame_fill)
@@ -104,8 +115,19 @@ class Experiment:
                 if d not in self.machine_depths or (cavity and not cavity.contains(p)):
                     self.walls.add(p)
         self.phases = list(protocol.phases(build.start))
-        if idle:
-            self.phases = [(build.start, 0, self.phases[-1][2])]
+        if idle == "opposite":
+            target, begin, _ = self.phases[1]
+            self.phases = [self.phases[0], (target, begin, max(self.phases[-1][2], begin + wait_ticks))]
+        elif idle:
+            self.phases = [(build.start, 0, max(self.phases[-1][2], wait_ticks))]
+        self.wait_phase = self.phases[-1] if idle else None
+        if idle and resume:
+            target, _, end = self.phases[-1]
+            for _ in range(2):
+                target = "open" if target == "closed" else "closed"
+                begin = end + 1
+                end = begin + protocol.deadline + protocol.hold
+                self.phases.append((target, begin, end))
 
     def scenario(self, name):
         build, door = self.build, self.build.door
@@ -127,7 +149,8 @@ class Experiment:
                 **({"disableMobAI": True} if self.disable_mob_ai else {}),
                 "box": {"min": self.world.lo, "max": self.world.hi},
                 "placement": build.placement, "inputProbe": self.probe,
-                "settings": {"advanceTime": True, "randomTickSpeed": 3, "blockDrops": True},
+                "settings": {"advanceTime": True, "randomTickSpeed": self.random_tick_speed, "blockDrops": True,
+                             **({"dayTime": self.day_time} if self.day_time != 6000 else {})},
                 "fill": fills, "blocks": blocks, "entities": build.entities,
                 "actions": [{"tick": tick, "type": "use", "pos": self.probe, "face": "up"}
                             for _, tick, _ in self.phases if tick]}

@@ -10,7 +10,7 @@ from experiment import Experiment, Protocol
 from judge import evaluate
 from model import Box, Build
 from server import default_cache, prepare, record
-from verify import write_json
+from verify import Runner, write_json
 
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +66,22 @@ class Vanilla(unittest.TestCase):
             station["entities"] = [{"type": "minecraft:minecart", "pos": [6.5, 8.0625, 3.5]}]
             cart = Experiment(Build(station), Protocol(1, 65, 40), fixed.cavity)
             enqueue("cart-stock", cart.scenario("cart-stock"))
+            cargo = deepcopy(station)
+            cargo["blocks"][-2].update(state="minecraft:blue_shulker_box")
+            cargo["entities"][0].update(type="minecraft:hopper_minecart", inventory=[
+                {"slot": 4, "item": "minecraft:stone", "count": 2}])
+            cargo["entities"].extend([
+                {"type": "minecraft:minecart", "pos": [4.5, 8, 3.5], "data": {"Passengers": [{"id": "minecraft:cow"}]}},
+                {"type": "minecraft:item", "pos": [3.5, 8, 3.5], "nbt": '{Item:{id:"minecraft:quartz",count:1},Age:5s}'}])
+            runner = Runner(default_cache(), folder, False)
+            decoded = runner.initial_data(cargo)
+            cargo_test = Experiment(Build(cargo, decoded), Protocol(1, 5, 2))
+            enqueue("native-contents", cargo_test.scenario("native-contents"))
+            cargo["entities"][0]["inventory"][0]["slot"] = 5
+            enqueue("bad-cart-slot", Experiment(Build(cargo, decoded), Protocol(1, 5, 2)).scenario("bad-cart-slot"))
+            cargo["entities"] = [{"type": "minecraft:minecart", "pos": [6.5, 8, 3.5],
+                                  "data": {"Item": {"id": "minecraft:stone"}}}]
+            enqueue("unused-stack", Experiment(Build(cargo), Protocol(1, 5, 2)).scenario("unused-stack"))
             station["blocks"][-2]["inventory"][0]["count"] = 65
             bad = Experiment(Build(station), Protocol(1, 5, 2), fixed.cavity)
             enqueue("oversized-stack", bad.scenario("oversized-stack"))
@@ -84,8 +100,17 @@ class Vanilla(unittest.TestCase):
             bad_frame = Experiment(Build(seed), Protocol(1, 65, 40))
             enqueue("bad-frame", bad_frame.scenario("bad-frame"))
             errors = record(prepare(default_cache().resolve()), jobs, folder)
-            self.assertEqual(set(errors), {folder / "oversized-stack.scenario.json"}, errors)
-            self.assertIn("invalid inventory stack", next(iter(errors.values())))
+            for name, reason in (("oversized-stack", "invalid inventory stack"), ("bad-cart-slot", "invalid inventory stack"),
+                                 ("unused-stack", "did not load the requested Item")):
+                self.assertIn(reason, errors[folder / f"{name}.scenario.json"])
+            self.assertEqual(len(errors), 3, errors)
+            native = trace("native-contents")["frames"][0]
+            self.assertFalse(native.get("initialReview"), native.get("initialReview"))
+            entities = {e["type"]: e["nbt"]["c"] for e in native["entities"]}
+            self.assertEqual(entities["minecraft:hopper_minecart"]["Items"][0]["c"]["count"], 2)
+            self.assertEqual(entities["minecraft:item"]["Item"]["c"]["id"], "minecraft:quartz")
+            self.assertIn("minecraft:cow", entities)
+            self.assertEqual(native["blockEntities"]["6,7,3"]["nbt"]["c"]["Items"][0]["c"]["count"], 64)
             self.assertEqual(evaluate(cart, trace("cart-stock"))["review"], [])
             for name, enabled in (("mob", True), ("mob-control", False)):
                 cow = next(e for e in trace(name)["frames"][0]["entities"] if e["type"] == "minecraft:cow")
