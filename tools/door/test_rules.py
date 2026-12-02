@@ -173,6 +173,17 @@ class Rules(unittest.TestCase):
         world.pop((7, 6, 0))
         self.assertTrue(outside_vibrations(self.door, cavity, world, p, 8))
 
+    def test_storage_keeps_operator_and_survival_item_restrictions(self):
+        stack = {"slot": 0, "item": "minecraft:stone", "count": 1}
+        self.data["blocks"].append({"pos": [6, 7, 3], "state": "minecraft:barrel", "inventory": [stack]})
+        self.assertEqual(Build(self.data).review, [])
+        for item in ("budding_amethyst", "spawner"):
+            stack["item"] = "minecraft:" + item
+            self.assertIn(item, Build(self.data).review[0])
+        stack["item"] = "minecraft:command_block_minecart"
+        with self.assertRaisesRegex(ValueError, "operator item"):
+            Build(self.data)
+
     def test_try_full_hitbox_before_withholding_a_score(self):
         tight = Box((8, 7, 3), (14, 14, 3))
         full = Box((7, 7, 3), (14, 14, 3))

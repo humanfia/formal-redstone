@@ -19,6 +19,8 @@ DIRECTIONS = {"down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
 STATE = re.compile(r"minecraft:[a-z0-9_]+(?:\[[a-z0-9_]+=[a-z0-9_]+(?:,[a-z0-9_]+=[a-z0-9_]+)*\])?")
 TECHNICAL = set("command_block repeating_command_block chain_command_block structure_block "
                 "structure_void jigsaw barrier light test_block test_instance_block".split())
+SURVIVAL_LOCATION = {"bedrock", "end_portal_frame", "end_gateway", "end_portal",
+                     "reinforced_deepslate", "budding_amethyst"}
 BUTTONS = {"minecraft:" + wood + "_button" for wood in
            "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped".split()}
 DEVICES = BUTTONS | {"minecraft:stone_button", "minecraft:lever"}
@@ -171,17 +173,19 @@ class Build:
                             type(count) is not int or not 1 <= count <= 99 or
                             not isinstance(item, str) or not re.fullmatch(r"minecraft:[a-z0-9_]+", item)):
                         raise ValueError(f"invalid or duplicate inventory slot at {p}")
-                    if item.removeprefix("minecraft:") in TECHNICAL:
+                    item_name = item.removeprefix("minecraft:")
+                    if item_name in TECHNICAL or item_name == "command_block_minecart":
                         raise ValueError(f"operator item at {p}: {item}")
-                    if item.endswith("_spawn_egg") or item in {"minecraft:debug_stick", "minecraft:knowledge_book",
-                                                               "minecraft:bedrock", "minecraft:end_portal_frame"}:
+                    if (item_name in SURVIVAL_LOCATION or item_name.endswith("_spawn_egg")
+                            or item_name.startswith("infested_") or item_name in {
+                                "spawner", "trial_spawner", "vault", "debug_stick", "knowledge_book",
+                                "petrified_oak_slab", "frogspawn"}):
                         self.review.append(f"check same-version survival availability of {item} at {p}")
                     slots.add(slot)
                     self.inventory_items.add(item)
                     items.append(f'{{Slot:{slot}b,id:"{item}",count:{count}}}')
                 self.block_data[p] = "{Items:[" + ",".join(items) + "]}"
-            if name in {"bedrock", "end_portal_frame", "end_gateway", "end_portal",
-                        "reinforced_deepslate", "budding_amethyst"}:
+            if name in SURVIVAL_LOCATION:
                 self.review.append(f"check same-version survival construction at {p}: {name}")
             if p in self.cells:
                 raise ValueError(f"duplicate block at {p}")
