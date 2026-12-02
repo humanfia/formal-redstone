@@ -195,6 +195,14 @@ def initial_contents(entry, name, review, where, *, entity=False):
         for key in ("NoGravity", "Silent"):
             if data.get(key):
                 review.append(f"check survival construction of {name} with {key} at {where}")
+        # Fully saved ordinary entities may carry their neutral vanilla flags explicitly.
+        for key in ("Invulnerable", "HasVisualFire", "Glowing", "FallFlying"):
+            if data.get(key) == 0:
+                ordinary.add(key)
+        if "Health" in data and type(data["Health"]) in (int, float) and math.isfinite(data["Health"]):
+            ordinary.add("Health")  # Checked against this living entity's actual maximum.
+        if name not in {"item", "experience_orb"} and type(data.get("Age")) is int:
+            ordinary.add("Age")  # Vanilla breeding and growth use signed game ticks.
         for key, size in (("Rotation", 2), ("Motion", 3)):
             if key in data:
                 vector = data[key]
@@ -216,8 +224,9 @@ def initial_contents(entry, name, review, where, *, entity=False):
                 if stack:
                     check_stack(stack, review, where)
             ordinary.add("equipment")
-        if name == "item":
-            for key, limit in (("Age", 5999), ("PickupDelay", 40)):
+        if name in {"item", "experience_orb"}:
+            timers = (("Age", 5999), ("PickupDelay", 40)) if name == "item" else (("Age", 5999),)
+            for key, limit in timers:
                 if type(data.get(key)) is int and 0 <= data[key] <= limit:
                     ordinary.add(key)
     else:

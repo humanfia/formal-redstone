@@ -71,11 +71,13 @@ class Vanilla(unittest.TestCase):
             cargo["entities"][0].update(type="minecraft:hopper_minecart", inventory=[
                 {"slot": 4, "item": "minecraft:stone", "count": 2}])
             cargo["entities"].extend([
-                {"type": "minecraft:minecart", "pos": [4.5, 8, 3.5], "data": {"Passengers": [{"id": "minecraft:cow"}]}},
+                {"type": "minecraft:minecart", "pos": [4.5, 8, 3.5], "data": {"Passengers": [
+                    {"id": "minecraft:cow", "Health": 8.0, "Age": -1200, "Invulnerable": False}]}},
                 {"type": "minecraft:item", "pos": [3.5, 8, 3.5], "nbt": '{Item:{id:"minecraft:quartz",count:1},Age:5s}'}])
             runner = Runner(default_cache(), folder, False)
             decoded = runner.initial_data(cargo)
             cargo_test = Experiment(Build(cargo, decoded), Protocol(1, 5, 2))
+            self.assertEqual(cargo_test.build.review, [])
             enqueue("native-contents", cargo_test.scenario("native-contents"))
             cargo["entities"][0]["inventory"][0]["slot"] = 5
             enqueue("bad-cart-slot", Experiment(Build(cargo, decoded), Protocol(1, 5, 2)).scenario("bad-cart-slot"))
@@ -110,6 +112,8 @@ class Vanilla(unittest.TestCase):
             self.assertEqual(entities["minecraft:hopper_minecart"]["Items"][0]["c"]["count"], 2)
             self.assertEqual(entities["minecraft:item"]["Item"]["c"]["id"], "minecraft:quartz")
             self.assertIn("minecraft:cow", entities)
+            self.assertEqual(entities["minecraft:cow"]["Age"], -1200)
+            self.assertEqual(entities["minecraft:cow"]["Health"], {"f": "41000000"})
             self.assertEqual(native["blockEntities"]["6,7,3"]["nbt"]["c"]["Items"][0]["c"]["count"], 64)
             self.assertEqual(evaluate(cart, trace("cart-stock"))["review"], [])
             for name, enabled in (("mob", True), ("mob-control", False)):

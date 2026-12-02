@@ -11,9 +11,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -80,6 +87,22 @@ final class DoorContents {
       }
       verifyStoredStacks(holder, tag, level.registryAccess(), where, review);
       if (holder instanceof Entity entity) {
+         boolean despawns = entity instanceof ItemEntity || entity instanceof ExperienceOrb;
+         if (tag.contains("Health")) {
+            float health = tag.getFloatOr("Health", -1);
+            boolean ordinaryHealth = entity instanceof LivingEntity living
+                  ? health > 0 && health <= living.getMaxHealth() && health == living.getHealth()
+                  : despawns && health >= 1 && health <= 5 && health == (int)health;
+            if (!ordinaryHealth) {
+               review.add("check survival health at " + where);
+            }
+         }
+         if (tag.contains("Age") && !despawns) {
+            int age = tag.getIntOr("Age", Integer.MIN_VALUE);
+            if (!(entity instanceof AgeableMob animal) || age < -24000 || age > 6000 || age != animal.getAge()) {
+               review.add("check survival age at " + where);
+            }
+         }
          var riders = tag.getListOrEmpty("Passengers");
          if (riders.size() != entity.getPassengers().size()) {
             throw new IllegalArgumentException("entity did not load its requested passengers");
@@ -108,6 +131,16 @@ final class DoorContents {
          var gear = requested.getCompound("equipment").orElseThrow();
          for (String slot : gear.keySet()) {
             compareStack(gear, saved.getCompoundOrEmpty("equipment"), slot, registries, where, review);
+            if (holder instanceof LivingEntity living && !gear.getCompoundOrEmpty(slot).isEmpty()) {
+               var position = EquipmentSlot.byName(slot);
+               var item = living.getItemBySlot(position);
+               var equippable = item.get(DataComponents.EQUIPPABLE);
+               boolean worn = equippable != null && equippable.slot() == position
+                     && living.canUseSlot(position) && equippable.canBeEquippedBy(living.typeHolder());
+               boolean held = position == EquipmentSlot.MAINHAND && (living instanceof ArmorStand || living.canPickUpLoot()
+                     || living.getType() == EntityType.ALLAY || living.getType() == EntityType.FOX);
+               if (!worn && !held) review.add("check survival equipment in " + slot + " at " + where);
+            }
          }
       }
       if (requested.contains("Inventory")) {
