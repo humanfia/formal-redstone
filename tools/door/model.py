@@ -143,6 +143,7 @@ class Build:
         self.input = position(data["input"])
         self.cells = {}
         self.block_data = {}
+        self.inventory_items = set()
         self.review = []
         self.evidence = data.get("survival_evidence", "")
         if not isinstance(self.evidence, str):
@@ -172,16 +173,16 @@ class Build:
                         raise ValueError(f"invalid or duplicate inventory slot at {p}")
                     if item.removeprefix("minecraft:") in TECHNICAL:
                         raise ValueError(f"operator item at {p}: {item}")
+                    if item.endswith("_spawn_egg") or item in {"minecraft:debug_stick", "minecraft:knowledge_book",
+                                                               "minecraft:bedrock", "minecraft:end_portal_frame"}:
+                        self.review.append(f"check same-version survival availability of {item} at {p}")
                     slots.add(slot)
+                    self.inventory_items.add(item)
                     items.append(f'{{Slot:{slot}b,id:"{item}",count:{count}}}')
                 self.block_data[p] = "{Items:[" + ",".join(items) + "]}"
-                self.review.append(f"check item availability, stack limits and replenishment at {p}")
             if name in {"bedrock", "end_portal_frame", "end_gateway", "end_portal",
                         "reinforced_deepslate", "budding_amethyst"}:
                 self.review.append(f"check same-version survival construction at {p}: {name}")
-            if name in {"sculk_sensor", "calibrated_sculk_sensor", "tripwire_hook",
-                        "daylight_detector", "lightning_rod"}:
-                self.review.append(f"check external activation or time dependence at {p}: {name}")
             if p in self.cells:
                 raise ValueError(f"duplicate block at {p}")
             self.cells[p] = state
@@ -201,10 +202,13 @@ class Build:
             flags = ent.get("data", {})
             if not isinstance(flags, dict) or flags.keys() - {"NoAI", "NoGravity", "Silent"} or any(type(v) is not bool for v in flags.values()):
                 raise Review("supported entity data are Boolean NoAI, NoGravity and Silent")
+            for key in ("NoGravity", "Silent"):
+                if flags.get(key):
+                    self.review.append(f"check survival construction of {eid} with {key} at {point}")
+            if eid in {"minecraft:spawner_minecart", "minecraft:giant", "minecraft:illusioner"}:
+                self.review.append(f"check same-version survival construction of {eid} at {point}")
             nbt = "{" + ",".join(f"{k}:{int(v)}b" for k, v in flags.items()) + "}"
             self.entities.append({"type": eid, "pos": point, "nbt": nbt})
-        if self.entities:
-            self.review.append("entity hitboxes, isolation and survival construction require review")
         self.frame_fill = set(map(position, data.get("frame_fill", [])))
         for p in self.frame_fill:
             if not self.door.in_wall(p) or self.cells.get(p, AIR) != AIR:

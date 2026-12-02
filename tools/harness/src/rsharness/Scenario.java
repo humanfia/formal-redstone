@@ -35,6 +35,7 @@ final class Scenario {
    boolean blockDrops = false;
    String placement;
    int[] inputProbe;
+   boolean disableMobAI;
    final List<Fill> fills = new ArrayList<>();
    final List<BlockSpec> blocks = new ArrayList<>();
    final List<EntitySpec> entities = new ArrayList<>();
@@ -42,7 +43,7 @@ final class Scenario {
 
    static Scenario load(final Path path) throws Exception {
       JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions", "placement", "inputProbe"));
+      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions", "placement", "inputProbe", "disableMobAI"));
       Scenario s = new Scenario();
       s.name = root.get("name").getAsString();
       s.ticks = root.get("ticks").getAsInt();
@@ -61,6 +62,7 @@ final class Scenario {
          }
       }
       if (root.has("inputProbe")) {
+         s.disableMobAI = root.has("disableMobAI") && root.get("disableMobAI").getAsBoolean();
          s.inputProbe = ints3(root.get("inputProbe"));
          s.requireInBox(s.inputProbe, "inputProbe");
       }

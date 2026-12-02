@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 from experiment import Experiment, Protocol
-from judge import evaluate
+from judge import SURROUND_REVIEW, evaluate
 from model import AIR, QUARTZ, TASK, Box, Build, Review
 from server import SHA1, VERSION, default_cache, prepare, record
 
@@ -110,6 +110,7 @@ def verify(build, protocol, runner, search):
     if not reference["passed"]:
         return report
     report["trials"] = []
+    pending = None
     for index, box in enumerate(candidates(build, reference, search)):
         name = f"cavity-{index}"
         trial = {"box": box.report()}
@@ -135,6 +136,15 @@ def verify(build, protocol, runner, search):
         if not trial["no_input"]["passed"]:
             trial["passed"] = False
             continue
+        review = set(observed["review"]) | set(trial["no_input"].get("review", []))
+        active_ai = set(observed.get("active_mob_ai", [])) | set(trial["no_input"].get("active_mob_ai", []))
+        if active_ai:
+            controls = {"cycles": Experiment(build, protocol, box, disable_mob_ai=True),
+                        "idle": Experiment(build, protocol, box, idle=True, disable_mob_ai=True)}
+            probes = runner.run({f"{name}-without-ai-{k}": ex for k, ex in controls.items()})
+            trial["without_mob_ai"] = {k: probes[f"{name}-without-ai-{k}"] for k in controls}
+            if any(not v["passed"] or v.get("active_mob_ai") for v in trial["without_mob_ai"].values()):
+                review.add("verify reliability of the mob AI used by the door: " + ", ".join(sorted(active_ai)))
         tested = [k for k in ("dust", "repeater") if k in checks]
         for kind in tested:
             observation = results[f"{name}-{kind}"]
@@ -147,10 +157,19 @@ def verify(build, protocol, runner, search):
         bonus = "untested"
         if tested:
             bonus = "bonus" if any(adapters[k]["status"] == "passed" for k in tested) else "input_bug"
-        report.update(status="passed", contained_box=box.report(), open_layout=observed["open_layout"],
+        result = dict(status="passed", contained_box=box.report(), open_layout=observed["open_layout"],
                       open_wiring=observed["open_wiring"], swept_wiring=observed["swept_wiring"],
-                      alternative_input={"status": bonus, "adapters": adapters}, review=observed["review"])
-        return report
+                      alternative_input={"status": bonus, "adapters": adapters}, review=sorted(review))
+        if not build.claim and not build.review and SURROUND_REVIEW in review:
+            # A tight box may need the placement exception; a larger box can score outright.
+            if pending is None:
+                pending = result
+            continue
+        if not review or pending is None:
+            report.update(result)
+            return report
+    if pending:
+        report.update(pending)
     return report
 
 

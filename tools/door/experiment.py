@@ -68,11 +68,12 @@ def remote_fixture(build, kind):
 
 
 class Experiment:
-    def __init__(self, build, protocol, cavity=None, remote=None, idle=False):
+    def __init__(self, build, protocol, cavity=None, remote=None, idle=False, disable_mob_ai=False):
         self.build = build
         self.protocol = protocol
         self.cavity = cavity
         self.idle = idle
+        self.disable_mob_ai = disable_mob_ai
         self.kind = "direct"
         self.probe = build.input
         self.fixture = {}
@@ -123,6 +124,7 @@ class Experiment:
                 entry["nbt"] = build.block_data[p]
             blocks.append(entry)
         return {"name": name, "ticks": self.phases[-1][2],
+                **({"disableMobAI": True} if self.disable_mob_ai else {}),
                 "box": {"min": self.world.lo, "max": self.world.hi},
                 "placement": build.placement, "inputProbe": self.probe,
                 "settings": {"advanceTime": True, "randomTickSpeed": 3, "blockDrops": True},

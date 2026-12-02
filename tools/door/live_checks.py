@@ -1,6 +1,7 @@
 """Regression checks using one real server process. Run with Python 3.11+ and JDK 25."""
 
 import json
+from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
@@ -57,6 +58,23 @@ class Vanilla(unittest.TestCase):
             fixed = Experiment(Build(quartz), Protocol(2, 65, 40), Box((6, 7, 3), (14, 14, 3)))
             enqueue("static-honey", fixed.scenario("static-honey"))
 
+            station = json.loads((HERE / "examples/quartz-3x3.json").read_bytes())
+            station["blocks"].extend([
+                {"pos": [6, 7, 3], "state": "minecraft:barrel", "inventory": [
+                    {"slot": 0, "item": "minecraft:stone", "count": 64}]},
+                {"pos": [6, 8, 3], "state": "minecraft:detector_rail"}])
+            station["entities"] = [{"type": "minecraft:minecart", "pos": [6.5, 8.0625, 3.5]}]
+            cart = Experiment(Build(station), Protocol(1, 65, 40), fixed.cavity)
+            enqueue("cart-stock", cart.scenario("cart-stock"))
+            station["blocks"][-2]["inventory"][0]["count"] = 65
+            bad = Experiment(Build(station), Protocol(1, 5, 2), fixed.cavity)
+            enqueue("oversized-stack", bad.scenario("oversized-stack"))
+            station["blocks"][-2]["inventory"] = []
+            station["entities"][0]["type"] = "minecraft:cow"
+            for label, disabled in (("mob", False), ("mob-control", True)):
+                ex = Experiment(Build(station), Protocol(1, 5, 2), fixed.cavity, disable_mob_ai=disabled)
+                enqueue(label, ex.scenario(label))
+
             # Keep the upstream seed's observer in the frame but correct its
             # panel material, so the open-frame check is reached on the server.
             seed = json.loads((HERE / "examples/bench-seed.json").read_bytes())
@@ -65,7 +83,13 @@ class Vanilla(unittest.TestCase):
                     block["state"] = "minecraft:quartz_block"
             bad_frame = Experiment(Build(seed), Protocol(1, 65, 40))
             enqueue("bad-frame", bad_frame.scenario("bad-frame"))
-            self.assertEqual(record(prepare(default_cache().resolve()), jobs, folder), {})
+            errors = record(prepare(default_cache().resolve()), jobs, folder)
+            self.assertEqual(set(errors), {folder / "oversized-stack.scenario.json"}, errors)
+            self.assertIn("invalid inventory stack", next(iter(errors.values())))
+            self.assertEqual(evaluate(cart, trace("cart-stock"))["review"], [])
+            for name, enabled in (("mob", True), ("mob-control", False)):
+                cow = next(e for e in trace(name)["frames"][0]["entities"] if e["type"] == "minecraft:cow")
+                self.assertIs(cow["mobAI"], enabled)
             expected = ROOT / "tests/traces/lever/lever-lamp.trace.json"
             self.assertEqual(trace("legacy"), json.loads(expected.read_bytes()))
             for material in ("slime_block", "honey_block"):
@@ -85,6 +109,23 @@ class Vanilla(unittest.TestCase):
             self.assertTrue(positive["passed"], positive)
             self.assertEqual(positive["candidate_box"]["dimensions"], (9, 8, 1))
             self.assertEqual(positive["moving_slime_honey"], [])
+            hidden = {"type": "minecraft:armor_stand", "bounds": [10.1, 10, 3.1, 10.9, 11, 3.9],
+                      "invisible": True, "blocksBuilding": True}
+            observed = trace("static-honey")
+            _, opening, stable = fixed.phases[1]
+            observed["frames"][opening]["entities"].append(hidden)
+            self.assertEqual(evaluate(fixed, observed)["review"], [])
+            observed["frames"][stable]["entities"].append(hidden)
+            self.assertIn("invisible hallway entity", evaluate(fixed, observed)["review"][0])
+            observed["frames"][stable]["entities"] = [dict(hidden, invisible=False)]
+            self.assertEqual(evaluate(fixed, observed)["failure"]["last_mismatch"]["rule"], "visible_entity")
+
+            idle = Experiment(fixed.build, Protocol(1, 5, 3), fixed.cavity, idle=True)
+            frames = deepcopy(observed["frames"][:idle.phases[-1][2] + 1])
+            frames[10]["blocks"]["10,10,3"] = "minecraft:air"
+            frames[11]["blocks"]["10,10,3"] = "minecraft:quartz_block"
+            changed = evaluate(idle, {"version": observed["version"], "frames": frames})
+            self.assertEqual((changed["tick"], changed["failure"]["rule"]), (10, "idle_changed"))
             failure = evaluate(bad_frame, trace("bad-frame"))
             self.assertFalse(failure["passed"])
             self.assertEqual(failure["failure"]["last_mismatch"]["rule"], "open_frame")

@@ -3,7 +3,8 @@ from pathlib import Path
 import unittest
 
 from experiment import Experiment, Protocol
-from judge import clearance, countable_hitbox, evaluate, first_difference, hitbox_corners, measure_layout, requirements
+from judge import (SURROUND_REVIEW, clearance, countable_hitbox, evaluate, first_difference, hitbox_corners,
+                   item_totals, measure_layout, outside_vibrations, requirements)
 from model import AIR, QUARTZ, Box, Build, Doorway, Review
 from verify import candidates, placement_error, verify
 
@@ -141,9 +142,75 @@ class Rules(unittest.TestCase):
             self.data["blocks"].append({"pos": [6, 5 + idx, 3], "state": "minecraft:" + state})
         b = Build(self.data)
         self.assertIn("NoAI:1b", b.entities[0]["nbt"])
+        self.assertEqual(b.review, [])
         self.data["blocks"][-1]["state"] = "minecraft:command_block"
         with self.assertRaisesRegex(ValueError, "operator"):
             Build(self.data)
+
+    def test_entity_review_tracks_specific_survival_state(self):
+        cart = {"type": "minecraft:minecart", "pos": [8.5, 7.1, 3.5]}
+        self.data["entities"] = [cart]
+        self.assertEqual(Build(self.data).review, [])
+        cart["data"] = {"NoGravity": True}
+        self.data["survival_evidence"] = "A note is evidence for a reviewer."
+        self.assertIn("NoGravity", Build(self.data).review[0])
+        cart["type"] = "minecraft:command_block_minecart"
+        with self.assertRaisesRegex(ValueError, "operator"):
+            Build(self.data)
+
+    def test_stored_items_can_circulate_and_sensors_can_be_isolated(self):
+        item = {"c": {"Slot": {"b": 0}, "id": "minecraft:stone", "count": 10}}
+        monitored = {"minecraft:stone"}
+        stock = item_totals({"A": [item]}, [], monitored)
+        cart = {"type": "minecraft:chest_minecart", "nbt": {"c": {"Items": [item]}}}
+        self.assertEqual(stock, item_totals({}, [cart], monitored))
+        loose = {"type": "minecraft:item", "nbt": {"c": {"Item": item}}}
+        self.assertEqual((stock - item_totals({}, [loose], monitored))["minecraft:stone"], 10)
+        p = (7, 5, 0)
+        cavity = Box((6, 4, -1), (8, 6, 1))
+        world = {q: "minecraft:white_wool" for q in clearance({p})}
+        self.assertFalse(outside_vibrations(self.door, cavity, world, p, 8))
+        world.pop((7, 6, 0))
+        self.assertTrue(outside_vibrations(self.door, cavity, world, p, 8))
+
+    def test_try_full_hitbox_before_withholding_a_score(self):
+        tight = Box((8, 7, 3), (14, 14, 3))
+        full = Box((7, 7, 3), (14, 14, 3))
+
+        class Observations:
+            replay = False
+
+            def run(self, experiments):
+                return {name: dict(passed=True, phases=[], candidate_box=tight.report(),
+                                   with_entity_hitboxes=full.report(), open_layout={}, open_wiring={},
+                                   swept_wiring={}, review=[SURROUND_REVIEW] if ex.cavity == tight else [])
+                        for name, ex in experiments.items()}
+
+        report = verify(self.build, self.ex.protocol, Observations(), False)
+        self.assertEqual((report["contained_box"], report["review"]), (full.report(), []))
+        self.build.claim = tight
+        report = verify(self.build, self.ex.protocol, Observations(), False)
+        self.assertEqual((report["contained_box"], report["review"]), (tight.report(), [SURROUND_REVIEW]))
+
+    def test_mob_ai_review_only_if_the_door_depends_on_ai(self):
+        box = Box((8, 7, 3), (14, 14, 3)).report()
+
+        class Observations:
+            replay = False
+            needs_ai = False
+
+            def run(self, experiments):
+                return {name: dict(passed=not (self.needs_ai and ex.disable_mob_ai), phases=[], candidate_box=box,
+                                   open_layout={}, open_wiring={}, swept_wiring={}, review=[],
+                                   active_mob_ai=[] if ex.disable_mob_ai else ["minecraft:cow"])
+                        for name, ex in experiments.items()}
+
+        runner = Observations()
+        self.assertEqual(verify(self.build, self.ex.protocol, runner, False)["review"], [])
+        runner.needs_ai = True
+        report = verify(self.build, self.ex.protocol, runner, False)
+        self.assertEqual(report["status"], "passed")
+        self.assertIn("minecraft:cow", report["review"][0])
 
     def test_invalid_positions_or_unrepresented_data(self):
         for bad in (True, "8", 10.1):

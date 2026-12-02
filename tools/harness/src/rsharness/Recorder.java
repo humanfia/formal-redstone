@@ -16,6 +16,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -54,8 +56,10 @@ import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -63,6 +67,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.saveddata.WeatherData;
@@ -123,6 +128,7 @@ final class Recorder {
    // The scenario being run.
    private Job job;
    private Scenario scenario;
+   private final TreeSet<BlockPos> skySensors = new TreeSet<>(XYZ);
    private int tick;
    private long scenarioStartNanos;
    private StringBuilder out;
@@ -417,6 +423,19 @@ final class Recorder {
             }
             CompoundTag tag = TagParser.parseCompoundFully(spec.nbt());
             blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), tag));
+            if (s.inputProbe != null && blockEntity instanceof Container container && tag.contains("Items")) {
+               // Loading NBT can silently discard an unknown item or clamp an oversized stack.
+               for (var value : tag.getListOrEmpty("Items")) {
+                  CompoundTag stack = value.asCompound().orElseThrow();
+                  int slot = stack.getIntOr("Slot", -1);
+                  int count = stack.getIntOr("count", 1);
+                  ItemStack actual = container.getItem(slot);
+                  if (actual.isEmpty() || actual.getCount() != count || count > actual.getMaxStackSize()
+                        || !BuiltInRegistries.ITEM.getKey(actual.getItem()).toString().equals(stack.getStringOr("id", ""))) {
+                     throw new IllegalArgumentException("invalid inventory stack at " + pos + " slot " + slot);
+                  }
+               }
+            }
          }
       }
       server.drainTasks();
@@ -636,7 +655,7 @@ final class Recorder {
       if (entity == null) {
          throw new IllegalArgumentException("could not create entity " + spec.type());
       }
-      if (spec.nbt() == null && entity instanceof Mob mob) {
+      if ((spec.nbt() == null || (this.scenario.inputProbe != null && "{}".equals(spec.nbt()))) && entity instanceof Mob mob) {
          mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
       }
       if (!this.level.tryAddFreshEntityWithPassengers(entity)) {
@@ -738,6 +757,9 @@ final class Recorder {
    private void registerNewEntities() {
       for (Entity entity : this.allEntities()) {
          if (!this.entityIndex.containsKey(entity)) {
+            if (this.scenario.disableMobAI && entity instanceof Mob mob) {
+               mob.setNoAi(true);
+            }
             this.entityIndex.put(entity, this.entitiesByIndex.size());
             this.entitiesByIndex.add(entity);
          }
@@ -790,6 +812,9 @@ final class Recorder {
       }
 
       // blocks
+      if (frameTick == 0) {
+         this.skySensors.clear();
+      }
       sb.append(",\"blocks\":{");
       boolean first = true;
       BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -799,6 +824,13 @@ final class Recorder {
             for (int z = s.boxMin[2]; z <= s.boxMax[2]; z++) {
                BlockState state = this.level.getBlockState(cursor.set(x, y, z));
                if (state != this.prevBlocks[index]) {
+                  if (s.inputProbe != null) {
+                     if (state.is(Blocks.DAYLIGHT_DETECTOR) || state.getBlock() instanceof LightningRodBlock) {
+                        this.skySensors.add(cursor.immutable());
+                     } else if (!this.skySensors.isEmpty()) {
+                        this.skySensors.remove(cursor);
+                     }
+                  }
                   this.prevBlocks[index] = state;
                   if (!first) {
                      sb.append(',');
@@ -815,6 +847,21 @@ final class Recorder {
       sb.append('}');
 
       // block entities, block ticks, fluid ticks
+      if (!this.skySensors.isEmpty()) {
+         sb.append(",\"exposedSkySensors\":[");
+         boolean firstSensor = true;
+         for (BlockPos p : this.skySensors) {
+            boolean exposed = this.level.getBlockState(p).is(Blocks.DAYLIGHT_DETECTOR)
+               ? this.level.getBrightness(LightLayer.SKY, p) > 0
+               : this.level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()) == p.getY() + 1;
+            if (exposed) {
+               if (!firstSensor) sb.append(',');
+               pos(sb, p);
+               firstSensor = false;
+            }
+         }
+         sb.append(']');
+      }
       TreeMap<BlockPos, String> blockEntities = new TreeMap<>(XYZ);
       List<ScheduledTick<Block>> blockTicks = new ArrayList<>();
       List<ScheduledTick<Fluid>> fluidTicks = new ArrayList<>();
@@ -953,6 +1000,9 @@ final class Recorder {
          sb.append(",\"onGround\":").append(entity.onGround());
          if (s.inputProbe != null) {
             var b = entity.getBoundingBox();
+            if (entity instanceof Mob mob) {
+               sb.append(",\"mobAI\":").append(!mob.isNoAi());
+            }
             sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
             sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
             sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)

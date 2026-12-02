@@ -1,5 +1,6 @@
 """Score observations from the vanilla recorder. No redstone physics is simulated here."""
 
+from collections import Counter
 import math
 
 from model import AIR, DIRECTIONS, PISTONS, QUARTZ, SLIPPERY, STONE, Box, add, block_id, properties
@@ -41,8 +42,7 @@ def countable_hitbox(lo, hi, cavity):
     return (clipped_lo, clipped_hi) if all(l <= h for l, h in zip(clipped_lo, clipped_hi)) else ()
 
 
-def entity_in_passage(door, entity, target):
-    lo, hi = hitbox_corners(entity)
+def overlaps_passage(door, lo, hi, target="open"):
     a, b = door.local(lo), door.local(hi)
     intersects = all(min(l, h) <= 2 and max(l, h) >= 0 for l, h in zip(a[:2], b[:2]))
     return intersects and (target == "open" or max(a[2], b[2]) > 0)
@@ -66,6 +66,39 @@ def exposed_input(world, build):
 
 def clearance(moving_sticky):
     return {add(p, axis) for p in moving_sticky for axis in DIRECTIONS.values()}
+
+
+def outside_vibrations(door, cavity, world, pos, radius):
+    """A closed wool enclosure or distance can establish isolation without a manual review."""
+    todo, seen = [pos], {pos}
+    while todo:
+        p = todo.pop()
+        if not cavity.contains(p) or door.in_passage(p):
+            return True
+        for direction in DIRECTIONS.values():
+            q = add(p, direction)
+            if q in seen or math.dist(pos, q) > radius:
+                continue
+            seen.add(q)
+            if not block_id(world.get(q, AIR)).endswith("_wool"):
+                todo.append(q)
+    return False
+
+
+def item_totals(inventories, entities, monitored):
+    stacks = [stack for slots in inventories.values() for stack in slots]
+    for entity in entities:
+        data = entity.get("nbt", {}).get("c", {})
+        stacks.extend(data.get("Items", []))
+    totals = Counter()
+    for entry in stacks:
+        stack = entry["c"]
+        if stack["id"] in monitored:
+            totals[stack["id"]] += stack.get("count", 1)
+    return totals
+
+
+SURROUND_REVIEW = "verify the surrounding layer can be installed around the entity in survival"
 
 
 def measure_layout(open_pistons, active):
@@ -92,6 +125,8 @@ def evaluate(ex, trace):
     phases = []
     review = set(b.review)
     entity_extent, swept_entities, open_entities = set(), set(), set()
+    active_ai = set()
+    inventories, previous_stock, loss = {}, None, Counter()
 
     def failure(tick, target, issue):
         return {"passed": False, "tick": tick, "target": target, "failure": issue, "phases": phases}
@@ -131,6 +166,13 @@ def evaluate(ex, trace):
                         swept.add(p)
             if not frame["inputSupported"] or block_id(world.get(ex.probe, AIR)) != b.device:
                 return failure(tick, target, {"rule": "input_support", "pos": ex.probe})
+            if b.inventory_items:
+                for key, value in frame.get("blockEntities", {}).items():
+                    slots = value["nbt"]["c"].get("Items", []) if value else []
+                    if slots:
+                        inventories[key] = slots
+                    else:
+                        inventories.pop(key, None)
             for motion in frame["pistonMotions"]:
                 if "base" in motion:
                     active_pistons.add(tuple(motion["base"]))
@@ -150,12 +192,21 @@ def evaluate(ex, trace):
             for entity in frame["entities"]:
                 # Include both ends of the actual pose-dependent vanilla hitbox.
                 lo, hi = hitbox_corners(entity)
+                eid = entity["type"]
+                if entity.get("mobAI"):
+                    active_ai.add(eid)
+                    if cavity and eid == "minecraft:pufferfish" and tick == end:
+                        reach = Box(lo, hi).padded(2)
+                        if not (cavity.contains(reach.lo) and cavity.contains(reach.hi)) or overlaps_passage(door, reach.lo, reach.hi):
+                            review.add("check whether a pufferfish reacting to an outside entity can disturb the door")
+                elif tick == 0 and entity.get("mobAI") is False and not ex.disable_mob_ai:
+                    review.add(f"check same-version survival construction of the AI-disabled mob {eid}")
                 if not ex.world.contains(lo) or not ex.world.contains(hi):
                     return failure(tick, target, {"rule": "observation_boundary", "bounds": entity["bounds"]})
-                if entity_in_passage(door, entity, target):
-                    if entity["invisible"]:
+                if overlaps_passage(door, lo, hi, target):
+                    if entity["invisible"] and tick > end - ex.protocol.hold:
                         review.add("check player passage and isolation of the invisible hallway entity")
-                    else:
+                    elif not entity["invisible"]:
                         issue = issue or {"rule": "visible_entity", "type": entity["type"], "bounds": entity["bounds"]}
                 open_sample = target == "open" and issue is None and tick > end - ex.protocol.hold
                 if door.in_passage(lo) and door.in_passage(hi) and not open_sample:
@@ -168,12 +219,14 @@ def evaluate(ex, trace):
                         return failure(tick, target, {"rule": "entity_crossed_surround", "type": entity["type"],
                                                      "bounds": entity["bounds"]})
                     if entity["blocksBuilding"]:
-                        review.add("verify the surrounding layer can be installed around the entity in survival")
+                        review.add(SURROUND_REVIEW)
                 corners = countable_hitbox(lo, hi, cavity)
                 swept_entities.update(corners)
                 if open_sample:
                     open_entities.update(corners)
             if issue:
+                if ex.idle and consecutive >= ex.protocol.hold:
+                    return failure(tick, target, {"rule": "idle_changed", "mismatch": issue})
                 last_bad = {"tick": tick, **issue}
                 consecutive = 0
             else:
@@ -182,6 +235,8 @@ def evaluate(ex, trace):
                     wiring.update(machine)
                     wiring.add(b.support)
                     open_pistons.update((p, s) for p, s in machine.items() if block_id(s) in PISTONS)
+            if ex.idle and b.inventory_items and tick == 0:
+                previous_stock = item_totals(inventories, frame["entities"], b.inventory_items)
         first = end - consecutive + 1
         elapsed = first - begin + (1 if begin else 0)
         if consecutive < ex.protocol.hold or elapsed > ex.protocol.deadline:
@@ -193,11 +248,31 @@ def evaluate(ex, trace):
                 return failure(end, target, {"rule": "piston_transport", "missing_cells": sorted(missing)})
         if not cavity and not exposed_input(world, b):
             return failure(end, target, {"rule": "input_surface", "pos": b.input})
+        if b.inventory_items and target == b.start:
+            stock = item_totals(inventories, frame["entities"], b.inventory_items)
+            if previous_stock is not None:
+                loss = previous_stock - stock
+            previous_stock = stock
+        if cavity:
+            for xyz in frame.get("exposedSkySensors", []):
+                p = tuple(xyz)
+                review.add(f"check dependence on daylight or weather at {p}: {block_id(world[p])}")
+            for p, state in machine.items():
+                name = block_id(state)
+                if name in {"minecraft:sculk_sensor", "minecraft:calibrated_sculk_sensor"}:
+                    radius = 16 if name == "minecraft:calibrated_sculk_sensor" else 8
+                    if outside_vibrations(door, cavity, world, p, radius):
+                        review.add(f"check influence of outside vibrations on the sensor at {p}")
+                if name == "minecraft:tripwire" and door.in_passage(p) and properties(state).get("attached") == "true":
+                    review.add(f"check influence of the accessible tripwire at {p}")
         phases.append({"state": target, "input_tick": begin if begin else None, "settled_tick": first,
                        "elapsed_ticks": elapsed, "held_through": end})
 
+    if loss:
+        review.add("check replenishment after observed loss of " + ", ".join(sorted(loss)))
+    details = {"active_mob_ai": sorted(active_ai)} if active_ai else {}
     if ex.idle:
-        return {"passed": True, "phases": phases}
+        return {"passed": True, "phases": phases, **({"review": sorted(review)} if review else {}), **details}
     # The 4.2 swept envelope omits hardware while inside the passage in transit.
     # The layout and wiring measurements above come only from stable open frames.
     swept.update(wiring)
@@ -212,4 +287,4 @@ def evaluate(ex, trace):
             "swept_wiring": Box.around(swept | swept_entities).report(),
             "with_entity_hitboxes": Box.around(needed | entity_extent).report(),
             "candidate_box": Box.around(needed).report(), "moving_slime_honey": sorted(sticky),
-            "review": sorted(review)}
+            "review": sorted(review), **details}
