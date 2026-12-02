@@ -13,12 +13,13 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.InventoryCarrier;
@@ -138,7 +139,7 @@ final class DoorContents {
                boolean worn = equippable != null && equippable.slot() == position
                      && living.canUseSlot(position) && equippable.canBeEquippedBy(living.typeHolder());
                boolean held = position == EquipmentSlot.MAINHAND && (living instanceof ArmorStand || living.canPickUpLoot()
-                     || living.getType() == EntityType.ALLAY || living.getType() == EntityType.FOX);
+                     || living instanceof Allay || living instanceof Fox);
                if (!worn && !held) review.add("check survival equipment in " + slot + " at " + where);
             }
          }
