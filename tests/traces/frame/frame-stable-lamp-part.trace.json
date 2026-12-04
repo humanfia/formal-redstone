@@ -1,0 +1,11 @@
+{"scenario":"frame-stable-lamp-part","version":"26.3","frames":[
+{"tick":0,"gameTime":0,"blocks":{"3,1,0":"minecraft:redstone_lamp[lit=true]","4,0,0":"minecraft:stone","4,1,0":"minecraft:lever[face=floor,facing=north,powered=true]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[],"blockEvents":[],"entities":[]},
+{"tick":1,"gameTime":1,"blocks":{"4,1,0":"minecraft:lever[face=floor,facing=north,powered=false]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":3,"priority":0}],"blockEvents":[],"entities":[]},
+{"tick":2,"gameTime":2,"blocks":{},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":2,"priority":0}],"blockEvents":[],"entities":[]},
+{"tick":3,"gameTime":3,"blocks":{},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":1,"priority":0}],"blockEvents":[],"entities":[]},
+{"tick":4,"gameTime":4,"blocks":{"3,1,0":"minecraft:redstone_lamp[lit=false]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[],"blockEvents":[],"entities":[]},
+{"tick":5,"gameTime":5,"blocks":{"3,1,0":"minecraft:redstone_lamp[lit=true]","4,1,0":"minecraft:lever[face=floor,facing=north,powered=true]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[],"blockEvents":[],"entities":[]},
+{"tick":6,"gameTime":6,"blocks":{"4,1,0":"minecraft:lever[face=floor,facing=north,powered=false]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":3,"priority":0}],"blockEvents":[],"entities":[]},
+{"tick":7,"gameTime":7,"blocks":{},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":2,"priority":0}],"blockEvents":[],"entities":[]},
+{"tick":8,"gameTime":8,"blocks":{},"blockEntities":{},"blockEntityTickers":[],"scheduled":[{"pos":[3,1,0],"block":"minecraft:redstone_lamp","delay":1,"priority":0}],"blockEvents":[],"entities":[]}
+]}
