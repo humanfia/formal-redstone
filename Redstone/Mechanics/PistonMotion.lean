@@ -21,7 +21,7 @@ positions are cleared and updated in it.
 
 ## What is left out
 
-* The world border (`isPushable` refuses positions outside it).
+* Custom or moving world borders. The default Overworld border is checked.
 * A `HashMap` bin that is turned into a tree. This needs nine positions among at most twelve
   whose hashes agree in their low six bits; `hashMapOrder` reports it instead of guessing.
 -/
@@ -46,12 +46,17 @@ def relative (p : Pos) (d : Direction) : ℕ → Pos
   | 0 => p
   | n + 1 => relative (p.step d) d n
 
+/-- The default Java Overworld border. For a block position the lower edges are inclusive
+and the upper edges exclusive (`WorldBorder.isWithinBounds(BlockPos)`). -/
+def insideWorldBorder (p : Pos) : Bool :=
+  decide (-29999984 ≤ p.x ∧ p.x < 29999984 ∧ -29999984 ≤ p.z ∧ p.z < 29999984)
+
 /-- `PistonBaseBlock.isPushable(state, level, pos, direction, allowDestroyable,
-connectionDirection)`: the block `state` at `pos` can be moved in `direction`. The world border
-is not checked. -/
+connectionDirection)`: the block `state` at `pos` can be moved in `direction`,
+using the default Overworld border. -/
 def isPushable (state : Block) (pos : Pos) (direction : Direction) (allowDestroyable : Bool)
     (connectionDirection : Direction) : Bool :=
-  if pos.y < minY || pos.y > maxY then false
+  if pos.y < minY || pos.y > maxY || !insideWorldBorder pos then false
   else if state.isAir then true
   else if direction = .down && pos.y = minY then false
   else if direction = .up && pos.y = maxY then false
