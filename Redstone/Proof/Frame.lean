@@ -159,13 +159,20 @@ def allowed : Block → Bool
   | .observer _ | .redstoneLamp _ | .lever _ => true
   | _ => false
 
+/-- Inventory of fresh block entities when the admissible registry IDs are loaded in their
+default states. The comparator is the only such ID in Java Edition 26.3. -/
+theorem fresh_block_entity_ids :
+    (BlockId.all.filter fun id =>
+      allowed (Block.default id) && ((rules.block (Block.default id)).newBlockEntity).isSome) =
+      [.comparator] := by
+  circuit_decide
+
+assert_standard_axioms fresh_block_entity_ids
+
 end Frame
 
-/-- **The frame rule for independent regions, for regions more than `r` blocks apart**: the
-blocks of one region, run together with the other, are the blocks of the region run alone.
-False for `r = 1` (`not_frameConjecture_one`); conjectured, not proved, for `r = 2`. -/
-def FrameConjecture (r : ℕ) : Prop :=
-  ∀ (cA cB : List (Pos × Block)) (sA sB : Schedule),
+/-- Independence of the two given runs under the hypotheses of the frame rule. -/
+def FrameAgreement (r : ℕ) (cA cB : List (Pos × Block)) (sA sB : Schedule) : Prop :=
     (cA ++ cB).all (fun c => Frame.allowed c.2) = true →
     (cA.all fun a => cB.all fun b => decide (r < a.1.chebyshev b.1)) = true →
     sA.usesOnly (cA.map (·.1)) = true →
@@ -179,6 +186,12 @@ def FrameConjecture (r : ℕ) : Prop :=
     (∀ p ∈ cB.map (·.1),
       (rules.runSchedule (sA.merge sB) (.ofCells (cA ++ cB))).blockAt p =
         (rules.runSchedule sB (.ofCells cB)).blockAt p)
+
+/-- **The frame rule for independent regions, for regions more than `r` blocks apart**: the
+blocks of one region, run together with the other, are the blocks of the region run alone.
+False for `r = 1` (`not_frameConjecture_one`); conjectured, not proved, for `r = 2`. -/
+def FrameConjecture (r : ℕ) : Prop :=
+  ∀ cA cB sA sB, FrameAgreement r cA cB sA sB
 
 namespace Frame
 
