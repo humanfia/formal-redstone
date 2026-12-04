@@ -2464,6 +2464,7 @@ NO RUN in Redstone.Theorems.Observer.Overview
 NO RUN in Redstone.Theorems.PistonBasic.Cycle
 NO RUN in Redstone.Theorems.PistonBasic.Overview
 NO RUN in Redstone.Theorems.PistonDoor.Overview
+NO RUN in Redstone.Theorems.PistonDoor.SemiSeamlessMinimum
 NO RUN in Redstone.Theorems.PistonDoor3x3
 NO RUN in Redstone.Theorems.PistonStructure.Overview
 NO RUN in Redstone.Theorems.Pulse.Trace
