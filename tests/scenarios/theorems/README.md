@@ -50,10 +50,10 @@ A scenario on which the model and the server disagree is moved by hand, with its
 
 ## Result
 
-* 1279 scenarios: 671 runs of theorems and 608 settle scenarios for 304 initial levels.
-* 1279 agree with the server tick by tick; 0 do not.
-* Frame 0 is the theorem's level in 1279 of 1279 traces.
-* 288 of 304 initial levels are at rest for block updates on the server; 16 react to the poke.
+* 1285 scenarios: 673 runs of theorems and 612 settle scenarios for 306 initial levels.
+* 1285 agree with the server tick by tick; 0 do not.
+* Frame 0 is the theorem's level in 1285 of 1285 traces.
+* 290 of 306 initial levels are at rest for block updates on the server; 16 react to the poke.
 
 By directory of `Redstone/Theorems`:
 
@@ -65,6 +65,7 @@ By directory of `Redstone/Theorems`:
 | Clock | 14 | 14 | 12 | 12 |
 | ContainerSignal | 29 | 29 | 25 | 22 |
 | Dropper | 17 | 17 | 12 | 11 |
+| Frame | 2 | 2 | 2 | 2 |
 | Hopper | 17 | 17 | 15 | 15 |
 | Logic | 120 | 120 | 17 | 17 |
 | Memory | 85 | 85 | 33 | 31 |
@@ -147,6 +148,17 @@ server's poked run equals its idle run.
 | `level-theorems-piston-door-simple2x2-door` | `contraption-piston-door--level-theorems-piston-door-si-6133--settle-poke` | 30 (rest check) |  | agrees; at rest |
 | `level-theorems-piston-door-simple2x2-door` | `contraption-piston-door--level-theorems-piston-door-si-6133--toggle-theorems-piston-door-simple-37751` | 27 (for ever as 20 ticks) | `PistonDoor.Simple2x2.stays_open` | agrees |
 | `level-theorems-piston-door-simple2x2-door` | `contraption-piston-door--level-theorems-piston-door-si-6133--toggle-theorems-piston-door-simple-74284` | 34 (for ever as 20 ticks) | `PistonDoor.Simple2x2.stays_closed`, `PistonDoor.Simple2x2.closing_times`, `PistonDoor.Simple2x2.state_run` and 3 more | agrees |
+
+### Redstone.Frame.StableLamp
+
+| circuit (initial level) | scenario | ticks | theorems | server |
+|---|---|---|---|---|
+| `part` | `frame-stable-lamp--part--sa` | 8 | `Redstone.Frame.StableLamp.eighth_tick`, `Redstone.Frame.StableLamp.v_run`, `Redstone.Frame.StableLamp.second_turn_off` | agrees |
+| `part` | `frame-stable-lamp--part--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `part` | `frame-stable-lamp--part--settle-poke` | 30 (rest check) |  | agrees; at rest |
+| `union-level` | `frame-stable-lamp--union-level--both` | 8 | `Redstone.Frame.StableLamp.eighth_tick`, `Redstone.Frame.StableLamp.u_run`, `Redstone.Frame.StableLamp.second_turn_off` | agrees |
+| `union-level` | `frame-stable-lamp--union-level--settle-idle` | 30 (rest check) |  | agrees; at rest |
+| `union-level` | `frame-stable-lamp--union-level--settle-poke` | 30 (rest check) |  | agrees; at rest |
 
 ### Analog.Cake
 
@@ -2469,6 +2481,7 @@ NO RUN in Redstone.Theorems.PistonStructure.Overview
 NO RUN in Redstone.Theorems.Pulse.Trace
 NO RUN in Redstone.Theorems.RailMisc.Overview
 NO RUN in Redstone.Theorems.Wire.Overview
+SKIP Redstone.Frame.StableLamp.not_stableConjecture: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
 SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
