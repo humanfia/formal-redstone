@@ -21,7 +21,7 @@ DIRECTIONS = {"down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
               "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
 STATE = re.compile(r"minecraft:[a-z0-9_]+(?:\[[a-z0-9_]+=[a-z0-9_]+(?:,[a-z0-9_]+=[a-z0-9_]+)*\])?")
 BUTTONS = {"minecraft:" + wood + "_button" for wood in
-           "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped".split()}
+           "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak poplar bamboo crimson warped".split()}
 DEVICES = BUTTONS | {"minecraft:stone_button", "minecraft:lever"}
 
 

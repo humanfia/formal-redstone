@@ -20,6 +20,14 @@ class Rules(unittest.TestCase):
         self.ex = Experiment(self.build, Protocol(1, 3, 2))
         self.door = self.build.door
 
+    def test_poplar_button_is_a_wooden_input(self):
+        port = next(block for block in self.data["blocks"] if block["pos"] == self.data["input"])
+        port["state"] = "minecraft:poplar_button[face=floor,facing=east,powered=false]"
+        self.assertEqual(Build(self.data).device, "minecraft:poplar_button")
+        port["state"] = "minecraft:polished_blackstone_button[face=floor,facing=east,powered=false]"
+        with self.assertRaisesRegex(ValueError, "wooden button"):
+            Build(self.data)
+
     def test_twelve_neighbors_in_all_four_orientations(self):
         for front in ("north", "south", "east", "west"):
             d = Doorway((8, 10, -4), front)
