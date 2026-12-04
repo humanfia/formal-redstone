@@ -14,8 +14,8 @@ Generic facts about `Redstone.PistonMotion`, the model of `PistonStructureResolv
   not stick (`canStickToEachOther_slime`, `canStickToEachOther_honey`,
   `canStickToEachOther_of_not_sticky`); the relation is symmetric (`canStickToEachOther_comm`).
 * **Which blocks can be moved** (`isPushable`): `isPushable_eq` reads the answer off the
-  attributes of a block that is not air and not a piston base, strictly inside the build
-  height; its corollaries are the cases a builder knows: an immovable block never moves
+  attributes of an ordinary block inside the default border and strictly inside the build height;
+  its corollaries are the cases a builder knows: an immovable block never moves
   (`isPushable_of_immoveable`, `isPushable_obsidian`), a block that can only be pushed moves
   only when it is in the line of the push and is not dragged sideways by a slime block
   (`isPushable_of_push_only`, `isPushable_glazedTerracotta`); a piston base moves exactly
@@ -120,22 +120,34 @@ theorem canStickToEachOther_of_not_sticky {a b : Block} (ha : isSticky a = false
 
 /-! ### Which blocks can be moved -/
 
-/-- Air can always be "moved": an empty cell inside the build height does not stop a piston. -/
+/-- Java checks the border before the fast path for air, including at normal build height. -/
+theorem isPushable_outside {p : Pos} (h : insideWorldBorder p = false) (b : Block)
+    (d : Direction) (a : Bool) (c : Direction) : isPushable b p d a c = false := by
+  simp [isPushable, h]
+
+example : isPushable .AIR ⟨29999984, 0, 0⟩ .east false .east = false ∧
+    isPushable .AIR ⟨-29999984, 0, 0⟩ .west false .west = true := by decide
+
+/-- An empty cell inside the build height and world border does not stop a piston. -/
 theorem isPushable_of_isAir {state : Block} (h : state.isAir = true) {pos : Pos}
-    (hlo : minY ≤ pos.y) (hhi : pos.y ≤ maxY) (d : Direction) (a : Bool) (c : Direction) :
+    (hlo : minY ≤ pos.y) (hhi : pos.y ≤ maxY) (hb : insideWorldBorder pos = true)
+    (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c = true := by
   unfold isPushable
-  rw [ite_right _ _ (eq_false (by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega)),
+  rw [ite_right _ _ (eq_false (by
+    simp only [hb, Bool.not_true, Bool.or_false, Bool.or_eq_true, decide_eq_true_eq]; omega)),
     ite_left _ _ (eq_true h)]
 
 /-- **What `isPushable` answers for an ordinary block.** A block that is not air and not a
-piston base, strictly inside the build height, can be moved in direction `d` if it is not
+piston base, inside the border and strictly inside the build height, can be moved in direction `d`
+if it is not
 unbreakable and its reaction to pistons allows it: never if it is immovable; if it is broken
 by pistons, only where the caller accepts that (`a`); if it can only be pushed, only when it
 is reached along the push (`d = c`, where `c` is the direction in which the resolver came to
 the block); otherwise if it has no block entity. -/
 theorem isPushable_eq {state : Block} {pos : Pos} (hair : state.isAir = false)
     (hbase : ∀ id s, state ≠ .pistonBase id s) (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
     (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c =
       (!state.attrs.unbreakable &&
@@ -145,7 +157,8 @@ theorem isPushable_eq {state : Block} {pos : Pos} (hair : state.isAir = false)
         | .push => decide (d = c)
         | _ => !state.hasBlockEntity) := by
   unfold isPushable
-  rw [ite_right _ _ (eq_false (by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega)),
+  rw [ite_right _ _ (eq_false (by
+    simp only [hb, Bool.not_true, Bool.or_false, Bool.or_eq_true, decide_eq_true_eq]; omega)),
     ite_right _ _ (eq_false (by simp [hair])),
     ite_right _ _ (eq_false (by
       simp only [Bool.and_eq_true, decide_eq_true_eq]; rintro ⟨-, h⟩; omega)),
@@ -160,35 +173,40 @@ theorem isPushable_of_immoveable {state : Block} {pos : Pos} (hair : state.isAir
     (hbase : ∀ id s, state ≠ .pistonBase id s) (hlo : minY < pos.y) (hhi : pos.y < maxY)
     (hpush : state.attrs.push = .immoveable) (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c = false := by
-  rw [isPushable_eq hair hbase hlo hhi, hpush, Bool.and_false]
+  by_cases hb : insideWorldBorder pos = true
+  · rw [isPushable_eq hair hbase hlo hhi hb, hpush, Bool.and_false]
+  · exact isPushable_outside (by simpa using hb) ..
 
 /-- **A block that can only be pushed** (glazed terracotta) is moved exactly when the resolver
 reaches it along the push. A slime block beside it reaches it sideways, so it stays behind. -/
 theorem isPushable_of_push_only {state : Block} {pos : Pos} (hair : state.isAir = false)
     (hbase : ∀ id s, state ≠ .pistonBase id s) (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
     (hbreak : state.attrs.unbreakable = false) (hpush : state.attrs.push = .push)
     (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c = decide (d = c) := by
-  rw [isPushable_eq hair hbase hlo hhi, hpush, hbreak]
+  rw [isPushable_eq hair hbase hlo hhi hb, hpush, hbreak]
   rfl
 
 /-- A block that pistons break is "movable" only for a caller that accepts to break it: the
 block in the line of the push, not a block beside a slime block. -/
 theorem isPushable_of_popped {state : Block} {pos : Pos} (hair : state.isAir = false)
     (hbase : ∀ id s, state ≠ .pistonBase id s) (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
     (hbreak : state.attrs.unbreakable = false) (hpush : state.attrs.push = .popped)
     (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c = a := by
-  rw [isPushable_eq hair hbase hlo hhi, hpush, hbreak]
+  rw [isPushable_eq hair hbase hlo hhi hb, hpush, hbreak]
   rfl
 
 /-- An ordinary block (stone, slime, honey, an observer) is moved from any side. -/
 theorem isPushable_of_push_pull {state : Block} {pos : Pos} (hair : state.isAir = false)
     (hbase : ∀ id s, state ≠ .pistonBase id s) (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
     (hbreak : state.attrs.unbreakable = false) (hpush : state.attrs.push = .push_pull)
     (hbe : state.hasBlockEntity = false) (d : Direction) (a : Bool) (c : Direction) :
     isPushable state pos d a c = true := by
-  rw [isPushable_eq hair hbase hlo hhi, hpush, hbreak, hbe]
+  rw [isPushable_eq hair hbase hlo hhi hb, hpush, hbreak, hbe]
   rfl
 
 /-- What does not move for a caller that breaks blocks does not move for one that does not:
@@ -204,14 +222,17 @@ theorem isPushable_true_of_false {state : Block} {pos : Pos} {d c : Direction}
 /-- A piston base is moved exactly when it is retracted: an extended piston stays where it
 is, whatever pushes or pulls it. -/
 theorem isPushable_pistonBase (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) {pos : Pos}
-    (hlo : minY < pos.y) (hhi : pos.y < maxY) (d : Direction) (a : Bool) (c : Direction) :
+    (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
+    (d : Direction) (a : Bool) (c : Direction) :
     isPushable (.pistonBase id s) pos d a c = !s.extended := by
   have hair : (Block.pistonBase id s).isAir = false := by
     cases id <;> rcases s with ⟨_ | _, _ | _ | _ | _ | _ | _⟩ <;> rfl
   have hbe : (Block.pistonBase id s).hasBlockEntity = false := by
     cases id <;> rcases s with ⟨_ | _, _ | _ | _ | _ | _ | _⟩ <;> rfl
   unfold isPushable
-  rw [ite_right _ _ (eq_false (by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega)),
+  rw [ite_right _ _ (eq_false (by
+    simp only [hb, Bool.not_true, Bool.or_false, Bool.or_eq_true, decide_eq_true_eq]; omega)),
     ite_right _ _ (eq_false (by simp [hair])),
     ite_right _ _ (eq_false (by
       simp only [Bool.and_eq_true, decide_eq_true_eq]; rintro ⟨-, h⟩; omega)),
@@ -241,10 +262,11 @@ theorem isPushable_obsidian {pos : Pos} (hlo : minY < pos.y) (hhi : pos.y < maxY
 reaches it along the push; slime or honey beside it, which reach it sideways, leave it. -/
 theorem isPushable_glazedTerracotta (id : Blocks.GlazedTerracotta.Id)
     (s : Blocks.GlazedTerracotta) {pos : Pos} (hlo : minY < pos.y) (hhi : pos.y < maxY)
+    (hb : insideWorldBorder pos = true)
     (d : Direction) (a : Bool) (c : Direction) :
     isPushable (.glazedTerracotta id s) pos d a c = decide (d = c) :=
   isPushable_of_push_only (by cases id <;> rcases s with ⟨_ | _ | _ | _⟩ <;> rfl)
-    (fun _ _ h => by cases h) hlo hhi (by cases id <;> rcases s with ⟨_ | _ | _ | _⟩ <;> rfl)
+    (fun _ _ h => by cases h) hlo hhi hb (by cases id <;> rcases s with ⟨_ | _ | _ | _⟩ <;> rfl)
     (by cases id <;> rcases s with ⟨_ | _ | _ | _⟩ <;> rfl) d a c
 
 /-! ### Positions along a line -/
@@ -456,9 +478,10 @@ end ResolverCtx
 nothing. -/
 theorem resolve_extending_of_isAir (level : Level) (pistonPos : Pos) (direction : Direction)
     (hair : (level.blockAt (pistonPos.step direction)).isAir = true)
-    (hlo : minY ≤ (pistonPos.step direction).y) (hhi : (pistonPos.step direction).y ≤ maxY) :
+    (hlo : minY ≤ (pistonPos.step direction).y) (hhi : (pistonPos.step direction).y ≤ maxY)
+    (hb : insideWorldBorder (pistonPos.step direction) = true) :
     resolve level pistonPos direction true = (true, {}) := by
-  have hp := isPushable_of_isAir hair hlo hhi direction false direction
+  have hp := isPushable_of_isAir hair hlo hhi hb direction false direction
   unfold resolve
   simp only [ite_true, hp, Bool.not_true, Bool.false_eq_true, ite_false]
   change ((ResolverCtx.addBlockLine ⟨level, pistonPos, direction⟩ (maxPushDepth + 3 + 1)
