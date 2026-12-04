@@ -1,0 +1,11 @@
+{
+  "name": "rail-misc-bell--circuit--idle1",
+  "ticks": 1,
+  "box": {"min": [-1, -1, -1], "max": [2, 2, 1]},
+  "blocks": [
+    {"pos": [1, 1, 0], "state": "minecraft:bell[attachment=floor,facing=north,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"}
+  ]
+}

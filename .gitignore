@@ -1,10 +1,16 @@
 # Based on https://github.com/github/gitignore/blob/main/Lean.gitignore
 
-# cache and other artifacts produced by Lean's Lake build tool
+# cache and other artifacts produced by Lean's Lake build tool, including the job scripts and
+# logs of cluster builds (.lake/logs)
 .lake/
 
 # Python bytecode of the tools
 __pycache__/
+
+# local monitoring and scratch files of a working copy
+.diag.txt
+.mon.sh
+.lake_audit.txt
 
 # Local server evidence from the door verifier.
 /.door-evidence/

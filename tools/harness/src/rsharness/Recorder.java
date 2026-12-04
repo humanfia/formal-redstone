@@ -364,6 +364,7 @@ final class Recorder {
       rules.set(GameRules.ADVANCE_TIME, s.advanceTime, server);
       rules.set(GameRules.RANDOM_TICK_SPEED, s.randomTickSpeed, server);
       rules.set(GameRules.BLOCK_DROPS, s.blockDrops, server);
+      rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, s.fireSpreadRadiusAroundPlayer, server);
       Holder<WorldClock> clock = server.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
       server.clockManager().setTotalTicks(clock, s.dayTime);
       boolean rain = !s.weather.equals("clear");
@@ -379,7 +380,14 @@ final class Recorder {
          this.level.setRainLevel(rain ? 1.0F : 0.0F);
          this.level.setThunderLevel(thunder ? 1.0F : 0.0F);
       }
+      // Level.skyDarken is otherwise only recomputed at the start of a tick: the actions of tick 1
+      // would read the value left by the clock and the weather of the previous scenario.
+      this.level.environmentAttributes().invalidateTickCache();
+      this.level.updateSkyBrightness();
       this.level.getRandom().setSeed(0L);
+      // The per-key random sequences (loot tables draw from them) are created on first use from the
+      // world seed and saved with the world: forgotten here, each one starts afresh in every scenario.
+      server.getRandomSequences().clear();
       this.randValueField.setInt(this.level, 0);
       this.recentTorchToggles.clear();
       this.entityCounter.set(0);
@@ -443,6 +451,7 @@ final class Recorder {
       }
       // The level random is reseeded after the setup, so that tick 1 starts from seed 0 whatever the setup drew.
       this.level.getRandom().setSeed(0L);
+      server.getRandomSequences().clear();
       this.recordFrame(0);
    }
 

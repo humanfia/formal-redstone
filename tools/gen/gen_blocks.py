@@ -3,8 +3,13 @@
 
     python3 tools/gen/gen_blocks.py $MC_REPORTS/blockdump.json Redstone/Block/Generated
 
-The dump is written by `tools/harness/run.sh dump` (see tests/FORMAT.md). Everything under
-`Redstone/Block/Generated` is produced by this script and must not be edited by hand.
+The dump is written by `tools/harness/run.sh dump` (see tests/FORMAT.md). The grids of the
+collision shapes are read from `shapegrids.json` next to the dump, which `tools/gen/ShapeGrids.java`
+writes. Everything under `Redstone/Block/Generated` is produced by this script and must not be
+edited by hand.
+
+With `--items` as a third argument only `Items.lean` is written, the table of the maximal stack
+sizes, which needs the dump alone.
 
 Blocks are grouped into *families*: blocks with the same Java class and the same properties.
 A family becomes one constructor of `Redstone.Block`, carrying the block id (when the family
@@ -12,6 +17,7 @@ has several blocks) and a structure with one field per property. All blocks with
 form the single family `Plain`.
 """
 import json
+import os
 import re
 import sys
 from collections import OrderedDict, defaultdict
@@ -409,29 +415,49 @@ class Gen:
                   f"light := {a['light']}", f"sturdyFull := {a['sturdyFull']}",
                   f"sturdyCenter := {a['sturdyCenter']}", f"sturdyRigid := {a['sturdyRigid']}",
                   f"fluid := {lean_str(a.get('fluid') or '')}", f"collision := {a['collision']}",
-                  f"outline := {a['outline']}", f"supportShape := {a['supportShape']}"]
+                  f"outline := {a['outline']}", f"supportShape := {a['supportShape']}",
+                  f"lightDampening := {a['lightDampening']}", f"lightOcclusion := {a['lightOcclusion']}"]
         return "{ " + ", ".join(fields) + " }"
 
     def gen_attrs(self):
         o = [self.header("Block attributes", ["Redstone.Block.Generated.State"])]
         o.append("namespace Block\n")
-        o.append("/-- The distinct attribute records of the game's block states, found by binary search. -/")
-        o.append("def attrRecord (i : ℕ) : Attrs :=")
         recs = [self.attr_lit(json.loads(key)) for key in self.attr_records]
 
-        def tree(lo, hi, indent):
+        # The binary search is cut into definitions of three levels each. The Lean kernel
+        # evaluates `attrRecord i` by substituting `i` in the body of the definition, which
+        # copies every `if` of the body: as one definition that is all 3674 of them for each
+        # lookup (2 ms, measured; see docs/proof-feasibility.md), in pieces it is the seven of
+        # each of the four definitions on the way. The comparisons are `Nat.blt`, one
+        # unfolding away from `Nat.ble`, which the kernel computes natively; `i < n` would go
+        # through its `Decidable` instance.
+        def tree(lo, hi, depth, indent, body):
             # records lo .. hi - 1
             pad = "  " * indent
             if hi - lo == 1:
-                o.append(f"{pad}{recs[lo]}")
-                return
-            mid = (lo + hi) // 2
-            o.append(f"{pad}if i < {mid} then")
-            tree(lo, mid, indent + 1)
-            o.append(f"{pad}else")
-            tree(mid, hi, indent + 1)
-        tree(0, len(recs), 1)
-        o.append("")
+                body.append(f"{pad}{recs[lo]}")
+            elif depth == 3:
+                body.append(f"{pad}{define(lo, hi)} i")
+            else:
+                mid = (lo + hi) // 2
+                body.append(f"{pad}bif i.blt {mid} then")
+                tree(lo, mid, depth + 1, indent + 1, body)
+                body.append(f"{pad}else")
+                tree(mid, hi, depth + 1, indent + 1, body)
+
+        def define(lo, hi):
+            name = "attrRecord" if (lo, hi) == (0, len(recs)) else f"attrRecords{lo}To{hi - 1}"
+            body = []
+            tree(lo, hi, 0, 1, body)
+            if name == "attrRecord":
+                o.append("/-- The distinct attribute records of the game's block states, found by binary search. -/")
+            else:
+                o.append(f"/-- The attribute records {lo} to {hi - 1}, for `{lo} ≤ i ≤ {hi - 1}`. -/")
+            o.append(f"def {name} (i : ℕ) : Attrs :=")
+            o.extend(body)
+            o.append("")
+            return name
+        define(0, len(recs))
         bits = self.attr_bits
         for key, name in self.tables.items():
             n = 0
@@ -542,13 +568,109 @@ def gen_block_entities(g, out, stub_dir):
         f.write("\n".join(o) + FOOTER)
 
 
+def gen_shapes(g, grids):
+    """`Shapes.lean`: the boxes of every shape of the dump, as the bits of their coordinates, and
+    the grids of the collision shapes (`grids`: shapegrids.json, written by ShapeGrids.java)."""
+    o = [g.header("Block shapes", ["Mathlib.Tactic"])]
+    o.append("namespace Block\n")
+    o.append("/-- The shapes that blocks have (`VoxelShape`), numbered as `Attrs.collision`, `Attrs.outline`,\n"
+             "`Attrs.supportShape` and `Attrs.lightOcclusion` number them. A shape is given by its boxes,\n"
+             "in the order of `VoxelShape.forAllBoxes`; a box is six doubles `minX, minY, minZ, maxX, maxY,\n"
+             "maxZ`, given by their IEEE bits, relative to the block. Shape 0 is the empty shape. -/")
+    o.append("def shapeBits : Array (Array UInt64) := #[")
+    rows = []
+    for shape in g.dump["shapes"]:
+        rows.append("  #[" + ", ".join("0x" + c for box in shape for c in box) + "]")
+    o.append(",\n".join(rows) + "]\n")
+    by_boxes = {json.dumps(e["boxes"], separators=(",", ":")): e["coords"] for e in grids["grids"]}
+    o.append("/-- The grid of each shape that is the collision shape of some block state: the coordinates\n"
+             "of the shape along x, y and z (`VoxelShape.getCoords`), as IEEE bits. The grid cuts the block\n"
+             "into cells, and the boxes are unions of cells; it can have more coordinates than the faces of\n"
+             "the boxes. The entry of a shape that is no collision shape is empty. -/")
+    o.append("def shapeGridBits : Array (Array (Array UInt64)) := #[")
+    rows = []
+    for shape in g.dump["shapes"]:
+        coords = by_boxes.get(json.dumps(shape, separators=(",", ":")))
+        if coords is None:
+            rows.append("  #[]")
+        else:
+            rows.append("  #[" + ", ".join("#[" + ", ".join("0x" + c for c in axis) + "]" for axis in coords) + "]")
+    o.append(",\n".join(rows) + "]")
+    o.append("\nend Block")
+    return "\n".join(o) + FOOTER
+
+
+def item_key(name):
+    """`Redstone.itemKey`: the bytes of the name as digits in base 256 below a leading 1."""
+    key = 1
+    for byte in name.encode("utf-8"):
+        key = key * 256 + byte
+    return key
+
+
+def gen_items(g):
+    """`Items.lean`: the maximal stack size of every item.
+
+    The table is written twice: as the list of the item names that do not stack to the common
+    size, which is what a reader checks against the game, and as a binary search tree on
+    `Redstone.itemKey` of those names, which is what the model evaluates (see
+    `Redstone/Basic/ItemKey.lean`). `Redstone/Lemmas/ItemStackSize.lean` proves that the tree
+    finds exactly what a scan of the list finds, so the two cannot drift apart.
+    """
+    o = [g.header("Items", ["Redstone.Basic.ItemKey"])]
+    sizes = {item["id"]: item["maxStackSize"] for item in g.dump["items"]}
+    assert len(sizes) == len(g.dump["items"]), "an item is listed twice"
+    counts = defaultdict(int)
+    for size in sizes.values():
+        counts[size] += 1
+    common = max(counts, key=lambda k: counts[k])
+    # In ascending order of the key, which is the order of the tree's entries.
+    entries = sorted((item_key(i), i, size) for i, size in sizes.items() if size != common)
+    assert all(a[0] < b[0] for a, b in zip(entries, entries[1:])), "two items with one key"
+    o.append(f"/-- The items that do not stack up to {common}, each with the size of its stacks, in")
+    o.append("ascending order of `itemKey`: shorter names first, names of one length in the order of")
+    o.append("their bytes. -/")
+    o.append("def itemStackSizes : List (String × ℕ) := [")
+    o.append(",\n".join(f"  ({lean_str(i)}, {size})" for _, i, size in entries) + "]\n")
+
+    def tree(lo, hi, indent):
+        if lo >= hi:
+            return [f"{indent}.leaf"]
+        mid = (lo + hi) // 2
+        key, name, size = entries[mid]
+        if hi - lo == 1:
+            return [f"{indent}(.node .leaf 0x{key:x} {size} .leaf) -- {name}"]
+        return ([f"{indent}(.node"] + tree(lo, mid, indent + " ")
+                + [f"{indent} 0x{key:x} {size} -- {name}"] + tree(mid + 1, hi, indent + " ")
+                + [f"{indent})"])
+
+    o.append("/-- `itemStackSizes` as a search tree on `itemKey`. -/")
+    o.append("def itemStackSizeTable : ItemTable :=")
+    o.append("\n".join(tree(0, len(entries), "  ")) + "\n")
+    o.append("/-- `Item.getDefaultMaxStackSize`: how many items of the kind named `id` fit in one stack.")
+    o.append(f"It is the size `itemStackSizes` lists for the name, and {common} for a name that is not")
+    o.append("listed (`itemMaxStackSize_eq_lookup`). -/")
+    o.append("def itemMaxStackSize (id : String) : ℕ :=")
+    o.append(f"  (itemStackSizeTable.find? (itemKey id)).getD {common}\n")
+    return "\n".join(o) + FOOTER
+
+
 def main():
     dump_path, out = sys.argv[1], sys.argv[2]
+    if sys.argv[3:] not in ([], ["--items"]):
+        sys.exit(f"unknown arguments: {sys.argv[3:]}")
     g = Gen(json.load(open(dump_path)))
+    if sys.argv[3:] == ["--items"]:
+        # Only the item table, which needs nothing but the dump.
+        with open(f"{out}/Items.lean", "w") as f:
+            f.write(gen_items(g))
+        return
     gen_block_entities(g, out, f"{out}/../Entity")
     state = g.gen_state()  # also decides which index functions `gen_props` must emit
     attrs = g.gen_attrs()
-    files = {"Props": g.gen_props(), "Id": g.gen_id(), "State": state, "Attrs": attrs}
+    grids = json.load(open(os.path.join(os.path.dirname(os.path.abspath(dump_path)), "shapegrids.json")))
+    files = {"Props": g.gen_props(), "Id": g.gen_id(), "State": state, "Attrs": attrs,
+             "Shapes": gen_shapes(g, grids), "Items": gen_items(g)}
     for name, text in files.items():
         with open(f"{out}/{name}.lean", "w") as f:
             f.write(text)

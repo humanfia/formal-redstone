@@ -30,8 +30,13 @@ Files: `tests/scenarios/<unit>/<name>.json` and `tests/traces/<unit>/<name>.trac
 * Random ticks are disabled (`random_tick_speed` 0), mob spawning is off (`spawn_mobs` and the
   other spawn rules false), weather is clear and does not change (`advance_weather` false), the
   day time is 6000 and does not advance (`advance_time` false), and destroyed blocks drop nothing
-  (`block_drops` false; loot tables are not modelled), unless the scenario's `settings` say
+  (`block_drops` false), unless the scenario's `settings` say
   otherwise. All other game rules have their default values; the difficulty is easy.
+* No player is in the world, and with the default of the game rule
+  `fire_spread_radius_around_player` (128) fire spreads, burns blocks and goes out only near a
+  player: a fire then does nothing but schedule its next tick, and lightning lights none. A
+  scenario that wants fire to burn sets `settings.fireSpreadRadiusAroundPlayer` to -1 (fire
+  spreads everywhere).
 * What is pinned at the start of every scenario, so that a trace depends on the scenario only
   (recording a scenario twice, alone or among others, gives byte-identical traces):
   * the level game time is set to 0, so frame `t` has `gameTime` `t`, and tick `t` runs with game
@@ -39,6 +44,10 @@ Files: `tests/scenarios/<unit>/<name>.json` and `tests/traces/<unit>/<name>.trac
   * the level `RandomSource` (a `LegacyRandomSource`) is reseeded with `setSeed(0)` before the
     setup and **again after the setup, immediately before frame 0**: tick 1 starts from seed 0;
   * `Level.randValue` (the generator of random-tick positions) is set to 0;
+  * the server's random sequences (`RandomSequences`: one Xoroshiro generator per key, created on
+    first use from the world seed 0 and the key; a loot table draws from the sequence named after
+    it, e.g. `minecraft:blocks/short_grass`) are forgotten before the setup and again after it, so
+    every sequence starts afresh in every scenario;
   * the entity id counter is set to 0 and the player of the `use` actions is created first (it
     is never added to the world), so entity ids are the same in every run;
   * `RandomSource.create()` (the private random of every entity, among others) normally takes
@@ -47,6 +56,9 @@ Files: `tests/scenarios/<unit>/<name>.json` and `tests/traces/<unit>/<name>.trac
     The first calls are made by the construction of the player, the later ones by whatever the
     game constructs, in order (every entity makes one for its private random when constructed);
   * the list of recent redstone torch toggles (burn-out) is cleared;
+  * `Level.skyDarken`, which the game only recomputes at the start of a tick, is recomputed from
+    the scenario's clock and weather, so the actions of tick 1 do not see the sky of the previous
+    scenario;
   * between two ticks the harness waits until the light engine (a separate thread) is idle, and
     runs all queued main-thread tasks, so nothing depends on thread timing.
 
@@ -81,7 +93,8 @@ Files: `tests/scenarios/<unit>/<name>.json` and `tests/traces/<unit>/<name>.trac
 * `settings` (all optional): `dayTime` (ticks of the overworld clock, default 6000),
   `advanceTime` (default false), `weather` (`"clear"`, `"rain"` or `"thunder"`, default clear;
   the rain and thunder levels are set to 0 or 1 at once), `randomTickSpeed` (default 0),
-  `blockDrops` (default false).
+  `blockDrops` (default false), `fireSpreadRadiusAroundPlayer` (the game rule of that name,
+  default 128; -1 for everywhere).
 * `fill` is applied first, then `blocks`; later entries overwrite earlier ones. `nbt` is SNBT
   for the block entity (loaded into the freshly created block entity as `/setblock` does).
   Initial blocks are placed **silently**: no `onPlace`, no neighbour or shape updates, no
@@ -220,11 +233,23 @@ inventory is generated:
   up, north, south, west, east); `fluid` (the block state string of
   `state.getFluidState().createLegacyBlock()` in the canonical format, e.g.
   `minecraft:water[level=0]`; absent when the fluid state is empty);
-  `collision`, `outline`, `supportShape` (indices into `shapes`). `destroySpeed` is a hex float.
+  `collision`, `outline`, `supportShape` (indices into `shapes`); `lightDampening`
+  (`getLightDampening`); `lightOcclusion` (index into `shapes` of the shape with which the state
+  occludes light at its faces: `getOcclusionShape()` when the state has `canOcclude` and
+  `useShapeForLightOcclusion`, the empty shape otherwise, as `LightEngine.getOcclusionShape`
+  takes it). `destroySpeed` is a hex float. The collision, outline and support shapes of all
+  states are numbered before any occlusion shape.
   Queries that take a position are made at `BlockPos.ZERO` of an empty world
   (`EmptyBlockGetter`); an attribute whose query throws would be left out (none does in 26.3).
 * A shape is a list of boxes `[minX, minY, minZ, maxX, maxY, maxZ]` in hex doubles, in the order
   of `VoxelShape.forAllBoxes`; shape 0 is the empty shape.
+* The boxes of a shape do not determine its grid (`VoxelShape.getCoords`), which decides how a
+  box that overlaps the shape collides with it. `tools/gen/ShapeGrids.java` writes the grids of
+  all collision shapes to `$MC_REPORTS/shapegrids.json`:
+  `{"grids": [{"boxes": [...], "coords": [[x...], [y...], [z...]]}], "conflicts": 0}`, where
+  `boxes` is the shape as in `shapes` and the coordinates are hex doubles. `conflicts` counts
+  block states whose collision shape has the boxes of another shape but a different grid (none in
+  26.3). `tools/gen/gen_blocks.py` reads both files.
 * `blockEntityTypes[].class` and `entityTypes[].class` are simple Java class names;
   `minecraft:player` has `class` null (it cannot be created from its type). `width` and `height`
   are hex floats.
@@ -236,15 +261,56 @@ compares it with their traces after every tick; without arguments it runs everyt
 `tests/scenarios`, which is what `lake test` and the CI do.
 
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill`,
-  `blocks`, `entities` or `settings`. From the scenario it uses `ticks`, `box` and `actions`.
-* It supports the actions `use`, `use_item`, `set` and `destroy`. A scenario with `summon` or
-  `kill` cannot be run yet.
+  `blocks` or `entities` (it reads the type of each entity of `entities`, and the `nbt` of an
+  item to see whether its stack is empty, only to number them as the server did). From the scenario it uses `ticks`, `box`, `actions` and the `settings`, which are all
+  loaded into the level (`dayTime`, `advanceTime`, `weather`, `randomTickSpeed`, `blockDrops`,
+  `fireSpreadRadiusAroundPlayer`). With
+  `blockDrops` a destroyed block leaves its loot and its experience (`Level.dropResources`).
+  With a positive `randomTickSpeed` the model gives random ticks to the blocks inside `box`,
+  with the chunks of the harness world in the server's order (`Redstone.Mechanics.RandomTick`).
+* It supports all the actions; they are the inputs of the model
+  (`Redstone.Mechanics.Input`). The entity of a `summon` is read from its `type`, its `pos` and
+  its `nbt`, as the model reads an entity of a trace; what the game adds to a summoned entity
+  beyond its saved data is not modelled.
+* The scheduled fluid ticks of frame 0 (`fluidTicks`) are loaded, and after every tick those
+  inside the box are compared (`compareFluidTicks` in `Difftest.lean`).
+* The model's own blocks and block entities outside the box are kept from tick to tick (water
+  that falls out of the box is still there for the next tick), but they are not compared: the
+  trace shows nothing outside the box.
 * After every tick it compares: `gameTime`; the block state and the block entity of every
   position in the box; `blockEntityTickers`; `scheduled`; `blockEvents`; and the entities.
   Block entities and entities are compared after decoding the server's NBT into the model's
   types (`ofNbt?`), so data the model does not represent is not compared. In particular a
-  block entity or entity type whose model is still an empty structure always compares equal.
+  block entity or entity type whose model is an empty structure always compares equal.
+  A model type may also keep data that the game does not save (the openers counter of a chest,
+  for instance). A trace cannot show such data, so those fields are reset before the comparison
+  (`Redstone.Component.Container.savedData`).
+* A tick after which the model has set `Level.overflow` (it met something it leaves out,
+  `docs/scope.md`) is a difference, whatever the blocks show.
+* A run without arguments (`lake test`) first checks the model's exact container signal
+  against the same computation in `Float32` on about 50000 inventories, and prints
+  `container signal: N of N cases agree with Float32`. Its last line is
+  `N of N scenarios agree with the server`; the exit status is 0 only when both agree
+  everywhere.
 * `tests/pending/scenarios` and `tests/pending/traces` hold scenarios that have been recorded
-  but that the model does not reproduce yet. They are not run by `lake test`. Run them with
+  but that the model does not reproduce. They are not run by `lake test`. Each is named, with
+  the reason, in the docstring of the module that owns it. Run them with
   `lake exe difftest tests/pending/scenarios/<unit>` and move them to `tests/scenarios` and
   `tests/traces` once they pass.
+
+## Scenarios that come from the theorems
+
+Three directories of `tests/scenarios` are written from the proofs rather than by hand or by a
+fuzzer, so that what is proved about the model is also checked against the server:
+
+* `tests/scenarios/theorems`: a scenario for every run that a theorem under `Redstone/Theorems`
+  talks about, written by `tools/theorems/export.sh` (the initial level of the run as `blocks`,
+  its inputs as `actions`), and for every initial level two more that ask whether it is at rest
+  (`--settle-idle`, `--settle-poke`). `INDEX.tsv` maps each scenario to its theorem
+  modules; `NOT-EXPORTED.txt` lists the theorem files that state no run, with the reason; CI
+  checks that every theorem file is in one of the two (`tools/theorems/check_coverage.py`).
+  `README.md` there is written by `tools/theorems/readme.py`.
+* `tests/scenarios/exhaustive`: a sample of the runs of the exhaustive 4-bit adder
+  (`tools/exhaustive/AdderScenarios.lean`).
+* `tests/scenarios/frame`: the counterexample to the frame rule at distance 2 and the level on
+  which it is checked at distance 3 (`Redstone/Proof/Frame.lean`).

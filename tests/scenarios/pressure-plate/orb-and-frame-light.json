@@ -1,0 +1,68 @@
+{
+ "name": "orb-and-frame-light",
+ "ticks": 80,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   10,
+   5,
+   10
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    10,
+    0,
+    10
+   ],
+   "state": "minecraft:stone"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    5,
+    1,
+    5
+   ],
+   "state": "minecraft:light_weighted_pressure_plate[power=0]"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    5.5,
+    1.5,
+    5.5
+   ],
+   "nbt": "{Facing:1b,Item:{id:\"minecraft:stone\",count:1},ItemRotation:3b}"
+  },
+  {
+   "type": "minecraft:experience_orb",
+   "pos": [
+    5.5,
+    3.0,
+    5.5
+   ],
+   "nbt": "{Value:3s}"
+  }
+ ],
+ "actions": [
+  {
+   "tick": 40,
+   "type": "kill",
+   "entity": 1
+  }
+ ]
+}

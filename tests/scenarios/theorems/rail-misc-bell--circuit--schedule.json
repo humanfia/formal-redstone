@@ -1,0 +1,17 @@
+{
+  "name": "rail-misc-bell--circuit--schedule",
+  "ticks": 8,
+  "box": {"min": [-1, -1, -1], "max": [2, 2, 1]},
+  "blocks": [
+    {"pos": [1, 1, 0], "state": "minecraft:bell[attachment=floor,facing=north,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 3, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 5, "type": "use", "pos": [0, 1, 0], "face": "up"},
+    {"tick": 7, "type": "use", "pos": [1, 1, 0], "face": "north"}
+  ]
+}

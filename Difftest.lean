@@ -13,7 +13,10 @@ is `tests/traces/<unit>/<name>.trace.json`.
 The model starts from frame 0 of the trace. Before each game tick the scenario's actions for
 that tick are applied; after it the model is compared with the frame: every block and block
 entity in the box, the order in which block entities tick, the scheduled ticks, the block
-events and the entities.
+events, the scheduled fluid ticks (`compareFluidTicks`) and the entities.
+
+A run without arguments first checks the model's container signal against the same
+computation in `Float32` (`signalSelfCheck`); a difference fails the run.
 
 This program is a test tool and not part of the formalization.
 -/
@@ -105,13 +108,121 @@ partial def parseNbt (j : Json) : Except String Nbt := do
     | _ => throw s!"not an NBT tag: {j.compress}"
   | _ => throw s!"not an NBT tag: {j.compress}"
 
+/-! ### SNBT
+
+The text form of NBT (`TagParser`), in which a scenario gives the data of an entity it
+summons. -/
+
+namespace Snbt
+
+def isBare (c : Char) : Bool := c.isAlphanum || c == '.' || c == '_' || c == '+' || c == '-'
+
+def skip : List Char → List Char
+  | c :: cs => if c.isWhitespace then skip cs else c :: cs
+  | [] => []
+
+/-- A quoted string, after its opening quote `q`. -/
+def quoted (q : Char) : List Char → String → Except String (String × List Char)
+  | '\\' :: c :: cs, acc => quoted q cs (acc.push c)
+  | c :: cs, acc => if c == q then pure (acc, cs) else quoted q cs (acc.push c)
+  | [], _ => throw "SNBT: a string is not closed"
+
+/-- A decimal number. SNBT allows `.5` and `5.`, which JSON does not. -/
+def float? (text : String) : Option Float :=
+  let (sign, digits) := if text.startsWith "-" then ("-", (text.drop 1).toString) else ("", text)
+  let digits := if digits.startsWith "." then "0" ++ digits else digits
+  let digits := if digits.endsWith "." then digits ++ "0" else digits
+  match Json.parse (sign ++ digits) with
+  | .ok (.num n) => some n.toFloat
+  | _ => none
+
+/-- The tag an unquoted token stands for: a number with its suffix, a boolean, or a string. -/
+def ofBare (t : String) : Nbt :=
+  let body := (t.dropEnd 1).toString
+  let lower := t.toLower
+  if lower == "true" then .byte 1
+  else if lower == "false" then .byte 0
+  else if let some n := t.toInt? then .int n
+  else match t.back.toLower, body.toInt?, float? body with
+    | 'b', some n, _ => .byte n
+    | 's', some n, _ => .short n
+    | 'l', some n, _ => .long n
+    | 'f', _, some x => .float x.toFloat32.toBits.toNat
+    | 'd', _, some x => .double x.toBits.toNat
+    | _, _, _ =>
+      match float? t with
+      | some x => if t.contains '.' then .double x.toBits.toNat else .string t
+      | none => .string t
+
+mutual
+
+partial def value (cs : List Char) : Except String (Nbt × List Char) := do
+  match skip cs with
+  | '{' :: cs => fields (skip cs) []
+  | '[' :: 'B' :: ';' :: cs => do
+    let (l, cs) ← elements (skip cs) []
+    pure (.byteArray (l.filterMap (·.toInt?)), cs)
+  | '[' :: 'I' :: ';' :: cs => do
+    let (l, cs) ← elements (skip cs) []
+    pure (.intArray (l.filterMap (·.toInt?)), cs)
+  | '[' :: 'L' :: ';' :: cs => do
+    let (l, cs) ← elements (skip cs) []
+    pure (.longArray (l.filterMap (·.toInt?)), cs)
+  | '[' :: cs => do
+    let (l, cs) ← elements (skip cs) []
+    pure (.list l, cs)
+  | '"' :: cs => do
+    let (v, cs) ← quoted '"' cs ""
+    pure (.string v, cs)
+  | '\'' :: cs => do
+    let (v, cs) ← quoted '\'' cs ""
+    pure (.string v, cs)
+  | cs =>
+    let token := cs.takeWhile isBare
+    if token.isEmpty then throw s!"SNBT: unexpected `{String.ofList (cs.take 8)}`"
+    else pure (ofBare (String.ofList token), cs.dropWhile isBare)
+
+/-- The elements of a list, up to its closing bracket. -/
+partial def elements (cs : List Char) (acc : List Nbt) : Except String (List Nbt × List Char) := do
+  match cs with
+  | ']' :: cs => pure (acc.reverse, cs)
+  | cs =>
+    let (v, cs) ← value cs
+    match skip cs with
+    | ',' :: cs => elements (skip cs) (v :: acc)
+    | ']' :: cs => pure ((v :: acc).reverse, cs)
+    | _ => throw "SNBT: a list is not closed"
+
+/-- The entries of a compound, up to its closing brace. -/
+partial def fields (cs : List Char) (acc : List (String × Nbt)) :
+    Except String (Nbt × List Char) := do
+  match cs with
+  | '}' :: cs => pure (.compound acc.reverse, cs)
+  | cs =>
+    let (key, cs) ← match cs with
+      | '"' :: cs => quoted '"' cs ""
+      | '\'' :: cs => quoted '\'' cs ""
+      | cs => pure (String.ofList (cs.takeWhile isBare), cs.dropWhile isBare)
+    let ':' :: cs := skip cs | throw s!"SNBT: no value for the key `{key}`"
+    let (v, cs) ← value cs
+    match skip cs with
+    | ',' :: cs => fields (skip cs) ((key, v) :: acc)
+    | '}' :: cs => pure (.compound ((key, v) :: acc).reverse, cs)
+    | _ => throw "SNBT: a compound is not closed"
+
+end
+
+/-- Reads a tag from its text form. -/
+def parse (text : String) : Except String Nbt := do
+  let (v, rest) ← value text.toList
+  if (skip rest).isEmpty then pure v else throw "SNBT: text after the tag"
+
+end Snbt
+
 /-! ### Scenarios and traces -/
 
-inductive Action
-  | use (p : Pos) (face : Direction)
-  | useItem (p : Pos) (face : Direction) (item : String)
-  | set (p : Pos) (b : Block) (flags : ℕ)
-  | destroy (p : Pos) (drop : Bool)
+/-- The actions of a scenario are the inputs of the model. -/
+abbrev Action := Redstone.Input
 
 structure Scenario where
   name : String
@@ -119,6 +230,20 @@ structure Scenario where
   lo : Pos
   hi : Pos
   actions : List (ℕ × Action)
+  /-- The entities of the setup (`entities`), in order: the type of each, and whether it
+  discards itself as it is loaded (an item whose stack is empty), so that it takes an entity id
+  and is in no frame. -/
+  setup : List (String × Bool)
+  dayTime : ℕ
+  advanceTime : Bool
+  weather : Weather
+  randomTickSpeed : ℕ
+  blockDrops : Bool
+  fireSpreadRadiusAroundPlayer : ℤ
+
+/-- A coordinate of an entity in a scenario: a JSON number. -/
+def parseCoordinate (j : Json) : Except String Float := do
+  return (← j.getNum?).toFloat
 
 def parseAction (j : Json) : Except String (ℕ × Action) := do
   let tick ← (← j.getObjVal? "tick").getNat?
@@ -132,17 +257,59 @@ def parseAction (j : Json) : Except String (ℕ × Action) := do
     let flags := (j.getObjValAs? ℕ "flags").toOption.getD 3
     return (tick, .set (← pos) (← parseBlock (← (← j.getObjVal? "state").getStr?)) flags)
   | "destroy" => return (tick, .destroy (← pos) ((j.getObjValAs? Bool "drop").toOption.getD false))
+  | "kill" => return (tick, .kill (← (← j.getObjVal? "entity").getNat?))
+  | "summon" =>
+    let e ← j.getObjVal? "entity"
+    let pos ← match ← (← e.getObjVal? "pos").getArr? with
+      | #[x, y, z] => pure (⟨← parseCoordinate x, ← parseCoordinate y, ← parseCoordinate z⟩ : Vec3)
+      | _ => throw s!"not a position: {e.compress}"
+    let nbt ← match e.getObjVal? "nbt" with
+      | .ok v => Snbt.parse (← v.getStr?)
+      | .error _ => pure (.compound [])
+    return (tick, .summon (← (← e.getObjVal? "type").getStr?) pos nbt)
   | _ => throw s!"the Lean runner does not support the action `{type}`"
 
 def parseScenario (j : Json) : Except String Scenario := do
   let box ← j.getObjVal? "box"
   let actions := (j.getObjVal? "actions" >>= (·.getArr?)).toOption.getD #[]
+  let settings := (j.getObjVal? "settings").toOption.getD (Json.mkObj [])
+  -- A setting that is absent has its default value; one that is present must be well formed.
+  let setting (α : Type) [Lean.FromJson α] (key : String) (default : α) : Except String α :=
+    match settings.getObjVal? key with
+    | .ok v => Lean.fromJson? v
+    | .error _ => pure default
+  let weather ← match ← setting String "weather" "clear" with
+    | "clear" => pure Weather.clear
+    | "rain" => pure Weather.rain
+    | "thunder" => pure Weather.thunder
+    | w => throw s!"not a weather: {w}"
+  let fireSpreadRadiusAroundPlayer ← setting ℤ "fireSpreadRadiusAroundPlayer" 128
+  if fireSpreadRadiusAroundPlayer < -1 then
+    throw s!"settings.fireSpreadRadiusAroundPlayer must be >= -1: {fireSpreadRadiusAroundPlayer}"
   return {
     name := ← (← j.getObjVal? "name").getStr?
     ticks := ← (← j.getObjVal? "ticks").getNat?
     lo := ← parsePos (← box.getObjVal? "min")
     hi := ← parsePos (← box.getObjVal? "max")
-    actions := ← actions.toList.mapM parseAction }
+    actions := ← actions.toList.mapM parseAction
+    setup := ← ((j.getObjVal? "entities" >>= (·.getArr?)).toOption.getD #[]).toList.mapM
+      fun e => do
+        let type ← (← e.getObjVal? "type").getStr?
+        let nbt : Nbt :=
+          match e.getObjVal? "nbt" >>= (·.getStr?) >>= Snbt.parse with
+          | .ok v => v
+          | .error _ => .compound []
+        let emptyItem := type == "minecraft:item" &&
+          match Entities.Item.ofNbt? nbt with
+          | some d => d.count == 0 || d.item == "minecraft:air"
+          | none => false
+        return (type, emptyItem)
+    dayTime := ← setting ℕ "dayTime" 6000
+    advanceTime := ← setting Bool "advanceTime" false
+    weather
+    randomTickSpeed := ← setting ℕ "randomTickSpeed" 0
+    blockDrops := ← setting Bool "blockDrops" false
+    fireSpreadRadiusAroundPlayer }
 
 structure Frame where
   gameTime : ℕ
@@ -150,6 +317,7 @@ structure Frame where
   blockEntities : List (Pos × Option BlockEntity)
   tickers : List Pos
   scheduled : List (Pos × BlockId × ℤ × ℤ)
+  fluidTicks : List (Pos × Fluid × ℤ × ℤ)
   blockEvents : List BlockEvent
   entities : List Entity
 
@@ -183,6 +351,11 @@ def parseFrame (j : Json) : Except String Frame := do
       return (← parsePos (← t.getObjVal? "pos"),
         ← parseBlockId (← (← t.getObjVal? "block").getStr?),
         ← (← t.getObjVal? "delay").getInt?, ← (← t.getObjVal? "priority").getInt?)
+    fluidTicks := ← (arr "fluidTicks").toList.mapM fun t => do
+      let name ← (← t.getObjVal? "fluid").getStr?
+      let some fluid := Fluid.ofName? name | throw s!"not a fluid: {name}"
+      return (← parsePos (← t.getObjVal? "pos"), fluid,
+        ← (← t.getObjVal? "delay").getInt?, ← (← t.getObjVal? "priority").getInt?)
     blockEvents := ← (arr "blockEvents").toList.mapM fun e =>
       return ⟨← parsePos (← e.getObjVal? "pos"),
         ← parseBlockId (← (← e.getObjVal? "block").getStr?),
@@ -211,46 +384,96 @@ def Expected.apply (e : Expected) (f : Frame) : Expected :=
         | some be => m.insert (Pos.key p) be
         | none => m.erase (Pos.key p)) e.blockEntities }
 
-/-- Rebuilds the block and block entity maps of a level from its content in the box, so that
-lookups stay fast however many blocks were set. Nothing outside the box is kept. -/
-def normalize (s : Scenario) (l : Level) : Level :=
-  let ps := boxPositions s
-  let blocks : Std.HashMap Key Block :=
-    ps.foldl (fun m p => let b := l.blockAt p; if b = .AIR then m else m.insert (Pos.key p) b) {}
-  let bes : Std.HashMap Key BlockEntity :=
-    ps.foldl (fun m p => match l.blockEntities p with
-      | some be => m.insert (Pos.key p) be
-      | none => m) {}
-  { l with
-    world := ⟨fun p => blocks.getD (Pos.key p) .AIR⟩
-    blockEntities := fun p => bes.get? (Pos.key p) }
+/-! The runner keeps the whole level of the model from tick to tick, the blocks outside the box
+included: the trace shows nothing outside the box, so the blocks out there are the model's own,
+and water that falls out of the box, say, is still there when the block it left ticks again, as
+on the server. (The maps of a level are canonical, so there is nothing to rebuild.) -/
+
+/-- Whether the scheduled fluid ticks of the model are compared with the trace. A trace lists
+the ticks inside the box of the scenario, so those of the model outside it are not compared
+(nor is anything else out there: the runner keeps the model's own blocks outside the box, but
+the trace cannot show them, so a scenario should keep its fluids inside). -/
+def compareFluidTicks : Bool := true
+
+/-! ### The numbers of the entities
+
+A trace numbers the entities that were in the world after the setup, after an action or at a
+frame, in the order of their creation (`tests/FORMAT.md`): an entity that is created and removed
+within one tick never gets a number. The model numbers every entity it creates
+(`Level.nextEntityIndex`), as the game gives every entity an id, because the id decides what an
+entity does (the seed of its generator, the phase of some of its checks). So the two numberings
+drift apart when an entity lives for less than a tick, and the runner keeps the translation. -/
+
+/-- The translation between the numbers of a trace and those of the model. -/
+structure Numbering where
+  /-- Each number of the trace with the index of the entity in the model, last first. -/
+  pairs : List (ℕ × ℕ) := []
+  /-- The next number of the trace. -/
+  next : ℕ := 0
+
+namespace Numbering
+
+/-- The index in the model of the entity with the given number in the trace. -/
+def modelIndex (n : Numbering) (traceIndex : ℕ) : Option ℕ :=
+  (n.pairs.find? (·.1 == traceIndex)).map (·.2)
+
+/-- The entities of the level that have no number yet get the next ones, in the order of their
+creation: what the harness does after the setup, after an action and at a frame. -/
+def see (n : Numbering) (l : Level) : Numbering :=
+  ((l.entities.map (·.index)).mergeSort (· ≤ ·)).foldl (init := n) fun n i =>
+    if n.pairs.any (·.2 == i) then n else ⟨(n.next, i) :: n.pairs, n.next + 1⟩
+
+end Numbering
+
+/-- The place among the entities of the setup of each entity of frame 0: the entities of the
+setup are created in order, and one that discards itself as it is loaded (an item of air) was
+created all the same. `none` when the frame does not go with the setup that way (a mob that
+brings its passengers, say): then the entities are taken to have been created one after the
+other. -/
+def alignSetup (setup : List (String × Bool)) (found : List Entity) : Option (List ℕ) :=
+  let kept := setup.zipIdx.filter fun ((_, discarded), _) => !discarded
+  if kept.length == found.length &&
+      (kept.zip found).all (fun (((type, _), _), e) => type == e.data.typeName) then
+    some (kept.map (·.2))
+  else none
 
 def initialLevel (s : Scenario) (f : Frame) : Level :=
   let e := ({} : Expected).apply f
-  normalize s { Level.empty with
-    world := ⟨fun p => e.blocks.getD (Pos.key p) .AIR⟩
-    blockEntities := fun p => e.blockEntities.get? (Pos.key p)
+  -- the entities of frame 0 with the indices of their creation
+  let (entities, created) :=
+    match alignSetup s.setup f.entities with
+    | some places =>
+      ((f.entities.zip places).map fun ((ent : Entity), i) => { ent with index := i },
+        s.setup.length)
+    | none => (f.entities, 0)
+  let l : Level := { Level.empty with
+    world := World.ofList (e.blocks.toList.map fun (k, b) => (posOfKey k, b))
+    blockEntities := PosMap.ofList (e.blockEntities.toList.map fun (k, be) => (posOfKey k, be))
     blockEntityTickers := f.tickers
     ticks := f.scheduled.zipIdx.map fun ((p, b, delay, prio), i) =>
       ⟨p, b, (f.gameTime + delay).toNat, .ofValue prio, i⟩
-    subTickCount := f.scheduled.length
+    fluidTicks := f.fluidTicks.zipIdx.map fun ((p, fluid, delay, prio), i) =>
+      ⟨p, fluid, (f.gameTime + delay).toNat, .ofValue prio, f.scheduled.length + i⟩
+    subTickCount := f.scheduled.length + f.fluidTicks.length
     blockEvents := f.blockEvents
-    entities := f.entities
-    nextEntityIndex := f.entities.foldl (fun n e => max n (e.index + 1)) 0
-    gameTime := f.gameTime }
+    entities := entities
+    nextEntityIndex := entities.foldl (fun n e => max n (e.index + 1)) created
+    gameTime := f.gameTime
+    dayTime := s.dayTime
+    advanceTime := s.advanceTime
+    weather := s.weather
+    randomTickSpeed := s.randomTickSpeed
+    blockDrops := s.blockDrops
+    fireSpreadRadiusAroundPlayer := s.fireSpreadRadiusAroundPlayer
+    randomTickBox := some (s.lo, s.hi) }
+  { l with lightWorld := l.world }
 
-def applyAction (a : Action) : M Unit :=
-  match a with
-  | .use p face => discard <| Level.useWithoutItem p face
-  | .useItem p face item => discard <| Level.useItemOn p face item
-  | .set p b flags => discard <| Level.setBlock p b flags
-  | .destroy p drop => discard <| Level.destroyBlock p drop
+def applyAction (a : Action) : M Unit := a.apply
 
-def sortTicks (ts : List ScheduledTick) : List ScheduledTick :=
-  ts.foldl (fun acc t => ScheduledTick.insertSorted t acc) []
-
-/-- The differences between the model and the server after a tick. -/
-def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String := Id.run do
+/-- The differences between the model and the server after a tick. `numbering` translates the
+numbers of the entities. -/
+def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) (numbering : Numbering) :
+    List String := Id.run do
   let mut out : List String := []
   if l.overflow then out := "the model reached one of its bounds (Level.overflow)" :: out
   if l.gameTime ≠ f.gameTime then
@@ -260,27 +483,42 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) : List String 
     let got := l.blockAt p
     if want ≠ got then out := s!"block at {showPos p}: expected {want}, got {got}" :: out
     let wantBe := e.blockEntities.get? (Pos.key p)
-    let gotBe := l.blockEntities p
+    -- A trace shows saved data only: the fields the game does not save are left out.
+    let gotBe := (l.blockEntities p).map
+      (Component.Sculk.savedData ∘ Component.Container.savedData ∘ Component.Ground.savedData)
     if wantBe ≠ gotBe then
       out := s!"block entity at {showPos p}: expected {repr wantBe}, got {repr gotBe}" :: out
   let tickers := l.blockEntityTickers ++ l.pendingBlockEntityTickers
   if tickers ≠ f.tickers then
     out := s!"block entity tickers: expected {f.tickers.map showPos}, \
       got {tickers.map showPos}" :: out
-  let scheduled := (sortTicks l.ticks).map fun t =>
+  -- The trace lists the scheduled ticks inside the box only (`tests/FORMAT.md`): an explosion
+  -- may light a fire above the box, which schedules its tick there.
+  let inBox (p : Pos) : Bool :=
+    s.lo.x ≤ p.x && p.x ≤ s.hi.x && s.lo.y ≤ p.y && p.y ≤ s.hi.y && s.lo.z ≤ p.z && p.z ≤ s.hi.z
+  let scheduled := (ScheduledTickOf.sortTicks (l.ticks.filter (inBox ·.pos))).map fun t =>
     (t.pos, t.block, (t.trigger : ℤ) - l.gameTime, t.priority.value)
   if scheduled ≠ f.scheduled then
     let show' (ts : List (Pos × BlockId × ℤ × ℤ)) :=
       ts.map fun (p, b, d, pr) => s!"{b.name}@{showPos p} in {d} priority {pr}"
     out := s!"scheduled ticks: expected {show' f.scheduled}, got {show' scheduled}" :: out
+  if compareFluidTicks then
+    -- The trace lists the fluid ticks inside the box only.
+    let fluidTicks := (ScheduledTickOf.sortTicks (l.fluidTicks.filter (inBox ·.pos))).map fun t =>
+      (t.pos, t.fluid, (t.trigger : ℤ) - l.gameTime, t.priority.value)
+    if fluidTicks ≠ f.fluidTicks then
+      let show' (ts : List (Pos × Fluid × ℤ × ℤ)) :=
+        ts.map fun (p, b, d, pr) => s!"{b.name}@{showPos p} in {d} priority {pr}"
+      out := s!"fluid ticks: expected {show' f.fluidTicks}, got {show' fluidTicks}" :: out
   if l.blockEvents ≠ f.blockEvents then
     out := s!"block events: expected {repr f.blockEvents}, got {repr l.blockEvents}" :: out
   if l.entities.length ≠ f.entities.length then
     out := s!"entities: expected {f.entities.length}, got {l.entities.length}" :: out
   for want in f.entities do
-    match l.entity? want.index with
+    match (numbering.modelIndex want.index).bind l.entity? with
     | none => out := s!"entity {want.index}: missing" :: out
     | some got =>
+      let got := { got with index := want.index }
       if !(want == got) then
         out := s!"entity {want.index}: expected {repr want}, got {repr got}" :: out
   return out.reverse
@@ -293,14 +531,23 @@ def runScenario (s : Scenario) (frames : List Frame) :
   if rest.length ≠ s.ticks then throw s!"the trace has {rest.length} ticks, the scenario {s.ticks}"
   let mut e := ({} : Expected).apply f0
   let mut l := initialLevel s f0
+  let mut numbering := ({} : Numbering).see l
   let mut t := 0
   for f in rest do
     t := t + 1
     for (tick, a) in s.actions do
-      if tick = t then l := (rules.run (applyAction a) l).2
-    l := normalize s l.step
+      if tick = t then
+        -- an action names an entity by its number in the trace
+        let a :=
+          match a with
+          | .kill index => Input.kill ((numbering.modelIndex index).getD l.nextEntityIndex)
+          | a => a
+        l := (rules.run (applyAction a) l).2
+        numbering := numbering.see l
+    l := l.step
+    numbering := numbering.see l
     e := e.apply f
-    let diffs := compare s l e f
+    let diffs := compare s l e f numbering
     if !diffs.isEmpty then return some (t, diffs)
   return none
 
@@ -340,6 +587,94 @@ def runFile (path : System.FilePath) : IO Bool := do
     IO.println s!"ok   {path}"
     return true
 
+/-! ### Self-check: the signal of a container
+
+The model computes the signal a comparator reads from a container with exact arithmetic that
+is rounded to single precision after each operation (`Container.redstoneSignal`), so that the
+kernel can evaluate it. The check below compares it with the same computation done in
+`Float32`, as the game does it. -/
+
+/-- `AbstractContainerMenu.getRedstoneSignalFromContainer` computed in `Float32`, as the model
+did before it was made exact. Only the self-check uses it. -/
+def redstoneSignalF32 (items : Inventory) (limit : ℕ := 99) : ℕ :=
+  let total : Float32 := items.foldl (init := 0) fun acc s =>
+    if s.isEmpty then acc
+    else acc + s.count.toFloat32 / (s.containerMaxStackSize limit).toFloat32
+  let total := total / items.length.toFloat32
+  -- `Mth.lerpDiscrete(totalPercent, 0, 15)`
+  (total * 14).floor.toUInt32.toNat + (if total > 0 then 1 else 0)
+
+/-- The numbers of slots the containers of the game have. -/
+def containerSizes : List ℕ := [1, 3, 5, 9, 27, 54]
+
+/-- A stack of `count` items that stacks up to `max`. -/
+def stackOf (count max : ℕ) : ItemStack :=
+  { id := "minecraft:redstone", count
+    components := [("minecraft:max_stack_size", toString max)] }
+
+/-- Every container with one stack in its first slot: `count ≤ max ≤ 99`, in each size. -/
+def singleSlotCases : List (Inventory × ℕ) := Id.run do
+  let mut out := []
+  for slots in containerSizes do
+    for max in List.range 100 do
+      for count in List.range (max + 1) do
+        if count > 0 then
+          out := ((Inventory.empty slots).setItem 0 (stackOf count max), 99) :: out
+  return out
+
+/-- A step of a linear congruential generator (the constants of Knuth's MMIX). -/
+def nextSeed (seed : UInt64) : UInt64 := seed * 6364136223846793005 + 1442695040888963407
+
+/-- A number below `bound` from the high bits of the seed. -/
+def below (seed : UInt64) (bound : ℕ) : ℕ := (seed >>> 33).toNat % bound
+
+/-- Inventories filled by a fixed generator: each slot is empty or holds a stack whose greatest
+size is 1, 16, 64 or any number up to 99, with any count up to that size; the container's own
+limit is 99, 64 or 1. The same inventories every run. -/
+def randomCases (n : ℕ) : List (Inventory × ℕ) := Id.run do
+  let mut seed : UInt64 := 20261128
+  let mut out := []
+  for _ in List.range n do
+    seed := nextSeed seed
+    let slots := containerSizes.getD (below seed containerSizes.length) 1
+    seed := nextSeed seed
+    let limit := [99, 99, 64, 1].getD (below seed 4) 99
+    let mut items : Inventory := []
+    for _ in List.range slots do
+      seed := nextSeed seed
+      let kind := below seed 6
+      seed := nextSeed seed
+      let max :=
+        match kind with
+        | 0 => 1
+        | 1 => 16
+        | 2 | 3 => 64
+        | _ => below seed 99 + 1
+      seed := nextSeed seed
+      let count := below seed max + 1
+      seed := nextSeed seed
+      -- One slot in four is empty, and some containers are full to the brim.
+      let stack :=
+        if below seed 4 = 0 then ItemStack.empty
+        else if below seed 4 = 1 then stackOf max max
+        else stackOf count max
+      items := stack :: items
+    out := (items, limit) :: out
+  return out
+
+/-- Compares the two computations of the container signal. Returns the number of cases and
+the ones on which they differ. -/
+def signalSelfCheck (_ : Unit) : ℕ × List String :=
+  let cases := singleSlotCases ++ randomCases 20000
+  let bad := cases.filterMap fun (items, limit) =>
+    let exact := Component.Container.redstoneSignal items limit
+    let float := redstoneSignalF32 items limit
+    if exact = float then none
+    else
+      let slots := items.map fun s => (s.count, s.containerMaxStackSize limit)
+      some s!"limit {limit}, slots {slots}: exact {exact}, Float32 {float}"
+  (cases.length, bad)
+
 end Difftest
 
 def main (args : List String) : IO UInt32 := do
@@ -348,8 +683,13 @@ def main (args : List String) : IO UInt32 := do
   if files.isEmpty then
     IO.println "no scenarios found"
     return 1
+  -- The self-check belongs to the full run, which is what `lake test` does.
+  let (cases, bad) := if args.isEmpty then Difftest.signalSelfCheck () else (0, [])
+  for b in bad.take 8 do IO.println s!"FAIL container signal: {b}"
+  if args.isEmpty then
+    IO.println s!"container signal: {cases - bad.length} of {cases} cases agree with Float32"
   let mut failed := 0
   for f in files do
     if !(← Difftest.runFile f) then failed := failed + 1
   IO.println s!"{files.length - failed} of {files.length} scenarios agree with the server"
-  return if failed == 0 then 0 else 1
+  return if failed == 0 && bad.isEmpty then 0 else 1

@@ -1,0 +1,135 @@
+name: Exhaustive theorems
+
+# The library `RedstoneExhaustive` (Redstone/Proof/README.md, "Exhaustive theorems") is hours of
+# kernel time and is not built by CI. This workflow builds it, and runs only when someone starts
+# it by hand: never on a push or a pull request.
+#
+# One hosted runner cannot build all of it within the six hours of a job, so the work is cut into
+# shards that share nothing but the model: four shards with the 512 runs of the 4-bit adder from
+# rest (eight row files each), and sixteen with the 288 single-lever runs of one value of `a`
+# each; four shards with the rounds of the item sorter, four with the pulses of the dropper T
+# flip-flop and two with the periods of Etho's hopper clock. Every run that `checkpoints`
+# follows is in one of the shards. The files that join them by case analysis
+# (`FourBitAdder/Table.lean` and `Flips.lean`, `ItemSorter/AllRounds.lean` and `Sorts.lean`,
+# `DropperTFF/AllPulses.lean` and `Toggles.lean`, `HopperClock/AllPeriods*.lean` and
+# `Runs.lean`) import all of them and are built only by `lake build RedstoneExhaustive` on a
+# machine that can build everything; the few small evaluations in them (`Sorts.chest_full`, the
+# state before the first pulse in `Toggles.lean`, `Runs.canon_zero_*`) are checked only there.
+#
+# A file needs up to 6 GB, so two are checked at a time (LEAN_NUM_THREADS).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No sorry, admit, native_decide or axiom
+        run: |
+          if git grep -nwE 'sorry|admit|native_decide' -- '*.lean' \
+              || git grep -nE '^[[:space:]]*(private |protected )?axiom ' -- '*.lean'; then
+            echo "::error::unfinished or unchecked proofs found"; exit 1
+          fi
+      - name: The generated files are what the generator writes
+        run: |
+          python3 tools/exhaustive/gen_adder.py
+          python3 tools/exhaustive/gen_container.py
+          git diff --exit-code -- RedstoneExhaustive
+          test -z "$(git status --porcelain -- RedstoneExhaustive)"
+      - name: Every generated file of the container circuits is in a shard
+        run: |
+          for f in RedstoneExhaustive/ItemSorter/Rounds/*.lean RedstoneExhaustive/DropperTFF/Pulses/*.lean \
+              RedstoneExhaustive/HopperClock/Periods*/*.lean; do
+            m=$(echo "${f%.lean}" | tr / .)
+            grep -qE "targets:.* $m( |\$)" .github/workflows/exhaustive.yml \
+              || { echo "::error::$m is in no shard"; exit 1; }
+          done
+
+  build:
+    needs: words
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      LEAN_NUM_THREADS: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: rows 0 to 3
+            targets: RedstoneExhaustive.FourBitAdder.Row00C0 RedstoneExhaustive.FourBitAdder.Row00C1 RedstoneExhaustive.FourBitAdder.Row01C0 RedstoneExhaustive.FourBitAdder.Row01C1 RedstoneExhaustive.FourBitAdder.Row02C0 RedstoneExhaustive.FourBitAdder.Row02C1 RedstoneExhaustive.FourBitAdder.Row03C0 RedstoneExhaustive.FourBitAdder.Row03C1
+          - name: rows 4 to 7
+            targets: RedstoneExhaustive.FourBitAdder.Row04C0 RedstoneExhaustive.FourBitAdder.Row04C1 RedstoneExhaustive.FourBitAdder.Row05C0 RedstoneExhaustive.FourBitAdder.Row05C1 RedstoneExhaustive.FourBitAdder.Row06C0 RedstoneExhaustive.FourBitAdder.Row06C1 RedstoneExhaustive.FourBitAdder.Row07C0 RedstoneExhaustive.FourBitAdder.Row07C1
+          - name: rows 8 to 11
+            targets: RedstoneExhaustive.FourBitAdder.Row08C0 RedstoneExhaustive.FourBitAdder.Row08C1 RedstoneExhaustive.FourBitAdder.Row09C0 RedstoneExhaustive.FourBitAdder.Row09C1 RedstoneExhaustive.FourBitAdder.Row10C0 RedstoneExhaustive.FourBitAdder.Row10C1 RedstoneExhaustive.FourBitAdder.Row11C0 RedstoneExhaustive.FourBitAdder.Row11C1
+          - name: rows 12 to 15
+            targets: RedstoneExhaustive.FourBitAdder.Row12C0 RedstoneExhaustive.FourBitAdder.Row12C1 RedstoneExhaustive.FourBitAdder.Row13C0 RedstoneExhaustive.FourBitAdder.Row13C1 RedstoneExhaustive.FourBitAdder.Row14C0 RedstoneExhaustive.FourBitAdder.Row14C1 RedstoneExhaustive.FourBitAdder.Row15C0 RedstoneExhaustive.FourBitAdder.Row15C1
+          - name: levers a=0
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A00
+          - name: levers a=1
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A01
+          - name: levers a=2
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A02
+          - name: levers a=3
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A03
+          - name: levers a=4
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A04
+          - name: levers a=5
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A05
+          - name: levers a=6
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A06
+          - name: levers a=7
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A07
+          - name: levers a=8
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A08
+          - name: levers a=9
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A09
+          - name: levers a=10
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A10
+          - name: levers a=11
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A11
+          - name: levers a=12
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A12
+          - name: levers a=13
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A13
+          - name: levers a=14
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A14
+          - name: levers a=15
+            targets: RedstoneExhaustive.FourBitAdder.Flip.A15
+          - name: item sorter rounds 1/4
+            targets: RedstoneExhaustive.ItemSorter.First RedstoneExhaustive.ItemSorter.Rounds.R0001 RedstoneExhaustive.ItemSorter.Rounds.R0017 RedstoneExhaustive.ItemSorter.Rounds.R0033 RedstoneExhaustive.ItemSorter.Rounds.R0049 RedstoneExhaustive.ItemSorter.Rounds.R0065 RedstoneExhaustive.ItemSorter.Rounds.R0081 RedstoneExhaustive.ItemSorter.Rounds.R0097 RedstoneExhaustive.ItemSorter.Rounds.R0113 RedstoneExhaustive.ItemSorter.Rounds.R0129 RedstoneExhaustive.ItemSorter.Rounds.R0145 RedstoneExhaustive.ItemSorter.Rounds.R0161 RedstoneExhaustive.ItemSorter.Rounds.R0177 RedstoneExhaustive.ItemSorter.Rounds.R0193 RedstoneExhaustive.ItemSorter.Rounds.R0209 RedstoneExhaustive.ItemSorter.Rounds.R0225 RedstoneExhaustive.ItemSorter.Rounds.R0241 RedstoneExhaustive.ItemSorter.Rounds.R0257 RedstoneExhaustive.ItemSorter.Rounds.R0273 RedstoneExhaustive.ItemSorter.Rounds.R0289 RedstoneExhaustive.ItemSorter.Rounds.R0305 RedstoneExhaustive.ItemSorter.Rounds.R0321 RedstoneExhaustive.ItemSorter.Rounds.R0337 RedstoneExhaustive.ItemSorter.Rounds.R0353 RedstoneExhaustive.ItemSorter.Rounds.R0369 RedstoneExhaustive.ItemSorter.Rounds.R0385 RedstoneExhaustive.ItemSorter.Rounds.R0401 RedstoneExhaustive.ItemSorter.Rounds.R0417
+          - name: item sorter rounds 2/4
+            targets: RedstoneExhaustive.ItemSorter.Rounds.R0433 RedstoneExhaustive.ItemSorter.Rounds.R0449 RedstoneExhaustive.ItemSorter.Rounds.R0465 RedstoneExhaustive.ItemSorter.Rounds.R0481 RedstoneExhaustive.ItemSorter.Rounds.R0497 RedstoneExhaustive.ItemSorter.Rounds.R0513 RedstoneExhaustive.ItemSorter.Rounds.R0529 RedstoneExhaustive.ItemSorter.Rounds.R0545 RedstoneExhaustive.ItemSorter.Rounds.R0561 RedstoneExhaustive.ItemSorter.Rounds.R0577 RedstoneExhaustive.ItemSorter.Rounds.R0593 RedstoneExhaustive.ItemSorter.Rounds.R0609 RedstoneExhaustive.ItemSorter.Rounds.R0625 RedstoneExhaustive.ItemSorter.Rounds.R0641 RedstoneExhaustive.ItemSorter.Rounds.R0657 RedstoneExhaustive.ItemSorter.Rounds.R0673 RedstoneExhaustive.ItemSorter.Rounds.R0689 RedstoneExhaustive.ItemSorter.Rounds.R0705 RedstoneExhaustive.ItemSorter.Rounds.R0721 RedstoneExhaustive.ItemSorter.Rounds.R0737 RedstoneExhaustive.ItemSorter.Rounds.R0753 RedstoneExhaustive.ItemSorter.Rounds.R0769 RedstoneExhaustive.ItemSorter.Rounds.R0785 RedstoneExhaustive.ItemSorter.Rounds.R0801 RedstoneExhaustive.ItemSorter.Rounds.R0817 RedstoneExhaustive.ItemSorter.Rounds.R0833 RedstoneExhaustive.ItemSorter.Rounds.R0849
+          - name: item sorter rounds 3/4
+            targets: RedstoneExhaustive.ItemSorter.Rounds.R0865 RedstoneExhaustive.ItemSorter.Rounds.R0881 RedstoneExhaustive.ItemSorter.Rounds.R0897 RedstoneExhaustive.ItemSorter.Rounds.R0913 RedstoneExhaustive.ItemSorter.Rounds.R0929 RedstoneExhaustive.ItemSorter.Rounds.R0945 RedstoneExhaustive.ItemSorter.Rounds.R0961 RedstoneExhaustive.ItemSorter.Rounds.R0977 RedstoneExhaustive.ItemSorter.Rounds.R0993 RedstoneExhaustive.ItemSorter.Rounds.R1009 RedstoneExhaustive.ItemSorter.Rounds.R1025 RedstoneExhaustive.ItemSorter.Rounds.R1041 RedstoneExhaustive.ItemSorter.Rounds.R1057 RedstoneExhaustive.ItemSorter.Rounds.R1073 RedstoneExhaustive.ItemSorter.Rounds.R1089 RedstoneExhaustive.ItemSorter.Rounds.R1105 RedstoneExhaustive.ItemSorter.Rounds.R1121 RedstoneExhaustive.ItemSorter.Rounds.R1137 RedstoneExhaustive.ItemSorter.Rounds.R1153 RedstoneExhaustive.ItemSorter.Rounds.R1169 RedstoneExhaustive.ItemSorter.Rounds.R1185 RedstoneExhaustive.ItemSorter.Rounds.R1201 RedstoneExhaustive.ItemSorter.Rounds.R1217 RedstoneExhaustive.ItemSorter.Rounds.R1233 RedstoneExhaustive.ItemSorter.Rounds.R1249 RedstoneExhaustive.ItemSorter.Rounds.R1265 RedstoneExhaustive.ItemSorter.Rounds.R1281
+          - name: item sorter rounds 4/4
+            targets: RedstoneExhaustive.ItemSorter.Rounds.R1297 RedstoneExhaustive.ItemSorter.Rounds.R1313 RedstoneExhaustive.ItemSorter.Rounds.R1329 RedstoneExhaustive.ItemSorter.Rounds.R1345 RedstoneExhaustive.ItemSorter.Rounds.R1361 RedstoneExhaustive.ItemSorter.Rounds.R1377 RedstoneExhaustive.ItemSorter.Rounds.R1393 RedstoneExhaustive.ItemSorter.Rounds.R1409 RedstoneExhaustive.ItemSorter.Rounds.R1425 RedstoneExhaustive.ItemSorter.Rounds.R1441 RedstoneExhaustive.ItemSorter.Rounds.R1457 RedstoneExhaustive.ItemSorter.Rounds.R1473 RedstoneExhaustive.ItemSorter.Rounds.R1489 RedstoneExhaustive.ItemSorter.Rounds.R1505 RedstoneExhaustive.ItemSorter.Rounds.R1521 RedstoneExhaustive.ItemSorter.Rounds.R1537 RedstoneExhaustive.ItemSorter.Rounds.R1553 RedstoneExhaustive.ItemSorter.Rounds.R1569 RedstoneExhaustive.ItemSorter.Rounds.R1585 RedstoneExhaustive.ItemSorter.Rounds.R1601 RedstoneExhaustive.ItemSorter.Rounds.R1617 RedstoneExhaustive.ItemSorter.Rounds.R1633 RedstoneExhaustive.ItemSorter.Rounds.R1649 RedstoneExhaustive.ItemSorter.Rounds.R1665 RedstoneExhaustive.ItemSorter.Rounds.R1681 RedstoneExhaustive.ItemSorter.Rounds.R1697 RedstoneExhaustive.ItemSorter.Rounds.R1713
+          - name: dropper T flip-flop pulses 1/4
+            targets: RedstoneExhaustive.DropperTFF.Pulses.P0000 RedstoneExhaustive.DropperTFF.Pulses.P0024 RedstoneExhaustive.DropperTFF.Pulses.P0048 RedstoneExhaustive.DropperTFF.Pulses.P0072 RedstoneExhaustive.DropperTFF.Pulses.P0096 RedstoneExhaustive.DropperTFF.Pulses.P0120 RedstoneExhaustive.DropperTFF.Pulses.P0144 RedstoneExhaustive.DropperTFF.Pulses.P0168 RedstoneExhaustive.DropperTFF.Pulses.P0192 RedstoneExhaustive.DropperTFF.Pulses.P0216 RedstoneExhaustive.DropperTFF.Pulses.P0240 RedstoneExhaustive.DropperTFF.Pulses.P0264 RedstoneExhaustive.DropperTFF.Pulses.P0288 RedstoneExhaustive.DropperTFF.Pulses.P0312 RedstoneExhaustive.DropperTFF.Pulses.P0336 RedstoneExhaustive.DropperTFF.Pulses.P0360 RedstoneExhaustive.DropperTFF.Pulses.P0384 RedstoneExhaustive.DropperTFF.Pulses.P0408 RedstoneExhaustive.DropperTFF.Pulses.P0432 RedstoneExhaustive.DropperTFF.Pulses.P0456 RedstoneExhaustive.DropperTFF.Pulses.P0480
+          - name: dropper T flip-flop pulses 2/4
+            targets: RedstoneExhaustive.DropperTFF.Pulses.P0504 RedstoneExhaustive.DropperTFF.Pulses.P0528 RedstoneExhaustive.DropperTFF.Pulses.P0552 RedstoneExhaustive.DropperTFF.Pulses.P0576 RedstoneExhaustive.DropperTFF.Pulses.P0600 RedstoneExhaustive.DropperTFF.Pulses.P0624 RedstoneExhaustive.DropperTFF.Pulses.P0648 RedstoneExhaustive.DropperTFF.Pulses.P0672 RedstoneExhaustive.DropperTFF.Pulses.P0696 RedstoneExhaustive.DropperTFF.Pulses.P0720 RedstoneExhaustive.DropperTFF.Pulses.P0744 RedstoneExhaustive.DropperTFF.Pulses.P0768 RedstoneExhaustive.DropperTFF.Pulses.P0792 RedstoneExhaustive.DropperTFF.Pulses.P0816 RedstoneExhaustive.DropperTFF.Pulses.P0840 RedstoneExhaustive.DropperTFF.Pulses.P0864 RedstoneExhaustive.DropperTFF.Pulses.P0888 RedstoneExhaustive.DropperTFF.Pulses.P0912 RedstoneExhaustive.DropperTFF.Pulses.P0936 RedstoneExhaustive.DropperTFF.Pulses.P0960 RedstoneExhaustive.DropperTFF.Pulses.P0984 RedstoneExhaustive.DropperTFF.Pulses.P1008
+          - name: dropper T flip-flop pulses 3/4
+            targets: RedstoneExhaustive.DropperTFF.Pulses.P1032 RedstoneExhaustive.DropperTFF.Pulses.P1056 RedstoneExhaustive.DropperTFF.Pulses.P1080 RedstoneExhaustive.DropperTFF.Pulses.P1104 RedstoneExhaustive.DropperTFF.Pulses.P1128 RedstoneExhaustive.DropperTFF.Pulses.P1152 RedstoneExhaustive.DropperTFF.Pulses.P1176 RedstoneExhaustive.DropperTFF.Pulses.P1200 RedstoneExhaustive.DropperTFF.Pulses.P1224 RedstoneExhaustive.DropperTFF.Pulses.P1248 RedstoneExhaustive.DropperTFF.Pulses.P1272 RedstoneExhaustive.DropperTFF.Pulses.P1296 RedstoneExhaustive.DropperTFF.Pulses.P1320 RedstoneExhaustive.DropperTFF.Pulses.P1344 RedstoneExhaustive.DropperTFF.Pulses.P1368 RedstoneExhaustive.DropperTFF.Pulses.P1392 RedstoneExhaustive.DropperTFF.Pulses.P1416 RedstoneExhaustive.DropperTFF.Pulses.P1440 RedstoneExhaustive.DropperTFF.Pulses.P1464 RedstoneExhaustive.DropperTFF.Pulses.P1488 RedstoneExhaustive.DropperTFF.Pulses.P1512
+          - name: dropper T flip-flop pulses 4/4
+            targets: RedstoneExhaustive.DropperTFF.Pulses.P1536 RedstoneExhaustive.DropperTFF.Pulses.P1560 RedstoneExhaustive.DropperTFF.Pulses.P1584 RedstoneExhaustive.DropperTFF.Pulses.P1608 RedstoneExhaustive.DropperTFF.Pulses.P1632 RedstoneExhaustive.DropperTFF.Pulses.P1656 RedstoneExhaustive.DropperTFF.Pulses.P1680 RedstoneExhaustive.DropperTFF.Pulses.P1704 RedstoneExhaustive.DropperTFF.Pulses.P1728 RedstoneExhaustive.DropperTFF.Pulses.P1752 RedstoneExhaustive.DropperTFF.Pulses.P1776 RedstoneExhaustive.DropperTFF.Pulses.P1800 RedstoneExhaustive.DropperTFF.Pulses.P1824 RedstoneExhaustive.DropperTFF.Pulses.P1848 RedstoneExhaustive.DropperTFF.Pulses.P1872 RedstoneExhaustive.DropperTFF.Pulses.P1896 RedstoneExhaustive.DropperTFF.Pulses.P1920 RedstoneExhaustive.DropperTFF.Pulses.P1944 RedstoneExhaustive.DropperTFF.Pulses.P1968 RedstoneExhaustive.DropperTFF.Pulses.P1992 RedstoneExhaustive.DropperTFF.Pulses.P2016 RedstoneExhaustive.DropperTFF.Pulses.P2040
+          - name: hopper clock periods 1/2
+            targets: RedstoneExhaustive.HopperClock.Periods1.P0000 RedstoneExhaustive.HopperClock.Periods1.P0030 RedstoneExhaustive.HopperClock.Periods1.P0060 RedstoneExhaustive.HopperClock.Periods1.P0090 RedstoneExhaustive.HopperClock.Periods1.P0120 RedstoneExhaustive.HopperClock.Periods1.P0150 RedstoneExhaustive.HopperClock.Periods1.P0180 RedstoneExhaustive.HopperClock.Periods1.P0210 RedstoneExhaustive.HopperClock.Periods1.P0240 RedstoneExhaustive.HopperClock.Periods1.P0270 RedstoneExhaustive.HopperClock.Periods1.P0300 RedstoneExhaustive.HopperClock.Periods1.P0330 RedstoneExhaustive.HopperClock.Periods1.P0360 RedstoneExhaustive.HopperClock.Periods1.P0390 RedstoneExhaustive.HopperClock.Periods1.P0420 RedstoneExhaustive.HopperClock.Periods1.P0450 RedstoneExhaustive.HopperClock.Periods1.P0480 RedstoneExhaustive.HopperClock.Periods1.P0510 RedstoneExhaustive.HopperClock.Periods1.P0540 RedstoneExhaustive.HopperClock.Periods1.P0570 RedstoneExhaustive.HopperClock.Periods1.P0600 RedstoneExhaustive.HopperClock.Periods1.P0630 RedstoneExhaustive.HopperClock.Periods1.P0660 RedstoneExhaustive.HopperClock.Periods1.P0690 RedstoneExhaustive.HopperClock.Periods2.P0000 RedstoneExhaustive.HopperClock.Periods2.P0020 RedstoneExhaustive.HopperClock.Periods2.P0040 RedstoneExhaustive.HopperClock.Periods2.P0060 RedstoneExhaustive.HopperClock.Periods2.P0080 RedstoneExhaustive.HopperClock.Periods2.P0100 RedstoneExhaustive.HopperClock.Periods2.P0120 RedstoneExhaustive.HopperClock.Periods2.P0140 RedstoneExhaustive.HopperClock.Periods2.P0160 RedstoneExhaustive.HopperClock.Periods2.P0180 RedstoneExhaustive.HopperClock.Periods2.P0200 RedstoneExhaustive.HopperClock.Periods2.P0220
+          - name: hopper clock periods 2/2
+            targets: RedstoneExhaustive.HopperClock.Periods2.P0240 RedstoneExhaustive.HopperClock.Periods2.P0260 RedstoneExhaustive.HopperClock.Periods2.P0280 RedstoneExhaustive.HopperClock.Periods2.P0300 RedstoneExhaustive.HopperClock.Periods2.P0320 RedstoneExhaustive.HopperClock.Periods2.P0340 RedstoneExhaustive.HopperClock.Periods2.P0360 RedstoneExhaustive.HopperClock.Periods2.P0380 RedstoneExhaustive.HopperClock.Periods2.P0400 RedstoneExhaustive.HopperClock.Periods2.P0420 RedstoneExhaustive.HopperClock.Periods2.P0440 RedstoneExhaustive.HopperClock.Periods2.P0460 RedstoneExhaustive.HopperClock.Periods2.P0480 RedstoneExhaustive.HopperClock.Periods3.P0000 RedstoneExhaustive.HopperClock.Periods3.P0012 RedstoneExhaustive.HopperClock.Periods3.P0024 RedstoneExhaustive.HopperClock.Periods3.P0036 RedstoneExhaustive.HopperClock.Periods3.P0048 RedstoneExhaustive.HopperClock.Periods3.P0060 RedstoneExhaustive.HopperClock.Periods3.P0072 RedstoneExhaustive.HopperClock.Periods3.P0084 RedstoneExhaustive.HopperClock.Periods3.P0096 RedstoneExhaustive.HopperClock.Periods3.P0108 RedstoneExhaustive.HopperClock.Periods3.P0120 RedstoneExhaustive.HopperClock.Periods3.P0132 RedstoneExhaustive.HopperClock.Periods3.P0144 RedstoneExhaustive.HopperClock.Periods3.P0156 RedstoneExhaustive.HopperClock.Periods3.P0168 RedstoneExhaustive.HopperClock.Periods3.P0180 RedstoneExhaustive.HopperClock.Periods3.P0192 RedstoneExhaustive.HopperClock.Periods3.P0204 RedstoneExhaustive.HopperClock.Periods3.P0216 RedstoneExhaustive.HopperClock.Periods3.P0228 RedstoneExhaustive.HopperClock.Periods3.P0240 RedstoneExhaustive.HopperClock.Periods3.P0252 RedstoneExhaustive.HopperClock.Periods3.P0264 RedstoneExhaustive.HopperClock.Periods3.P0276
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+          build-args: ${{ matrix.targets }}

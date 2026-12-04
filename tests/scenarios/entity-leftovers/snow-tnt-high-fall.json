@@ -1,0 +1,56 @@
+{
+ "name": "snow-tnt-high-fall",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   4,
+   10,
+   4
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    1,
+    1,
+    1
+   ],
+   "max": [
+    3,
+    2,
+    3
+   ],
+   "state": "minecraft:powder_snow"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    2.5,
+    8.0,
+    2.5
+   ],
+   "nbt": "{fuse:55s}"
+  }
+ ]
+}

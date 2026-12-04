@@ -51,6 +51,14 @@ the recorder waits until all of them tick blocks and entities before the first s
 `server.properties` of note: `pause-when-empty-seconds=-1` (a dedicated server without players
 would stop ticking after 60 s), `max-tick-time=-1` (no watchdog), `online-mode=false`.
 
+Before the setup of each scenario the recorder applies its `settings` (`tests/FORMAT.md`): the
+game rules `advance_time`, `random_tick_speed`, `block_drops` and
+`fire_spread_radius_around_player`, the overworld clock (`dayTime`) and the weather. Every
+frame records the blocks, block entities, block entity tickers, scheduled block ticks, scheduled
+fluid ticks (only when there are some) and block events inside the box, and every entity of the
+world. `summon` and `kill` actions add and discard entities between ticks as `/summon` and
+`/kill` do.
+
 Scenarios run one after another at the same place, the absolute origin (0, 0, 0) (see
 `tests/FORMAT.md` for why not at different places). After each one the recorder discards every
 entity, sets every non-air block of the loaded region to air silently, and clears scheduled ticks
@@ -79,7 +87,13 @@ nondeterminism found, and what was done:
   be shadowed on the class path.)
 * The entity id counter, `Level.randValue`, the game time and the redstone torch burn-out list
   survive from one scenario to the next: reset by reflection.
+* The random sequences of the server (`RandomSequences`, saved data: the generator each loot
+  table draws from) are created on first use and then live as long as the world, so the loot of a
+  broken `short_grass` depended on how many were broken earlier in the same run: cleared
+  (`RandomSequences.clear()`) at the start of every scenario.
 * The light engine runs on another thread: the server waits for it between ticks.
+* `Level.skyDarken` is only recomputed at the start of a tick, so after the clock and the weather
+  of a scenario are set it still holds the value of the previous scenario: recomputed at once.
 * Main-thread tasks (e.g. point-of-interest updates) are delayed depending on wall-clock time:
   they are always run between ticks.
 * The attributes of a mob are saved in identity-hash order: sorted in the trace.
@@ -95,4 +109,8 @@ scenarios were byte-identical across runs and across different batches).
 * Things that leave the loaded region (x, z = -128 .. 255) reach chunks that do not tick.
 * The player of `use` is not in the world; a container it opens is never closed by it.
 * No players are online, so nothing that needs a nearby player happens (natural spawning,
-  lightning, sounds and packets are irrelevant here).
+  lightning, sounds and packets are irrelevant here). Fire spreads only with
+  `settings.fireSpreadRadiusAroundPlayer` -1.
+* Blocks that end up outside the box are not recorded; the recorder prints a warning with their
+  number. The Lean runner keeps its own blocks outside the box from tick to tick, so a scenario
+  whose water leaves the box can still agree, but nothing out there is compared.

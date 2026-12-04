@@ -1,0 +1,32 @@
+{
+  "name": "eyeblossom-dawn",
+  "ticks": 70,
+  "box": {"min": [0, 0, 0], "max": [12, 3, 12]},
+  "settings": {"randomTickSpeed": 400, "dayTime": 23380, "advanceTime": true},
+  "fill": [
+    {"min": [0, 0, 0], "max": [12, 0, 12], "state": "minecraft:dirt"}
+  ],
+  "blocks": [
+    {"pos": [2, 1, 2], "state": "minecraft:open_eyeblossom"},
+    {"pos": [2, 1, 4], "state": "minecraft:open_eyeblossom"},
+    {"pos": [3, 1, 2], "state": "minecraft:open_eyeblossom"},
+    {"pos": [3, 1, 3], "state": "minecraft:open_eyeblossom"},
+    {"pos": [3, 1, 4], "state": "minecraft:open_eyeblossom"},
+    {"pos": [3, 1, 5], "state": "minecraft:open_eyeblossom"},
+    {"pos": [4, 1, 2], "state": "minecraft:open_eyeblossom"},
+    {"pos": [4, 1, 4], "state": "minecraft:open_eyeblossom"},
+    {"pos": [5, 1, 3], "state": "minecraft:open_eyeblossom"},
+    {"pos": [5, 1, 5], "state": "minecraft:open_eyeblossom"},
+    {"pos": [9, 1, 2], "state": "minecraft:open_eyeblossom"},
+    {"pos": [10, 1, 9], "state": "minecraft:open_eyeblossom"},
+    {"pos": [3, 1, 10], "state": "minecraft:open_eyeblossom"},
+    {"pos": [8, 1, 6], "state": "minecraft:open_eyeblossom"},
+    {"pos": [11, 1, 11], "state": "minecraft:closed_eyeblossom"},
+    {"pos": [7, 1, 9], "state": "minecraft:closed_eyeblossom"},
+    {"pos": [1, 1, 8], "state": "minecraft:potted_open_eyeblossom"},
+    {"pos": [11, 1, 4], "state": "minecraft:potted_open_eyeblossom"},
+    {"pos": [6, 1, 11], "state": "minecraft:potted_open_eyeblossom"},
+    {"pos": [9, 1, 11], "state": "minecraft:potted_closed_eyeblossom"}
+  ],
+  "actions": []
+}

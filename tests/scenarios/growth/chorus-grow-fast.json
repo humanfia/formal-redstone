@@ -1,0 +1,718 @@
+{
+ "name": "chorus-grow-fast",
+ "ticks": 60,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   15,
+   40,
+   15
+  ]
+ },
+ "settings": {
+  "randomTickSpeed": 4096
+ },
+ "blocks": [
+  {
+   "pos": [
+    4,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    4,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    5,
+    1,
+    5
+   ],
+   "state": "minecraft:chorus_plant[down=true,east=false,north=false,south=false,up=true,west=false]"
+  },
+  {
+   "pos": [
+    5,
+    2,
+    5
+   ],
+   "state": "minecraft:chorus_plant[down=true,east=false,north=false,south=false,up=true,west=false]"
+  },
+  {
+   "pos": [
+    5,
+    3,
+    5
+   ],
+   "state": "minecraft:chorus_flower[age=2]"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    6,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    7,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    8,
+    1,
+    8
+   ],
+   "state": "minecraft:chorus_flower[age=0]"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    9,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    10,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    5
+   ],
+   "state": "minecraft:chorus_flower[age=5]"
+  },
+  {
+   "pos": [
+    11,
+    1,
+    11
+   ],
+   "state": "minecraft:chorus_flower[age=4]"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    4
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    5
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    6
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    7
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    8
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    9
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    10
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    11
+   ],
+   "state": "minecraft:end_stone"
+  },
+  {
+   "pos": [
+    12,
+    0,
+    12
+   ],
+   "state": "minecraft:end_stone"
+  }
+ ],
+ "actions": []
+}

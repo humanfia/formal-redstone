@@ -1,0 +1,69 @@
+{
+ "name": "cart-lava-flow",
+ "ticks": 30,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   8,
+   4,
+   4
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    8,
+    0,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    4,
+    1,
+    0
+   ],
+   "max": [
+    8,
+    1,
+    4
+   ],
+   "state": "minecraft:stone"
+  },
+  {
+   "min": [
+    5,
+    1,
+    1
+   ],
+   "max": [
+    7,
+    1,
+    3
+   ],
+   "state": "minecraft:lava[level=0]"
+  }
+ ],
+ "blocks": [],
+ "entities": [
+  {
+   "type": "minecraft:minecart",
+   "pos": [
+    3.2,
+    2.0,
+    2.5
+   ],
+   "nbt": "{Motion:[0.35d,0.0d,0.0d]}"
+  }
+ ]
+}

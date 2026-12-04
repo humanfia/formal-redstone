@@ -1,0 +1,21 @@
+{
+  "name": "piston-structure-slime-honey--circuit--schedule-rest",
+  "ticks": 28,
+  "box": {"min": [-3, 0, -1], "max": [3, 3, 2]},
+  "blocks": [
+    {"pos": [-2, 1, 0], "state": "minecraft:stone"},
+    {"pos": [-2, 1, 1], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=wall,facing=east,powered=false]"},
+    {"pos": [-1, 1, 1], "state": "minecraft:lever[face=wall,facing=east,powered=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [0, 1, 1], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [1, 1, 0], "state": "minecraft:slime_block"},
+    {"pos": [1, 1, 1], "state": "minecraft:honey_block"},
+    {"pos": [1, 2, 0], "state": "minecraft:stone"},
+    {"pos": [1, 2, 1], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 5, "type": "use", "pos": [-1, 1, 1], "face": "up"}
+  ]
+}

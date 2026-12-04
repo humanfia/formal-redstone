@@ -1,0 +1,145 @@
+{
+ "name": "tnt-frames",
+ "ticks": 30,
+ "box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   12,
+   6,
+   12
+  ]
+ },
+ "fill": [
+  {
+   "min": [
+    0,
+    0,
+    0
+   ],
+   "max": [
+    12,
+    0,
+    12
+   ],
+   "state": "minecraft:obsidian"
+  },
+  {
+   "min": [
+    3,
+    1,
+    2
+   ],
+   "max": [
+    3,
+    3,
+    10
+   ],
+   "state": "minecraft:obsidian"
+  }
+ ],
+ "blocks": [
+  {
+   "pos": [
+    2,
+    1,
+    5
+   ],
+   "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    6
+   ],
+   "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"
+  },
+  {
+   "pos": [
+    2,
+    1,
+    8
+   ],
+   "state": "minecraft:comparator[facing=west,mode=compare,powered=false]"
+  }
+ ],
+ "entities": [
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    1.5,
+    4.5
+   ],
+   "nbt": "{Facing:5b}"
+  },
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    1.5,
+    5.5
+   ],
+   "nbt": "{Facing:5b,Item:{id:\"minecraft:diamond\",count:1},ItemRotation:2b}"
+  },
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    1.5,
+    6.5
+   ],
+   "nbt": "{Facing:5b,Item:{id:\"minecraft:diamond\",count:1},Fixed:1b}"
+  },
+  {
+   "type": "minecraft:glow_item_frame",
+   "pos": [
+    4.5,
+    1.5,
+    7.5
+   ],
+   "nbt": "{Facing:5b,Item:{id:\"minecraft:redstone\",count:1}}"
+  },
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    1.5,
+    8.5
+   ],
+   "nbt": "{Facing:5b,Item:{id:\"minecraft:diamond\",count:1},Invulnerable:1b}"
+  },
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    2.5,
+    6.5
+   ],
+   "nbt": "{Facing:5b,Item:{id:\"minecraft:stone\",count:1},ItemDropChance:0.0f}"
+  },
+  {
+   "type": "minecraft:item_frame",
+   "pos": [
+    4.5,
+    3.5,
+    5.5
+   ],
+   "nbt": "{Facing:5b,Fixed:1b,Invulnerable:1b}"
+  },
+  {
+   "type": "minecraft:tnt",
+   "pos": [
+    7.5,
+    1.0,
+    6.5
+   ],
+   "nbt": "{fuse:6s}"
+  }
+ ],
+ "actions": []
+}

@@ -1,0 +1,25 @@
+{
+  "name": "wire-slab-staircase--slabs--schedule",
+  "ticks": 8,
+  "box": {"min": [-2, -1, -1], "max": [5, 5, 1]},
+  "blocks": [
+    {"pos": [-1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [-1, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [0, 0, 0], "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"},
+    {"pos": [0, 1, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"},
+    {"pos": [1, 1, 0], "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"},
+    {"pos": [1, 2, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"},
+    {"pos": [2, 2, 0], "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"},
+    {"pos": [2, 3, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"},
+    {"pos": [3, 3, 0], "state": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"},
+    {"pos": [3, 4, 0], "state": "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"},
+    {"pos": [4, 3, 0], "state": "minecraft:stone"},
+    {"pos": [4, 4, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 3, "type": "use", "pos": [-1, 1, 0], "face": "up"},
+    {"tick": 5, "type": "use", "pos": [4, 4, 0], "face": "up"},
+    {"tick": 7, "type": "use", "pos": [4, 4, 0], "face": "up"}
+  ]
+}

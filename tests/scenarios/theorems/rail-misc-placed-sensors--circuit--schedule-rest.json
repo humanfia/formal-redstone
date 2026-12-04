@@ -1,0 +1,14 @@
+{
+  "name": "rail-misc-placed-sensors--circuit--schedule-rest",
+  "ticks": 35,
+  "box": {"min": [-1, -1, -1], "max": [6, 2, 1]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"},
+    {"pos": [5, 1, 0], "state": "minecraft:redstone_lamp[lit=false]"}
+  ],
+  "actions": [
+    {"tick": 1, "type": "set", "pos": [0, 1, 0], "state": "minecraft:lightning_rod[facing=up,powered=true,waterlogged=false]", "flags": 3},
+    {"tick": 1, "type": "set", "pos": [4, 1, 0], "state": "minecraft:target[power=9]", "flags": 3}
+  ]
+}
