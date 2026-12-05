@@ -16,6 +16,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -54,8 +55,10 @@ import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -63,6 +66,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.saveddata.WeatherData;
@@ -123,6 +127,8 @@ final class Recorder {
    // The scenario being run.
    private Job job;
    private Scenario scenario;
+   private final TreeSet<BlockPos> skySensors = new TreeSet<>(XYZ);
+   private final TreeSet<String> doorSetupReview = new TreeSet<>();
    private int tick;
    private long scenarioStartNanos;
    private StringBuilder out;
@@ -348,6 +354,9 @@ final class Recorder {
 
       this.scenario = s;
       this.requireCleanWorld("before scenario " + s.name);
+      if (s.inputProbe != null) {
+         DoorMotion.start();
+      }
 
       // Pin everything a tick could otherwise read from the past of the server.
       server.getWorldData().overworldData().setGameTime(0L);
@@ -388,6 +397,7 @@ final class Recorder {
       this.prevBlocks = new BlockState[(int)volume];
       java.util.Arrays.fill(this.prevBlocks, Blocks.AIR.defaultBlockState());
       this.prevBlockEntities = new HashMap<>();
+      this.doorSetupReview.clear();
       this.entityIndex = new IdentityHashMap<>();
       this.entitiesByIndex = new ArrayList<>();
       this.nextAction = 0;
@@ -409,7 +419,12 @@ final class Recorder {
       }
       for (Scenario.BlockSpec spec : s.blocks) {
          BlockPos pos = new BlockPos(spec.pos()[0], spec.pos()[1], spec.pos()[2]);
-         this.placeSilently(pos, this.parseState(spec.state()));
+         BlockState state = this.parseState(spec.state());
+         if ("normal".equals(s.placement)) {
+            this.level.setBlock(pos, state, Block.UPDATE_ALL);
+         } else {
+            this.placeSilently(pos, state);
+         }
          if (spec.nbt() != null) {
             BlockEntity blockEntity = this.level.getBlockEntity(pos);
             if (blockEntity == null) {
@@ -417,12 +432,15 @@ final class Recorder {
             }
             CompoundTag tag = TagParser.parseCompoundFully(spec.nbt());
             blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), tag));
+            if (s.inputProbe != null) {
+               DoorContents.load(blockEntity, tag, this.level, pos.toShortString(), this.doorSetupReview);
+            }
          }
       }
       server.drainTasks();
       this.settle(server);
       int pendingTicks = this.level.getBlockTicks().count() + this.level.getFluidTicks().count();
-      if (pendingTicks != 0 || !this.blockEvents.isEmpty()) {
+      if (!"normal".equals(s.placement) && (pendingTicks != 0 || !this.blockEvents.isEmpty())) {
          throw new IllegalStateException(
             "the silent placement scheduled something: " + pendingTicks + " ticks, " + this.blockEvents.size() + " block events"
          );
@@ -469,6 +487,7 @@ final class Recorder {
 
    /** Empties the world again. Returns the number of non-air blocks found outside the box of the scenario. */
    private int cleanup(final HarnessServer server) {
+      DoorMotion.stop();
       SeedHook.unpin();
       this.player = null;
       for (Entity entity : this.allEntities()) {
@@ -574,7 +593,7 @@ final class Recorder {
    private BlockState parseState(final String text) throws Exception {
       BlockState state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
       String canonical = this.stateName(state);
-      if (!canonical.equals(text)) {
+      if (this.scenario.placement == null && !canonical.equals(text)) {
          throw new IllegalArgumentException("block state \"" + text + "\" must be written \"" + canonical + "\"");
       }
       return state;
@@ -636,8 +655,11 @@ final class Recorder {
       if (entity == null) {
          throw new IllegalArgumentException("could not create entity " + spec.type());
       }
-      if (spec.nbt() == null && entity instanceof Mob mob) {
+      if ((spec.nbt() == null || (this.scenario.inputProbe != null && "{}".equals(spec.nbt()))) && entity instanceof Mob mob) {
          mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
+      }
+      if (this.scenario.inputProbe != null) {
+         DoorContents.load(entity, tag, this.level, spec.type() + " at " + x + "," + y + "," + z, this.doorSetupReview);
       }
       if (!this.level.tryAddFreshEntityWithPassengers(entity)) {
          throw new IllegalStateException("could not add entity " + spec.type());
@@ -738,6 +760,9 @@ final class Recorder {
    private void registerNewEntities() {
       for (Entity entity : this.allEntities()) {
          if (!this.entityIndex.containsKey(entity)) {
+            if (this.scenario.disableMobAI && entity instanceof Mob mob) {
+               mob.setNoAi(true);
+            }
             this.entityIndex.put(entity, this.entitiesByIndex.size());
             this.entitiesByIndex.add(entity);
          }
@@ -766,7 +791,7 @@ final class Recorder {
 
    private static final Comparator<BlockPos> XYZ = Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
 
-   private static void pos(final StringBuilder sb, final BlockPos pos) {
+   static void pos(final StringBuilder sb, final BlockPos pos) {
       sb.append('[').append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ()).append(']');
    }
 
@@ -782,10 +807,23 @@ final class Recorder {
       }
       sb.append("{\"tick\":").append(frameTick);
       sb.append(",\"gameTime\":").append(this.level.getGameTime());
+      if (s.inputProbe != null) {
+         BlockPos p = new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
+         BlockState input = this.level.getBlockState(p);
+         sb.append(",\"inputSupported\":").append(!input.isAir() && input.canSurvive(this.level, p));
+         if (frameTick == 0 && !this.doorSetupReview.isEmpty()) {
+            sb.append(",\"initialReview\":[").append(String.join(",", this.doorSetupReview.stream().map(Json::str).toList())).append(']');
+         }
+         DoorMotion.writeFrame(sb);
+      }
 
       // blocks
+      if (frameTick == 0) {
+         this.skySensors.clear();
+      }
       sb.append(",\"blocks\":{");
       boolean first = true;
+      boolean randomlyTicking = false;
       BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
       int index = 0;
       for (int x = s.boxMin[0]; x <= s.boxMax[0]; x++) {
@@ -793,6 +831,14 @@ final class Recorder {
             for (int z = s.boxMin[2]; z <= s.boxMax[2]; z++) {
                BlockState state = this.level.getBlockState(cursor.set(x, y, z));
                if (state != this.prevBlocks[index]) {
+                  if (s.inputProbe != null) {
+                     randomlyTicking |= state.isRandomlyTicking() || state.getFluidState().isRandomlyTicking();
+                     if (state.is(Blocks.DAYLIGHT_DETECTOR) || state.getBlock() instanceof LightningRodBlock) {
+                        this.skySensors.add(cursor.immutable());
+                     } else if (!this.skySensors.isEmpty()) {
+                        this.skySensors.remove(cursor);
+                     }
+                  }
                   this.prevBlocks[index] = state;
                   if (!first) {
                      sb.append(',');
@@ -809,6 +855,22 @@ final class Recorder {
       sb.append('}');
 
       // block entities, block ticks, fluid ticks
+      if (randomlyTicking) sb.append(",\"randomlyTickingBlocks\":true");
+      if (!this.skySensors.isEmpty()) {
+         sb.append(",\"exposedSkySensors\":[");
+         boolean firstSensor = true;
+         for (BlockPos p : this.skySensors) {
+            boolean exposed = this.level.getBlockState(p).is(Blocks.DAYLIGHT_DETECTOR)
+               ? this.level.getBrightness(LightLayer.SKY, p) > 0
+               : this.level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()) == p.getY() + 1;
+            if (exposed) {
+               if (!firstSensor) sb.append(',');
+               pos(sb, p);
+               firstSensor = false;
+            }
+         }
+         sb.append(']');
+      }
       TreeMap<BlockPos, String> blockEntities = new TreeMap<>(XYZ);
       List<ScheduledTick<Block>> blockTicks = new ArrayList<>();
       List<ScheduledTick<Fluid>> fluidTicks = new ArrayList<>();
@@ -945,6 +1007,16 @@ final class Recorder {
          sb.append(",\"pos\":[\"").append(Json.hex(entity.getX())).append("\",\"").append(Json.hex(entity.getY())).append("\",\"").append(Json.hex(entity.getZ())).append("\"]");
          sb.append(",\"motion\":[\"").append(Json.hex(motion.x)).append("\",\"").append(Json.hex(motion.y)).append("\",\"").append(Json.hex(motion.z)).append("\"]");
          sb.append(",\"onGround\":").append(entity.onGround());
+         if (s.inputProbe != null) {
+            var b = entity.getBoundingBox();
+            if (entity instanceof Mob mob) {
+               sb.append(",\"mobAI\":").append(!mob.isNoAi());
+            }
+            sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
+            sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
+            sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)
+               .append(',').append(b.maxX).append(',').append(b.maxY).append(',').append(b.maxZ).append(']');
+         }
          sb.append(",\"nbt\":").append(NbtJson.of(tag)).append('}');
       }
       sb.append("]}");

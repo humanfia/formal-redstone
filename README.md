@@ -59,6 +59,20 @@ rev = "main"
 To prove something about a circuit, `import Redstone.Proof.Circuit` and follow
 [Redstone/Proof/README.md](Redstone/Proof/README.md).
 
+### Verify a 3×3 piston door
+
+With Python 3.11+ and JDK 25 on the path, run a Redstone Bench block list in a fresh
+Java 26.3 overworld. The judge checks quartz panel and hallway geometry, piston transport,
+repeated single-input cycles and a solid surround. The report gives the tested contained
+volume and the result of driving the same port with dust and a repeater.
+
+```sh
+python tools/door/verify.py tools/door/examples/quartz-3x3.json
+```
+
+The [rules, submission format and evidence replay guide](tools/door/README.md) explains the
+smallest semi seamless category and how to reproduce the positive and negative controls.
+
 ## What is modelled
 
 Every row is a group of modules; the module docstrings say which Java classes each one
