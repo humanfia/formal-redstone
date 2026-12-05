@@ -139,7 +139,7 @@ what items do to a block from a player's hand), **command semantics**, **structu
 **boats and armour stands in motion**, **lectern menus**, **`NewMinecartBehavior`** and the
 experimental redstone wire, **world-generation features** (trees, huge mushrooms, azalea trees,
 huge fungi, bone-meal vegetation on grass, nylium and moss), **fireworks, potions, tridents'
-enchantments and ender pearls**, and **the weather cycle, the world border, raids and mob
+enchantments and ender pearls**, and **the weather cycle, world-border changes (pistons check the default border), raids and mob
 spawning**. Beyond these the engine has bounds: fuel for loops the game leaves unbounded
 (nested updates, block events, piston resolution), orders that depend on Java identity hash
 codes, the chunks of the test world, and item data whose effect is given by components rather

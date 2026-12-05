@@ -45,6 +45,9 @@ together), and the lemmas about them in `Redstone/Lemmas/Door.lean`. Each of the
 levels is also a scenario recorded on the real server (`tests/scenarios/piston-door`), so
 `lake test` checks the model on the very levels the theorems are about.
 
+For the regular quartz 3×3 community category, see `Contraption/SemiSeamless3x3.lean`.
+It specifies the two entity policies, contained volume and an unrestricted number of uses.
+
 ## What is not here, and what is not yet proved
 
 * **For ever.** `Works` says that one opening and closing brings back the blocks. The level

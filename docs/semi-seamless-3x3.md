@@ -1,0 +1,44 @@
+# Regular semi-seamless 3×3 piston doors in Java Edition 26.3
+
+The community rules define SEMI in §2.1.4, NO ENTITIES in §2.1.6, record eligibility in §3 and measured circuitry in §4.2. This benchmark fixes the regular vertical doorway, quartz panel and lining, and the contained volume filled with ordinary conducting stone. A direction and location may be chosen. [Community rules](https://docs.google.com/document/d/1kDNXIvQ8uAMU5qRFXIk6nLxbVliIjcMu1MjHjLJrRH4/mobilebasic)
+
+## Specification
+
+`Redstone.Contraption.SemiSeamless3x3` exposes the following declarations.
+
+| Declaration | Meaning |
+|---|---|
+| `Appears` | Open passage air, with all four quartz strips throughout the tunnel. Closed panel of nine quartz blocks and clear quartz-lined front approach. The closed rear and appearance during movement are unrestricted. |
+| `EntityPolicy.admits` | In the open category the mechanism can use entities and passengers. Under NO ENTITIES the two world-entity exceptions are dropped items and falling blocks. Block entities, including inventories, are available under both policies. |
+| `Constructible` | A finite construction history in the same survival Overworld. Reproducible survival-obtainable states can occur. Creative placement of an otherwise unobtainable state supplies no construction history. |
+| `Works` | One activation, a history-independent finite deadline in each direction, actual quartz transport at every panel position and a stable endpoint. The endpoint supports any further waiting and operation. The actual game state carries stocks, entity positions, pending work and RNG across uses. |
+| `Fits`, `Exterior`, `Admissible` | Run the same open installation both ordinarily and surrounded by stone. The box contains swept circuitry, required entity extents and mounting support. It can exclude fixed quartz frame and the device. The tunnel stays accessible. Exact hitbox/cell overlap, hand-placeable float sections, and the one-block lining implement the entity exceptions in the working filled experiment. |
+| `allowed55 g s`, `noEntities56 g s` | The least attainable contained volume for a fixed game interpretation and input standard is respectively 55 or 56 blocks. Both are propositions awaiting constructions and lower bounds. |
+
+A stationary floor outside a 5-high mechanism leaves the height at five; the geometry lemma `floor55` checks all three floor cells. Moving slime or honey that sticks to the fill may need a larger successful cavity. External power and block updates from the fill are part of the physical run. The ordinary and contained runs use a single volume throughout all openings, closings and waits.
+
+The benchmark input convention accepts the original lever, stone button or wooden button on its constant support. The record convention also quantifies over a repeater drive at the same port. The two statements require an explicit convention. Use `allowed55 g .record` and `noEntities56 g .record` for the source document’s record titles, and select `.benchmark` for the community input-bug convention. This distinction matters if an input bug prevents remote activation. The caller never changes the device type or supplies mid-cycle actions.
+
+## Proof boundary
+
+`Java26_3` is an explicit semantic parameter shared by **every** candidate and both quantifiers in `ExactMinimum`. Bind it to the same vanilla rules, state projection and choice space in the upper- and lower-bound proofs. The classifying predicates and volume calculation are Lean definitions. The interpretation supplies the following physical observations.
+
+- A survival starting world, legal build actions, and the exterior replacement used for the containment test. The replacement preserves the initial mechanism and its stocks, motion and passengers.
+- A game tick with either one activation or no activation, covering legal environmental variation, elapsed game time, player movement in the hallway, and external triggers of susceptible components. A legal choice cannot feed or repair the door. Both direct and repeater activation have the vanilla timing of the device.
+- Observable intermediate states and successful piston transfers, including a transfer completed within a single tick. A state projection includes every mechanism entity, including newly spawned entities and passengers, and its effective collision/visibility in the passage. The projection supplies pose-dependent hitboxes, visibility, effective player collision, survival placement at floated cells, and which blocks are actually part of the wiring. The specification computes the hitbox intersections and tests the surrounding layer.
+
+`View.ofLevel` reads the repository model's block states, entity identifiers and physical face support. `resolvedTransport` uses the same source states and move list as the piston engine. `direct_run_of_simulation` reduces agreement of a complete ordinary direct-input run with `rules.runSchedule` to a one-tick simulation on a related pair of states. The executable model omits parts of vanilla survival construction, mob AI, riding and entity observations. A whole-game interpretation/refinement for these operations is still a proof obligation. Selecting arbitrary callback implementations or proving an exclusion over a limited block palette cannot settle the Minecraft record. The Java verifier can supply finite operational evidence for a witness. The Lean specification decodes transport from actual moving-piston block-entity registrations, using their destination, source flag, movement direction and carried state.
+
+`Works.ready_of_history` proves endpoint closure for any finite input history. Internally circulating items, multiple equivalent stable configurations or a counter running through several cycles are permitted. `Works.some_round_preserves_stock` proves that no natural-valued stock can strictly decrease on every ordinary round trip of a working door. `minimum_iff` and `proposed_iff` expose the attained witness and the exclusion of **every smaller** qualifying box, and `allowed_le_restricted` compares the two minima once attained.
+
+## Source and version checks
+
+The last upstream first-parent commit before **2 December 2026, 07:50 Hong Kong** was `3e845791def35a2b520fa136749e562bb3c522ea`. The generic `Contraption.PistonDoor` entered in PR 73. Its working-door predicate observes one round trip and equality of blocks, and its bounding box covers every occupied cell in the sampled trace. The earlier circuit theorems keep their original meaning. [Upstream snapshot](https://github.com/humanfia/redstone-formalization/tree/3e845791def35a2b520fa136749e562bb3c522ea) · [Original door definitions](https://github.com/humanfia/redstone-formalization/pull/73)
+
+On the official 26.3 dedicated server bundle (SHA-1 `33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c`), `PistonBaseBlock.isPushable` tests both build height and the world border **before** its air fast path. `WorldBorder.isWithinBounds(BlockPos)` checks the integral x and z against two half-open intervals. The model now checks the default Overworld range from −29,999,984 inclusive to 29,999,984 exclusive. The freely translatable interior lemmas use the corresponding position hypothesis when necessary. Configurable and moving borders remain outside the supported engine.
+
+Build the declarations with
+
+```sh
+lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Lemmas.PistonMotion
+```
