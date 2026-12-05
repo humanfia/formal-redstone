@@ -22,6 +22,7 @@ NO RUN in Redstone.Theorems.PistonStructure.Overview
 NO RUN in Redstone.Theorems.Pulse.Trace
 NO RUN in Redstone.Theorems.RailMisc.Overview
 NO RUN in Redstone.Theorems.Wire.Overview
+SKIP Redstone.Frame.StableLamp.not_stableConjecture: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
 SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run

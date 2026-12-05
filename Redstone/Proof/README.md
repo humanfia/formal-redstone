@@ -14,7 +14,7 @@ file is the how-to.
 | `Quiescent.lean` | `Level.Quiescent` and "a level at rest stays as it is for ever"; the time shifts `Level.shift` and `Level.shiftStamped`, the cycle certificates `Rules.Cycle`, `Rules.CycleStamped` and `Rules.CycleUpToRandom`, and the conditional periodicity theorems. |
 | `QuiescentBE.lean` | `Level.QuiescentBE`: rest for levels with hoppers that have nothing to do, and "it stays as it is for ever" under the rules of the game. Not in `Circuit.lean`: import it too. |
 | `Translate.lean` | `Level.translate`, the certificate `Rules.Glide` for a machine that moves, and what is and is not known about a frame rule. |
-| `Frame.lean` | The frame rule for independent regions stated (`FrameConjecture`), refuted at distance 2 (`not_frameConjecture_one`), checked on one level at distance 3, and why it is not proved. Not in `Circuit.lean`. |
+| `Frame.lean` | The frame rule for independent regions stated (`FrameConjecture`), refuted at distance 2 (`not_frameConjecture_one`), checked on one level at distance 3, and why it is not proved. The `Theorems/Frame/StableLamp.lean` counterexample also covers initially update-stable regions at distance 2. Not in `Circuit.lean`. |
 | `Axioms.lean` | `assert_standard_axioms`. |
 | `Literals.lean` | The regression test of the literal machinery: the default state of every block is written out and read back. |
 | `Smoke.lean` | The regression guard of the model (one evaluation per theorem; not the method for new theorems). |
@@ -495,6 +495,25 @@ On the cluster, give a build with heavy files `--mem 48G`.
   the state of its input) prove the states of rest; the delay of a chain as a statement about a
   run needs the locality of the engine that the frame rule needs, and is proved for concrete
   chains only.
+
+  `Theorems/Frame/StableLamp.lean` proves the same distance-two failure for regions
+  that initially tolerate every simple neighbour notification, including its effects on
+  scheduled ticks. The lamp in the merged run schedules a second turn-off at tick four;
+  the isolated lamp never receives that notification. The corresponding server scenarios
+  are `tests/scenarios/frame/frame-stable-lamp-{part,union}.json`. A cutoff of 3 for arbitrary
+  circuits would require a separate sufficiency proof and coverage of their parts;
+  `Frame.allowed` excludes pistons and the frame rule starts from block lists.
+
+  `Lemmas/DustNetwork.lean` proves `Network.settled_iff_shortest` on arbitrary dust geometry.
+  The stored power at each wire of a settled network is the greatest source strength less its
+  shortest directed wire-reach distance, truncated at zero. Equal topology and muted source
+  readings give unique settled powers. Every positive reading has a source within fourteen
+  directed wire steps. This can prune impossible stable snapshots once the
+  wiring and sources are fixed. It places no condition on a snapshot taken mid-update.
+  The manuscript's further preservation claim concerns reachable allowed levels, lever uses,
+  and ticks that drop no neighbour updates. Mechanising it also requires tracking each pending
+  delivery and the last effective write. For a minimum-door proof the two checked results
+  constrain stable wire assignments and rule out a distance-two independence shortcut.
 
 ## Exhaustive theorems
 

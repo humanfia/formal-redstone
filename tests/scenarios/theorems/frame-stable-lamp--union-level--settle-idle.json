@@ -1,0 +1,14 @@
+{
+  "name": "frame-stable-lamp--union-level--settle-idle",
+  "ticks": 30,
+  "box": {"min": [-14, -14, -14], "max": [18, 15, 14]},
+  "blocks": [
+    {"pos": [0, 0, 0], "state": "minecraft:stone"},
+    {"pos": [0, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=false]"},
+    {"pos": [1, 0, 0], "state": "minecraft:stone"},
+    {"pos": [1, 1, 0], "state": "minecraft:repeater[delay=2,facing=west,locked=false,powered=false]"},
+    {"pos": [3, 1, 0], "state": "minecraft:redstone_lamp[lit=true]"},
+    {"pos": [4, 0, 0], "state": "minecraft:stone"},
+    {"pos": [4, 1, 0], "state": "minecraft:lever[face=floor,facing=north,powered=true]"}
+  ]
+}

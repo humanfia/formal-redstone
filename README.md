@@ -14,7 +14,7 @@ It has three parts:
    them: power, neighbour and shape updates, scheduled block and fluid ticks, block events,
    random ticks, light, drops, and the phases of a game tick in the game's order.
 2. **The tests.** The model is executable and is compared with the real server, game tick by
-   game tick, on 15274 recorded scenarios.
+   game tick, on 15282 recorded scenarios.
 3. **The theorems.** Statements about concrete circuits (gates, latches, clocks, adders,
    piston doors, item sorters, ...) proved against the model by letting the Lean kernel
    evaluate it, with no `sorry` and no axiom beyond Lean's standard three.
@@ -37,7 +37,7 @@ lake test
 `lake exe cache get` downloads a prebuilt Mathlib, which saves compiling it yourself.
 `lake build` builds the model and checks every proof file; `lake test` replays the recorded
 scenarios through the model and needs no Minecraft. The last line of `lake test` is
-`15274 of 15274 scenarios agree with the server` on `main` today.
+`15282 of 15282 scenarios agree with the server` on `main` today.
 
 ## Usage
 
@@ -156,7 +156,7 @@ The model is tested against the official 26.3 server: a *scenario* (a small worl
 actions applied to it) is run on the server, which records a *trace* of every game tick, and
 the model must reproduce the trace exactly.
 
-* `tests/scenarios/<unit>/*.json` and `tests/traces/<unit>/*.trace.json`: 15274 scenarios in
+* `tests/scenarios/<unit>/*.json` and `tests/traces/<unit>/*.trace.json`: 15282 scenarios in
   55 units, all replayed by `lake test` and by CI. They include
   `tests/scenarios/theorems`, a scenario for every run a theorem talks about, so that the
   circuits that are proved are also checked on the real server
