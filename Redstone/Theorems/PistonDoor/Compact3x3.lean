@@ -1,4 +1,4 @@
-import Redstone.Contraption.PistonDoor
+import Redstone.Spec.PistonDoor
 -- Heavy chain: imported only so that the memory-heavy files of the repository are checked one
 -- after the other (about 7 GB here, for the line of dust under the doorway that goes out); see
 -- "What it costs" in `Redstone/Proof/README.md`.
@@ -105,7 +105,7 @@ its delay; `L1` the lever, on; `. ` air.
 
 ## What is proved
 
-* `works`, `isPistonDoor`: this is a working 3 by 3 door (`Contraption.PistonDoor.Works`): it
+* `works`, `isPistonDoor`: this is a working 3 by 3 door (`Spec.PistonDoor.Works`): it
   is closed and at rest; 11 game ticks after the lever is switched off it is at rest
   with nothing left in the way through the doorway; 10 game ticks after the lever is
   switched on again it is at rest with the blocks it started with; the model reached none of
@@ -133,7 +133,7 @@ game tick by game tick. That tests the model on this level; it is not part of th
   reach of evaluation.
 * **That this is a door of the community.** It is this file's design; see above.
 * That the door works for ever: `works` is one opening and one closing, which ends with the
-  blocks of the start in a level at rest. See `Redstone/Contraption/PistonDoor.lean`.
+  blocks of the start in a level at rest. See `Redstone/Spec/PistonDoor.lean`.
 * Anything about a player walking through: the model has no player.
 -/
 
@@ -141,7 +141,7 @@ set_option Elab.async false
 
 namespace Redstone.Theorems.PistonDoor.Compact3x3
 
-open Contraption
+open Spec
 
 /-- Stone: the block of the door and of what carries the redstone. -/
 def stone : Block := .plain .stone
@@ -382,7 +382,7 @@ assert_standard_axioms volume
 
 /-- The least volume of a working 3 by 3 door is at most 200. -/
 theorem minVolume_le : minVolume 3 3 ≤ 200 :=
-  volume ▸ Contraption.minVolume_le isPistonDoor
+  volume ▸ Spec.minVolume_le isPistonDoor
 
 assert_standard_axioms minVolume_le
 

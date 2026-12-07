@@ -7,7 +7,7 @@ The theorems of this directory are about entrances: doors, trapdoors and fence g
 by redstone, and piston doors that open a doorway in a wall. Each file is one layout; every
 theorem is about the real `rules` and depends on the standard axioms only, and every theorem
 about a run states `overflow = false` for it. The piston doors are stated with
-`Redstone/Contraption/PistonDoor.lean` (`Works`: closed and at rest; opened by the lever, at
+`Redstone/Spec/PistonDoor.lean` (`Works`: closed and at rest; opened by the lever, at
 rest with nothing left in the doorway; closed again, at rest with the blocks of the start),
 which also defines the volume of a door and `minVolume`.
 
@@ -30,7 +30,7 @@ which also defines the volume of a door and `minVolume`.
 * `Compact3x3`: a smaller 3×3 door of slime, honey and five sticky pistons. Proved: `Works`,
   `minVolume 3 3 ≤ 200`.
 
-`Redstone/Theorems/PistonDoor3x3.lean` states the goal the repository started from, the least
+`Redstone/Theorems/PistonDoor/Smallest3x3.lean` states the goal the repository started from, the least
 volume of a working 3×3 door, and what is known about it.
 
 ## Not yet proved
@@ -42,7 +42,7 @@ volume of a working 3×3 door, and what is known about it.
 * **That a door works for ever**: `Works` is one opening and one closing, which ends with the
   blocks of the start in a level at rest; repeating it needs the level after closing to be the
   level before opening, which `Works` states for the blocks, not for the clocks of the level
-  (`Redstone/Contraption/PistonDoor.lean`).
+  (`Redstone/Spec/PistonDoor.lean`).
 * **Doors opened by a pressure plate, a tripwire or a player walking through**: they need an
   entity, and the model has no player; entity motion is `Float`.
 * **Other piston doors of the community**: 2×3 and 3×2 doors, 4×4 and larger, vertical and

@@ -4,16 +4,16 @@ name: CI
 #
 # * `checks`: the word check and the heavy chain; seconds. The word check
 #   (`tools/check_words.py`) lists the missing proofs (the word `sorry`, the tactic `stop`,
-#   `sorryAx` by name) as warnings and in the job summary, and does not fail on them: a
-#   statement that is not proved yet may be written as a theorem whose proof is missing. It
-#   fails on `admit`, on `native_decide`, on a new axiom, and on the options and functions
+#   `sorryAx` by name) as warnings and in the job summary, and does not fail on them when they
+#   are under `Redstone/Problems`: a statement that is not proved yet may be written there as a
+#   theorem whose proof is missing. It fails on a missing proof anywhere else, on `admit`, on `native_decide`, on a new axiom, and on the options and functions
 #   that make Lean skip its kernel or leave proofs out. It looks for these last in every
 #   tracked file that can configure or call Lean, this one included, so their names are not
 #   written here: the script lists them. `tools/test_check_words.py` tests the check first.
 # * `model`: builds the model and the test runner (`lake build +Redstone difftest`) and replays
 #   every recorded scenario (`lake test`). No proof file is built here, so a change to the
 #   model is tested without waiting for the proofs.
-# * `proofs`: the proof files (`Redstone/Proof`, `Lemmas`, `Theorems`, `Contraption`), in
+# * `proofs`: the proof files (`Redstone/Proof`, `Lemmas`, `Theorems`, `Spec`, `Problems`), in
 #   groups of about equal cost that are built at the same time
 #   (`tools/theorem_times.py shard`, from the table in `docs/theorem-build-times.md`). A group
 #   also builds the proof files it imports from other groups. Then it audits the axioms of
@@ -93,7 +93,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .lake/build
-          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Contraption/**') }}
+          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Spec/**', '!Redstone/Problems/**') }}
           restore-keys: |
             model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: Build the model and replay the scenarios
@@ -138,7 +138,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .lake/build
-          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Contraption/**') }}
+          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Spec/**', '!Redstone/Problems/**') }}
           restore-keys: |
             model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: Restore the proofs of this group
@@ -149,11 +149,13 @@ jobs:
             .lake/build/lib/lean/Redstone/Proof
             .lake/build/lib/lean/Redstone/Lemmas
             .lake/build/lib/lean/Redstone/Theorems
-            .lake/build/lib/lean/Redstone/Contraption
+            .lake/build/lib/lean/Redstone/Spec
+            .lake/build/lib/lean/Redstone/Problems
             .lake/build/ir/Redstone/Proof
             .lake/build/ir/Redstone/Lemmas
             .lake/build/ir/Redstone/Theorems
-            .lake/build/ir/Redstone/Contraption
+            .lake/build/ir/Redstone/Spec
+            .lake/build/ir/Redstone/Problems
           key: proofs-${{ strategy.job-index }}-of-${{ strategy.job-total }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Redstone/**') }}
           restore-keys: |
             proofs-${{ strategy.job-index }}-of-${{ strategy.job-total }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
@@ -188,9 +190,11 @@ jobs:
             .lake/build/lib/lean/Redstone/Proof
             .lake/build/lib/lean/Redstone/Lemmas
             .lake/build/lib/lean/Redstone/Theorems
-            .lake/build/lib/lean/Redstone/Contraption
+            .lake/build/lib/lean/Redstone/Spec
+            .lake/build/lib/lean/Redstone/Problems
             .lake/build/ir/Redstone/Proof
             .lake/build/ir/Redstone/Lemmas
             .lake/build/ir/Redstone/Theorems
-            .lake/build/ir/Redstone/Contraption
+            .lake/build/ir/Redstone/Spec
+            .lake/build/ir/Redstone/Problems
           key: ${{ steps.proofs.outputs.cache-primary-key }}

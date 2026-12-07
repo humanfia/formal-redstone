@@ -142,7 +142,9 @@ work ("Testing against the server" below).
 |---|---|
 | `Redstone.Proof.*` | the proof foundation: levels from lists of blocks, checkpoints and the command `checkpoints`, `circuit_decide`, rest for ever (`Quiescent`, `QuiescentBE`), cycle certificates, the frame rule stated and refuted at distance 2 (`Frame`), `assert_standard_axioms`; `Smoke.lean` is the regression guard of the model |
 | `Redstone.Lemmas.*` | generic lemmas about single components and parts of the engine (43 files), among them time-shift invariance of a tick for three classes of levels (`ShiftInvariant/*`) and the rest states of a dust line and a repeater chain of any length (`DustWhole`, `RepeaterWhole`) |
-| `Redstone.Theorems.*`, `Redstone.Contraption.*` | concrete circuits: 266 files, in the 17 directories of `Redstone/Theorems` and `PistonDoor3x3.lean` next to them, and `Redstone/Contraption/PistonDoor.lean` ([Redstone/Proof/README.md](Redstone/Proof/README.md), "The theorems") |
+| `Redstone.Spec.*` | specifications: what it means for a contraption to be a working piston door (`PistonDoor`), a regular semi-seamless 3×3 door and its volume and speed categories (`SemiSeamless3x3`, `SemiSeamless3x3Speed`). Definitions and the lemmas that unfold them; every proof is complete |
+| `Redstone.Theorems.*` | concrete circuits: 266 files, in the 17 directories of `Redstone/Theorems` ([Redstone/Proof/README.md](Redstone/Proof/README.md), "The theorems"). Every proof is complete |
+| `Redstone.Problems.*` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed (`tools/check_words.py`). Today the three piston door records and `vanilla`, the interpretation of the real game they are about ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A statement moves to `Redstone/Theorems` when it is proved |
 | `RedstoneExhaustive.*` | theorems that take hours of kernel time: the 4-bit adder for all 512 inputs, the item sorter, the dropper T flip-flop, Etho's hopper clock. Not a default target. |
 
 ## What is left out
@@ -222,10 +224,11 @@ bounds (`overflow = false`), under the real rules of the game (`rules`). The ker
 evaluating the model one game tick at a time between written-out checkpoints; nothing is
 trusted but the kernel. `assert_standard_axioms` after a theorem fails the build unless it
 depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1701 of the 1725
-theorems under `Redstone/Theorems` and `Redstone/Contraption` are followed by one. Of the
-other 24, 21 are helpers stated next to them (for instance the sixteen cases of
-`Analog/Encoder.lean`), and 3 are the piston door records, whose proofs are missing
-([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). Most generic lemmas of
+theorems under `Redstone/Theorems`, `Redstone/Spec` and `Redstone/Problems` are followed by one. Of
+the other 24, 21 are helpers stated next to them (for instance the sixteen cases of
+`Analog/Encoder.lean`), and 3 are the piston door records of `Redstone/Problems`, whose
+proofs are missing ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A missing proof
+anywhere else fails the word check of the CI. Most generic lemmas of
 `Redstone/Lemmas` have none of their own. After the proofs are built, the CI also runs
 `lake env lean --run tools/AxiomAudit.lean` over every declaration of the library, helpers,
 lemmas and the model included. It fails on any axiom beyond these three, with one exception:
@@ -246,7 +249,7 @@ in [docs/theorem-build-times.md](docs/theorem-build-times.md).
 | `Analog` | comparator modes, subtraction, maxima, the signal ladder and thermometer over all sixteen strengths, a strength-to-binary encoder, analog sources |
 | `Arithmetic` | half, full, 2-bit and 4-bit adders, a comparator full adder, the analog adder, a line decoder, 7-segment decoders for two bits and for the digits 0 to 9 |
 | `PistonBasic`, `PistonStructure` | single pistons (push limit, quasi-connectivity, BUD, block dropping, clocks, instant wire); slime and honey structures, zero-tick pulses, the flying machine (one stroke, with a certificate) |
-| `PistonDoor` (with `PistonDoor3x3.lean` and `Redstone/Contraption/PistonDoor.lean`) | doors that satisfy `Contraption.PistonDoor.Works`: 2×2, flush 2×2, hidden 1×2 and 2×1, two 3×3 doors; iron doors, trapdoors, gates, double door, airlock |
+| `PistonDoor` (with `Redstone/Spec/PistonDoor.lean`) | doors that satisfy `Spec.PistonDoor.Works`: 2×2, flush 2×2, hidden 1×2 and 2×1, two 3×3 doors; iron doors, trapdoors, gates, double door, airlock |
 | `Observer` | pulses, chains, clocks, update detection, observers and pistons, doorbell, pulse multiplier |
 | `Hopper`, `ContainerSignal`, `Dropper` | item transfer, hopper clocks and rings (for ever), comparators on containers, item counter, item sorter, Etho's hopper clock, dropper elevator and T flip-flop, randomizer |
 | `RailMisc`, `Misc` | powered and activator rails, the remaining components; ABBA circuit, sequencer, combination lock, delay line |

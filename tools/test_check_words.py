@@ -185,18 +185,37 @@ class Script(unittest.TestCase):
         self.assertIn("1 tracked Lean files", out)
 
     def test_missing_proofs_are_reported(self):
-        files = {"A.lean": "theorem t : (1 : Nat) = 2 := sorry",
-                 "B/C.lean": "theorem u : (1 : Nat) = 2 := by\n  stop\n  rfl",
-                 "D.lean": "theorem v : False :=\n  sorryAx _ false"}
+        files = {"Redstone/Problems/A.lean": "theorem t : (1 : Nat) = 2 := sorry",
+                 "Redstone/Problems/B/C.lean": "theorem u : (1 : Nat) = 2 := by\n  stop\n  rfl",
+                 "Redstone/Problems/D.lean": "theorem v : False :=\n  sorryAx _ false"}
         code, out, summary = self.check(files, summary=True)
         self.assertEqual(code, 0)
-        self.assertIn("::warning file=A.lean,line=1::missing proof: theorem t", out)
-        self.assertIn("::warning file=B/C.lean,line=2::missing proof: stop", out)
-        self.assertIn("::warning file=D.lean,line=2::missing proof: sorryAx _ false", out)
+        self.assertIn("::warning file=Redstone/Problems/A.lean,line=1::missing proof: theorem t",
+                      out)
+        self.assertIn("::warning file=Redstone/Problems/B/C.lean,line=2::missing proof: stop",
+                      out)
+        self.assertIn("::warning file=Redstone/Problems/D.lean,line=2::missing proof: sorryAx _ "
+                      "false", out)
         self.assertNotIn("::error", out)
         self.assertIn("3 lines with a missing proof", out)
         self.assertIn("### Missing proofs", summary)
-        self.assertIn("- `B/C.lean:2`: `stop`", summary)
+        self.assertIn("- `Redstone/Problems/B/C.lean:2`: `stop`", summary)
+
+    def test_missing_proofs_outside_problems_fail(self):
+        cases = {
+            "Redstone/Spec/A.lean": "theorem t : (1 : Nat) = 2 := sorry",
+            "Redstone/Theorems/A.lean": "theorem u : (1 : Nat) = 2 := by\n  stop\n  rfl",
+            "Redstone/Lemmas/A.lean": "theorem v : False :=\n  sorryAx _ false",
+            "A.lean": "def x : Nat := sorry",
+            "Redstone/ProblemsOld/A.lean": "theorem t : (1 : Nat) = 2 := sorry",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                code, out, _ = self.check({name: text})
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"::error file={name},line=", out)
+                self.assertIn("a missing proof outside Redstone/Problems/", out)
+                self.assertNotIn("::warning", out)
 
     def test_unchecked_lean(self):
         cases = {name: text for name, text in AXIOMS.items()}
@@ -252,7 +271,7 @@ class Script(unittest.TestCase):
         self.assertNotIn("::", out)
 
     def test_a_line_is_reported_once(self):
-        code, out, _ = self.check({"A.lean": "axiom a : False -- sorry"})
+        code, out, _ = self.check({"Redstone/Problems/A.lean": "axiom a : False -- sorry"})
         self.assertEqual(code, 1)
         self.assertEqual(out.count("::error"), 1)
         self.assertEqual(out.count("::warning"), 1)

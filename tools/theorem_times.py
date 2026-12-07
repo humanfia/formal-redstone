@@ -2,7 +2,7 @@
 """Measures what every proof file costs to check, and writes docs/theorem-build-times.md.
 
 A proof file is a tracked `.lean` file under `Redstone/Theorems`, `Redstone/Lemmas`,
-`Redstone/Contraption` or `Redstone/Proof`. Each one is checked by a `lean` process of its
+`Redstone/Spec`, `Redstone/Problems` or `Redstone/Proof`. Each one is checked by a `lean` process of its
 own, with the options of `lakefile.toml` and the profiler on, and nothing is written to the
 build directory. So every import must be built already: run `lake build` first.
 
@@ -49,7 +49,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ["Redstone/Theorems", "Redstone/Lemmas", "Redstone/Contraption", "Redstone/Proof"]
+DIRS = ["Redstone/Theorems", "Redstone/Lemmas", "Redstone/Spec", "Redstone/Problems",
+        "Redstone/Proof"]
 # The `[leanOptions]` of lakefile.toml.
 LEAN_OPTIONS = [
     "-Dpp.unicode.fun=true",
