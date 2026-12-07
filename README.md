@@ -221,12 +221,16 @@ piston, the items in a chest, a signal strength), and that the model never reach
 bounds (`overflow = false`), under the real rules of the game (`rules`). The kernel checks it by
 evaluating the model one game tick at a time between written-out checkpoints; nothing is
 trusted but the kernel. `assert_standard_axioms` after a theorem fails the build unless it
-depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1667 of the 1769
-theorems under `Redstone/Theorems` and `Redstone/Contraption` are followed by one; the other
-102 are helpers stated next to them (for instance the sixteen cases of `Analog/Encoder.lean`),
-and most generic lemmas of `Redstone/Lemmas` have none of their own. After the proofs are
-built, the CI also runs `lake env lean --run tools/AxiomAudit.lean`, which checks the same of
-every declaration of the library, helpers, lemmas and the model included. The method,
+depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1701 of the 1725
+theorems under `Redstone/Theorems` and `Redstone/Contraption` are followed by one. Of the
+other 24, 21 are helpers stated next to them (for instance the sixteen cases of
+`Analog/Encoder.lean`), and 3 are the piston door records, whose proofs are missing
+([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). Most generic lemmas of
+`Redstone/Lemmas` have none of their own. After the proofs are built, the CI also runs
+`lake env lean --run tools/AxiomAudit.lean` over every declaration of the library, helpers,
+lemmas and the model included. It fails on any axiom beyond these three, with one exception:
+a declaration that lacks a proof, or uses one that does, depends on `sorryAx`, and the audit
+lists it without failing. The method,
 its cost and its limits are in [Redstone/Proof/README.md](Redstone/Proof/README.md) and
 [docs/proof-feasibility.md](docs/proof-feasibility.md); what every proof file costs to check is
 in [docs/theorem-build-times.md](docs/theorem-build-times.md).
