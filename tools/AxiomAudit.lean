@@ -94,14 +94,15 @@ A module of unfinished declarations was audited by hand (2026-12-06). It had the
 definitions with a missing proof (a tactic proof, one case of a `match`, a field of a
 structure, proofs of termination, one of them in a mutual block of definitions), a private
 one, theorems and an instance that use them, two mutual inductive types of which one
-constructor names an unfinished definition, with a theorem about each type, two unsafe
-definitions that call each other, a proved theorem and a finished definition. The 12 with a
-missing proof and the 67 that use one (the theorems, then the two types and what Lean derives
-from them) were listed as such, the 9 declarations made for the definitions by well-founded
-recursion came after them, the two finished ones were not listed, and the script did not
-fail. With an axiom added to the module, a theorem that uses it, one that uses both it and an
-unfinished theorem, and two more mutual inductive types that reach it, with a theorem about
-the second type, all of these were reported with their axioms and the script failed.
+constructor names an unfinished definition, with a theorem about each type, two definitions
+marked `unsafe` that call each other, a proved theorem and a finished definition. The 12 with
+a missing proof and the 67 that use one (the theorems, then the two types and what Lean
+derives from them) were listed as such, the 9 declarations made for the definitions by
+well-founded recursion came after them, the two finished ones were not listed, and the script
+did not fail. With an axiom added to the module, a theorem that uses it, one that uses both
+it and an unfinished theorem, and two more mutual inductive types that reach it, with a
+theorem about the second type, all of these were reported with their axioms and the script
+failed.
 -/
 
 open Lean
@@ -228,13 +229,14 @@ The same walk collects the gaps: the constants of the closure of `c` whose own t
 names `sorryAx`, the axiom Lean puts in place of a missing proof.
 
 Constants may depend on each other: an inductive type and its constructors, the types of a
-mutual block, unsafe definitions that call each other. Lean counts a constant met again while
-it is being walked as having no axiom, which is right for the constant the walk began with
-and wrong for the others when their results are kept, as they are here. So constants that
-depend on each other are recorded together, with the same result, when the walk of the first
-of them ends (they are a strongly connected component of the graph, found as in Tarjan's
-algorithm): one that met a constant still being walked waits in `waiting` until then. In
-particular the constructors of an inductive type depend on what the type depends on. -/
+mutual block, definitions marked `unsafe` that call each other. Lean counts a constant met
+again while it is being walked as having no axiom, which is right for the constant the walk
+began with and wrong for the others when their results are kept, as they are here. So
+constants that depend on each other are recorded together, with the same result, when the
+walk of the first of them ends (they are a strongly connected component of the graph, found
+as in Tarjan's algorithm): one that met a constant still being walked waits in `waiting`
+until then. In particular the constructors of an inductive type depend on what the type
+depends on. -/
 partial def collect (env : Environment) (c : Name) : StateM State Unit := do
   let s ← get
   match s.seen.find? c with
