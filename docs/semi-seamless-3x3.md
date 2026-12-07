@@ -4,7 +4,7 @@ The community rules define SEMI in §2.1.4, NO ENTITIES in §2.1.6, record eligi
 
 ## Specification
 
-`Redstone.Contraption.SemiSeamless3x3` exposes the following declarations.
+`Redstone.Spec.SemiSeamless3x3` (`Redstone/Spec/SemiSeamless3x3.lean`) defines the following, and `Redstone.Problems.SemiSeamless3x3` (`Redstone/Problems/SemiSeamless3x3.lean`) states the records.
 
 | Declaration | Meaning |
 |---|---|
@@ -15,8 +15,8 @@ The community rules define SEMI in §2.1.4, NO ENTITIES in §2.1.6, record eligi
 | `Fits`, `Exterior`, `Admissible` | Run the same open installation both ordinarily and surrounded by stone. The box contains swept circuitry, required entity extents and mounting support. It can exclude fixed quartz frame and the device. The tunnel stays accessible. Exact hitbox/cell overlap, hand-placeable float sections, and the one-block lining implement the entity exceptions in the working filled experiment. |
 | `Built` | The part of `Admissible` that concerns one survival build and its deadlines. The speed statements time the build it names. |
 | `ExactMinimum g std pol n` | The least attainable contained volume is `n` blocks, for a fixed game interpretation `g`, input standard and entity policy. This is the statement for an arbitrary interpretation. |
-| `vanilla` | The interpretation of the real game that the records are about. A placeholder: its definition is missing. |
-| `allowed55`, `noEntities56` | Theorems about `vanilla` with the `.record` standard: the least contained volume is 55 blocks with entities and 56 blocks without. Their proofs are missing. Both await constructions and lower bounds. |
+| `vanilla` (in `Problems`) | The interpretation of the real game that the records are about. A placeholder: its definition is missing. |
+| `allowed55`, `noEntities56` (in `Problems`) | Theorems about `vanilla` with the `.record` standard: the least contained volume is 55 blocks with entities and 56 blocks without. Their proofs are missing. Both await constructions and lower bounds. |
 
 A stationary floor outside a 5-high mechanism leaves the height at five; the geometry lemma `floor55` checks all three floor cells. Moving slime or honey that sticks to the fill may need a larger successful cavity. External power and block updates from the fill are part of the physical run. The ordinary and contained runs use a single volume throughout all openings, closings and waits.
 
@@ -36,7 +36,7 @@ The benchmark input convention accepts the original lever, stone button or woode
 
 ## Speed
 
-`Redstone.Contraption.SemiSeamless3x3Speed` states the speed category of §4.3 (FASTEST) for the same doors. The rule counts game ticks from a repeater input and compares doors rank by rank.
+`Redstone/Spec/SemiSeamless3x3Speed.lean` defines the speed category of §4.3 (FASTEST) for the same doors. The rule counts game ticks from a repeater input and compares doors rank by rank.
 
 | Rank | Rule | Field of `Times` | Deadline in `Timed` |
 |---|---|---|---|
@@ -53,7 +53,7 @@ A deadline `n` stands for the tick of the activation and `n` more game ticks, as
 |---|---|
 | `Attains g std pol t` | Some `Admissible` door has a build (`Built`) that works with a repeater and is `Timed` by `t`. |
 | `ExactFastest g std pol t` | `t` is attained, and no door attains a tuple that is smaller in the lexicographic order `Times.rank`, rank 1 first. This is the statement for an arbitrary interpretation. |
-| `fastest_noEntities` | A theorem about `vanilla` with the `.record` standard and NO ENTITIES: some `t` is `ExactFastest`. Its proof is missing. |
+| `fastest_noEntities` (in `Problems/SemiSeamless3x3Speed.lean`) | A theorem about `vanilla` with the `.record` standard and NO ENTITIES: some `t` is `ExactFastest`. Its proof is missing. |
 
 **`fastest_noEntities` names no record value.** The lexicographic order on six natural numbers is a well-order, and every working door has all six deadlines (`Works.timed`). So `exists_exactFastest_iff` proves that a fastest tuple exists with the record standard exactly when some door is admissible, and `fastest_noEntities` follows from `noEntities56`. The record itself is `ExactFastest vanilla .record .noEntities t` for the tuple `t` of the fastest door, which is not written down. `ExactFastest.unique` proves that there is at most one such tuple.
 
@@ -69,12 +69,12 @@ The statement departs from the rule in the following places; the head of `SemiSe
 
 ## Source and version checks
 
-The last upstream first-parent commit before **2 December 2026, 07:50 Hong Kong** was `3e845791def35a2b520fa136749e562bb3c522ea`. The generic `Contraption.PistonDoor` entered in PR 73. Its working-door predicate observes one round trip and equality of blocks, and its bounding box covers every occupied cell in the sampled trace. The earlier circuit theorems keep their original meaning. [Upstream snapshot](https://github.com/humanfia/redstone-formalization/tree/3e845791def35a2b520fa136749e562bb3c522ea) · [Original door definitions](https://github.com/humanfia/redstone-formalization/pull/73)
+The last upstream first-parent commit before **2 December 2026, 07:50 Hong Kong** was `3e845791def35a2b520fa136749e562bb3c522ea`. The generic `PistonDoor` (then `Contraption.PistonDoor`, now `Spec.PistonDoor`) entered in PR 73. Its working-door predicate observes one round trip and equality of blocks, and its bounding box covers every occupied cell in the sampled trace. The earlier circuit theorems keep their original meaning. [Upstream snapshot](https://github.com/humanfia/redstone-formalization/tree/3e845791def35a2b520fa136749e562bb3c522ea) · [Original door definitions](https://github.com/humanfia/redstone-formalization/pull/73)
 
 On the official 26.3 dedicated server bundle (SHA-1 `33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c`), `PistonBaseBlock.isPushable` tests both build height and the world border **before** its air fast path. `WorldBorder.isWithinBounds(BlockPos)` checks the integral x and z against two half-open intervals. The model now checks the default Overworld range from −29,999,984 inclusive to 29,999,984 exclusive. The freely translatable interior lemmas use the corresponding position hypothesis when necessary. Configurable and moving borders remain outside the supported engine.
 
 Build the declarations with
 
 ```sh
-lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Contraption.SemiSeamless3x3Speed +Redstone.Lemmas.PistonMotion
+lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Problems.SemiSeamless3x3Speed +Redstone.Lemmas.PistonMotion
 ```

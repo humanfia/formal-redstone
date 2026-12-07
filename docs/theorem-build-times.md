@@ -1,7 +1,7 @@
 # What the proof files cost to check
 
-Every file under `Redstone/Proof`, `Redstone/Lemmas`, `Redstone/Contraption` and
-`Redstone/Theorems`, checked alone, with the time and the memory it takes. The table at the
+Every file under `Redstone/Proof`, `Redstone/Lemmas`, `Redstone/Spec`, `Redstone/Problems`
+and `Redstone/Theorems`, checked alone, with the time and the memory it takes. The table at the
 end is written by `tools/theorem_times.py`; the text before it says how the numbers were
 taken, what was changed to get them down, and what was aimed at and not reached.
 
@@ -373,7 +373,7 @@ this table.
 | `Theorems/Misc/ABBA` | 9.4 | 4.2 | 1.4 |
 | `Theorems/Dropper/CrafterDisabledSlots` | 9.3 | 4.4 | 1.8 |
 | `Theorems/Memory/ForeverRippleCounter` | 9.3 | 3.5 | 1.3 |
-| `Contraption/PistonDoor` | 9.2 | 0.1 | 1.3 |
+| `Spec/PistonDoor` | 9.2 | 0.1 | 1.3 |
 | `Theorems/Arithmetic/Decoder` | 9.2 | 5.1 | 1.5 |
 | `Theorems/Logic/Nand` | 9.2 | 3.9 | 1.4 |
 | `Theorems/Pulse/RepeaterExtender` | 9.2 | 4.9 | 1.4 |
@@ -418,7 +418,7 @@ this table.
 | `Theorems/PistonDoor/Airlock` | 7.3 | 2.5 | 1.4 |
 | `Theorems/PistonStructure/SlimeHoney` | 7.3 | 1.6 | 1.4 |
 | `Lemmas/Button` | 7.2 | 0.0 | 0.7 |
-| `Theorems/PistonDoor3x3` | 7.2 | 0.0 | 1.2 |
+| `Theorems/PistonDoor/Smallest3x3` | 7.2 | 0.0 | 1.2 |
 | `Theorems/PistonBasic/Downward` | 7.1 | 2.4 | 1.3 |
 | `Lemmas/ShiftInvariant/Hopper` | 7.0 | 0.1 | 1.3 |
 | `Theorems/Observer/Chain` | 7.0 | 0.9 | 1.3 |

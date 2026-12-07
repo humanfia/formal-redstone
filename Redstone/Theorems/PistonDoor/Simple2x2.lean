@@ -1,4 +1,4 @@
-import Redstone.Contraption.PistonDoor
+import Redstone.Spec.PistonDoor
 -- Heavy chain: imported only so that the files of this directory, and the memory-heavy files of
 -- the repository, are checked one after the other (about 3 GB here); see "What it costs" in
 -- `Redstone/Proof/README.md`.
@@ -67,7 +67,7 @@ and `L1` the lever, off and on; `RB` a block of redstone; `. ` air.
 
 ## What is proved
 
-* `works`, `isPistonDoor`: this is a working 2 by 2 door (`Contraption.PistonDoor.Works`).
+* `works`, `isPistonDoor`: this is a working 2 by 2 door (`Spec.PistonDoor.Works`).
   Opening and closing take 7 game ticks each, counted until the level is at rest.
 * `opening_times`: the way through is clear from game tick 4 after the lever is switched on
   (the torch goes out in game tick 2, the repeaters in game tick 4, and the pistons start to
@@ -88,7 +88,7 @@ tick by game tick. That tests the model on this level; it is not part of the pro
 ## What is not proved
 
 * That the door works for ever: `works` is one opening and one closing, which ends with the
-  blocks of the start in a level at rest. See `Redstone/Contraption/PistonDoor.lean`.
+  blocks of the start in a level at rest. See `Redstone/Spec/PistonDoor.lean`.
 * That no smaller door exists: `minVolume_le` is an upper bound.
 * Anything about a player walking through: the model has no player.
 -/
@@ -97,7 +97,7 @@ set_option Elab.async false
 
 namespace Redstone.Theorems.PistonDoor.Simple2x2
 
-open Contraption
+open Spec
 
 /-- Stone: the block of the door, of the wall and of everything that carries the redstone. -/
 def stone : Block := .plain .stone
@@ -281,7 +281,7 @@ assert_standard_axioms volume
 
 /-- The least volume of a working 2 by 2 door is at most 108. -/
 theorem minVolume_le : minVolume 2 2 ≤ 108 :=
-  volume ▸ Contraption.minVolume_le isPistonDoor
+  volume ▸ Spec.minVolume_le isPistonDoor
 
 assert_standard_axioms minVolume_le
 

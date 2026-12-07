@@ -1,8 +1,8 @@
-import Redstone.Contraption.SemiSeamless3x3
+import Redstone.Spec.SemiSeamless3x3
 
 /-! # Attainment and lower bounds for the two semi-seamless door categories -/
 
-namespace Redstone.Contraption.SemiSeamless3x3
+namespace Redstone.Spec.SemiSeamless3x3
 
 /-- Finite user histories of arbitrary length, with arbitrary waiting time at either endpoint.
 The next action always starts in the world left by the previous action. -/
@@ -181,4 +181,4 @@ assert_standard_axioms moving_sticky_clearance
 assert_standard_axioms floor55
 
 end Examples
-end Redstone.Contraption.SemiSeamless3x3
+end Redstone.Spec.SemiSeamless3x3

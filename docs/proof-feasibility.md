@@ -300,7 +300,7 @@ about a run of several ticks, and they do not reach every kind of circuit.
 
 For a theorem about a concrete circuit:
 
-1. **File.** Under `Redstone/Theorems/<Unit>/` (or `Redstone/Lemmas`, `Redstone/Contraption`,
+1. **File.** Under `Redstone/Theorems/<Unit>/` (or `Redstone/Lemmas`, `Redstone/Spec`,
    `Redstone/Proof`): every file there is built by `lake build` without being imported
    anywhere. Start it with
 

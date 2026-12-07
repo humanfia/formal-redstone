@@ -7,7 +7,9 @@ The check reads the tracked files of the working tree and does not run Lean. It 
 kinds of line.
 
 * A missing proof. A statement that is not proved yet may be written as a theorem whose proof
-  is missing, so these lines are reported and are not an error. Each is printed as a warning
+  is missing, but only in a file under `Redstone/Problems`, the open problems: there these
+  lines are reported and are not an error, and anywhere else they are an unchecked proof (below).
+  Specifications, lemmas and theorems are complete. Each is printed as a warning
   (`::warning file=<path>,line=<n>::...`), followed by their number. GitHub shows only the
   first few warnings of a step next to their lines, so when the environment variable
   GITHUB_STEP_SUMMARY names a file, as in a job of GitHub Actions, the whole list is also
@@ -22,6 +24,8 @@ kinds of line.
 
 * An unchecked proof. Each is printed as an error (`::error file=<path>,line=<n>::...`) and
   the check fails.
+
+  - A missing proof, as above, in a tracked `*.lean` file outside `Redstone/Problems`.
 
   - In the tracked `*.lean` files, comments included: the whole words `admit` and
     `native_decide`, and a line that begins with `axiom` (also after `private` or
@@ -51,7 +55,7 @@ in other places than those listed. For the modules that the CI builds, the axiom
 (`tools/AxiomAudit.lean`) lists every declaration with a missing proof and rejects every axiom;
 it cannot tell that the kernel was skipped.
 
-Exit code: 0 when no unchecked proof was found (missing proofs or not), 1 when one was, 2 when
+Exit code: 0 when no unchecked proof was found (missing proofs under `Redstone/Problems` or not), 1 when one was, 2 when
 git could not be asked or a file could not be read.
 """
 import os
@@ -71,6 +75,8 @@ ANYWHERE = (".", ":!*.md", ":!tests/scenarios", ":!tests/traces", ":!tools/check
 
 # The patterns that are read line by line, comments included, as arguments of `git grep`.
 MISSING = ("-w", "-e", "sorry")
+# The only directory in which a proof may be missing: the open problems.
+PROBLEMS = "Redstone/Problems/"
 UNCHECKED = [
     ("`admit` or `native_decide`", ("-w", "-E", "-e", "admit|native_decide")),
     ("an axiom", ("-E", "-e", "^[[:space:]]*(private |protected )?axiom ")),
@@ -324,6 +330,10 @@ def main() -> int:
                           for path, line, text in in_code[1] + grep(*MISSING)}.items())
         missing = [(path, line, text) for (path, line), text in missing]
         unchecked: dict[tuple[str, int], tuple[str, str]] = {}
+        for path, line, text in missing:
+            if not path.startswith(PROBLEMS):
+                unchecked[(path, line)] = (f"a missing proof outside {PROBLEMS}", text)
+        missing = [hit for hit in missing if hit[0].startswith(PROBLEMS)]
         found = [(what, hit) for what, pattern in UNCHECKED for hit in grep(*pattern)]
         found += [("an axiom", hit) for hit in in_code[0]]
         for what, (path, line, text) in found + around():
@@ -347,7 +357,8 @@ def main() -> int:
                 print(f"the job summary was not written: {e}")
     if unchecked:
         print(f"{lines(len(unchecked))} with admit, native_decide, an axiom, a way around the "
-              "kernel or an option that leaves proofs out: not allowed")
+              f"kernel, an option that leaves proofs out or a missing proof outside {PROBLEMS}: "
+              "not allowed")
         return 1
     if not missing:
         print(f"{len(files)} tracked Lean files without a missing proof, and nothing that "
