@@ -33,9 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Missing proofs (the word `sorry`) are listed and do not fail the step:
-      # `tools/check_words.py`.
-      - name: Report missing proofs; no admit, native_decide or axiom
+      # Missing proofs are listed and do not fail the step. `admit`, `native_decide`, an axiom
+      # and a way around the kernel or the proofs do: `tools/check_words.py`.
+      - name: Report missing proofs; no admit, native_decide, axiom or way around the kernel
         run: python3 tools/check_words.py
       - name: The generated files are what the generator writes
         run: |
