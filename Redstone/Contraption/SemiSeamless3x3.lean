@@ -8,6 +8,13 @@ is fixed *before* quantifying over builds. Its boundary is specified in `Java26_
 a build cannot supply its own physics, survival steps, list of visible parts or piston events.
 The same predicates can be applied to certified vanilla traces and to a proved implementation.
 See `docs/semi-seamless-3x3.md` for the interpretation and the two record statements.
+
+`ExactMinimum g std pol n` is the statement for an arbitrary interpretation `g`. The two records
+are theorems about `vanilla`, the interpretation of the real game, with the record input
+standard: `allowed55` and `noEntities56`. **Neither is proved, and `vanilla` is not constructed
+yet**: the two proofs and the definition are missing, and Lean puts `sorryAx` in their place. A
+theorem about every `g` would be false, because an interpretation in which nothing can be built
+has no admissible door. The speed category of §4.3 is in `Contraption/SemiSeamless3x3Speed.lean`.
 -/
 
 namespace Redstone.Contraption.SemiSeamless3x3
@@ -299,6 +306,19 @@ structure Works (g : Java26_3) (d : Layout) (b : Box) (pol : EntityPolicy) (h : 
     let r := operate g d h l true cs
     ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧ ∀ v ∈ r.seen, Fits d b pol mode none v
 
+/-- The survival build `w` is the door `d` in the box `b`, with the deadlines `bound`. Both
+experiments start with this same build: for every harness of the input standard it works as
+built and enclosed in the filled exterior. This is the part of `Admissible` that is about one
+build; the speed statements of `SemiSeamless3x3Speed.lean` time the build that it names. -/
+def Built (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (d : Layout) (b : Box)
+    (w : g.State) (bound : Phase → ℕ) : Prop :=
+  Constructible g w ∧
+    ∀ h, std.requires h → ∀ mode : Installation,
+      let installed := match mode with
+        | .ordinary => w
+        | .contained => g.enclose w (Exterior d b)
+      ∃ ready, Works g d b pol h mode bound .opened installed ready
+
 /-- Both experiments start with the same survival build. A single cavity encloses all moves
 and waits. The enclosure is fitted while open. Fixed frame and exempt hallway cells can
 lie outside it; the complete doorway plane is still checked. -/
@@ -307,12 +327,7 @@ def Admissible (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (d : La
   (∀ p, b.Contains p → PistonMotion.insideWorldBorder p = true ∧
     PistonMotion.minY ≤ p.y ∧ p.y ≤ PistonMotion.maxY) ∧
   b.Contains d.support ∧ d.input.Adjacent d.support ∧
-  ∃ (w : g.State) (bound : Phase → ℕ), Constructible g w ∧
-    ∀ h, std.requires h → ∀ mode : Installation,
-      let installed := match mode with
-        | .ordinary => w
-        | .contained => g.enclose w (Exterior d b)
-      ∃ ready, Works g d b pol h mode bound .opened installed ready
+  ∃ (w : g.State) (bound : Phase → ℕ), Built g std pol d b w bound
 
 def Achievable (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (n : ℕ) : Prop :=
   ∃ d b, Admissible g std pol d b ∧ b.volume = n
@@ -321,9 +336,25 @@ def Achievable (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (n : �
 def ExactMinimum (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (n : ℕ) : Prop :=
   IsLeast {v | Achievable g std pol v} n
 
-def allowed55 (g : Java26_3) (std : InputStandard) : Prop :=
-  ExactMinimum g std .allowed 55
-def noEntities56 (g : Java26_3) (std : InputStandard) : Prop :=
-  ExactMinimum g std .noEntities 56
+/-- The interpretation of unmodified Java Edition 26.3 that the record statements are about:
+the states, legal choices, survival steps, enclosure, projection and game tick of the real game,
+as the docstring of `Java26_3` describes them. **Not constructed yet.** It is a placeholder
+that stands on `sorryAx`: Lean knows nothing about it, so before it is defined only what holds
+in every interpretation can be proved about it, and every declaration that mentions it depends
+on `sorryAx`. The executable model of this repository covers a part of the game only
+(`docs/semi-seamless-3x3.md`, "Proof boundary"). -/
+noncomputable def vanilla : Java26_3 := sorry
+
+/-- **With entities allowed, the least contained volume of a regular semi-seamless 3×3 piston
+door in the real game is 55 blocks**, for the record input standard. Stated, not proved: a
+proof needs `vanilla`, a 55-block door with its survival construction, and the exclusion of
+every smaller box (`minimum_iff`). -/
+theorem allowed55 : ExactMinimum vanilla .record .allowed 55 := sorry
+
+/-- **Without entities, the least contained volume of a regular semi-seamless 3×3 piston door
+in the real game is 56 blocks**, for the record input standard: the smallest no-entity door.
+Stated, not proved: a proof needs `vanilla`, a 56-block door with its survival construction,
+and the exclusion of every smaller box (`minimum_iff`). -/
+theorem noEntities56 : ExactMinimum vanilla .record .noEntities 56 := sorry
 
 end Redstone.Contraption.SemiSeamless3x3

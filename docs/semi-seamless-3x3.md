@@ -13,15 +13,18 @@ The community rules define SEMI in §2.1.4, NO ENTITIES in §2.1.6, record eligi
 | `Constructible` | A finite construction history in the same survival Overworld. Reproducible survival-obtainable states can occur. Creative placement of an otherwise unobtainable state supplies no construction history. |
 | `Works` | One activation, a history-independent finite deadline in each direction, actual quartz transport at every panel position and a stable endpoint. The endpoint supports any further waiting and operation. The actual game state carries stocks, entity positions, pending work and RNG across uses. |
 | `Fits`, `Exterior`, `Admissible` | Run the same open installation both ordinarily and surrounded by stone. The box contains swept circuitry, required entity extents and mounting support. It can exclude fixed quartz frame and the device. The tunnel stays accessible. Exact hitbox/cell overlap, hand-placeable float sections, and the one-block lining implement the entity exceptions in the working filled experiment. |
-| `allowed55 g s`, `noEntities56 g s` | The least attainable contained volume for a fixed game interpretation and input standard is respectively 55 or 56 blocks. Both are propositions awaiting constructions and lower bounds. |
+| `Built` | The part of `Admissible` that concerns one survival build and its deadlines. The speed statements time the build it names. |
+| `ExactMinimum g std pol n` | The least attainable contained volume is `n` blocks, for a fixed game interpretation `g`, input standard and entity policy. This is the statement for an arbitrary interpretation. |
+| `vanilla` | The interpretation of the real game that the records are about. A placeholder: its definition is missing. |
+| `allowed55`, `noEntities56` | Theorems about `vanilla` with the `.record` standard: the least contained volume is 55 blocks with entities and 56 blocks without. Their proofs are missing. Both await constructions and lower bounds. |
 
 A stationary floor outside a 5-high mechanism leaves the height at five; the geometry lemma `floor55` checks all three floor cells. Moving slime or honey that sticks to the fill may need a larger successful cavity. External power and block updates from the fill are part of the physical run. The ordinary and contained runs use a single volume throughout all openings, closings and waits.
 
-The benchmark input convention accepts the original lever, stone button or wooden button on its constant support. The record convention also quantifies over a repeater drive at the same port. The two statements require an explicit convention. Use `allowed55 g .record` and `noEntities56 g .record` for the source document’s record titles, and select `.benchmark` for the community input-bug convention. This distinction matters if an input bug prevents remote activation. The caller never changes the device type or supplies mid-cycle actions.
+The benchmark input convention accepts the original lever, stone button or wooden button on its constant support. The record convention also quantifies over a repeater drive at the same port. `ExactMinimum` takes the convention explicitly. The theorems `allowed55` and `noEntities56` are the source document’s record titles, so they use `.record`. The same values under the community input-bug convention are `ExactMinimum vanilla .benchmark .allowed 55` and `ExactMinimum vanilla .benchmark .noEntities 56`; these are not stated as theorems. This distinction matters if an input bug prevents remote activation. The caller never changes the device type or supplies mid-cycle actions.
 
 ## Proof boundary
 
-`Java26_3` is an explicit semantic parameter shared by **every** candidate and both quantifiers in `ExactMinimum`. Bind it to the same vanilla rules, state projection and choice space in the upper- and lower-bound proofs. The classifying predicates and volume calculation are Lean definitions. The interpretation supplies the following physical observations.
+`Java26_3` is an explicit semantic parameter shared by **every** candidate and both quantifiers in `ExactMinimum`. Bind it to the same vanilla rules, state projection and choice space in the upper- and lower-bound proofs. The record theorems bind it to `vanilla`. A theorem about every interpretation would be false, because an interpretation in which nothing can be built has no admissible door. **`vanilla` is not constructed yet, and `allowed55`, `noEntities56` and `fastest_noEntities` are not proved.** The definition and the three proofs are written `sorry`, so Lean accepts the four declarations with a warning and they depend on the axiom `sorryAx`. Before `vanilla` is defined, only what holds in every interpretation can be proved about it. The classifying predicates and volume calculation are Lean definitions. The interpretation supplies the following physical observations.
 
 - A survival starting world, legal build actions, and the exterior replacement used for the containment test. The replacement preserves the initial mechanism and its stocks, motion and passengers.
 - A game tick with either one activation or no activation, covering legal environmental variation, elapsed game time, player movement in the hallway, and external triggers of susceptible components. A legal choice cannot feed or repair the door. Both direct and repeater activation have the vanilla timing of the device.
@@ -29,7 +32,40 @@ The benchmark input convention accepts the original lever, stone button or woode
 
 `View.ofLevel` reads the repository model's block states, entity identifiers and physical face support. `resolvedTransport` uses the same source states and move list as the piston engine. `direct_run_of_simulation` reduces agreement of a complete ordinary direct-input run with `rules.runSchedule` to a one-tick simulation on a related pair of states. The executable model omits parts of vanilla survival construction, mob AI, riding and entity observations. A whole-game interpretation/refinement for these operations is still a proof obligation. Selecting arbitrary callback implementations or proving an exclusion over a limited block palette cannot settle the Minecraft record. The Java verifier can supply finite operational evidence for a witness. The Lean specification decodes transport from actual moving-piston block-entity registrations, using their destination, source flag, movement direction and carried state.
 
-`Works.ready_of_history` proves endpoint closure for any finite input history. Internally circulating items, multiple equivalent stable configurations or a counter running through several cycles are permitted. `Works.some_round_preserves_stock` proves that no natural-valued stock can strictly decrease on every ordinary round trip of a working door. `minimum_iff` and `proposed_iff` expose the attained witness and the exclusion of **every smaller** qualifying box, and `allowed_le_restricted` compares the two minima once attained.
+`Works.ready_of_history` proves endpoint closure for any finite input history. Internally circulating items, multiple equivalent stable configurations or a counter running through several cycles are permitted. `Works.some_round_preserves_stock` proves that no natural-valued stock can strictly decrease on every ordinary round trip of a working door. `minimum_iff` and `proposed_iff` expose the attained witness and the exclusion of **every smaller** qualifying box, and `allowed_le_restricted` compares the two minima once attained. These three are proved for every interpretation `g` and either input standard; `proposed_iff` is about `ExactMinimum g s .allowed 55 ∧ ExactMinimum g s .noEntities 56`.
+
+## Speed
+
+`Redstone.Contraption.SemiSeamless3x3Speed` states the speed category of §4.3 (FASTEST) for the same doors. The rule counts game ticks from a repeater input and compares doors rank by rank.
+
+| Rank | Rule | Field of `Times` | Deadline in `Timed` |
+|---|---|---|---|
+| 1 | Opening time | `opening` | From a closed door, the passage is air and free of entities, and stays so (`SettledBy` for `Clear`). |
+| 2 | Opening visible time | `openingVisible` | From a closed door, the hallway appears opened, walls included (`SettledBy` for `Appears d b .opened`). |
+| 3 | Closing time | `closing` | From an open door, the nine panel cells hold their door block (`SettledBy` for `Shut`). Moving piston heads do not count. |
+| 4 | Closing visible time | `closingVisible` | From an open door, the hallway appears closed from the front (`SettledBy` for `Appears d b .closed`). |
+| 5 | Opening reset time | `openingRearm` | From a closed door, a second input in any later tick closes the door again (`RearmedBy`). |
+| 6 | Closing reset time | `closingRearm` | From an open door, a second input in any later tick opens the door again (`RearmedBy`). |
+
+A deadline `n` stands for the tick of the activation and `n` more game ticks, as in `Works.toggle`. All six are measured with the repeater harness on the ordinary installation, from every state of the door's invariant `ready` and for every legal environment choice. "Closes the door again" means that the operation ends in `ready` within the door's own deadline `bound`: the door remains functional. Ranks 5 and 6 are kept as the tick after which the door can be operated again. The rule's reset times are the differences `Times.openingReset` and `Times.closingReset`, which can be negative. `Times.rank_le_iff` proves that both give the same lexicographic order.
+
+| Declaration | Meaning |
+|---|---|
+| `Attains g std pol t` | Some `Admissible` door has a build (`Built`) that works with a repeater and is `Timed` by `t`. |
+| `ExactFastest g std pol t` | `t` is attained, and no door attains a tuple that is smaller in the lexicographic order `Times.rank`, rank 1 first. This is the statement for an arbitrary interpretation. |
+| `fastest_noEntities` | A theorem about `vanilla` with the `.record` standard and NO ENTITIES: some `t` is `ExactFastest`. Its proof is missing. |
+
+**`fastest_noEntities` names no record value.** The lexicographic order on six natural numbers is a well-order, and every working door has all six deadlines (`Works.timed`). So `exists_exactFastest_iff` proves that a fastest tuple exists with the record standard exactly when some door is admissible, and `fastest_noEntities` follows from `noEntities56`. The record itself is `ExactFastest vanilla .record .noEntities t` for the tuple `t` of the fastest door, which is not written down. `ExactFastest.unique` proves that there is at most one such tuple.
+
+The statement departs from the rule in the following places; the head of `SemiSeamless3x3Speed.lean` has the details under "What is not".
+
+- Rank 1 reads block states. A block that leaves the passage sideways leaves air behind in the tick in which it starts to move, so it stops counting up to two game ticks before the end of its movement, which is where the rule stops the clock. Rank 1 also waits for entities to leave the passage, and the rule speaks of blocks only.
+- For a door whose timing varies, the rule takes the slowest time rank by rank among the runs that have the earlier ranks' times. Here every rank is the slowest time over all runs from rest, which is never smaller.
+- The operation that an early input starts is not timed, and the box and the entity policy (`Fits`) are not tested on it. It only has to end in `ready` within `bound`. A door that is slower for a while after each use keeps its times from rest together with a short reset time.
+- Ties are broken in the rule by completion date, which is not expressed.
+- The rule names ranks 4 and 6 without defining them. They are read as mirror images of ranks 2 and 5.
+- Visibility is what `Appears` tests, so a movement behind the walls that shows through them is not counted.
+- A deadline `n` may differ from `n` game ticks of the rule by a constant, the same for every door, which depends on where the activation falls within its tick.
 
 ## Source and version checks
 
@@ -40,5 +76,5 @@ On the official 26.3 dedicated server bundle (SHA-1 `33680f5f2ac32864d6d7cf5e56a
 Build the declarations with
 
 ```sh
-lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Lemmas.PistonMotion
+lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Contraption.SemiSeamless3x3Speed +Redstone.Lemmas.PistonMotion
 ```
