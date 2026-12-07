@@ -74,7 +74,7 @@ Hand-designed scenarios written by scripts in `tools/gen`:
 
 | Script | What it does |
 |---|---|
-| `check_words.py` | Lists the missing proofs (`sorry`) of every tracked `.lean` file without failing, and fails on `admit`, `native_decide` and new axioms; run by CI. |
+| `check_words.py` | Lists the missing proofs (`sorry`, the tactic `stop`, `sorryAx` by name) of every tracked `.lean` file without failing, and fails on `admit`, `native_decide`, new axioms and the options and functions that make Lean skip its kernel or leave proofs out; run by CI. `test_check_words.py` tests it. |
 | `check_heavy_chain.py` | Checks that all heavy proof files form one chain of imports (`Redstone/Proof/README.md`, "What it costs"); run by CI. |
 | `theorem_times.py` | Measures what every proof file costs (`measure`), writes the table of `docs/theorem-build-times.md` (`table`), and deals the proof files into the CI groups (`shard`). |
 | `theorems/export.sh` | Writes a scenario for every run a theorem under `Redstone/Theorems` talks about (`tests/scenarios/theorems`, `INDEX.tsv`); the work is done by `theorems/Export.lean`. |

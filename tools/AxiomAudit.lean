@@ -59,8 +59,14 @@ other. Compiled code that `implemented_by` or `extern` puts in place of a defini
 an axiom and is never seen by the kernel. A proof that trusts compiled code instead of the kernel
 depends on an axiom, and is reported: in this version of Lean, `decide` with compiled
 evaluation declares one next to the theorem (`t._native.decide.ax_1_1`), which neither the word
-check of the CI nor its check for lines that start with `axiom` can see; the older form depends
+check of the CI nor its check for the keyword that declares one can see; the older form depends
 on an axiom of the namespace `Lean`.
+
+The audit reads what was built, and an axiom is all it can see. A declaration that Lean was
+told to add without the check of its kernel has none: a false theorem then depends on nothing
+and passes the audit. Lean has an option for this and functions behind it. The word check of
+the CI (`tools/check_words.py`, which names them) rejects them in every tracked file that can
+configure or call Lean, this one included.
 
 A module that declares a theorem by compiled evaluation, one that uses it and a definition of
 a proposition that uses it were audited once by hand (2026-12-01): all three were reported,

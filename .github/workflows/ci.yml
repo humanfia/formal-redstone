@@ -3,10 +3,13 @@ name: CI
 # Three kinds of job, side by side:
 #
 # * `checks`: the word check and the heavy chain; seconds. The word check
-#   (`tools/check_words.py`) lists the missing proofs, the lines with the word `sorry`, as
-#   warnings and in the job summary, and does not fail on them: a statement that is not proved
-#   yet may be written as a theorem whose proof is missing. It fails on `admit`, on
-#   `native_decide` and on a new axiom.
+#   (`tools/check_words.py`) lists the missing proofs (the word `sorry`, the tactic `stop`,
+#   `sorryAx` by name) as warnings and in the job summary, and does not fail on them: a
+#   statement that is not proved yet may be written as a theorem whose proof is missing. It
+#   fails on `admit`, on `native_decide`, on a new axiom, and on the options and functions
+#   that make Lean skip its kernel or leave proofs out. It looks for these last in every
+#   tracked file that can configure or call Lean, this one included, so their names are not
+#   written here: the script lists them. `tools/test_check_words.py` tests the check first.
 # * `model`: builds the model and the test runner (`lake build +Redstone difftest`) and replays
 #   every recorded scenario (`lake test`). No proof file is built here, so a change to the
 #   model is tested without waiting for the proofs.
@@ -45,7 +48,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check piston door rules
         run: python3 tools/door/test_rules.py
-      - name: Report missing proofs; no admit, native_decide or axiom
+      - name: Check the word check
+        run: python3 tools/test_check_words.py
+      - name: Report missing proofs; no admit, native_decide, axiom or way around the kernel
         run: python3 tools/check_words.py
       # Compiled evaluation in a proof, and code the kernel cannot see. `decide +native` and the
       # axioms of the compiler are rejected in every Lean file. `unsafe`, `implemented_by` and

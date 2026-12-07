@@ -306,11 +306,20 @@ welcome. Please follow the project conventions:
   it: the word check over every `.lean` file, comments included (`tools/check_words.py`),
   lists the lines with a missing proof, and the audit lists the declarations of the library
   that lack a proof or depend on one that does. The word check still rejects `admit`,
-  `native_decide` and new axioms, and the audit every axiom but `sorryAx` and the standard
-  three.
+  `native_decide` and new axioms (the keyword `axiom` anywhere in code), and the audit every
+  axiom but `sorryAx` and the standard three.
 * In a `.lean` file the word `sorry` stands only where a proof is missing, never in a comment
   or a docstring (write `sorryAx` or "a missing proof" there), so that the list of the CI has
-  real gaps only.
+  real gaps only. The tactic `stop` and `sorryAx` used by name leave a proof out as well and
+  are listed with them.
+* Nothing makes Lean skip its kernel or leave proofs out wholesale. With the option
+  `debug.skipKernelTC` Lean accepts a false theorem that depends on no axiom, so the audit
+  cannot see it; the options `debug.byAsSorry`, `debug.proofAsSorry` and
+  `debug.terminalTacticsAsSorry` put a missing proof in the place of proofs without the
+  word. The word check rejects these options, and the functions `addDeclWithoutChecking` and
+  `addDeclCore`, in every tracked file that can configure or call Lean (Lean files,
+  `lakefile.toml`, the workflows, scripts), comments included. The documentation is the
+  only place to write their names.
 
 ## License
 
