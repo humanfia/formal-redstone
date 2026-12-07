@@ -63,13 +63,35 @@ class Vanilla(unittest.TestCase):
                 {"pos": [6, 7, 3], "state": "minecraft:barrel", "inventory": [
                     {"slot": 0, "item": "minecraft:stone", "count": 64}]},
                 {"pos": [6, 8, 3], "state": "minecraft:detector_rail"}])
-            station["entities"] = [{"type": "minecraft:minecart", "pos": [6.5, 8.0625, 3.5]}]
+            station["entities"] = [{"type": "minecraft:minecart", "pos": [6.5, 8.0625, 3.5],
+                                    "data": {"Air": 300, "OnGround": True, "PortalCooldown": 0}}]
             cart = Experiment(Build(station), Protocol(1, 65, 40), fixed.cavity)
             enqueue("cart-stock", cart.scenario("cart-stock"))
+            for material in ("poplar", "oak", "polished_blackstone"):
+                button = deepcopy(station)
+                port = next(b for b in button["blocks"] if b["pos"] == button["input"])
+                port["state"] = f"minecraft:{material}_button[face=floor,powered=false]"
+                enqueue(material, Experiment(Build(button), Protocol(1, 5, 2)).scenario(material))
+            # A real player visits an open passage, then leaves before the door cycles again.
+            visited = Experiment(fixed.build, Protocol(1, 65, 40), fixed.cavity, idle="opposite",
+                                 resume=True, wait_ticks=200, visit_sources=[(10, 10, 3)])
+            enqueue("visitor", visited.scenario("visitor"))
+            walking = cart.scenario("footstep")
+            walking["blocks"].extend([{"pos": [7, 7, 3], "state": "minecraft:sculk_sensor"},
+                                      {"pos": [7, 7, 2], "state": "minecraft:quartz_block"}])
+            walking["actions"] = [{"tick": 5, "type": "visit", "pos": [7, 8, 2]}, {"tick": 30, "type": "leave"}]
+            walking["ticks"] = 32
+            enqueue("footstep", walking)
+            shelf = deepcopy(station)
+            shelf["blocks"][-2].update(state="minecraft:chiseled_bookshelf", inventory=[
+                {"slot": 0, "item": "minecraft:stone"}])
+            enqueue("shelf-stone", Experiment(Build(shelf), Protocol(1, 5, 2)).scenario("shelf-stone"))
             cargo = deepcopy(station)
             cargo["blocks"][-2].update(state="minecraft:blue_shulker_box")
             cargo["entities"][0].update(type="minecraft:hopper_minecart", inventory=[
                 {"slot": 4, "item": "minecraft:stone", "count": 2}])
+            del cargo["entities"][0]["data"]
+            cargo["entities"][0]["nbt"] = "{Air:273s,OnGround:1b,PortalCooldown:0}"
             cargo["entities"].extend([
                 {"type": "minecraft:minecart", "pos": [4.5, 8, 3.5], "data": {"Passengers": [
                     {"id": "minecraft:cow", "Health": 8.0, "Age": -1200, "Invulnerable": False}]}},
@@ -77,7 +99,6 @@ class Vanilla(unittest.TestCase):
             runner = Runner(default_cache(), folder, False)
             decoded = runner.initial_data(cargo)
             cargo_test = Experiment(Build(cargo, decoded), Protocol(1, 5, 2))
-            self.assertEqual(cargo_test.build.review, [])
             enqueue("native-contents", cargo_test.scenario("native-contents"))
             cargo["entities"][0]["inventory"][0]["slot"] = 5
             enqueue("bad-cart-slot", Experiment(Build(cargo, decoded), Protocol(1, 5, 2)).scenario("bad-cart-slot"))
@@ -103,19 +124,31 @@ class Vanilla(unittest.TestCase):
             enqueue("bad-frame", bad_frame.scenario("bad-frame"))
             errors = record(prepare(default_cache().resolve()), jobs, folder)
             for name, reason in (("oversized-stack", "invalid inventory stack"), ("bad-cart-slot", "invalid inventory stack"),
-                                 ("unused-stack", "did not load the requested Item")):
+                                 ("unused-stack", "did not load the requested Item"),
+                                 ("polished_blackstone", "wooden button"),
+                                 ("shelf-stone", "cannot be inserted")):
                 self.assertIn(reason, errors[folder / f"{name}.scenario.json"])
-            self.assertEqual(len(errors), 3, errors)
+            self.assertEqual(len(errors), 5, errors)
+            for material in ("poplar", "oak"):
+                self.assertTrue(trace(material)["frames"][0]["inputSupported"])
+            footstep = trace("footstep")["frames"]
+            self.assertIn("sculk_sensor_phase=inactive", footstep[0]["blocks"]["7,7,3"])
+            self.assertTrue(any("sculk_sensor_phase=active" in f["blocks"].get("7,7,3", "")
+                                for f in footstep[5:30]))
+            visit = trace("visitor")
+            self.assertTrue(evaluate(visited, visit)["passed"])
+            self.assertFalse(any(e["type"] == "minecraft:player" for f in visit["frames"] for e in f["entities"]))
             native = trace("native-contents")["frames"][0]
-            self.assertFalse(native.get("initialReview"), native.get("initialReview"))
+            self.assertNotIn("initialObservations", native)
             entities = {e["type"]: e["nbt"]["c"] for e in native["entities"]}
+            self.assertEqual(entities["minecraft:hopper_minecart"]["Air"], {"s": 273})
             self.assertEqual(entities["minecraft:hopper_minecart"]["Items"][0]["c"]["count"], 2)
             self.assertEqual(entities["minecraft:item"]["Item"]["c"]["id"], "minecraft:quartz")
             self.assertIn("minecraft:cow", entities)
             self.assertEqual(entities["minecraft:cow"]["Age"], -1200)
             self.assertEqual(entities["minecraft:cow"]["Health"], {"f": "41000000"})
             self.assertEqual(native["blockEntities"]["6,7,3"]["nbt"]["c"]["Items"][0]["c"]["count"], 64)
-            self.assertEqual(evaluate(cart, trace("cart-stock"))["review"], [])
+            self.assertTrue(evaluate(cart, trace("cart-stock"))["passed"])
             for name, enabled in (("mob", True), ("mob-control", False)):
                 cow = next(e for e in trace(name)["frames"][0]["entities"] if e["type"] == "minecraft:cow")
                 self.assertIs(cow["mobAI"], enabled)
@@ -139,13 +172,15 @@ class Vanilla(unittest.TestCase):
             self.assertEqual(positive["candidate_box"]["dimensions"], (9, 8, 1))
             self.assertEqual(positive["moving_slime_honey"], [])
             hidden = {"type": "minecraft:armor_stand", "bounds": [10.1, 10, 3.1, 10.9, 11, 3.9],
-                      "invisible": True, "blocksBuilding": True}
+                      "invisible": True, "blocksBuilding": True, "collidesWithPlayer": False}
             observed = trace("static-honey")
             _, opening, stable = fixed.phases[1]
             observed["frames"][opening]["entities"].append(hidden)
-            self.assertEqual(evaluate(fixed, observed)["review"], [])
+            self.assertTrue(evaluate(fixed, observed)["passed"])
             observed["frames"][stable]["entities"].append(hidden)
-            self.assertIn("invisible hallway entity", evaluate(fixed, observed)["review"][0])
+            self.assertTrue(evaluate(fixed, observed)["passed"])
+            observed["frames"][stable]["entities"] = [dict(hidden, collidesWithPlayer=True)]
+            self.assertEqual(evaluate(fixed, observed)["failure"]["last_mismatch"]["rule"], "player_collision")
             observed["frames"][stable]["entities"] = [dict(hidden, invisible=False)]
             self.assertEqual(evaluate(fixed, observed)["failure"]["last_mismatch"]["rule"], "visible_entity")
 

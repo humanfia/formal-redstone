@@ -53,7 +53,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -128,7 +130,7 @@ final class Recorder {
    private Job job;
    private Scenario scenario;
    private final TreeSet<BlockPos> skySensors = new TreeSet<>(XYZ);
-   private final TreeSet<String> doorSetupReview = new TreeSet<>();
+   private final TreeSet<String> doorSetupObservations = new TreeSet<>();
    private int tick;
    private long scenarioStartNanos;
    private StringBuilder out;
@@ -137,6 +139,7 @@ final class Recorder {
    private Map<Entity, Integer> entityIndex;
    private List<Entity> entitiesByIndex;
    private ServerPlayer player;
+   private ServerPlayer visitor;
    private int nextAction;
 
    private Recorder(final List<Job> jobs, final Path dumpPath) {
@@ -392,12 +395,12 @@ final class Recorder {
       this.recentTorchToggles.clear();
       this.entityCounter.set(0);
       SeedHook.pin();
-      this.player = this.makePlayer(server);
+      this.player = this.makePlayer(GameType.CREATIVE, 1L, "harness");
 
       this.prevBlocks = new BlockState[(int)volume];
       java.util.Arrays.fill(this.prevBlocks, Blocks.AIR.defaultBlockState());
       this.prevBlockEntities = new HashMap<>();
-      this.doorSetupReview.clear();
+      this.doorSetupObservations.clear();
       this.entityIndex = new IdentityHashMap<>();
       this.entitiesByIndex = new ArrayList<>();
       this.nextAction = 0;
@@ -417,9 +420,13 @@ final class Recorder {
             }
          }
       }
+      BlockPos inputPos = s.inputProbe == null ? null : new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
       for (Scenario.BlockSpec spec : s.blocks) {
          BlockPos pos = new BlockPos(spec.pos()[0], spec.pos()[1], spec.pos()[2]);
          BlockState state = this.parseState(spec.state());
+         if (pos.equals(inputPos) && !state.is(Blocks.LEVER) && !state.is(Blocks.STONE_BUTTON) && !state.is(BlockTags.WOODEN_BUTTONS)) {
+            throw new IllegalArgumentException("input must be a lever, stone button or wooden button");
+         }
          if ("normal".equals(s.placement)) {
             this.level.setBlock(pos, state, Block.UPDATE_ALL);
          } else {
@@ -433,7 +440,7 @@ final class Recorder {
             CompoundTag tag = TagParser.parseCompoundFully(spec.nbt());
             blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), tag));
             if (s.inputProbe != null) {
-               DoorContents.load(blockEntity, tag, this.level, pos.toShortString(), this.doorSetupReview);
+               DoorContents.load(blockEntity, tag, this.level, pos.toShortString(), this.doorSetupObservations);
             }
          }
       }
@@ -489,6 +496,7 @@ final class Recorder {
    private int cleanup(final HarnessServer server) {
       DoorMotion.stop();
       SeedHook.unpin();
+      this.removeVisitor();
       this.player = null;
       for (Entity entity : this.allEntities()) {
          entity.discard();
@@ -570,12 +578,13 @@ final class Recorder {
 
    // ------------------------------------------------------------------ setup helpers
 
-   private ServerPlayer makePlayer(final HarnessServer server) {
-      GameProfile profile = new GameProfile(new UUID(0L, 1L), "harness");
+   private ServerPlayer makePlayer(GameType mode, long id, String name) {
+      var server = this.level.getServer();
+      GameProfile profile = new GameProfile(new UUID(0L, id), name);
       ServerPlayer mock = new ServerPlayer(server, this.level, profile, ClientInformation.createDefault()) {
          @Override
          public GameType gameMode() {
-            return GameType.CREATIVE;
+            return mode;
          }
 
          @Override
@@ -583,7 +592,7 @@ final class Recorder {
             return false;
          }
       };
-      GameType.CREATIVE.updatePlayerAbilities(mock.getAbilities());
+      mode.updatePlayerAbilities(mock.getAbilities());
       Connection connection = new Connection(PacketFlow.SERVERBOUND);
       new EmbeddedChannel(connection);
       new ServerGamePacketListenerImpl(server, connection, mock, CommonListenerCookie.createInitial(profile, false));
@@ -659,7 +668,7 @@ final class Recorder {
          mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
       }
       if (this.scenario.inputProbe != null) {
-         DoorContents.load(entity, tag, this.level, spec.type() + " at " + x + "," + y + "," + z, this.doorSetupReview);
+         DoorContents.load(entity, tag, this.level, spec.type() + " at " + x + "," + y + "," + z, this.doorSetupObservations);
       }
       if (!this.level.tryAddFreshEntityWithPassengers(entity)) {
          throw new IllegalStateException("could not add entity " + spec.type());
@@ -700,6 +709,14 @@ final class Recorder {
                }
                this.player.setItemInHand(hand, ItemStack.EMPTY);
             }
+            case "visit" -> {
+               boolean arriving = this.visitor == null;
+               if (arriving) this.visitor = this.makePlayer(GameType.SURVIVAL, 2L, "visitor");
+               this.visitor.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+               if (arriving) this.level.addNewPlayer(this.visitor);
+               this.level.gameEvent(this.visitor, GameEvent.STEP, pos);
+            }
+            case "leave" -> this.removeVisitor();
             case "set" -> this.level.setBlock(pos, this.parseState(action.state()), action.flags());
             case "destroy" -> this.level.destroyBlock(pos, action.drop());
             case "summon" -> this.summon(action.entity());
@@ -712,6 +729,13 @@ final class Recorder {
             default -> throw new IllegalArgumentException(action.type());
          }
          this.registerNewEntities();
+      }
+   }
+
+   private void removeVisitor() {
+      if (this.visitor != null) {
+         this.level.removePlayerImmediately(this.visitor, Entity.RemovalReason.DISCARDED);
+         this.visitor = null;
       }
    }
 
@@ -759,7 +783,7 @@ final class Recorder {
    /** Entities get their index in order of creation (entity ids increase with creation). */
    private void registerNewEntities() {
       for (Entity entity : this.allEntities()) {
-         if (!this.entityIndex.containsKey(entity)) {
+         if (entity != this.visitor && !this.entityIndex.containsKey(entity)) {
             if (this.scenario.disableMobAI && entity instanceof Mob mob) {
                mob.setNoAi(true);
             }
@@ -811,8 +835,8 @@ final class Recorder {
          BlockPos p = new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
          BlockState input = this.level.getBlockState(p);
          sb.append(",\"inputSupported\":").append(!input.isAir() && input.canSurvive(this.level, p));
-         if (frameTick == 0 && !this.doorSetupReview.isEmpty()) {
-            sb.append(",\"initialReview\":[").append(String.join(",", this.doorSetupReview.stream().map(Json::str).toList())).append(']');
+         if (frameTick == 0 && !this.doorSetupObservations.isEmpty()) {
+            sb.append(",\"initialObservations\":[").append(String.join(",", this.doorSetupObservations.stream().map(Json::str).toList())).append(']');
          }
          DoorMotion.writeFrame(sb);
       }
@@ -1012,6 +1036,7 @@ final class Recorder {
             if (entity instanceof Mob mob) {
                sb.append(",\"mobAI\":").append(!mob.isNoAi());
             }
+            sb.append(",\"collidesWithPlayer\":").append(this.player.canCollideWith(entity));
             sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
             sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
             sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)

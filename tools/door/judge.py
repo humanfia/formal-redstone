@@ -69,7 +69,7 @@ def clearance(moving_sticky):
 
 
 def outside_vibrations(door, cavity, world, pos, radius):
-    """A closed wool enclosure or distance can establish isolation without a manual review."""
+    """Identify sensors whose listening radius reaches the passage or the enclosure exterior."""
     todo, seen = [pos], {pos}
     while todo:
         p = todo.pop()
@@ -83,9 +83,6 @@ def outside_vibrations(door, cavity, world, pos, radius):
             if not block_id(world.get(q, AIR)).endswith("_wool"):
                 todo.append(q)
     return False
-
-
-SURROUND_REVIEW = "verify the surrounding layer can be installed around the entity in survival"
 
 
 def measure_layout(open_pistons, active):
@@ -110,8 +107,8 @@ def evaluate(ex, trace):
     world, machine = {}, {}
     swept, wiring, active_pistons, open_pistons, sticky = set(), set(), set(), set(), set()
     phases = []
-    review = set(b.review)
-    review.update(frames[0].get("initialReview", []))
+    observations = set(frames[0].get("initialObservations", []))
+    visit_sources = set()
     entity_extent, swept_entities, open_entities = set(), set(), set()
     active_ai = set()
     daylight = set()
@@ -182,16 +179,13 @@ def evaluate(ex, trace):
                     if cavity and eid == "minecraft:pufferfish" and tick == end:
                         reach = Box(lo, hi).padded(2)
                         if not (cavity.contains(reach.lo) and cavity.contains(reach.hi)) or overlaps_passage(door, reach.lo, reach.hi):
-                            review.add("check whether a pufferfish reacting to an outside entity can disturb the door")
-                elif tick == 0 and entity.get("mobAI") is False and not ex.disable_mob_ai:
-                    review.add(f"check same-version survival construction of the AI-disabled mob {eid}")
+                            visit_sources.add(lo)
                 if not ex.world.contains(lo) or not ex.world.contains(hi):
                     return failure(tick, target, {"rule": "observation_boundary", "bounds": entity["bounds"]})
                 if overlaps_passage(door, lo, hi, target):
-                    if entity["invisible"] and tick > end - ex.protocol.hold:
-                        review.add("check player passage and isolation of the invisible hallway entity")
-                    elif not entity["invisible"]:
-                        issue = issue or {"rule": "visible_entity", "type": entity["type"], "bounds": entity["bounds"]}
+                    if not entity["invisible"] or entity["collidesWithPlayer"]:
+                        rule = "visible_entity" if not entity["invisible"] else "player_collision"
+                        issue = issue or {"rule": rule, "type": eid, "bounds": entity["bounds"]}
                 open_sample = target == "open" and issue is None and tick > end - ex.protocol.hold
                 if door.in_passage(lo) and door.in_passage(hi) and not open_sample:
                     continue
@@ -202,8 +196,6 @@ def evaluate(ex, trace):
                     if not all(cavity.padded(1).contains(p) for p in (lo, hi)):
                         return failure(tick, target, {"rule": "entity_crossed_surround", "type": entity["type"],
                                                      "bounds": entity["bounds"]})
-                    if entity["blocksBuilding"]:
-                        review.add(SURROUND_REVIEW)
                 corners = countable_hitbox(lo, hi, cavity)
                 swept_entities.update(corners)
                 if open_sample:
@@ -245,15 +237,19 @@ def evaluate(ex, trace):
                 if name in {"minecraft:sculk_sensor", "minecraft:calibrated_sculk_sensor"}:
                     radius = 16 if name == "minecraft:calibrated_sculk_sensor" else 8
                     if outside_vibrations(door, cavity, world, p, radius):
-                        review.add(f"check influence of outside vibrations on the sensor at {p}")
+                        visit_sources.add(p)
                 if name == "minecraft:tripwire" and door.in_passage(p) and properties(state).get("attached") == "true":
-                    review.add(f"check influence of the accessible tripwire at {p}")
+                    visit_sources.add(p)
         phases.append({"state": target, "input_tick": begin if begin else None, "settled_tick": first,
                        "elapsed_ticks": elapsed, "held_through": end})
 
     reuse_concerns, extend = reuse.assessment(ex.idle)
-    review.update(reuse_concerns)
+    observations.update(reuse_concerns)
     details = {"active_mob_ai": sorted(active_ai)} if active_ai else {}
+    if observations:
+        details["observations"] = sorted(observations)
+    if visit_sources:
+        details["visit_sources"] = sorted(visit_sources)
     if daylight:
         details["exposed_daylight_detectors"] = sorted(daylight)
     if cavity and any(f.get("randomlyTickingBlocks") for f in frames):
@@ -263,7 +259,7 @@ def evaluate(ex, trace):
     if loose_at_rest:
         details["loose_entity_at_rest"] = True
     if ex.idle:
-        return {"passed": True, "phases": phases, **({"review": sorted(review)} if review else {}), **details}
+        return {"passed": True, "phases": phases, **details}
     # The 4.2 swept envelope omits hardware while inside the passage in transit.
     # The layout and wiring measurements above come only from stable open frames.
     swept.update(wiring)
@@ -277,5 +273,4 @@ def evaluate(ex, trace):
             "open_wiring": Box.around(wiring | open_entities).report(),
             "swept_wiring": Box.around(swept | swept_entities).report(),
             "with_entity_hitboxes": Box.around(needed | entity_extent).report(),
-            "candidate_box": Box.around(needed).report(), "moving_slime_honey": sorted(sticky),
-            "review": sorted(review), **details}
+            "candidate_box": Box.around(needed).report(), "moving_slime_honey": sorted(sticky), **details}
