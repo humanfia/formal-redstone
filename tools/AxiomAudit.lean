@@ -6,8 +6,14 @@ import Lean
 `assert_standard_axioms t` checks one theorem, where it is written. This script checks all of
 them at once, together with everything else the library declares: helper theorems that are not
 followed by `assert_standard_axioms`, lemmas, definitions whose type is a proposition, and the
-definitions of the model itself. It fails unless every one of them depends on nothing but
-`propext`, `Classical.choice` and `Quot.sound`, and lists those that depend on more.
+definitions of the model itself. A finished declaration depends on nothing but `propext`,
+`Classical.choice` and `Quot.sound`.
+
+A declaration that depends on `sorryAx` as well, and on no other axiom, is *unfinished*: a
+proof is missing, in it or in something it uses. A statement that is not proved yet may be
+written as a theorem whose proof is missing, so the script lists the unfinished declarations
+and their number and does not fail because of them. It fails when a declaration depends on
+any other axiom, with or without `sorryAx`, and lists those declarations with their axioms.
 
 ```
 lake build                                   # the script reads the build output
@@ -39,12 +45,14 @@ lemmas, `match` functions). Mathlib and Lean are not audited for themselves, but
 them a declaration of the library uses is part of its closure.
 
 The closure is computed as `Lean.CollectAxioms.collect` computes it (the walk behind
-`#print axioms` and `assert_standard_axioms`; `collect` below is a copy, since Lean does not
-export it): the type and the value of definitions and theorems, the type of constructors and
-recursors, and the constructors of an inductive type. Unlike `Lean.collectAxioms` it is not
-given the axioms recorded for each imported module when it was compiled (`exportedAxiomsExt`):
-every body is walked again here, down to the axioms themselves. One cache is shared by all
-declarations, so each constant is walked once.
+`#print axioms` and `assert_standard_axioms`; `collect` below walks the same graph, since Lean
+does not export it): the type and the value of definitions and theorems, the type of
+constructors and recursors, and the constructors of an inductive type. Unlike
+`Lean.collectAxioms` it is not given the axioms recorded for each imported module when it was
+compiled (`exportedAxiomsExt`): every body is walked again here, down to the axioms
+themselves. One cache is shared by all declarations, so each constant is walked once.
+Constants that depend on each other (an inductive type and its constructors, the types of a
+mutual block) get the same closure; the doc comment of `collect` says how.
 
 An axiom that the library declares itself is in its own closure and is reported like any
 other. Compiled code that `implemented_by` or `extern` puts in place of a definition is not
@@ -52,11 +60,49 @@ an axiom and is never seen by the kernel. A proof that trusts compiled code inst
 depends on an axiom, and is reported: in this version of Lean, `decide` with compiled
 evaluation declares one next to the theorem (`t._native.decide.ax_1_1`), which neither the word
 check of the CI nor its check for lines that start with `axiom` can see; the older form depends
-on an axiom of the namespace `Lean`. A proof that is not finished depends on `sorryAx`.
+on an axiom of the namespace `Lean`.
 
-A module that declares a theorem by compiled evaluation, one that uses it, a definition of a
-proposition that uses it and an unfinished theorem were audited once by hand (2026-12-01): all
-four were reported, with the generated axioms themselves, and the script failed.
+A module that declares a theorem by compiled evaluation, one that uses it and a definition of
+a proposition that uses it were audited once by hand (2026-12-01): all three were reported,
+with the generated axioms themselves, and the script failed.
+
+## Unfinished declarations
+
+Lean puts the axiom `sorryAx` in place of a missing proof, so a declaration that uses an
+unfinished one depends on `sorryAx` too. The list says which is which. "A proof is missing"
+stands after a declaration whose own type or value names `sorryAx`; "uses" and the names of
+such declarations (five at most) after one that only depends on them.
+
+The elaborator sometimes makes further declarations for the one that was written: for a
+definition `d` by well-founded recursion the function of one argument behind it (`d._unary`)
+and its equation theorems (`d.eq_def`, `d.eq_1`). A proof that is missing in `d` may be stored
+in the first and shows in the others. They are counted with `d`: where they name `sorryAx`, a
+proof of `d` is missing, and they come after the list, each with the declaration it was made
+for (in the job summary only their number is given). This is done for the equation theorems
+of a definition, whose names Lean reserves, and for the names of `isPartName` below, and only
+when `d` is listed or reported itself. Every other declaration that the elaborator makes is
+listed like a written one: the function that the definitions of a mutual block share
+(`d._mutual`, named after the first of them), what Lean derives from an inductive type.
+
+In the list the declarations with a missing proof come first, then the theorems that use one,
+then the other declarations that do.
+
+When the environment variable `GITHUB_STEP_SUMMARY` names a file, as in a job of GitHub
+Actions, the list is appended to it in Markdown.
+
+A module of unfinished declarations was audited by hand (2026-12-06). It had theorems and
+definitions with a missing proof (a tactic proof, one case of a `match`, a field of a
+structure, proofs of termination, one of them in a mutual block of definitions), a private
+one, theorems and an instance that use them, two mutual inductive types of which one
+constructor names an unfinished definition, with a theorem about each type, two definitions
+marked `unsafe` that call each other, a proved theorem and a finished definition. The 12 with
+a missing proof and the 67 that use one (the theorems, then the two types and what Lean
+derives from them) were listed as such, the 9 declarations made for the definitions by
+well-founded recursion came after them, the two finished ones were not listed, and the script
+did not fail. With an axiom added to the module, a theorem that uses it, one that uses both
+it and an unfinished theorem, and two more mutual inductive types that reach it, with a
+theorem about the second type, all of these were reported with their axioms and the script
+failed.
 -/
 
 open Lean
@@ -115,33 +161,103 @@ def expandGlob (glob : String) : IO (Array Name) := do
   else
     return #[glob.toName]
 
-/-- The audit of one declaration: its name, the module that declares it, its kind, and the
-axioms in its closure that are not standard. -/
+/-- The audit of one declaration: its name, the module that declares it, its kind, the axioms
+in its closure that are not standard, the declarations in its closure that name `sorryAx`
+themselves (`gaps`), and the declaration it was made for (`owner`). -/
 structure Finding where
   name : Name
   module : Name
   kind : String
   extra : Array Name
+  gaps : Array Name
+  owner : Name
 
-/-- The state of the walk: the axioms of every constant walked so far, and those met since the
-walk of the current constant began. -/
+/-- Whether `s` is a name component that the elaborator writes for a part or a copy of the
+declaration it follows: the function of one argument behind a definition by well-founded
+recursion (`d._unary`), the copies of a definition that are unfolded and compiled
+(`d._sunfold`, `d._unsafe_rec`), a proof or a `simp` lemma taken out of a term (`d._proof_1`,
+`d._simp_2`). The names are those of this version of Lean. `d._mutual` is not one of them: the
+definitions of a mutual block share it. -/
+def isPartName (s : String) : Bool :=
+  s == "_unary" || s == "_sunfold" || s == "_unsafe_rec" ||
+  ["_proof_", "_simp_"].any fun p =>
+    s.startsWith p && (s.toList.drop p.length).all fun ch => ch.isDigit || ch == '_'
+
+/-- The declaration that `c` was made for by the elaborator, or `c` itself. An equation theorem
+of a definition (`d.eq_def`, `d.eq_1`, names that Lean reserves) was made for the definition,
+and a name that ends in components for parts of a declaration (`isPartName`) for the name
+without them, when that is a declaration. -/
+def owner (env : Environment) (c : Name) : Name :=
+  let rec strip : Name → Name
+    | .str p s => if isPartName s then strip p else .str p s
+    | n => n
+  let d := match Meta.declFromEqLikeName env c with
+    | some (d, _) => d
+    | none => c
+  let p := strip d
+  if env.contains p then p else d
+
+/-- What the walk knows of a constant it has met. -/
+inductive Status where
+  /-- Its walk has begun, as the `index`-th of all, and its closure is not walked yet. -/
+  | pending (index : Nat)
+  /-- Its closure is walked: the axioms and the gaps in it, in order. -/
+  | done (axioms gaps : Array Name)
+
+/-- The state of the walk. -/
 structure State where
-  seen : NameMap (Array Name) := {}
+  seen : NameMap Status := {}
+  /-- The number of walks begun so far. -/
+  count : Nat := 0
+  /-- The pending constants whose own walk is over, in the order the walks ended. -/
+  waiting : Array Name := #[]
+  /-- The axioms and the gaps met since the walk of the current constant began. -/
   axioms : NameSet := {}
+  gaps : NameSet := {}
+  /-- The least index of a pending constant met since the walk of the current constant began,
+  its own included. -/
+  low : Nat := 0
+
+/-- The names of `a` and of `b`, in order. -/
+def mergeNames (a b : Array Name) : Array Name :=
+  (b.foldl (·.insert ·) (a.foldl (·.insert ·) ({} : NameSet))).toArray.qsort Name.lt
 
 /-- `Lean.CollectAxioms.collect` without the recorded axioms of imported modules: adds the
-axioms of `c` to `axioms`, and records them in `seen`. A constant met again while it is being
-walked (an inductive type through its constructors) counts as having none, as in Lean; unlike
-Lean, the constructors of an inductive type are then given the axioms of the type, so a theorem
-that uses one constructor depends on what any constructor of its type depends on. -/
+axioms of `c` to `axioms`, and records them in `seen`.
+
+The same walk collects the gaps: the constants of the closure of `c` whose own type or value
+names `sorryAx`, the axiom Lean puts in place of a missing proof.
+
+Constants may depend on each other: an inductive type and its constructors, the types of a
+mutual block, definitions marked `unsafe` that call each other. Lean counts a constant met
+again while it is being walked as having no axiom, which is right for the constant the walk
+began with and wrong for the others when their results are kept, as they are here. So
+constants that depend on each other are recorded together, with the same result, when the
+walk of the first of them ends (they are a strongly connected component of the graph, found
+as in Tarjan's algorithm): one that met a constant still being walked waits in `waiting`
+until then. In particular the constructors of an inductive type depend on what the type
+depends on. -/
 partial def collect (env : Environment) (c : Name) : StateM State Unit := do
   let s ← get
-  if let some axs := s.seen.find? c then
-    modify fun s => { s with axioms := axs.foldl (·.insert ·) s.axioms }
+  match s.seen.find? c with
+  | some (.done axs gaps) =>
+    modify fun s => { s with
+      axioms := axs.foldl (·.insert ·) s.axioms
+      gaps := gaps.foldl (·.insert ·) s.gaps }
     return
-  let saved := s.axioms
-  modify fun s => { s with axioms := {}, seen := s.seen.insert c #[] }
-  let collectExpr (e : Expr) : StateM State Unit := e.getUsedConstants.forM (collect env)
+  | some (.pending i) =>
+    modify fun s => { s with low := min s.low i }
+    return
+  | none => pure ()
+  let (index, mark) := (s.count, s.waiting.size)
+  let (savedAxioms, savedGaps, savedLow) := (s.axioms, s.gaps, s.low)
+  modify fun s => { s with
+    axioms := {}, gaps := {}, low := index, count := index + 1
+    seen := s.seen.insert c (.pending index) }
+  let collectExpr (e : Expr) : StateM State Unit := do
+    let used := e.getUsedConstants
+    if used.contains ``sorryAx then modify fun s => { s with gaps := s.gaps.insert c }
+    used.forM (collect env)
   match env.find? c with
   | some (.axiomInfo v) =>
     modify fun s => { s with axioms := s.axioms.insert c }
@@ -154,18 +270,27 @@ partial def collect (env : Environment) (c : Name) : StateM State Unit := do
   | some (.recInfo v) => collectExpr v.type
   | some (.inductInfo v) => collectExpr v.type *> v.ctors.forM (collect env)
   | none => pure ()
-  let result := (← get).axioms.toArray.qsort Name.lt
-  modify fun s => { s with
-    seen := s.seen.insert c result
-    axioms := result.foldl (·.insert ·) saved }
-  -- A constructor walked while its type was being walked saw the type as having no axiom; it
-  -- gets the axioms of the type, and so of all its constructors, now.
-  if let some (.inductInfo v) := env.find? c then
-    for ctor in v.ctors do
-      modify fun s =>
-        let own := (s.seen.find? ctor).getD #[]
-        let all := result.foldl (·.insert ·) (own.foldl (·.insert ·) ({} : NameSet))
-        { s with seen := s.seen.insert ctor (all.toArray.qsort Name.lt) }
+  let s ← get
+  let axs := s.axioms.toArray.qsort Name.lt
+  let gaps := s.gaps.toArray.qsort Name.lt
+  let low := s.low
+  modify fun s =>
+    let s := { s with
+      axioms := axs.foldl (·.insert ·) savedAxioms
+      gaps := gaps.foldl (·.insert ·) savedGaps }
+    if low < index then
+      -- `c` reaches a constant whose walk began before its own and that is not recorded yet,
+      -- and that one reaches `c`: they depend on the same, which is known when the walk of
+      -- the first of them ends.
+      { s with waiting := s.waiting.push c, low := min savedLow low }
+    else
+      -- The walk saw all that `c` depends on. The constants that have waited since it began
+      -- reach `c`, and `c` reaches them.
+      let group := (s.waiting.extract mark s.waiting.size).push c
+      { s with
+        seen := group.foldl (·.insert · (.done axs gaps)) s.seen
+        waiting := s.waiting.shrink mark
+        low := savedLow }
 
 /-- What kind of declaration a constant is, in words. -/
 def kindOf : ConstantInfo → String
@@ -230,9 +355,32 @@ def auditEnv (env : Environment) (roots : Array Name) (seen : Std.HashSet (Name 
   (·.1) <| Id.run <| StateT.run (s := {}) do
     decls.mapM fun (n, m, ci) => do
       collect env n
-      let axs := ((← get).seen.find? n).getD #[]
+      -- No other walk is going on, so that of `n` has recorded it; if it had not, the
+      -- declaration would be reported, with this name in the place of an axiom.
+      let (axs, gaps) := match (← get).seen.find? n with
+        | some (.done axs gaps) => (axs, gaps)
+        | _ => (#[`AxiomAudit.walkNotRecorded], #[])
       return { name := n, module := m, kind := kindOf ci,
-               extra := axs.filter (!standardAxioms.contains ·) }
+               extra := axs.filter (!standardAxioms.contains ·), gaps, owner := owner env n }
+
+/-- `n` things called `noun`, in words. -/
+def plural (n : Nat) (noun : String) : String :=
+  if n == 1 then s!"1 {noun}" else s!"{n} {noun}s"
+
+/-- Appends `text` to the job summary of GitHub Actions, when the script runs in a job. -/
+def appendSummary (text : String) : IO Unit := do
+  let some path ← IO.getEnv "GITHUB_STEP_SUMMARY" | return
+  if path.isEmpty then return
+  try
+    (← IO.FS.Handle.mk path .append).putStr text
+  catch e =>
+    IO.println s!"axiom audit: the job summary was not written: {e}"
+
+/-- The most names one line of the list of unfinished declarations gives. -/
+def namesLimit : Nat := 5
+
+/-- The most unfinished declarations the job summary lists. -/
+def summaryLimit : Nat := 200
 
 end AxiomAudit
 
@@ -304,16 +452,61 @@ def main (args : List String) : IO UInt32 := do
     {count "inductive"} inductive types, {count "constructor"} constructors, \
     {count "recursor"} recursors, {count "opaque"} opaque constants, {count "axiom"} axioms); \
     import {importTime / 1000} s, in all {(done - start) / 1000} s"
-  let bad := findings.filter (!·.extra.isEmpty)
   if count "theorem" == 0 then
     IO.println "axiom audit: no theorem found; is the library built?"
     return 1
+  -- Unfinished: `sorryAx`, and no other axiom beyond the standard ones.
+  let onlySorry (f : Finding) : Bool := f.extra == #[``sorryAx]
+  let unfinished := findings.filter onlySorry
+  let bad := findings.filter fun f => !f.extra.isEmpty && !onlySorry f
+  -- A gap in a declaration that the elaborator made for another one is a gap of that one, when
+  -- that one is reported too; the declaration made for it then comes after the list.
+  let reported : NameSet :=
+    findings.foldl (fun s f => if f.extra.isEmpty then s else s.insert f.name) {}
+  let ownerOf : NameMap Name := findings.foldl (init := {}) fun m f =>
+    if f.owner != f.name && reported.contains f.owner then m.insert f.name f.owner else m
+  let home (g : Name) : Name := (ownerOf.find? g).getD g
+  let (aux, listed) := unfinished.partition (ownerOf.contains ·.name)
+  let (own, users) := listed.partition fun f => f.gaps.any (home · == f.name)
+  -- theorems first: an unfinished definition is also used by all that Lean derives from it
+  let users := (users.filter (·.kind == "theorem")) ++ users.filter (·.kind != "theorem")
+  -- One line of the list; `quote` writes a name.
+  let describe (quote : String → String) (f : Finding) : String :=
+    let head := s!"{f.kind} {quote (toString f.name)} ({quote (toString f.module)})"
+    let names := (mergeNames (f.gaps.map home) #[]).filter (· != f.name)
+    let shown := (names.extract 0 namesLimit).toList.map fun n => quote (toString n)
+    let more := if names.size > namesLimit then s!" and {names.size - namesLimit} more" else ""
+    if f.gaps.any (home · == f.name) then s!"{head}: a proof is missing"
+    else if names.isEmpty then s!"{head}: uses a missing proof"
+    else s!"{head}: uses {", ".intercalate shown}{more}"
+  unless unfinished.isEmpty do
+    let counts := s!"{own.size} with a missing proof, {users.size} that use one"
+    let auxiliary := if aux.isEmpty then "" else
+      s!", and {plural aux.size "declaration"} that the elaborator made for them"
+    IO.println s!"axiom audit: {plural listed.size "unfinished declaration"} ({counts})\
+      {auxiliary}: they depend on sorryAx and on no other axiom beyond {standardAxioms}. \
+      Listed, not an error"
+    for f in own ++ users do
+      IO.println (describe id f)
+    for f in aux do
+      IO.println s!"{f.kind} {f.name} ({f.module}): made by the elaborator for {home f.name}"
+    let code (s : String) : String := "`" ++ s ++ "`"
+    let items := ((own ++ users).extract 0 summaryLimit).toList.map fun f =>
+      s!"- {describe code f}\n"
+    let more := if listed.size > summaryLimit then
+      s!"- and {listed.size - summaryLimit} more, in the log of the step\n" else ""
+    appendSummary s!"### Unfinished declarations\n\nThe axiom audit of \
+      {plural info.size "module"} found {plural listed.size "unfinished declaration"} \
+      ({counts}){auxiliary}: they depend on `sorryAx` and on no other axiom beyond the \
+      standard three. They are listed; they do not fail the audit.\n\n\
+      {String.join items}{more}\n"
   for f in bad do
     IO.println s!"{f.kind} {f.name} ({f.module}) depends on {f.extra.toList}"
   if bad.isEmpty then
-    IO.println s!"axiom audit: every declaration depends on {standardAxioms} at most"
+    let every := if unfinished.isEmpty then "every declaration" else "every other declaration"
+    IO.println s!"axiom audit: {every} depends on {standardAxioms} at most"
     return 0
   else
-    IO.println s!"axiom audit: {bad.size} declarations depend on axioms other than \
-      {standardAxioms}"
+    IO.println s!"axiom audit: {plural bad.size "declaration"} with axioms other than \
+      {standardAxioms} and sorryAx"
     return 1

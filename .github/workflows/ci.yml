@@ -2,7 +2,11 @@ name: CI
 
 # Three kinds of job, side by side:
 #
-# * `checks`: the word check and the heavy chain; seconds.
+# * `checks`: the word check and the heavy chain; seconds. The word check
+#   (`tools/check_words.py`) lists the missing proofs, the lines with the word `sorry`, as
+#   warnings and in the job summary, and does not fail on them: a statement that is not proved
+#   yet may be written as a theorem whose proof is missing. It fails on `admit`, on
+#   `native_decide` and on a new axiom.
 # * `model`: builds the model and the test runner (`lake build +Redstone difftest`) and replays
 #   every recorded scenario (`lake test`). No proof file is built here, so a change to the
 #   model is tested without waiting for the proofs.
@@ -11,7 +15,9 @@ name: CI
 #   (`tools/theorem_times.py shard`, from the table in `docs/theorem-build-times.md`). A group
 #   also builds the proof files it imports from other groups. Then it audits the axioms of
 #   every declaration of its modules and of the model (`tools/AxiomAudit.lean`), theorems
-#   without `assert_standard_axioms` included.
+#   without `assert_standard_axioms` included. A declaration whose proof is missing, or that
+#   uses one whose proof is, depends on `sorryAx`: the audit lists it, also in the job summary,
+#   and does not fail. It fails on every other axiom beyond the standard three.
 #
 # Together the jobs build what `lake build` builds. Build output is kept between runs: the
 # model's under a key made of the model's sources, each group's under a key made of all Lean
@@ -39,12 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check piston door rules
         run: python3 tools/door/test_rules.py
-      - name: No sorry, admit, native_decide or axiom
-        run: |
-          if git grep -nwE 'sorry|admit|native_decide' -- '*.lean' \
-              || git grep -nE '^[[:space:]]*(private |protected )?axiom ' -- '*.lean'; then
-            echo "::error::unfinished or unchecked proofs found"; exit 1
-          fi
+      - name: Report missing proofs; no admit, native_decide or axiom
+        run: python3 tools/check_words.py
       # Compiled evaluation in a proof, and code the kernel cannot see. `decide +native` and the
       # axioms of the compiler are rejected in every Lean file. `unsafe`, `implemented_by` and
       # `extern` are allowed only in the meta-level tools: `Redstone/Proof/Tactic.lean` and the
@@ -168,6 +170,8 @@ jobs:
       # included: `tools/AxiomAudit.lean`. It reads what the step before built, in this job.
       # The groups together audit every declaration of the library. About 30 s of importing and
       # walking for a group, 1 to 2 min with `lake env` (measured on the cluster, 2026-12-01).
+      # Declarations that depend on `sorryAx` and on no other axiom beyond the standard three
+      # (a proof is missing) are listed, here and in the job summary; they do not fail the step.
       - name: Audit the axioms
         if: ${{ steps.lean.outputs.build-status == 'SUCCESS' }}
         run: lake env lean --run tools/AxiomAudit.lean +Redstone ${{ steps.shard.outputs.modules }}

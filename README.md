@@ -17,7 +17,8 @@ It has three parts:
    game tick, on 15282 recorded scenarios.
 3. **The theorems.** Statements about concrete circuits (gates, latches, clocks, adders,
    piston doors, item sorters, ...) proved against the model by letting the Lean kernel
-   evaluate it, with no `sorry` and no axiom beyond Lean's standard three.
+   evaluate it, with no axiom beyond Lean's standard three. A statement that is not proved
+   yet may be written as a theorem whose proof is missing (`sorry`); the CI lists these.
 
 The reference is **Minecraft: Java Edition 26.3**. Definitions follow the game's code and carry
 its names, so that they can be read side by side with it.
@@ -298,9 +299,18 @@ welcome. Please follow the project conventions:
   docstring under what is left out (and, if it is a new kind of exclusion, in
   [docs/scope.md](docs/scope.md)).
 * Traces come from the server only (`tools/record.sh`).
-* No unfinished proofs on `main`. A statement that is not proved yet is described in a module
-  docstring instead. The CI rejects the escape hatches of Lean and new axioms by a word check
-  over every `.lean` file, comments included.
+* A proved theorem depends on Lean's three standard axioms only: `assert_standard_axioms`
+  after it fails the build otherwise, and the CI audits every declaration
+  (`tools/AxiomAudit.lean`). A statement that is not proved yet may be written as a theorem
+  whose proof is missing (`sorry`), without `assert_standard_axioms`. The CI does not fail on
+  it: the word check over every `.lean` file, comments included (`tools/check_words.py`),
+  lists the lines with a missing proof, and the audit lists the declarations of the library
+  that lack a proof or depend on one that does. The word check still rejects `admit`,
+  `native_decide` and new axioms, and the audit every axiom but `sorryAx` and the standard
+  three.
+* In a `.lean` file the word `sorry` stands only where a proof is missing, never in a comment
+  or a docstring (write `sorryAx` or "a missing proof" there), so that the list of the CI has
+  real gaps only.
 
 ## License
 
