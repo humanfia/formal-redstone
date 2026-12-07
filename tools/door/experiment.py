@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import math
 
-from model import AIR, DIRECTIONS, QUARTZ, STONE, Box, Review, add, properties
+from model import AIR, DIRECTIONS, QUARTZ, STONE, Box, RecorderLimit, add, properties
 
 
 # A piston cannot push a chain of thirteen ordinary blocks.
@@ -36,7 +36,7 @@ class Protocol:
         cycles = max((self.cycles + period - 1) // period, 2 if period > 1 else 1) * period
         deadline = max(self.deadline, build.transition_ticks)
         if (2 * cycles + 1) * (deadline + self.hold + 2) > 100_000:
-            raise Review("requested observation exceeds this recorder's 100000-tick trace budget")
+            raise RecorderLimit("requested observation exceeds this recorder's 100000-tick trace budget")
         return Protocol(cycles, deadline, self.hold)
 
 
@@ -77,7 +77,8 @@ def remote_fixture(build, kind, approach=None):
 
 class Experiment:
     def __init__(self, build, protocol, cavity=None, remote=None, idle=False, disable_mob_ai=False,
-                 approach=None, day_time=6000, wait_ticks=0, resume=False, random_tick_speed=3):
+                 approach=None, day_time=6000, wait_ticks=0, resume=False, random_tick_speed=3,
+                 visit_sources=(), use_delay=0):
         self.build = build
         self.protocol = protocol
         self.cavity = cavity
@@ -85,6 +86,7 @@ class Experiment:
         self.disable_mob_ai = disable_mob_ai
         self.day_time = day_time
         self.random_tick_speed = random_tick_speed
+        self.visit_sources = visit_sources
         self.kind = "direct"
         self.probe = build.input
         self.fixture = {}
@@ -106,7 +108,7 @@ class Experiment:
         self.world = Box.around(corners).padded(SHELL)
         limits = Box((-96, -64, -96), (223, 319, 223))
         if not limits.contains(self.world.lo) or not limits.contains(self.world.hi) or math.prod(self.world.dimensions()) > 16_000_000:
-            raise Review("world plus its 13-block surround exceeds the recorder's observed region")
+            raise RecorderLimit("world plus its 13-block surround exceeds the recorder's observed region")
         self.depths = door.layers(self.world)
         self.machine_depths = door.layers(build.extent)
         self.walls = set(build.frame_fill)
@@ -120,6 +122,9 @@ class Experiment:
             self.phases = [self.phases[0], (target, begin, max(self.phases[-1][2], begin + wait_ticks))]
         elif idle:
             self.phases = [(build.start, 0, max(self.phases[-1][2], wait_ticks))]
+        if use_delay:
+            self.phases = [(state, begin + use_delay if begin else 0, end + use_delay)
+                           for state, begin, end in self.phases]
         self.wait_phase = self.phases[-1] if idle else None
         if idle and resume:
             target, _, end = self.phases[-1]
@@ -128,6 +133,9 @@ class Experiment:
                 begin = end + 1
                 end = begin + protocol.deadline + protocol.hold
                 self.phases.append((target, begin, end))
+
+        if self.phases[-1][2] > 100_000:
+            raise RecorderLimit("requested observation exceeds this recorder's 100000-tick trace budget")
 
     def scenario(self, name):
         build, door = self.build, self.build.door
@@ -145,6 +153,22 @@ class Experiment:
             if p in build.block_data:
                 entry["nbt"] = build.block_data[p]
             blocks.append(entry)
+        actions = [{"tick": tick, "type": "use", "pos": self.probe, "face": "up"}
+                   for _, tick, _ in self.phases if tick]
+        if self.visit_sources:
+            state, begin, end = self.wait_phase
+            # Stand on the quartz floor of the reachable passage, after this endpoint
+            # settled. Keep the test player separate from submitted door entities.
+            positions = set()
+            for source in self.visit_sources:
+                u, _, d = door.local(source)
+                if state == "closed":
+                    d = max(1, d) if d >= 0 else min(self.machine_depths.start - 1, d)
+                positions.add(door.cell(min(2, max(0, u)), 0, d))
+            for i, pos in enumerate(sorted(positions)):
+                actions.append({"tick": begin + self.protocol.deadline + self.protocol.hold + 1 + 24 * i,
+                                "type": "visit", "pos": pos})
+            actions.append({"tick": end, "type": "leave"})
         return {"name": name, "ticks": self.phases[-1][2],
                 **({"disableMobAI": True} if self.disable_mob_ai else {}),
                 "box": {"min": self.world.lo, "max": self.world.hi},
@@ -152,5 +176,4 @@ class Experiment:
                 "settings": {"advanceTime": True, "randomTickSpeed": self.random_tick_speed, "blockDrops": True,
                              **({"dayTime": self.day_time} if self.day_time != 6000 else {})},
                 "fill": fills, "blocks": blocks, "entities": build.entities,
-                "actions": [{"tick": tick, "type": "use", "pos": self.probe, "face": "up"}
-                            for _, tick, _ in self.phases if tick]}
+                "actions": sorted(actions, key=lambda a: a["tick"])}

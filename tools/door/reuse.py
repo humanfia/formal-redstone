@@ -93,7 +93,7 @@ class Reuse:
         self.samples[phase].append((amounts, positions))
 
     def assessment(self, idle):
-        warnings = set()
+        observations = set()
         extend = 0
         for samples in self.samples.values():
             amounts, positions = zip(*samples)
@@ -105,7 +105,7 @@ class Reuse:
                 # Three empty endpoints enclose two actual operations with this supply exhausted.
                 if not idle and kind == "stock" and values[-3:] == [0, 0, 0]:
                     continue
-                warnings.add(f"check unlimited use: repeated {kind} loss for {item} at {holder}")
+                observations.add(f"repeated {kind} loss for {item} at {holder}")
                 if not idle and kind == "stock":
                     rate = (max(values) - values[-1]) / (len(values) - 1)
                     if rate > 0:
@@ -116,6 +116,6 @@ class Reuse:
                 for axis in zip(*(p[holder] for p in positions)):
                     steps = [b - a for a, b in zip(axis, axis[1:])]
                     if all(s > 0 for s in steps) or all(s < 0 for s in steps):
-                        warnings.add(f"check unlimited use: repeated positional drift of {holder}")
+                        observations.add(f"repeated positional drift of {holder}")
                         break
-        return warnings, extend
+        return observations, extend

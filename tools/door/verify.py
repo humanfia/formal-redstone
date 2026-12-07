@@ -13,9 +13,12 @@ import tempfile
 
 from experiment import Experiment, Protocol
 from initial_data import plain_nbt
-from judge import SURROUND_REVIEW, evaluate
-from model import AIR, QUARTZ, TASK, Box, Build, Review
+from judge import evaluate
+from model import AIR, QUARTZ, TASK, Box, Build, RecorderLimit
 from server import SHA1, VERSION, default_cache, prepare, record
+
+
+EVIDENCE_VERSION = 2
 
 
 def write_json(path, obj):
@@ -148,12 +151,16 @@ def other_repeater_faces(build, protocol, box, name, runner):
 
 def observe_cycles(build, protocol, box, name, runner):
     observed = runner.run({name: Experiment(build, protocol, box)})[name]
-    cycles = observed.get("test_through_depletion_cycles", 0)
-    if cycles > protocol.cycles and (2 * cycles + 1) * (protocol.deadline + protocol.hold + 2) <= 12000:
+    target = observed.get("test_through_depletion_cycles", 0)
+    # Exercise as much of the predicted drawdown as fits this supplementary run.
+    max_cycles = (12000 // (protocol.deadline + protocol.hold + 2) - 1) // 2
+    cycles = min(target, max_cycles)
+    if cycles > protocol.cycles:
         longer = Protocol(cycles, protocol.deadline, protocol.hold)
         label = name + "-through-depletion"
         extended = runner.run({label: Experiment(build, longer, box)})[label]
-        extended["depletion_test"] = {"cycles": cycles, "initial_review": observed["review"]}
+        extended["depletion_test"] = {"cycles": cycles, "projected_cycles": target,
+                                      "initial_observations": observed.get("observations", [])}
         return extended
     return observed
 
@@ -162,13 +169,12 @@ def verify(build, protocol, runner, search):
     report = {"category": "semi seamless 3x3 piston door", "minecraft": VERSION,
               "server_sha1": SHA1, "protocol": asdict(protocol), "status": "failed",
               "evidence": "offline_replay" if runner.replay else "vanilla_run",
-              "survival_evidence": build.evidence, "record_eligibility": "finite_test_only"}
+              "record_eligibility": "finite_test_only"}
     reference = observe_cycles(build, protocol, None, "reference", runner)
     report["reference"] = reference
     if not reference["passed"]:
         return report
     report["trials"] = []
-    pending = None
     for index, box in enumerate(candidates(build, reference, search)):
         name = f"cavity-{index}"
         trial = {"box": box.report()}
@@ -197,20 +203,34 @@ def verify(build, protocol, runner, search):
             trial["passed"] = False
             continue
         stable_runs = (observed, trial["no_input"], trial["opposite_idle"])
-        review = set().union(*(v.get("review", []) for v in stable_runs))
+        timing_sensitive = False
         active_ai = set().union(*(v.get("active_mob_ai", []) for v in stable_runs))
         if active_ai:
             controls = cycle_and_idle(build, protocol, box, disable_mob_ai=True, wait_ticks=wait_ticks)
             probes = runner.run({f"{name}-without-ai-{k}": ex for k, ex in controls.items()})
             trial["without_mob_ai"] = {k: probes[f"{name}-without-ai-{k}"] for k in controls}
-            if any(not v["passed"] or v.get("active_mob_ai") for v in trial["without_mob_ai"].values()):
-                review.add("verify reliability of the mob AI used by the door: " + ", ".join(sorted(active_ai)))
+            timing_sensitive = any(not v["passed"] for v in trial["without_mob_ai"].values())
         if any(v.get("randomly_ticking_blocks") for v in stable_runs):
             controls = cycle_and_idle(build, protocol, box, random_tick_speed=0, wait_ticks=wait_ticks)
             probes = runner.run({f"{name}-without-random-ticks-{k}": ex for k, ex in controls.items()})
             trial["without_random_ticks"] = {k: probes[f"{name}-without-random-ticks-{k}"] for k in controls}
-            if any(not v["passed"] for v in trial["without_random_ticks"].values()):
-                review.add("establish a finite completion bound when no random block tick arrives")
+            timing_sensitive |= any(not v["passed"] for v in trial["without_random_ticks"].values())
+        if timing_sensitive:
+            timings = {f"{name}-delay-{delay}": Experiment(build, protocol, box, use_delay=delay)
+                       for delay in (31, 79)}
+            trial["normal_timing"] = runner.run(timings)
+            if any(not v["passed"] for v in trial["normal_timing"].values()):
+                trial.update(passed=False, failure={"rule": "input_timing_dependence"})
+                continue
+        sources = sorted({tuple(p) for v in stable_runs for p in v.get("visit_sources", [])})
+        if sources:
+            dwell = max(wait_ticks, protocol.deadline + protocol.hold + 24 * len(sources) + 40)
+            visits = {f"{name}-visitor-{state}": Experiment(build, protocol, box, idle=state,
+                     resume=True, wait_ticks=dwell, visit_sources=sources) for state in (True, "opposite")}
+            trial["passage_visitor"] = runner.run(visits)
+            if any(not v["passed"] for v in trial["passage_visitor"].values()):
+                trial.update(passed=False, failure={"rule": "passage_visitor_disturbance"})
+                continue
         if any(v.get("exposed_daylight_detectors") for v in stable_runs):
             daylight_checks = {f"{time}-{kind}": ex for time in (0, 12000, 18000) for kind, ex in
                                cycle_and_idle(build, protocol, box, day_time=time, wait_ticks=wait_ticks).items()}
@@ -219,7 +239,6 @@ def verify(build, protocol, runner, search):
             if any(not v["passed"] for v in trial["daylight"].values()):
                 trial.update(passed=False, failure={"rule": "time_of_day_dependence"})
                 continue
-            review.update(reason for v in trial["daylight"].values() for reason in v.get("review", []))
         tested = [k for k in ("dust", "repeater") if k in checks]
         for kind in tested:
             adapters[kind] = adapter_result(results[f"{name}-{kind}"])
@@ -230,21 +249,11 @@ def verify(build, protocol, runner, search):
             adapters["repeater"] = dict(best, approaches=approaches)
         statuses = {v["status"] for v in adapters.values()}
         bonus = "bonus" if "passed" in statuses else "input_bug" if "failed" in statuses else "untested"
-        result = dict(status="passed", contained_box=box.report(), open_layout=observed["open_layout"],
+        report.update(status="passed", contained_box=box.report(), open_layout=observed["open_layout"],
                       open_wiring=observed["open_wiring"], swept_wiring=observed["swept_wiring"],
                       alternative_input={"status": bonus, "adapters": adapters},
-                      record_repeater_input=adapters["repeater"]["status"], review=sorted(review))
-        spatial_review = any(r == SURROUND_REVIEW or "outside vibrations" in r or "pufferfish reacting" in r for r in review)
-        if not build.claim and not build.review and spatial_review:
-            # A larger tested cavity can supply placement clearance or sensor isolation.
-            if pending is None:
-                pending = result
-            continue
-        if not review or pending is None:
-            report.update(result)
-            return report
-    if pending:
-        report.update(pending)
+                      record_repeater_input=adapters["repeater"]["status"])
+        return report
     return report
 
 
@@ -273,6 +282,9 @@ def main(argv=None):
         expected_hashes = {}
         if args.replay:
             previous = json.loads((args.replay / "verdict.json").read_bytes())
+            if previous.get("evidence_version") != EVIDENCE_VERSION:
+                raise ValueError("evidence version mismatch: use the recorder that produced this bundle "
+                                 "for offline replay, or record the submission with this version")
             if fingerprint != previous["submission_sha256"]:
                 raise ValueError("submission bytes do not match the recorded input")
             protocol = Protocol(**previous["protocol"])
@@ -288,14 +300,15 @@ def main(argv=None):
                 protocol = protocol.for_build(build)
             result = verify(build, protocol, runner, search)
             if bundle or args.replay:
+                result["evidence_version"] = EVIDENCE_VERSION
                 result["artifacts_sha256"] = runner.hashes
         result.update(submission_sha256=fingerprint, search=search)
         if args.replay:
             recorded = dict(previous, evidence="offline_replay")
             if json.loads(json.dumps(result)) != recorded:
                 raise ValueError("recorded verdict differs from the verdict recomputed from its traces")
-    except Review as exc:
-        result = {"status": "needs_review", "reason": str(exc)}
+    except RecorderLimit as exc:
+        result = {"status": "resource_limit", "reason": str(exc)}
     except (KeyError, TypeError, ValueError) as exc:
         result = {"status": "invalid", "reason": str(exc)}
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:

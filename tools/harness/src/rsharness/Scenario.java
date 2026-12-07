@@ -161,6 +161,11 @@ final class Scenario {
                face = o.get("face").getAsString();
                item = o.get("item").getAsString();
             }
+            case "visit" -> {
+               checkKeys(o, "visit action", Set.of("tick", "type", "pos"));
+               pos = ints3(o.get("pos"));
+            }
+            case "leave" -> checkKeys(o, "leave action", Set.of("tick", "type"));
             case "set" -> {
                checkKeys(o, "set action", Set.of("tick", "type", "pos", "state", "flags"));
                pos = ints3(o.get("pos"));

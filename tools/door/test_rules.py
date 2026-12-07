@@ -3,9 +3,9 @@ from pathlib import Path
 import unittest
 
 from experiment import Experiment, Protocol
-from judge import (SURROUND_REVIEW, clearance, countable_hitbox, evaluate, first_difference, hitbox_corners,
+from judge import (clearance, countable_hitbox, evaluate, first_difference, hitbox_corners,
                    measure_layout, outside_vibrations, requirements)
-from model import AIR, QUARTZ, Box, Build, Doorway, Review
+from model import AIR, QUARTZ, Box, Build, Doorway, RecorderLimit
 from reuse import Reuse, held_items, item_counts, repeated_loss
 from verify import candidates, placement_error, verify
 
@@ -24,7 +24,7 @@ class Rules(unittest.TestCase):
         port = next(block for block in self.data["blocks"] if block["pos"] == self.data["input"])
         port["state"] = "minecraft:poplar_button[face=floor,facing=east,powered=false]"
         self.assertEqual(Build(self.data).device, "minecraft:poplar_button")
-        port["state"] = "minecraft:polished_blackstone_button[face=floor,facing=east,powered=false]"
+        port["state"] = "minecraft:stone_pressure_plate"
         with self.assertRaisesRegex(ValueError, "wooden button"):
             Build(self.data)
 
@@ -115,7 +115,7 @@ class Rules(unittest.TestCase):
     def test_alternative_input_does_not_veto_direct_input(self):
         box = Box((8, 7, 3), (14, 14, 3)).report()
         direct = dict(passed=True, candidate_box=box, open_layout=box,
-                      open_wiring=box, swept_wiring=box, phases=[], review=[])
+                      open_wiring=box, swept_wiring=box, phases=[])
 
         class Observations:
             replay = False
@@ -151,18 +151,24 @@ class Rules(unittest.TestCase):
             self.data["blocks"].append({"pos": [6, 5 + idx, 3], "state": "minecraft:" + state})
         b = Build(self.data)
         self.assertIn("NoAI:1b", b.entities[0]["nbt"])
-        self.assertEqual(b.review, [])
         self.data["blocks"][-1]["state"] = "minecraft:command_block"
         with self.assertRaisesRegex(ValueError, "operator"):
             Build(self.data)
 
-    def test_entity_review_tracks_specific_survival_state(self):
-        cart = {"type": "minecraft:minecart", "pos": [8.5, 7.1, 3.5]}
+    def test_full_native_fields_and_matching_entity_id(self):
+        cart = {"type": "minecraft:minecart", "pos": [8.5, 7.1, 3.5], "data": {
+            "id": "minecraft:minecart", "Air": 300, "OnGround": True, "NoGravity": False,
+            "Passengers": [{"id": "minecraft:villager", "Brain": {"memories": {}}, "Air": -1}]}}
         self.data["entities"] = [cart]
-        self.assertEqual(Build(self.data).review, [])
-        cart["data"] = {"NoGravity": True}
-        self.data["survival_evidence"] = "A note is evidence for a reviewer."
-        self.assertIn("NoGravity", Build(self.data).review[0])
+        native = Build(self.data).entities[0]["nbt"]
+        for value in ("Air:300", "Air:-1", "OnGround:1b", "memories:{}"):
+            self.assertIn(value, native)
+        cart["data"]["Air"] = 32768
+        with self.assertRaisesRegex(ValueError, "Air"):
+            Build(self.data)
+        cart["data"].update(Air=300, id="minecraft:cow")
+        with self.assertRaisesRegex(ValueError, "conflicting entity type"):
+            Build(self.data)
         cart["type"] = "minecraft:command_block_minecart"
         with self.assertRaisesRegex(ValueError, "operator"):
             Build(self.data)
@@ -184,52 +190,59 @@ class Rules(unittest.TestCase):
     def test_storage_keeps_operator_and_survival_item_restrictions(self):
         stack = {"slot": 0, "item": "minecraft:stone", "count": 1}
         self.data["blocks"].append({"pos": [6, 7, 3], "state": "minecraft:barrel", "inventory": [stack]})
-        self.assertEqual(Build(self.data).review, [])
+        Build(self.data)
         for item in ("budding_amethyst", "spawner"):
             stack["item"] = "minecraft:" + item
-            self.assertIn(item, Build(self.data).review[0])
+            with self.assertRaisesRegex(ValueError, item):
+                Build(self.data)
         stack["item"] = "minecraft:command_block_minecart"
         with self.assertRaisesRegex(ValueError, "operator item"):
             Build(self.data)
 
-    def test_try_full_hitbox_before_withholding_a_score(self):
+    def test_containment_uses_smallest_working_box_with_entity_overlap(self):
         tight = Box((8, 7, 3), (14, 14, 3))
         full = Box((7, 7, 3), (14, 14, 3))
 
         class Observations:
             replay = False
+            crossing = False
 
             def run(self, experiments):
-                return {name: dict(passed=True, phases=[], candidate_box=tight.report(),
-                                   with_entity_hitboxes=full.report(), open_layout={}, open_wiring={},
-                                   swept_wiring={}, review=[SURROUND_REVIEW] if ex.cavity == tight else [])
+                return {name: dict(passed=not (self.crossing and ex.cavity == tight), phases=[],
+                                   candidate_box=tight.report(), with_entity_hitboxes=full.report(),
+                                   open_layout={}, open_wiring={}, swept_wiring={})
                         for name, ex in experiments.items()}
 
-        report = verify(self.build, self.ex.protocol, Observations(), False)
-        self.assertEqual((report["contained_box"], report["review"]), (full.report(), []))
-        self.build.claim = tight
-        report = verify(self.build, self.ex.protocol, Observations(), False)
-        self.assertEqual((report["contained_box"], report["review"]), (tight.report(), [SURROUND_REVIEW]))
+        runner = Observations()
+        report = verify(self.build, self.ex.protocol, runner, False)
+        self.assertEqual(report["contained_box"], tight.report())
+        runner.crossing = True
+        report = verify(self.build, self.ex.protocol, runner, False)
+        self.assertEqual(report["contained_box"], full.report())
 
-    def test_mob_ai_review_only_if_the_door_depends_on_ai(self):
+    def test_ai_dependence_is_retested_with_normal_gameplay(self):
         box = Box((8, 7, 3), (14, 14, 3)).report()
+        self.build.claim = Box.parse(box)
 
         class Observations:
             replay = False
-            needs_ai = False
+            fail_on_delay = False
 
             def run(self, experiments):
-                return {name: dict(passed=not (self.needs_ai and ex.disable_mob_ai), phases=[], candidate_box=box,
-                                   open_layout={}, open_wiring={}, swept_wiring={}, review=[],
+                return {name: dict(passed=not (ex.disable_mob_ai or (self.fail_on_delay and "-delay-" in name)),
+                                   phases=[], candidate_box=box, open_layout={}, open_wiring={}, swept_wiring={},
                                    active_mob_ai=[] if ex.disable_mob_ai else ["minecraft:cow"])
                         for name, ex in experiments.items()}
 
         runner = Observations()
-        self.assertEqual(verify(self.build, self.ex.protocol, runner, False)["review"], [])
-        runner.needs_ai = True
-        report = verify(self.build, self.ex.protocol, runner, False)
-        self.assertEqual(report["status"], "passed")
-        self.assertIn("minecraft:cow", report["review"][0])
+        result = verify(self.build, self.ex.protocol, runner, False)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(len(result["trials"][0]["normal_timing"]), 2)
+        self.assertNotIn("review", json.dumps(result))
+        runner.fail_on_delay = True
+        result = verify(self.build, self.ex.protocol, runner, False)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["trials"][0]["failure"]["rule"], "input_timing_dependence")
 
     def test_invalid_positions_or_unrepresented_data(self):
         for bad in (True, "8", 10.1):
@@ -249,7 +262,6 @@ class Rules(unittest.TestCase):
                                  {"type": "minecraft:item", "pos": [5, 7, 3], "data": {
                                      "Item": {"id": "minecraft:quartz", "count": 1}}}]
         b = Build(self.data)
-        self.assertEqual(b.review, [])
         self.assertIn("Items", b.entities[0]["nbt"])
         self.assertIn("Passengers", b.entities[1]["nbt"])
         self.data["entities"][1]["data"]["Passengers"][0]["id"] = "minecraft:command_block_minecart"
@@ -273,7 +285,7 @@ class Rules(unittest.TestCase):
         self.data.update(cycle_period=3, transition_ticks=520)
         self.assertEqual(Protocol(3, 400, 40).for_build(Build(self.data)), Protocol(6, 520, 40))
         self.data["cycle_period"] = 10000000
-        with self.assertRaises(Review):
+        with self.assertRaises(RecorderLimit):
             Protocol(3, 400, 40).for_build(Build(self.data))
 
 

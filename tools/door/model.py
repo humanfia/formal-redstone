@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 import re
 
-from initial_data import SURVIVAL_LOCATION, TECHNICAL, decode_entry, encoded_entry, entity_contents, initial_contents
+from initial_data import TECHNICAL, decode_entry, encoded_entry, entity_contents, initial_contents
 
 
 TASK = json.loads(Path(__file__).with_name("task.json").read_text(encoding="utf-8"))
@@ -20,13 +20,10 @@ PISTONS = {"minecraft:piston", "minecraft:sticky_piston", "minecraft:piston_head
 DIRECTIONS = {"down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1),
               "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
 STATE = re.compile(r"minecraft:[a-z0-9_]+(?:\[[a-z0-9_]+=[a-z0-9_]+(?:,[a-z0-9_]+=[a-z0-9_]+)*\])?")
-BUTTONS = {"minecraft:" + wood + "_button" for wood in
-           "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak poplar bamboo crimson warped".split()}
-DEVICES = BUTTONS | {"minecraft:stone_button", "minecraft:lever"}
 
 
-class Review(ValueError):
-    """A submission needs a representation or a survival review beyond this runner."""
+class RecorderLimit(ValueError):
+    """The requested observation exceeds a recorder resource limit."""
 
 
 def position(value):
@@ -148,9 +145,7 @@ class Build:
         if any(type(v) is not int or v < 1 for v in (self.cycle_period, self.transition_ticks)):
             raise ValueError("cycle_period and transition_ticks must be positive integers")
         self.block_data = {}
-        self.review = []
-        self.evidence = data.get("survival_evidence", "")
-        if not isinstance(self.evidence, str):
+        if not isinstance(data.get("survival_evidence", ""), str):
             raise ValueError("survival_evidence must be text")
         for entry in data["blocks"]:
             if not isinstance(entry, dict) or entry.keys() - {"pos", "state", "nbt", "data", "inventory"}:
@@ -162,11 +157,9 @@ class Build:
             if name in TECHNICAL:
                 raise ValueError(f"creative/operator block at {p}: {name}")
             entry, raw = decode_entry(entry, decoded_nbt or {})
-            fields = initial_contents(entry, name, self.review, p)
+            fields = initial_contents(entry, name, p)
             if fields:
                 self.block_data[p] = encoded_entry(fields, entry, raw)
-            if name in SURVIVAL_LOCATION or name in {"moving_piston", "spawner", "trial_spawner"}:
-                self.review.append(f"check same-version survival construction at {p}: {name}")
             if p in self.cells:
                 raise ValueError(f"duplicate block at {p}")
             self.cells[p] = state
@@ -178,7 +171,7 @@ class Build:
             if not isinstance(point, list) or len(point) != 3 or not all(type(i) in (int, float) and math.isfinite(i) for i in point):
                 raise ValueError("entity pos must be three finite numbers")
             ent, raw = decode_entry(ent, decoded_nbt or {})
-            fields = entity_contents(ent, self.review, point)
+            fields = entity_contents(ent, point)
             self.entities.append({"type": eid, "pos": point, "nbt": encoded_entry(fields, ent, raw)})
         self.frame_fill = set(map(position, data.get("frame_fill", [])))
         for p in self.frame_fill:
@@ -187,7 +180,7 @@ class Build:
             self.cells.pop(p, None)
         state = self.cells.get(self.input, "")
         self.device = block_id(state)
-        if self.device not in DEVICES:
+        if self.device != "minecraft:lever" and not self.device.endswith("_button"):
             raise ValueError("input must identify a lever, stone button or wooden button")
         props = properties(state)
         face = props.get("face", "wall")
@@ -204,17 +197,3 @@ class Build:
         self.claim = Box.parse(data["contained_box"]) if "contained_box" in data else None
         if not any(block_id(s) in PISTONS - {"minecraft:piston_head"} for s in self.cells.values()):
             raise ValueError("submission has no piston base")
-        if self.placement == "raw":
-            for p, s in self.cells.items():
-                if block_id(s) != "minecraft:piston_head":
-                    continue
-                props = properties(s)
-                facing = props.get("facing", "north")
-                if facing not in DIRECTIONS:
-                    raise ValueError(f"invalid piston head facing at {p}")
-                behind = self.cells.get(add(p, DIRECTIONS[facing], -1), AIR)
-                base_id = "minecraft:sticky_piston" if props.get("type") == "sticky" else "minecraft:piston"
-                base_props = properties(behind)
-                if (block_id(behind) != base_id or base_props.get("facing", "north") != facing
-                        or base_props.get("extended") != "true"):
-                    self.review.append(f"check survival provenance of the detached piston head at {p}")
