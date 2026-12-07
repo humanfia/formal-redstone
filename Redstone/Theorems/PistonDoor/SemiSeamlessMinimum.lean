@@ -133,9 +133,11 @@ assert_standard_axioms achievable_allowed
 assert_standard_axioms allowed_le_restricted
 
 /-- What a proof of the proposed values must establish; testing one door discharges
-neither universal exclusion. The record input standard can be selected explicitly. -/
+neither universal exclusion. This holds in every interpretation `g` and for either input
+standard `s`. The theorems `allowed55` and `noEntities56`, whose proofs are missing, are the
+left-hand side for `vanilla` and the record standard. -/
 theorem proposed_iff (g : Java26_3) (s : InputStandard) :
-    allowed55 g s ∧ noEntities56 g s ↔
+    ExactMinimum g s .allowed 55 ∧ ExactMinimum g s .noEntities 56 ↔
       (Achievable g s .allowed 55 ∧ ∀ m < 55, ¬ Achievable g s .allowed m) ∧
       (Achievable g s .noEntities 56 ∧ ∀ m < 56, ¬ Achievable g s .noEntities m) :=
   and_congr (minimum_iff ..) (minimum_iff ..)
