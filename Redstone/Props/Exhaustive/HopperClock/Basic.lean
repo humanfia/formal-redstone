@@ -1,5 +1,6 @@
 import Mathlib.Tactic.IntervalCases
 import Redstone.Props.Theorems.ContainerSignal.HopperClock
+import Redstone.Props.Exhaustive.Commands
 
 /-!
 # Etho's hopper clock over many periods: the statement, and the levels between the periods
@@ -151,5 +152,92 @@ theorem runs_of_periods (c : Clock) (N : ℕ) (hc0 : canon c 0 = c.base)
     rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
   rw [Rules.steps_add, hstart q (Nat.le_of_lt hq), hm]
   exact (h q hq).2 r hr
+
+section Commands
+
+open Redstone.Exhaustive.Commands
+
+/-- `hopper_periods k a b`, for the clock with `k` items of `hopperClocks` and a range `[a, b)`
+of its periods: for every `j` with `a ≤ j < b` the level `start_k_j := canon clock<k> j`, its
+period followed with `checkpoints` (`c<k>p<j>`, which gives `c<k>p<j>_run` and
+`c<k>p<j>_run_i`), and `period_k_j : Period clock<k> j`, which reads the level at the end and
+what `observe` sees in each game tick off the checkpoints; then
+`periods_k_a : ∀ j, a ≤ j → j < b → Period clock<k> j`. The declarations are in
+`Redstone.Exhaustive.HopperClock`. -/
+elab "hopper_periods " k:num a:num b:num : command => do
+  let (k, a, b) := (k.getNat, a.getNat, b.getNat)
+  let c ← hopperClock k
+  c.pieces.check s!"the hopper clock with {k} items" a b
+  inNamespace `Redstone.Exhaustive.HopperClock do
+    let sched := ident s!"sched{k}"
+    let clock := ident s!"clock{k}"
+    let p := lit c.period
+    for j in [a:b] do
+      let start := ident s!"start_{k}_{j}"
+      let ck := s!"c{k}p{j}"
+      run (← `(command| def $start : Level := canon $clock $(lit j)))
+      addDoc s!"start_{k}_{j}"
+        s!"The clock with {k} item{if k > 1 then "s" else ""} at the start of period {j}."
+      run (← `(command| checkpoints $(ident ck) := $sched from $start))
+      let mut cases : Array (Lean.TSyntax `tactic) := #[← `(tactic| · circuit_decide)]
+      for i in [1:c.period] do
+        let lv ← `(rules.runSchedule (List.take $(lit i) $sched) $start)
+        cases := cases.push (← `(tactic|
+          · change observe $lv = _ ∧ ($lv).overflow = false
+            rw [$(ident s!"{ck}_run_{i}"):ident]
+            circuit_decide))
+      let proof ← tacticSeq <| #[
+        ← `(tactic| refine ⟨?_, fun i hi => ?_⟩),
+        ← `(tactic|
+          · change rules.steps $p $start = _
+            rw [← Rules.runSchedule_idle, ← show $sched = .idle $p from rfl,
+              $(ident s!"{ck}_run"):ident]
+            exact Level.eq_of_beqBlocks (by circuit_decide)),
+        ← `(tactic| change i < $p at hi),
+        ← `(tactic| rw [steps_eq_take' (s := $sched) rfl (Nat.le_of_lt hi)]),
+        ← `(tactic| interval_cases i)] ++ cases
+      run (← `(command|
+        theorem $(ident s!"period_{k}_{j}") : Period $clock $(lit j) := by
+          $proof))
+    let v := ident "j"
+    let periods : Array Lean.Term :=
+      (List.range (b - a)).toArray.map fun i => ident s!"period_{k}_{a + i}"
+    run (← `(command|
+      theorem $(ident s!"periods_{k}_{a}") ($v : ℕ) ($(ident "h1") : $(lit a) ≤ $v)
+          ($(ident "h2") : $v < $(lit b)) : Period $clock $v := by
+        interval_cases $v
+        exacts [$periods,*]))
+    run (← `(command| assert_standard_axioms $(ident s!"periods_{k}_{a}")))
+
+/-- `hopper_all_periods k`, for the clock with `k` items of `hopperClocks`: `checked<k>`, the
+number of its periods that are checked, and `all_periods_k : ∀ j, j < checked<k> →
+Period clock<k> j`, joined from the theorems `periods_k_a` of every range of its periods by case
+analysis on the bounds. Each `periods_k_a` comes from the file `HopperClock/Periods<k>/P<a>.lean`;
+the command fails, naming the imports, unless all of them are imported. -/
+elab "hopper_all_periods " k:num : command => do
+  let k := k.getNat
+  let c ← hopperClock k
+  inNamespace `Redstone.Exhaustive.HopperClock do
+    let rs := c.pieces.ranges
+    requireParts <| rs.map fun (a, _) =>
+      (s!"periods_{k}_{a}", s!"Redstone.Props.Exhaustive.HopperClock.Periods{k}.P{pad a 4}")
+    let items := s!"{k} item{if k > 1 then "s" else ""}"
+    let total := lit c.checked
+    let checked := ident s!"checked{k}"
+    run (← `(command| def $checked : ℕ := $total))
+    addDoc s!"checked{k}" s!"The number of periods checked with {items}."
+    let v := ident "j"
+    let hhi := ident "hhi"
+    let proof ← tacticSeq <|
+      #[← `(tactic| change $v < $total at $hhi:ident)] ++
+        (← joinProof v rs (fun a => ident s!"periods_{k}_{a}") (← `((Nat.zero_le $v))))
+    run (← `(command|
+      theorem $(ident s!"all_periods_{k}") ($v : ℕ) ($hhi : $v < $checked) :
+          Period $(ident s!"clock{k}") $v := by
+        $proof))
+    addDoc s!"all_periods_{k}" s!"Every period `j < {c.checked}` of the clock with {items}."
+    run (← `(command| assert_standard_axioms $(ident s!"all_periods_{k}")))
+
+end Commands
 
 end Redstone.Exhaustive.HopperClock

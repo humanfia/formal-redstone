@@ -558,8 +558,11 @@ down from their number alone (`canon`): the sorter after `n` items, the flip-flo
 pulses, the clock at the start of period `j`; compiled code was used to find their form, and
 the kernel checks every one. Each piece of the run, one round, pulse or period, is a
 `checkpoints` run from `canon` of its number, compared with `canon` of the next number as a
-whole level; the pieces are independent, so the files can be checked side by side. The files
-of pieces are written by `python3 tools/exhaustive/gen_container.py`; `Basic.lean` of each
+whole level; the pieces are independent, so the files can be checked side by side. A file of
+pieces is one command, `sorter_rounds a b`, `tff_pulses a b` or `hopper_periods k a b`, and the
+file that joins them is its imports and `sorter_all_rounds`, `tff_all_pulses` or
+`hopper_all_periods k`; the commands are defined in `Basic.lean` of each directory, and the ranges
+they cut the run into are in `Redstone/Props/Exhaustive/Commands.lean`. `Basic.lean` of each
 directory, `ItemSorter/First.lean`, `ItemSorter/Sorts.lean`, `DropperTFF/Toggles.lean` and
 `HopperClock/Runs.lean` are written by hand. Measured on one node of the cluster, 24 files at
 once (`LEAN_NUM_THREADS=24`, transparent huge pages off): the sorter (108 files of 16 rounds)
@@ -571,8 +574,9 @@ and a file of 24 pulses 96 to 223 s, the import included. Etho's hopper clock (7
 How its files are written: a row file is one line, `adder_row a c` or `flip_row a b c`. The
 command (`FourBitAdder/Case.lean`) asks compiled code after how many game ticks the run is at
 rest, follows the run with `checkpoints`, and proves the statement about that input; the
-files `Table.lean` and `Flips.lean` join the rows by case analysis. The row files are written
-by `python3 tools/exhaustive/gen_adder.py`. `tools/exhaustive/AdderScenarios.lean` writes a
+files `Table.lean` and `Flips.lean` join the rows by case analysis, `Flips.lean` through the
+files `Flip/A<a>.lean`, each its imports and the command `flip_join a`.
+`tools/exhaustive/AdderScenarios.lean` writes a
 sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
 are in `tests/scenarios/exhaustive` and are part of `lake test`.
 

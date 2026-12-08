@@ -82,7 +82,5 @@ Hand-designed scenarios written by scripts in `tools/gen`:
 | `theorems/check_coverage.py` | Checks that every theorem file has a scenario on the server or is listed in `NOT-EXPORTED.txt`; run by CI. |
 | `theorems/readme.py` | Writes `tests/scenarios/theorems/README.md` from `INDEX.tsv`, the difftest log and `theorems/notes.tsv`. |
 | `theorems/notes.tsv` | Notes on single theorem runs, read by `readme.py`. |
-| `exhaustive/gen_adder.py` | Writes the generated row files of `Redstone/Props/Exhaustive/FourBitAdder`. |
-| `exhaustive/gen_container.py` | Writes the generated files of `Redstone/Props/Exhaustive/ItemSorter`, `DropperTFF` and `HopperClock`. |
 | `exhaustive/AdderScenarios.lean` | Writes a sample of the exhaustive adder's runs as scenarios (`tests/scenarios/exhaustive`). |
 | `exhaustive/nothp.py` | Runs a command with transparent huge pages off, for parallel builds of `RedstoneExhaustive`. |

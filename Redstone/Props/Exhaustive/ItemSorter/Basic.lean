@@ -1,5 +1,6 @@
 import Mathlib.Tactic.IntervalCases
 import Redstone.Props.Theorems.ContainerSignal.ItemSorter
+import Redstone.Props.Exhaustive.Commands
 
 /-!
 # The item sorter fed one item at a time: the statement, and the levels it passes through
@@ -179,5 +180,58 @@ theorem process_eq_canon {N : ℕ} (h1 : process 1 = canon 1)
     · change sortRound (process n) = canon (n + 1)
       rw [ih hpos (by omega)]
       exact (h n hpos (by omega)).1
+
+section Commands
+
+open Redstone.Exhaustive.Commands
+
+/-- `sorter_rounds a b`, for a range `[a, b)` of `sorterRounds`: for every `n` with
+`a ≤ n < b` the level `start_n := feedIn (canon n)`, its round followed with `checkpoints`
+(`round<n>`, which gives `round<n>_run`), and `round_n : Round n`; then
+`rounds_a : ∀ n, a ≤ n → n < b → Round n`. The declarations are in
+`Redstone.Exhaustive.ItemSorter`. -/
+elab "sorter_rounds " a:num b:num : command => do
+  let (a, b) := (a.getNat, b.getNat)
+  sorterRounds.check "the item sorter" a b
+  inNamespace `Redstone.Exhaustive.ItemSorter do
+    for n in [a:b] do
+      let start := ident s!"start_{n}"
+      run (← `(command| def $start : Level := feedIn (canon $(lit n))))
+      addDoc s!"start_{n}"
+        s!"The sorter after {n} item{if n > 1 then "s" else ""}, with the next item in the line."
+      run (← `(command| checkpoints $(ident s!"round{n}") := roundSchedule from $start))
+      run (← `(command|
+        theorem $(ident s!"round_{n}") : Round $(lit n) :=
+          round_of_run rfl $(ident s!"round{n}_run") (by circuit_decide) (by circuit_decide)))
+    let v := ident "n"
+    let rounds : Array Lean.Term :=
+      (List.range (b - a)).toArray.map fun i => ident s!"round_{a + i}"
+    run (← `(command|
+      theorem $(ident s!"rounds_{a}") ($v : ℕ) ($(ident "h1") : $(lit a) ≤ $v)
+          ($(ident "h2") : $v < $(lit b)) : Round $v := by
+        interval_cases $v
+        exacts [$rounds,*]))
+    run (← `(command| assert_standard_axioms $(ident s!"rounds_{a}")))
+
+/-- `sorter_all_rounds`: `all_rounds : ∀ n, 1 ≤ n → n < 1729 → Round n`, joined from the
+theorems `rounds_a` of every range of `sorterRounds` by case analysis on the bounds. Each
+`rounds_a` comes from the file `ItemSorter/Rounds/R<a>.lean`; the command fails, naming the
+imports, unless all of them are imported. -/
+elab "sorter_all_rounds" : command =>
+  inNamespace `Redstone.Exhaustive.ItemSorter do
+    let rs := sorterRounds.ranges
+    requireParts <| rs.map fun (a, _) =>
+      (s!"rounds_{a}", s!"Redstone.Props.Exhaustive.ItemSorter.Rounds.R{pad a 4}")
+    let v := ident "n"
+    let proof ← tacticSeq (← joinProof v rs (fun a => ident s!"rounds_{a}") (ident "h1"))
+    run (← `(command|
+      theorem $(ident "all_rounds") ($v : ℕ) ($(ident "h1") : $(lit sorterRounds.first) ≤ $v)
+          ($(ident "hhi") : $v < $(lit (sorterRounds.last + 1))) : Round $v := by
+        $proof))
+    addDoc "all_rounds"
+      s!"Every round from `canon n`, `{sorterRounds.first} ≤ n ≤ {sorterRounds.last}`."
+    run (← `(command| assert_standard_axioms $(ident "all_rounds")))
+
+end Commands
 
 end Redstone.Exhaustive.ItemSorter

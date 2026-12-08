@@ -1,5 +1,6 @@
 import Mathlib.Tactic.IntervalCases
 import Redstone.Props.Theorems.ContainerSignal.DropperTFF
+import Redstone.Props.Exhaustive.Commands
 
 /-!
 # The dropper T flip-flop under many pulses: the statement, and the levels between the pulses
@@ -107,5 +108,62 @@ theorem process_eq_canon {N : ℕ} (h : ∀ j, j < N → Pulse j) :
     change rules.runSchedule schedule (process j) = canon (j + 1)
     rw [ih (by omega)]
     exact (h j (by omega)).1
+
+section Commands
+
+open Redstone.Exhaustive.Commands
+
+/-- `tff_pulses a b`, for a range `[a, b)` of `tffPulses`: for every `j` with `a ≤ j < b` the
+level `start_j := canon j`, its pulse followed with `checkpoints` (`pulse<j>`, which gives
+`pulse<j>_run`), and `pulse_j : Pulse j`; then `pulses_a : ∀ j, a ≤ j → j < b → Pulse j`. The
+declarations are in `Redstone.Exhaustive.DropperTFF`. -/
+elab "tff_pulses " a:num b:num : command => do
+  let (a, b) := (a.getNat, b.getNat)
+  tffPulses.check "the dropper T flip-flop" a b
+  inNamespace `Redstone.Exhaustive.DropperTFF do
+    for j in [a:b] do
+      let start := ident s!"start_{j}"
+      run (← `(command| def $start : Level := canon $(lit j)))
+      addDoc s!"start_{j}" s!"The circuit after {j} pulse{if j == 1 then "" else "s"}."
+      run (← `(command| checkpoints $(ident s!"pulse{j}") := schedule from $start))
+      run (← `(command|
+        theorem $(ident s!"pulse_{j}") : Pulse $(lit j) :=
+          pulse_of_run $(ident s!"pulse{j}_run") (by circuit_decide) (by circuit_decide)))
+    let v := ident "j"
+    let pulses : Array Lean.Term :=
+      (List.range (b - a)).toArray.map fun i => ident s!"pulse_{a + i}"
+    run (← `(command|
+      theorem $(ident s!"pulses_{a}") ($v : ℕ) ($(ident "h1") : $(lit a) ≤ $v)
+          ($(ident "h2") : $v < $(lit b)) : Pulse $v := by
+        interval_cases $v
+        exacts [$pulses,*]))
+    run (← `(command| assert_standard_axioms $(ident s!"pulses_{a}")))
+
+/-- `tff_all_pulses`: `checkedPulses := 2048`, the number of pulses of `tffPulses`, and
+`all_pulses : ∀ j, j < checkedPulses → Pulse j`, joined from the theorems `pulses_a` of every
+range of `tffPulses` by case analysis on the bounds. Each `pulses_a` comes from the file
+`DropperTFF/Pulses/P<a>.lean`; the command fails, naming the imports, unless all of them are
+imported. -/
+elab "tff_all_pulses" : command =>
+  inNamespace `Redstone.Exhaustive.DropperTFF do
+    let rs := tffPulses.ranges
+    requireParts <| rs.map fun (a, _) =>
+      (s!"pulses_{a}", s!"Redstone.Props.Exhaustive.DropperTFF.Pulses.P{pad a 4}")
+    let total := lit (tffPulses.last + 1)
+    let checked := ident "checkedPulses"
+    run (← `(command| def $checked : ℕ := $total))
+    addDoc "checkedPulses" "The number of pulses that are checked."
+    let v := ident "j"
+    let hhi := ident "hhi"
+    let proof ← tacticSeq <|
+      #[← `(tactic| change $v < $total at $hhi:ident)] ++
+        (← joinProof v rs (fun a => ident s!"pulses_{a}") (← `((Nat.zero_le $v))))
+    run (← `(command|
+      theorem $(ident "all_pulses") ($v : ℕ) ($hhi : $v < $checked) : Pulse $v := by
+        $proof))
+    addDoc "all_pulses" s!"Every pulse from `canon j`, `j < {tffPulses.last + 1}`."
+    run (← `(command| assert_standard_axioms $(ident "all_pulses")))
+
+end Commands
 
 end Redstone.Exhaustive.DropperTFF
