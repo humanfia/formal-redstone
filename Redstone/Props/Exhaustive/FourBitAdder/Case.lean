@@ -1,5 +1,6 @@
 import Mathlib.Tactic.IntervalCases
 import Redstone.Props.Exhaustive.FourBitAdder.Settled
+import Redstone.Props.Exhaustive.Commands
 
 /-!
 # One input of the 4-bit adder: the statement, and the commands that prove it
@@ -23,6 +24,11 @@ The statement about one input `(a, b, c)` of the 4-bit ripple-carry adder
   from the canonical level `settled a b c` and uses the lever number `i` (`lever i`: 0 to 3 the
   bits of `a`, 4 to 7 the bits of `b`, 8 the carry in). After `flipTicks + n` game ticks every
   block is the block of the canonical level of the new input.
+* `flip_join a` joins the 32 theorems of `flip_row a b c` into
+  `flipsA_a : ∀ b < 16, ∀ c, ∀ i < 9, ∀ n, Flips a b c i n`.
+
+The commands declare in `Redstone.Exhaustive.FourBitAdder` with `Elab.async` off, so a file of
+runs is its import and one command.
 
 Left out: nothing of the rules; what the statements do not say is in `Table.lean` and
 `Flips.lean`.
@@ -33,6 +39,7 @@ set_option Elab.async false
 namespace Redstone.Exhaustive.FourBitAdder
 
 open Lean Elab Command
+open Redstone.Exhaustive.Commands (inNamespace requireParts pad)
 open Redstone.Theorems.Arithmetic Redstone.Theorems.Arithmetic.FourBitAdder
 
 /-- The game ticks of the statement about a run from the circuit at rest: no input needs more
@@ -169,77 +176,103 @@ private def name (s : String) : Ident := mkIdent (Name.mkSimple s)
 /-- `adder_case a b c`, with `c` written `0` or `1`: the run of the input `(a, b, c)` from the
 circuit at rest, followed by `checkpoints` until it is at rest, and
 `case_a_b_c : ∀ n, Sums a b c n`. -/
-elab "adder_case " a:num b:num c:num : command => do
-  let cT ← boolTerm c.getNat
-  let k ← runNat (← `(settleTicks (inputs $a $b $cT) circuit))
-  let tag := s!"{a.getNat}_{b.getNat}_{c.getNat}"
-  let kLit := Syntax.mkNumLit (toString k)
-  let sched := name s!"schedule_{tag}"
-  let run := name s!"run_{tag}"
-  let case := name s!"case_{tag}"
-  elabCommand (← `(command|
-    def $sched : Redstone.Schedule := Redstone.Schedule.first (inputs $a $b $cT) $kLit))
-  elabCommand (← `(command|
-    checkpoints $run := $sched from $(mkIdent ``Redstone.Theorems.Arithmetic.FourBitAdder.circuit)))
-  elabCommand (← `(command|
-    theorem $case (n : ℕ) : Sums $a $b $cT n :=
-      sums_of_run (k := $kLit) (by decide) $(name s!"run_{tag}_run") (by circuit_decide) n))
-  elabCommand (← `(command| assert_standard_axioms $case))
+elab "adder_case " a:num b:num c:num : command =>
+  inNamespace `Redstone.Exhaustive.FourBitAdder do
+    let cT ← boolTerm c.getNat
+    let k ← runNat (← `(settleTicks (inputs $a $b $cT) circuit))
+    let tag := s!"{a.getNat}_{b.getNat}_{c.getNat}"
+    let kLit := Syntax.mkNumLit (toString k)
+    let sched := name s!"schedule_{tag}"
+    let run := name s!"run_{tag}"
+    let case := name s!"case_{tag}"
+    elabCommand (← `(command|
+      def $sched : Redstone.Schedule := Redstone.Schedule.first (inputs $a $b $cT) $kLit))
+    elabCommand (← `(command|
+      checkpoints $run := $sched from
+        $(mkIdent ``Redstone.Theorems.Arithmetic.FourBitAdder.circuit)))
+    elabCommand (← `(command|
+      theorem $case (n : ℕ) : Sums $a $b $cT n :=
+        sums_of_run (k := $kLit) (by decide) $(name s!"run_{tag}_run") (by circuit_decide) n))
+    elabCommand (← `(command| assert_standard_axioms $case))
 
 /-- `adder_row a c`: `adder_case a b c` for the sixteen `b`, and
 `row_a_c : ∀ b < 16, ∀ n, Sums a b c n`. -/
-elab "adder_row " a:num c:num : command => do
-  let cT ← boolTerm c.getNat
-  let mut cases : Array Term := #[]
-  for b in [0:16] do
-    let bLit := Syntax.mkNumLit (toString b)
-    elabCommand (← `(command| adder_case $a $bLit $c))
-    cases := cases.push (← `($(name s!"case_{a.getNat}_{b}_{c.getNat}") n))
-  let row := name s!"row_{a.getNat}_{c.getNat}"
-  elabCommand (← `(command|
-    theorem $row (b : ℕ) (hb : b < 16) (n : ℕ) : Sums $a b $cT n := by
-      interval_cases b
-      exacts [$cases,*]))
-  elabCommand (← `(command| assert_standard_axioms $row))
+elab "adder_row " a:num c:num : command =>
+  inNamespace `Redstone.Exhaustive.FourBitAdder do
+    let cT ← boolTerm c.getNat
+    let mut cases : Array Term := #[]
+    for b in [0:16] do
+      let bLit := Syntax.mkNumLit (toString b)
+      elabCommand (← `(command| adder_case $a $bLit $c))
+      cases := cases.push (← `($(name s!"case_{a.getNat}_{b}_{c.getNat}") n))
+    let row := name s!"row_{a.getNat}_{c.getNat}"
+    elabCommand (← `(command|
+      theorem $row (b : ℕ) (hb : b < 16) (n : ℕ) : Sums $a b $cT n := by
+        interval_cases b
+        exacts [$cases,*]))
+    elabCommand (← `(command| assert_standard_axioms $row))
 
 /-- `flip_case a b c i`, with `c` written `0` or `1`: the run in which the lever number `i` is
 used on the canonical level of `(a, b, c)`, followed by `checkpoints` until it is at rest, and
 `flip_a_b_c_i : ∀ n, Flips a b c i n`. -/
-elab "flip_case " a:num b:num c:num i:num : command => do
-  let cT ← boolTerm c.getNat
-  let k ← runNat (← `(settleTicks [.use (lever $i) .south] (settled $a $b $cT)))
-  let tag := s!"{a.getNat}_{b.getNat}_{c.getNat}"
-  let kLit := Syntax.mkNumLit (toString k)
-  let start := name s!"start_{tag}"
-  let sched := name s!"flipSchedule_{tag}_{i.getNat}"
-  let run := name s!"flipRun_{tag}_{i.getNat}"
-  let case := name s!"flip_{tag}_{i.getNat}"
-  unless (← getEnv).contains ((← getCurrNamespace) ++ start.getId) do
-    elabCommand (← `(command| def $start : Redstone.Level := settled $a $b $cT))
-  elabCommand (← `(command|
-    def $sched : Redstone.Schedule :=
-      Redstone.Schedule.first [Redstone.Input.use (lever $i) Redstone.Direction.south] $kLit))
-  elabCommand (← `(command| checkpoints $run := $sched from $start))
-  elabCommand (← `(command|
-    theorem $case (n : ℕ) : Flips $a $b $cT $i n :=
-      flips_of_run (k := $kLit) (by decide) $(name s!"flipRun_{tag}_{i.getNat}_run")
-        (by circuit_decide) n))
-  elabCommand (← `(command| assert_standard_axioms $case))
+elab "flip_case " a:num b:num c:num i:num : command =>
+  inNamespace `Redstone.Exhaustive.FourBitAdder do
+    let cT ← boolTerm c.getNat
+    let k ← runNat (← `(settleTicks [.use (lever $i) .south] (settled $a $b $cT)))
+    let tag := s!"{a.getNat}_{b.getNat}_{c.getNat}"
+    let kLit := Syntax.mkNumLit (toString k)
+    let start := name s!"start_{tag}"
+    let sched := name s!"flipSchedule_{tag}_{i.getNat}"
+    let run := name s!"flipRun_{tag}_{i.getNat}"
+    let case := name s!"flip_{tag}_{i.getNat}"
+    unless (← getEnv).contains ((← getCurrNamespace) ++ start.getId) do
+      elabCommand (← `(command| def $start : Redstone.Level := settled $a $b $cT))
+    elabCommand (← `(command|
+      def $sched : Redstone.Schedule :=
+        Redstone.Schedule.first [Redstone.Input.use (lever $i) Redstone.Direction.south] $kLit))
+    elabCommand (← `(command| checkpoints $run := $sched from $start))
+    elabCommand (← `(command|
+      theorem $case (n : ℕ) : Flips $a $b $cT $i n :=
+        flips_of_run (k := $kLit) (by decide) $(name s!"flipRun_{tag}_{i.getNat}_run")
+          (by circuit_decide) n))
+    elabCommand (← `(command| assert_standard_axioms $case))
 
 /-- `flip_row a b c`: `flip_case a b c i` for the nine levers, and
 `flips_a_b_c : ∀ i < 9, ∀ n, Flips a b c i n`. -/
-elab "flip_row " a:num b:num c:num : command => do
-  let cT ← boolTerm c.getNat
-  let mut cases : Array Term := #[]
-  for i in [0:9] do
-    let iLit := Syntax.mkNumLit (toString i)
-    elabCommand (← `(command| flip_case $a $b $c $iLit))
-    cases := cases.push (← `($(name s!"flip_{a.getNat}_{b.getNat}_{c.getNat}_{i}") n))
-  let row := name s!"flips_{a.getNat}_{b.getNat}_{c.getNat}"
-  elabCommand (← `(command|
-    theorem $row (i : ℕ) (hi : i < 9) (n : ℕ) : Flips $a $b $cT i n := by
-      interval_cases i
-      exacts [$cases,*]))
-  elabCommand (← `(command| assert_standard_axioms $row))
+elab "flip_row " a:num b:num c:num : command =>
+  inNamespace `Redstone.Exhaustive.FourBitAdder do
+    let cT ← boolTerm c.getNat
+    let mut cases : Array Term := #[]
+    for i in [0:9] do
+      let iLit := Syntax.mkNumLit (toString i)
+      elabCommand (← `(command| flip_case $a $b $c $iLit))
+      cases := cases.push (← `($(name s!"flip_{a.getNat}_{b.getNat}_{c.getNat}_{i}") n))
+    let row := name s!"flips_{a.getNat}_{b.getNat}_{c.getNat}"
+    elabCommand (← `(command|
+      theorem $row (i : ℕ) (hi : i < 9) (n : ℕ) : Flips $a $b $cT i n := by
+        interval_cases i
+        exacts [$cases,*]))
+    elabCommand (← `(command| assert_standard_axioms $row))
+
+/-- `flip_join a`: `flipsA_a : ∀ b < 16, ∀ c, ∀ i < 9, ∀ n, Flips a b c i n`, joined from the 32
+theorems `flips_a_b_c` of `flip_row a b c` by case analysis on `b` and `c`. Each comes from the
+file `FourBitAdder/Flip/A<a>B<b>C<c>.lean`; the command fails, naming the imports, unless all
+of them are imported. -/
+elab "flip_join " a:num : command =>
+  inNamespace `Redstone.Exhaustive.FourBitAdder do
+    let parts := (List.range 16).flatMap fun b => [0, 1].map fun c => (b, c)
+    requireParts <| parts.map fun (b, c) =>
+      (s!"flips_{a.getNat}_{b}_{c}",
+        s!"Redstone.Props.Exhaustive.FourBitAdder.Flip.A{pad a.getNat 2}B{pad b 2}C{c}")
+    let (b, hb, c, i, hi, n) := (name "b", name "hb", name "c", name "i", name "hi", name "n")
+    let cases : Array Term ← parts.toArray.mapM fun (b', c') =>
+      `($(name s!"flips_{a.getNat}_{b'}_{c'}") $i $hi $n)
+    let join := name s!"flipsA_{a.getNat}"
+    elabCommand (← `(command|
+      theorem $join ($b : ℕ) ($hb : $b < 16) ($c : Bool) ($i : ℕ) ($hi : $i < 9) ($n : ℕ) :
+          Flips $a $b $c $i $n := by
+        interval_cases $b <;> cases $c:ident
+        exacts [$cases,*]))
+    elabCommand (← `(command| assert_standard_axioms $join))
 
 end Redstone.Exhaustive.FourBitAdder
