@@ -60,7 +60,7 @@ What is proved, about the real rules of the model:
   changes in the last two. The other switches are only read after their twenty game ticks.
 * `rests_for_ever`: after the run, back at 000, the level stays as it is for ever.
 
-Checked on its own (`tools/theorem_times.py measure`), the file takes 29 s of processor time,
+Checked on its own, the file takes 29 s of processor time,
 17 s of it in the kernel (160 game ticks), and 1.5 GB.
 
 ## Not proved here

@@ -258,7 +258,7 @@ inventory is generated:
 
 `lake exe difftest [scenario files or directories]` runs scenarios through the Lean model and
 compares it with their traces after every tick; without arguments it runs everything under
-`tests/scenarios`, which is what `lake test` and the CI do.
+`tests/scenarios`, which is what `lake test` does.
 
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill`,
   `blocks` or `entities` (it reads the type of each entity of `entities`, and the `nbt` of an
@@ -285,8 +285,8 @@ compares it with their traces after every tick; without arguments it runs everyt
   A model type may also keep data that the game does not save (the openers counter of a chest,
   for instance). A trace cannot show such data, so those fields are reset before the comparison
   (`Redstone.Component.Container.savedData`).
-* A tick after which the model has set `Level.overflow` (it met something it leaves out,
-  `docs/scope.md`) is a difference, whatever the blocks show.
+* A tick after which the model has set `Level.overflow` (it met something it leaves out) is a
+  difference, whatever the blocks show.
 * A run without arguments (`lake test`) first checks the model's exact container signal
   against the same computation in `Float32` on about 50000 inventories, and prints
   `container signal: N of N cases agree with Float32`. Its last line is
@@ -307,8 +307,8 @@ fuzzer, so that what is proved about the model is also checked against the serve
   talks about, written by `tools/theorems/export.sh` (the initial level of the run as `blocks`,
   its inputs as `actions`), and for every initial level two more that ask whether it is at rest
   (`--settle-idle`, `--settle-poke`). `INDEX.tsv` maps each scenario to its theorem
-  modules; `NOT-EXPORTED.txt` lists the theorem files that state no run, with the reason; CI
-  checks that every theorem file is in one of the two (`tools/theorems/check_coverage.py`).
+  modules; `NOT-EXPORTED.txt` lists the theorem files that state no run, with the reason;
+  `tools/theorems/check_coverage.py` checks that every theorem file is in one of the two.
   `README.md` there is written by `tools/theorems/readme.py`.
 * `tests/scenarios/exhaustive`: a sample of the runs of the exhaustive 4-bit adder
   (`tools/exhaustive/AdderScenarios.lean`).

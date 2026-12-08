@@ -19,8 +19,6 @@ reads a container or redstone dust makes this file fail or slow down, long befor
 about real contraptions do. The whole file is meant to build in well under three minutes; if a
 change makes it slower, the change has made every proof slower.
 
-The measurements behind the method, and its limits, are in `docs/proof-feasibility.md`.
-
 The levels are loaded raw, as the test harness loads a scenario: the blocks are put in place
 without any reaction, and each theorem says what happens from there.
 -/
@@ -268,8 +266,8 @@ assert_standard_axioms dust_line_lights
 /-- Using the lever again makes the line go dark in the same game tick. This is the worst case
 of the game's wire algorithm: the power of a dust goes down by two at a time, so the dust is
 changed 64 times in all, with 2688 neighbour updates and 384 shape updates. It is the most
-expensive single tick among the circuits measured in `docs/proof-feasibility.md`. Kernel
-time: 13 s, at 5.1 GB (30 s before the changes described there). -/
+expensive single tick among the circuits measured. Kernel time: 13 s, at 5.1 GB (30 s before
+the changes to the model described in `Redstone/Defs/Component/Dust.lean`). -/
 theorem dust_line_goes_dark :
     (run [[.use ⟨0, 1, 0⟩ .up]] dustLineOn).world = dustLineOff.world ∧
       (run [[.use ⟨0, 1, 0⟩ .up]] dustLineOn).overflow = false := by

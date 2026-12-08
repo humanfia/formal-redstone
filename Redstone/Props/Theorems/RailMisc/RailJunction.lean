@@ -40,7 +40,7 @@ The used lever could not be checked until the model wrote its block states out b
 storing them: the first `RailState.place` stored the junction as the expression
 `setShape state (placeShape l …)`, the second one compared its own choice, another such
 expression, with it, and the kernel ran out of 16 GB comparing the two. With
-`Block.strict` (`Redstone/Defs/Mechanics/Update.lean`, `docs/proof-feasibility.md`) the input
+`Block.strict` (`Redstone/Defs/Mechanics/Update.lean`) the input
 takes 0.3 s.
 
 The level is loaded raw with the lever off and the junction `south_east`, which is the shape

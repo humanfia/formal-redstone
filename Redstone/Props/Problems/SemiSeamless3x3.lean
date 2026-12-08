@@ -6,7 +6,7 @@ import Redstone.Props.Lemmas.Spec.SemiSeamless3x3
 The two volume records of the community rules for the doors of
 `Redstone/Defs/Spec/SemiSeamless3x3.lean`, stated about the real game. What the words mean
 (`Java26_3`, `Admissible`, `ExactMinimum`, ...) is defined there; this file only states what is
-to be proved. See `docs/semi-seamless-3x3.md` for the interpretation.
+to be proved.
 
 * `vanilla`: the interpretation of the real game. Its definition is missing.
 * `allowed55`: with entities allowed, the least contained volume is 55 blocks.
@@ -14,7 +14,7 @@ to be proved. See `docs/semi-seamless-3x3.md` for the interpretation.
 
 **None of the three is done**: the definition and the two proofs are missing, and Lean puts
 `sorryAx` in their place. Files under `Redstone/Props/Problems` are the only place where a missing
-proof is allowed (`tools/check_words.py`). When a statement here is proved, it moves to
+proof is allowed. When a statement here is proved, it moves to
 `Redstone/Props/Theorems`.
 -/
 
@@ -27,8 +27,7 @@ the states, legal choices, survival steps, enclosure, projection and game tick o
 as the docstring of `Java26_3` describes them. **Not constructed yet.** It is a placeholder
 that stands on `sorryAx`: Lean knows nothing about it, so before it is defined only what holds
 in every interpretation can be proved about it, and every declaration that mentions it depends
-on `sorryAx`. The executable model of this repository covers a part of the game only
-(`docs/semi-seamless-3x3.md`, "Proof boundary"). -/
+on `sorryAx`. The executable model of this repository covers a part of the game only. -/
 noncomputable def vanilla : Java26_3 := sorry
 
 /-- **With entities allowed, the least contained volume of a regular semi-seamless 3×3 piston

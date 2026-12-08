@@ -11,7 +11,6 @@ does so itself).
 |---|---|
 | `env.sh` | Sourced by the other scripts: the locations of the Minecraft reference environment (`MC_HOME`, the JDK, the server jar, the decompiled sources, the reports). Nothing under `MC_HOME` is committed. |
 | `mc/setup.sh` | Installs the reference environment under `MC_HOME`: a JDK, the official 26.3 server (checked against Mojang's sha1), the unpacked bundle, the data generator's reports and the decompiled sources (for reading only). |
-| `setup-worktree.sh` | Prepares a git worktree for building without downloading Mathlib again (links `.lake/packages` to the main checkout's). |
 
 ## The server and the differential tests
 
@@ -74,13 +73,9 @@ Hand-designed scenarios written by scripts in `tools/gen`:
 
 | Script | What it does |
 |---|---|
-| `check_words.py` | Lists the missing proofs (`sorry`, the tactic `stop`, `sorryAx` by name) of the tracked `.lean` files under `Redstone/Props/Problems` without failing, and fails on a missing proof anywhere else, on `admit`, `native_decide`, new axioms and the options and functions that make Lean skip its kernel or leave proofs out; run by CI. `test_check_words.py` tests it. |
-| `check_heavy_chain.py` | Checks that all heavy proof files form one chain of imports (`Redstone/Props/Proof/README.md`, "What it costs"); run by CI. |
-| `theorem_times.py` | Measures what every proof file costs (`measure`), writes the table of `docs/theorem-build-times.md` (`table`), and deals the proof files into the CI groups (`shard`). |
 | `theorems/export.sh` | Writes a scenario for every run a theorem under `Redstone/Props/Theorems` talks about (`tests/scenarios/theorems`, `INDEX.tsv`); the work is done by `theorems/Export.lean`. |
 | `theorems/Export.lean` | The Lean program behind `export.sh`; not part of the library. |
-| `theorems/check_coverage.py` | Checks that every theorem file has a scenario on the server or is listed in `NOT-EXPORTED.txt`; run by CI. |
+| `theorems/check_coverage.py` | Checks that every theorem file has a scenario on the server or is listed in `NOT-EXPORTED.txt`. |
 | `theorems/readme.py` | Writes `tests/scenarios/theorems/README.md` from `INDEX.tsv`, the difftest log and `theorems/notes.tsv`. |
 | `theorems/notes.tsv` | Notes on single theorem runs, read by `readme.py`. |
 | `exhaustive/AdderScenarios.lean` | Writes a sample of the exhaustive adder's runs as scenarios (`tests/scenarios/exhaustive`). |
-| `exhaustive/nothp.py` | Runs a command with transparent huge pages off, for parallel builds of `RedstoneExhaustive`. |

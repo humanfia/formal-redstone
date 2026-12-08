@@ -57,7 +57,7 @@ result was stored in the level as the expression that computes it, and the secon
 compared with it: two expressions, each with the level it was computed from. Comparing them
 is what the kernel could not do; evaluating either is a matter of milliseconds. The model now
 writes a state out before it compares or stores it (`Block.strict` in
-`Redstone/Defs/Mechanics/Update.lean`; the measurements are in `docs/proof-feasibility.md`), and
+`Redstone/Defs/Mechanics/Update.lean`), and
 the game tick in which the block is set takes 0.4 s.
 -/
 

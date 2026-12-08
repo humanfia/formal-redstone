@@ -59,7 +59,7 @@ Carrying the clock on a line of redstone dust with three branches instead, a lay
 same size, made the file take about twenty minutes to build (twelve edges, each switching nine
 pieces of dust), against about a minute with the chain of repeaters.
 
-Checked on its own (`tools/theorem_times.py measure`), the file takes 54 s of processor time,
+Checked on its own, the file takes 54 s of processor time,
 41 s of it in the kernel, and 1.5 GB.
 
 ## Not proved here

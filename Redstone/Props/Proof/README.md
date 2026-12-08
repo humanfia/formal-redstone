@@ -2,8 +2,7 @@
 
 This directory is the proof foundation: what a file under `Redstone/Props/Theorems` needs to state
 and prove what a concrete circuit does, game tick by game tick, with nothing trusted but the
-Lean kernel. `docs/proof-feasibility.md` has the measurements that led to the method; this
-file is the how-to.
+Lean kernel. This file is the how-to.
 
 | File | What it has |
 |---|---|
@@ -243,14 +242,10 @@ committing.
   game tick, is not proved for any block, and for pistons it does not hold on every level
   (the top of `Translate.lean` says why). `PistonStructure/FlyingMachine.lean` (`glides`) is
   the example of the certificate.
-* Every proved theorem is followed by `assert_standard_axioms name`. A helper theorem that is
-  not is still checked: `tools/AxiomAudit.lean` (run by the CI after the proofs are built, and
-  by `lake env lean --run tools/AxiomAudit.lean` after `lake build`) fails when a declaration
-  of the library depends on an axiom other than these three and `sorryAx`. `sorryAx` is the
-  axiom Lean puts in place of a missing proof. A declaration that depends on it and on no
-  other axiom beyond the three (a statement that is not proved yet, or something that uses
-  one) is listed by the audit as unfinished and does not fail it. `assert_standard_axioms`
-  makes no such exception: it still rejects such a theorem, so it is not written after one.
+* Every proved theorem is followed by `assert_standard_axioms name`. `sorryAx` is the axiom
+  Lean puts in place of a missing proof; `assert_standard_axioms` rejects a theorem that
+  depends on it, so it is not written after a statement that is not proved yet, or after
+  something that uses one.
 * An observation never reads "off" off a missing block. The helpers that read a block's state
   answer `none` when the block is not there (`Level.dustPower`, `Level.itemCount`, the readers
   of `Pulse/Trace.lean`, `Memory/Observe.lean`, `Analog/Common.lean`, `Dropper/Basic.lean`,
@@ -280,21 +275,19 @@ the kernel evaluation of one game tick; the times are per tick.
 | a line of 15 dust goes on | 4.2 s | |
 | a line of 15 dust goes off | 14 s | 4.5 GB |
 
-The five rows with dust were measured again after the dust was profiled
-(`docs/proof-feasibility.md`, "Redstone dust: where the kernel time went"); they were 1.2 to
+The five rows with dust were measured again after the dust was profiled; they were 1.2 to
 1.7 s, 1.3 to 2.9 s, 17 s and 5.6 GB, 7.1 s, and 34 s and 9.0 GB. The other rows were not
-measured again. After the second round (`docs/proof-feasibility.md`, "Stored expressions")
-the line of 15 dust was measured with a probe file of its own, not with the file of the
+measured again. After the second round (the stored expressions, `Block.strict`) the line of 15 dust was measured with a probe file of its own, not with the file of the
 table: switching off went from 13.6 s to 10.3 s and from 5.5 GB to 5.1 GB in that probe,
 switching on from 3.1 s to 2.7 s. The rows of the table were not taken again.
 
 The tables of this section are dated by the work that measured them and were not taken
-again; what every proof file costs today is the table of `docs/theorem-build-times.md`, last
-measured on 2026-11-30 on `main` at `4d788b58` (320 files, 109 minutes of processor time).
+again. Every proof file was last measured on 2026-11-30 on `main` at `4d788b58` (320 files,
+109 minutes of processor time).
 
 **The table above was measured before checkpoints were written as they are now**
-(`Level.withWorlds`, world constants as tries; "A complete example" above). What changed, and
-what every file costs today, is in `docs/theorem-build-times.md`; in short:
+(`Level.withWorlds`, world constants as tries; "A complete example" above). What changed, in
+short:
 
 | What happens in the tick | Step, level of 30 blocks | Step, level of 227 blocks (the 4-bit adder) |
 |---|---|---|
@@ -311,8 +304,7 @@ evaluation of what happens in it, and of that, dust is still the expensive part.
 tick is compared with the new constant node by node (about 80 ms for 227 blocks), and the new
 constant is checked to be a world when it is defined (about 65 ms). The units that proved the
 circuits of `Redstone/Props/Theorems` reported, each for its own files and before this change (the
-numbers are theirs; the first row no longer holds, the others are lower now by what the
-table of `docs/theorem-build-times.md` shows):
+numbers are theirs; the first row no longer holds, and the others are lower now):
 
 | What | Reported |
 |---|---|
@@ -340,8 +332,7 @@ The units suspected that a reaction runs a second time on a level that the first
 an unevaluated term. That was close: the model stored the states of redstone dust and of
 rails as the expressions that compute them, and the kernel got stuck *comparing* two of them,
 not evaluating one. The model now writes these states out before it stores them
-(`docs/proof-feasibility.md`, "Stored expressions"; `Block.strict` in
-`Redstone/Defs/Mechanics/Update.lean`). What to do when a tick does not finish is under "Do not"
+(`Block.strict` in `Redstone/Defs/Mechanics/Update.lean`). What to do when a tick does not finish is under "Do not"
 below.
 
 What this round of the foundation added costs little, measured as above: checking that a
@@ -364,24 +355,20 @@ with dust are now 19 s, 13 s and 6 s.
 **Dust is the expensive block, and switching it off is the expensive direction.** Budget a
 file by its dust: about 0.16 s for every time a dust changes its power, and switching a line
 off changes each dust several times (64 changes for 15 dust; 26 changes, 3 to 4 s, for two
-connected pieces that lose their source). Where the time went, what was
-changed for it and what is left is in `docs/proof-feasibility.md`.
+connected pieces that lose their source). What was changed for it is described in
+`Redstone/Defs/Component/Dust.lean`.
 
 **Memory is per tick, and files build in parallel.** The kernel frees its cache between
 declarations, so the peak of a file is the peak of its worst tick. Lake builds independent
-files at once, as many as the machine has cores, and the CI runner has 4 cores and 16 GB. CI
-checks the proof files in several jobs at once, each a group of files of about the same cost
-(`.github/workflows/ci.yml`, `tools/theorem_times.py shard`); files linked on the heavy chain
-are always in one group, so the rule below holds in each job as it does in `lake build`. The
-rule is for the whole repository, not for one directory:
+files at once, as many as the machine has cores. The rule is for the whole repository, not
+for one directory:
 
 * A file is *heavy* if one of its ticks needs more than about 4 GB (the peak resident
   memory of `lean` run on the file alone; a dust line that switches off is the usual cause). No file may need more than about 10 GB: split the run or shorten the circuit.
 * **All heavy files of the repository form one chain of imports**, so that no two of them
   are ever checked at the same time. A heavy file imports the heavy file before it, on a line
-  under the comment `-- Heavy chain:`, which is how the chain is found:
-  `python3 tools/check_heavy_chain.py` prints it, first file first, and names its end. The
-  chain today is (peak memory as measured on 2026-11-30, `docs/theorem-build-times.md`)
+  under the comment `-- Heavy chain:`, which is how the chain is found. The chain today is
+  (peak memory as measured on 2026-11-30)
   `Redstone/Props/Proof/Smoke.lean` (5.0 GB, for its line of 15 dust) ←
   `RepeaterClock.lean` ← `RSLatch.lean` ← `DustDecay.lean` (4.2 GB), these three in
   `Redstone/Props/Theorems/Basics`, ← `Memory/RSNorLatch.lean` (2.9 GB) ← `PistonDoor/Simple2x2.lean`
@@ -389,16 +376,13 @@ rule is for the whole repository, not for one directory:
   `Compact3x3.lean` (5.9 GB) ← `Memory/TorchTFF.lean` ← `Memory/TorchJKFlipFlop.lean` ←
   `Memory/TorchJKFlipFlop/SetToggle.lean` (4.4 to 4.7 GB each, dust) ←
   `Arithmetic/SevenSegmentDecimal.lean` (4.4 GB). **Its end today is
-  `Redstone/Props/Theorems/Arithmetic/SevenSegmentDecimal.lean`**; run the script rather than
-  trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
+  `Redstone/Props/Theorems/Arithmetic/SevenSegmentDecimal.lean`**; follow the comments rather
+  than trusting this sentence. Several files of the chain are under 4 GB (the clock, the two
   latches, the smaller doors) and stay in it as they are.
-* The rule is checked: CI runs `python3 tools/check_heavy_chain.py`, which fails when a
-  `-- Heavy chain:` comment is not followed by an import, when two files import the same file
-  under that comment (two heavy files side by side), or when the files so linked form more
-  than one chain. It cannot know that a file is heavy and has no comment: measure
-  (`python3 tools/theorem_times.py measure --out x.jsonl Redstone/Props/Theorems/Dir/File.lean`
-  prints the CPU time and the peak memory of the file checked alone;
-  `docs/theorem-build-times.md` has every file), and mark the file if it is.
+* A `-- Heavy chain:` comment is followed by an import, no two files import the same file
+  under that comment (two heavy files side by side), and the files so linked form one chain.
+  Nothing knows that a file is heavy and has no comment: measure the peak memory of the file
+  checked alone, and mark the file if it is.
 * A new heavy file imports the end of the chain and becomes the end. Two branches written at
   the same time will both import the same end; whoever merges second moves its first heavy
   file behind the end that is then on `main`. This is part of merging a branch with proofs.
@@ -435,7 +419,7 @@ On the cluster, give a build with heavy files `--mem 48G`.
   `Checkpoint.lean` (`runSchedule_cons`, `runSchedule_append`, `runSchedule_idle`,
   `steps_of_runs`, ...) and `rw`; never rely on a level being *definitionally* something.
 * Do not evaluate many ticks in one `circuit_decide`: time and memory grow with the run, and
-  the kernel gives up (`docs/proof-feasibility.md`). Three ticks of a small circuit is the
+  the kernel gives up. Three ticks of a small circuit is the
   limit of good taste.
 * Do not leave a variable in a goal for `circuit_decide`.
 * Do not bind a level with `let` in a statement; give it a `def`.
@@ -457,10 +441,9 @@ On the cluster, give a build with heavy files `--mem 48G`.
   expressions that compute them. The model writes the states of redstone dust and of rails
   out before it stores them (`Block.strict` in `Redstone/Defs/Mechanics/Update.lean`); a block
   whose component computes its state from the level and is not handled there can still get
-  stuck this way. `docs/proof-feasibility.md` ("Stored expressions") has the five cases that
-  were found and how the cause was isolated.
-* Do not name a theorem with a Lean keyword (`extends`), and do not write the three words the
-  CI check rejects, even in a comment.
+  stuck this way.
+* Do not name a theorem with a Lean keyword (`extends`), and do not write the words `admit`
+  and `native_decide`, or `sorry` outside a missing proof, even in a comment.
 * Do not claim more than was checked: a bounded run is a bounded run, a cycle certificate is
   one period.
 
@@ -534,14 +517,9 @@ lake build RedstoneExhaustive                              # everything
 lake build Redstone.Props.Exhaustive.FourBitAdder.Table           # one part
 ```
 
-It is checked by the same word check as every tracked `.lean` file, uses the same method
-(`checkpoints`, one kernel evaluation per game tick, `assert_standard_axioms` after every
-theorem), and imports the model and the circuit it is about from `Redstone`, so a change to
-the model or to that circuit makes all of it stale. The workflow
-`.github/workflows/exhaustive.yml` builds the files with runs (the rows of the adder, the rounds,
-pulses and periods of the container circuits) in shards and runs only when started by hand; the
-files that join them are built by the full build only. Whether the library was built on the
-sources of today is recorded, and CI says when it was not (below, "Is it up to date").
+It uses the same method (`checkpoints`, one kernel evaluation per game tick,
+`assert_standard_axioms` after every theorem), and imports the model and the circuit it is
+about from `Redstone`, so a change to the model or to that circuit makes all of it stale.
 
 What is in it:
 
@@ -580,31 +558,10 @@ files `Flip/A<a>.lean`, each its imports and the command `flip_join a`.
 sample of the runs (32 from rest, 32 single levers) as scenarios for the real server, which
 are in `tests/scenarios/exhaustive` and are part of `lake test`.
 
-### Is it up to date
+### The last full build
 
-`Redstone/Props/Exhaustive/BUILT_AT` is the stamp of the last full build that succeeded: the commit it
-was built on, and the git object id of every file it depends on. These are the files of the
-library and its root `Redstone/Props/Exhaustive.lean`, every file of `Redstone` that one of them
-imports, directly or not (189 files: most of the model, `Redstone/Props/Proof` and the five files of
-`Redstone/Props/Theorems` its circuits come from, two of `Arithmetic` and three of
-`ContainerSignal`), and `lean-toolchain`, `lake-manifest.json`, `lakefile.toml`, which fix Lean
-and Mathlib. The files of each directory of the library (`FourBitAdder`, `ItemSorter`, ...)
-have one id between them. `python3 tools/exhaustive/stamp.py files` lists them; `stamp.py
-check` compares them with the tree and names every file that changed, came into the list or
-left it, and every directory of the library that changed or is new.
-
-The job "Words and heavy chain" of CI runs `stamp.py check` on every push and pull request. A
-stale library is a **warning** there (an annotation on the run), not an error, and that is a
-choice: almost every change to the model is in the list, and an error would hold up every
-such pull request until someone rebuilds the library, hours of processor time on a cluster
-that CI does not have. A pull request that does not touch these files sees no warning. So
-the warning says that the theorems of the library have not been checked against the model of
-this commit; it is the cue to rebuild, as below, and to commit the new stamp.
-(`stamp.py check --strict` exits with 1 when the library is stale, for a script that wants
-that.)
-
-The stamp now: commit `76c3ad12` (`main` at `0473007b` merged into the branch that brought
-the stamp; 15274 of 15274 scenarios agreeing with the server), on which `lake build
+The library was last built as a whole on commit `76c3ad12` (`main` at `0473007b` merged into
+a branch; 15274 of 15274 scenarios agreeing with the server), on which `lake build
 RedstoneExhaustive` succeeded as a whole, every file of the library built on it. All 512 inputs
 of the adder (`adds`, `adds_for_ever`, `settles_canonical`, `adds_of_ten`) and all 4608 single
 levers (`flips`, `settled_quiescent`) hold, and so do the item sorter, the dropper T flip-flop
@@ -614,22 +571,22 @@ more than 31 and 33).
 
 ### How to rebuild it
 
-On a machine that can build everything, `python3 tools/exhaustive/nothp.py lake build
-RedstoneExhaustive` with `LEAN_NUM_THREADS` set to what the memory holds (below). On the
+On a machine that can build everything, `lake build RedstoneExhaustive` with
+`LEAN_NUM_THREADS` set to what the memory holds and transparent huge pages off (below). On the
 Slurm cluster it is faster to cut the 544 files of runs of the adder into shards that run on
 several nodes at once, after one job has built what they import, and to join them in a last
-job, which also builds the container circuits (36 minutes on one node, "The stamp now" above):
+job, which also builds the container circuits (36 minutes on one node, "The last full build"
+above):
 
 ```
 lake build Redstone.Props.Exhaustive.FourBitAdder.Case          # once: the model and the commands
 # shard i of n (i = 0 .. n-1), each in its own job, e.g. srun -c 48 --mem 180G:
 mods=$( (ls Redstone/Props/Exhaustive/FourBitAdder/Row*.lean Redstone/Props/Exhaustive/FourBitAdder/Flip/A??B??C?.lean) \
   | awk -v i=$i -v n=$n '(NR-1) % n == i' | sed 's/\.lean$//; s#/#.#g')
-LEAN_NUM_THREADS=36 python3 tools/exhaustive/nothp.py lake build $mods
+LEAN_NUM_THREADS=36 lake build $mods
 # when all shards are done: the sixteen Flip/Axx.lean, Table.lean, Flips.lean and the
 # container circuits
-LEAN_NUM_THREADS=24 python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive
-python3 tools/exhaustive/stamp.py write                   # on a clean tree, then commit BUILT_AT
+LEAN_NUM_THREADS=24 lake build RedstoneExhaustive
 ```
 
 The shards share the build directory and build disjoint files, so they do not get in each
@@ -679,10 +636,9 @@ learned there, and they are why the build is run as it is:
 * **Switch transparent huge pages off for a parallel build.** With 28 or 32 files checked at
   once on one machine, half to two thirds of the processor time went to the operating system,
   and a file took four to five times as long as on its own. With transparent huge pages
-  switched off for the build that share was a tenth, as it is in the table above:
-  `python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive`
-  (`prctl(PR_SET_THP_DISABLE)`, which the processes Lake starts keep). The default build was
-  not measured with it.
+  switched off for the build that share was a tenth, as it is in the table above (with
+  `prctl(PR_SET_THP_DISABLE)` in the process that starts `lake build`, which the processes
+  Lake starts keep). The default build was not measured with it.
 * **Do not start more files than the memory holds.** Lake starts as many files as the machine
   has threads; `LEAN_NUM_THREADS=28 lake build RedstoneExhaustive` limits it to 28.
 
@@ -705,7 +661,7 @@ components are in `Redstone/Props/Lemmas`, one file per component.
 | `PistonBasic` | Single pistons: every direction, the push limit, immovable blocks, blocks that break, quasi-connectivity, the BUD switch, update order, block dropping, the double extender, two piston clocks (certificates up to the random generator, and for ever up to it), the piston instant wire. | `PistonBasic/Overview.lean` |
 | `PistonStructure` | Structures on pistons: slime and honey, sticky pull, the push limit of a structure, the order of block events, zero-tick pulses, the flying machine in both directions (one stroke each, with certificates) and stopped by an obstacle. | `PistonStructure/Overview.lean` |
 | `PistonDoor` | Doors that satisfy `Spec.PistonDoor.Works`: the simple and the flush 2×2 door, hidden 1×2 and 2×1 doors, two 3×3 doors (462 and 200 blocks); doors, trapdoors and gates on a lever, on a button, as a double door and as an airlock. | `PistonDoor/Overview.lean` and `Redstone/Defs/Spec/PistonDoor.lean` |
-| Regular semi-seamless 3×3 | Quartz hallway, front-only closed appearance, survival, repeatability, contained volume and both entity policies. Exact-minimum statements with witness and exclusion obligations; the two records (55 blocks with entities, 56 without) are theorems about the placeholder `vanilla` whose proofs are missing. The speed category: six deadlines compared rank by rank (`ExactFastest`), and the existence of a fastest no-entity door (`fastest_noEntities`), also unproved. | `Spec/SemiSeamless3x3.lean`, `Spec/SemiSeamless3x3Speed.lean` (the definitions), `Problems/SemiSeamless3x3.lean`, `Problems/SemiSeamless3x3Speed.lean` (the unproved records), `Theorems/PistonDoor/SemiSeamlessMinimum.lean` and [the interpretation](../../docs/semi-seamless-3x3.md) |
+| Regular semi-seamless 3×3 | Quartz hallway, front-only closed appearance, survival, repeatability, contained volume and both entity policies. Exact-minimum statements with witness and exclusion obligations; the two records (55 blocks with entities, 56 without) are theorems about the placeholder `vanilla` whose proofs are missing. The speed category: six deadlines compared rank by rank (`ExactFastest`), and the existence of a fastest no-entity door (`fastest_noEntities`), also unproved. | `Spec/SemiSeamless3x3.lean`, `Spec/SemiSeamless3x3Speed.lean` (the definitions), `Problems/SemiSeamless3x3.lean`, `Problems/SemiSeamless3x3Speed.lean` (the unproved records) and `Theorems/PistonDoor/SemiSeamlessMinimum.lean` |
 | `Observer` | Observers: the pulse, chains, the observer clock, update detection, observers moved or watched by pistons, strong power, the doorbell, the tuned note block, observers on a copper bulb and on a composter, a pulse multiplier. | `Observer/Overview.lean` |
 | `Hopper` | Item transfer without comparators: chest pipe (with the statement for ever), a full stack with the count at every game tick, hopper chain, order within a pair, two hoppers that bounce an item and four hoppers in a ring (cycle certificates, and for ever), locking by a lever and by dust, double chest, furnace and brewing stand slots, composter. | `Hopper/Common.lean` |
 | `Misc` | The ABBA circuit, a sequencer, a comparator combination lock (full truth table), a hopper delay line. | `Misc/Overview.lean` |

@@ -34,9 +34,6 @@ final class Scenario {
    int randomTickSpeed = 0;
    boolean blockDrops = false;
    int fireSpreadRadiusAroundPlayer = 128;
-   String placement;
-   int[] inputProbe;
-   boolean disableMobAI;
    final List<Fill> fills = new ArrayList<>();
    final List<BlockSpec> blocks = new ArrayList<>();
    final List<EntitySpec> entities = new ArrayList<>();
@@ -44,7 +41,7 @@ final class Scenario {
 
    static Scenario load(final Path path) throws Exception {
       JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions", "placement", "inputProbe", "disableMobAI"));
+      checkKeys(root, "scenario", Set.of("name", "ticks", "box", "settings", "fill", "blocks", "entities", "actions"));
       Scenario s = new Scenario();
       s.name = root.get("name").getAsString();
       s.ticks = root.get("ticks").getAsInt();
@@ -56,17 +53,6 @@ final class Scenario {
       checkKeys(box, "box", Set.of("min", "max"));
       s.boxMin = ints3(box.get("min"));
       s.boxMax = ints3(box.get("max"));
-      if (root.has("placement")) {
-         s.placement = root.get("placement").getAsString();
-         if (!Set.of("raw", "normal").contains(s.placement)) {
-            throw new IllegalArgumentException("placement must be raw or normal");
-         }
-      }
-      if (root.has("inputProbe")) {
-         s.disableMobAI = root.has("disableMobAI") && root.get("disableMobAI").getAsBoolean();
-         s.inputProbe = ints3(root.get("inputProbe"));
-         s.requireInBox(s.inputProbe, "inputProbe");
-      }
       for (int i = 0; i < 3; i++) {
          if (s.boxMin[i] > s.boxMax[i]) {
             throw new IllegalArgumentException("box.min must be <= box.max");
@@ -161,11 +147,6 @@ final class Scenario {
                face = o.get("face").getAsString();
                item = o.get("item").getAsString();
             }
-            case "visit" -> {
-               checkKeys(o, "visit action", Set.of("tick", "type", "pos"));
-               pos = ints3(o.get("pos"));
-            }
-            case "leave" -> checkKeys(o, "leave action", Set.of("tick", "type"));
             case "set" -> {
                checkKeys(o, "set action", Set.of("tick", "type", "pos", "state", "flags"));
                pos = ints3(o.get("pos"));

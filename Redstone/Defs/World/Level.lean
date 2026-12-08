@@ -33,7 +33,7 @@ The level also has the state of the parts of the game that most circuits never u
 scheduled fluid ticks (`Redstone.Mechanics.Fluid`), the generators of the random ticks and the
 game rules `random_tick_speed` (`Redstone.Mechanics.RandomTick`) and `block_drops`
 (`Level.dropResources`). With their default values (no fluid tick, speed zero, no drops) these
-parts do nothing. What the model leaves out of the game is listed in `docs/scope.md`.
+parts do nothing.
 -/
 
 @[expose] public section
