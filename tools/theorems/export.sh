@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes a scenario for every run that a theorem under Redstone/Theorems talks about:
+# Writes a scenario for every run that a theorem under Redstone/Props/Theorems talks about:
 #
 #   tools/theorems/export.sh
 #
@@ -23,7 +23,7 @@ good=tests/scenarios/theorems
 pending=tests/pending/scenarios/theorems
 rm -rf "$work/out"
 mkdir -p "$work/out" "$good" "$pending" tests/traces/theorems tests/pending/traces/theorems
-find Redstone/Theorems -name '*.lean' | sort | sed 's/\.lean$//; s#/#.#g; s/^/import /' > "$work/imports.txt"
+find Redstone/Props/Theorems -name '*.lean' | sort | sed 's/\.lean$//; s#/#.#g; s/^/import /' > "$work/imports.txt"
 sed "/^-- THEOREM IMPORTS/r $work/imports.txt" tools/theorems/Export.lean > "$work/Export.lean"
 THEOREM_SCENARIOS_OUT="$work/out" lake env lean -D maxRecDepth=100000 "$work/Export.lean" | tee "$work/export.log"
 # What was not exported: generic lemmas (a run from an arbitrary level) and files without a run.

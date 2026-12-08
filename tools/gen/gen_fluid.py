@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generates `Redstone/Block/Generated/Fluid.lean`: the fluid state of every block state, the
+"""Generates `Redstone/Defs/Block/Generated/Fluid.lean`: the fluid state of every block state, the
 property `waterlogged`, and the block tags the flow of fluids reads, all without strings.
 
     python3 tools/gen/gen_fluid.py $MC_REPORTS/blockdump.json [server.jar]
 
-Reads the server's block dump and `Redstone/Block/Generated/families.json` (written by
+Reads the server's block dump and `Redstone/Defs/Block/Generated/families.json` (written by
 gen_blocks.py). The dump gives, for every block state, the block its fluid state leaves behind
 (`getFluidState().createLegacyBlock()`, the attribute `fluid`). The script finds the rule each
 block follows, writes it as a match on the block's constructor, and checks that the rule gives
@@ -30,7 +30,7 @@ from gen_blocks import ident  # noqa: E402
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 dump = json.load(open(sys.argv[1]))
-families = json.load(open(os.path.join(root, "Redstone/Block/Generated/families.json")))
+families = json.load(open(os.path.join(root, "Redstone/Defs/Block/Generated/families.json")))
 blocks = {b["id"]: b for b in dump["blocks"]}
 
 WATER = "minecraft:water[level=0]"
@@ -125,7 +125,7 @@ def rule(b):
 
 o = ["""module
 
-public import Redstone.Block.Fluid
+public import Redstone.Defs.Block.Fluid
 
 /-!
 # The fluid state of every block state
@@ -202,6 +202,6 @@ with zipfile.ZipFile(find_jar()) as jar:
     for t in TAGS:
         o += predicate(f"The block tag `minecraft:{t}`.", t, resolve(jar, t), known)
 o.append("end FluidBlockTag\n\nend Redstone\n")
-with open(os.path.join(root, "Redstone/Block/Generated/Fluid.lean"), "w") as f:
+with open(os.path.join(root, "Redstone/Defs/Block/Generated/Fluid.lean"), "w") as f:
     f.write("\n".join(o))
 print(f"{count} blocks hold a fluid in some state, {len(logged)} families have `waterlogged`")

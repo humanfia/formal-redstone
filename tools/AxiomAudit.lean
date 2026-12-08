@@ -19,7 +19,7 @@ any other axiom, with or without `sorryAx`, and lists those declarations with th
 lake build                                   # the script reads the build output
 lake env lean --run tools/AxiomAudit.lean    # every module of the `Redstone` library
 lake env lean --run tools/AxiomAudit.lean Redstone RedstoneExhaustive
-lake env lean --run tools/AxiomAudit.lean +Redstone Redstone.Theorems.Basics.LeverLamp
+lake env lean --run tools/AxiomAudit.lean +Redstone Redstone.Props.Theorems.Basics.LeverLamp
 ```
 
 An argument that names a `lean_lib` of `lakefile.toml` stands for the modules of its `globs`

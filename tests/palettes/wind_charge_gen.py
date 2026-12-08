@@ -22,7 +22,7 @@ A summoned fireball or wind charge has the acceleration 0.1 unless its data says
 (`acceleration_power`); the game makes wind charges with none, so most scenarios say 0.
 
 A scenario named in `PENDING` is written to `tests/pending/scenarios/projectile` instead: one
-the model does not reproduce yet (see `Redstone/Entity/Projectile.lean`). There is none now.
+the model does not reproduce yet (see `Redstone/Defs/Entity/Projectile.lean`). There is none now.
 
 Record with `tools/record.sh tests/scenarios/projectile/<name>.json ...`.
 """

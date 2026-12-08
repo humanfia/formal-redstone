@@ -4,7 +4,7 @@ The community rules define SEMI in §2.1.4, NO ENTITIES in §2.1.6, record eligi
 
 ## Specification
 
-`Redstone.Spec.SemiSeamless3x3` (`Redstone/Spec/SemiSeamless3x3.lean`) defines the following, and `Redstone.Problems.SemiSeamless3x3` (`Redstone/Problems/SemiSeamless3x3.lean`) states the records.
+`Redstone.Spec.SemiSeamless3x3` (`Redstone/Defs/Spec/SemiSeamless3x3.lean`) defines the following, and `Redstone.Problems.SemiSeamless3x3` (`Redstone/Props/Problems/SemiSeamless3x3.lean`) states the records.
 
 | Declaration | Meaning |
 |---|---|
@@ -36,7 +36,7 @@ The benchmark input convention accepts the original lever, stone button or woode
 
 ## Speed
 
-`Redstone/Spec/SemiSeamless3x3Speed.lean` defines the speed category of §4.3 (FASTEST) for the same doors. The rule counts game ticks from a repeater input and compares doors rank by rank.
+`Redstone/Defs/Spec/SemiSeamless3x3Speed.lean` defines the speed category of §4.3 (FASTEST) for the same doors. The rule counts game ticks from a repeater input and compares doors rank by rank.
 
 | Rank | Rule | Field of `Times` | Deadline in `Timed` |
 |---|---|---|---|
@@ -76,5 +76,5 @@ On the official 26.3 dedicated server bundle (SHA-1 `33680f5f2ac32864d6d7cf5e56a
 Build the declarations with
 
 ```sh
-lake build +Redstone.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Problems.SemiSeamless3x3Speed +Redstone.Lemmas.PistonMotion
+lake build +Redstone.Props.Theorems.PistonDoor.SemiSeamlessMinimum +Redstone.Props.Problems.SemiSeamless3x3Speed +Redstone.Props.Lemmas.PistonMotion
 ```

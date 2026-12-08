@@ -2,14 +2,14 @@
 """Generates the block tables of the TNT model.
 
     source tools/env.sh
-    srun -c 2 --mem 4G python3 tools/gen/gen_tnt.py Redstone/Entity/Tnt/Tables.lean
+    srun -c 2 --mem 4G python3 tools/gen/gen_tnt.py Redstone/Defs/Entity/Tnt/Tables.lean
 
 Runs `tools/gen/TntDump.java` on the game jar (a JVM, hence Slurm), which writes
 `$MC_REPORTS/tntdump.json`: explosion resistance, speed factor, bounce restitution and loot
 table of every block and the voxel grid of every collision shape. Together with the block dump
 (`$MC_REPORTS/blockdump.json`, for the shape indices of `Attrs.collision` and the stack sizes of
 items) and the block tags and loot tables of the decompiled data pack (`$MC_SRC/data/minecraft`),
-this gives `Redstone/Entity/Tnt/Tables.lean`, which must not be edited by hand.
+this gives `Redstone/Defs/Entity/Tnt/Tables.lean`, which must not be edited by hand.
 
 The loot tables are evaluated here, for every block state, as the game evaluates them when a
 block is destroyed without a tool: by an explosion that does not decay drops (`explosionDrops`)
@@ -19,7 +19,7 @@ numbers for every stack).
 
 Where the loot of a broken block depends on chance, on the block entity or on the blocks
 around, the table is not evaluated but translated (`brokenChanceLoot`) into the types of
-`Redstone/Basic/Loot.lean`, which the model evaluates with the table's random sequence. The
+`Redstone/Defs/Basic/Loot.lean`, which the model evaluates with the table's random sequence. The
 hash of the key of the sequence, from which the game seeds it, is computed here (MD5).
 
 An explosion that lets drops decay (that of a block or of a mob) gives the loot tables its
@@ -51,8 +51,8 @@ from gen_blocks import ident  # noqa: E402
 
 HEADER = """module
 
-public import Redstone.Block.Basic
-public import Redstone.Basic.Loot
+public import Redstone.Defs.Block.Basic
+public import Redstone.Defs.Basic.Loot
 
 /-!
 # Block tables for TNT
@@ -169,7 +169,7 @@ NAMED = set()
 TRANSLATING = [False]
 
 # The classes that override `spawnAfterBreak`, with what they do there as an `AfterBreak`
-# (`Redstone/Basic/Loot.lean`); None for `DropExperienceBlock`, whose experience is an argument
+# (`Redstone/Defs/Basic/Loot.lean`); None for `DropExperienceBlock`, whose experience is an argument
 # of the constructor (see `drop_experience`). A block has the entry of the first of its classes
 # that is listed.
 SPAWN_AFTER_BREAK = {

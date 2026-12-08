@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes Redstone/Component/AnalogSource/ItemData.lean from the server's reports.
+"""Writes Redstone/Defs/Component/AnalogSource/ItemData.lean from the server's reports.
 
     source tools/env.sh
-    tools/gen/gen_item_data.py Redstone/Component/AnalogSource/ItemData.lean
+    tools/gen/gen_item_data.py Redstone/Defs/Component/AnalogSource/ItemData.lean
 
 Reads the item component reports under $MC_REPORTS and the data pack under $MC_SRC/data.
 """

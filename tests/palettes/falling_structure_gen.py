@@ -7,7 +7,7 @@ pointed dripstone, sulfur spikes, suspicious sand and gravel.
 
 The output is a function of this file only. The second directory receives the scenarios the
 model does not reproduce yet (`PENDING` below says why each one waits; so does the module
-docstring of Redstone/Component/FallingStructure.lean).
+docstring of Redstone/Defs/Component/FallingStructure.lean).
 """
 
 import json

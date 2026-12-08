@@ -8,8 +8,8 @@ vanilla item component report ($MC_REPORTS/minecraft/components/item), the data 
 server ($MC_SRC/data/minecraft: recipes, item tags and block tags) and, for the blocks that
 burn, the decompiled `FireBlock` ($MC_SRC/net/minecraft/world/level/block/FireBlock.java). Writes
 
-    Redstone/Component/Dispenser/Items.lean
-    Redstone/Component/Crafter/Data.lean
+    Redstone/Defs/Component/Dispenser/Items.lean
+    Redstone/Defs/Component/Crafter/Data.lean
 
 The output is a function of these inputs only.
 """
@@ -108,7 +108,7 @@ def gen_items():
             "value. -/\ndef maxDamage : List (String × ℕ) :=\n  [")
     out += ",\n   ".join(f"({lean_str(i)}, {d})" for i, d in damage) + "]\n"
     out += "\nend Redstone.Component.Dispenser.Items\n"
-    write("Redstone/Component/Dispenser/Items.lean", out)
+    write("Redstone/Defs/Component/Dispenser/Items.lean", out)
     return ids, comps
 
 
@@ -573,7 +573,7 @@ def gen_recipes(ids, comps):
     body += ("\n/-- The data that the special recipes read. -/\n"
              "def tables : Tables := ⟨tags, dyes, maxDamage, curses, defaults⟩\n")
 
-    out = HEADER.format(imports="public import Redstone.Component.Crafter.Recipe\n",
+    out = HEADER.format(imports="public import Redstone.Defs.Component.Crafter.Recipe\n",
                         title="Crafting recipes and item tags",
                         namespace="Redstone.Component.Crafter.Data")
     out += "\n/-- The item tags that recipes refer to, with their items. -/\n"
@@ -583,7 +583,7 @@ def gen_recipes(ids, comps):
     out += "]\n"
     out += body
     out += "\nend Redstone.Component.Crafter.Data\n"
-    write("Redstone/Component/Crafter/Data.lean", out)
+    write("Redstone/Defs/Component/Crafter/Data.lean", out)
     print(f"{len(recipes)} recipes, {len(with_components)} with components, "
           f"{len(special)} special, {len(used_tags)} tags")
 

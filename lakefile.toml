@@ -18,17 +18,19 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "Redstone"
-# `Redstone.lean` imports the model. The proofs are not imported there: every file under these
-# directories is built by the default target as it is, so a new file needs no entry anywhere,
-# and the test runner does not wait for proofs.
-globs = ["Redstone", "Redstone.Proof.+", "Redstone.Lemmas.+", "Redstone.Theorems.+", "Redstone.Spec.+", "Redstone.Problems.+"]
+# Two parts: `Redstone/Defs` (the game, and what a property means) and `Redstone/Props` (the
+# propositions about it). `Redstone.lean` imports the model. The rest of `Defs` and every file
+# of `Props` but `Exhaustive` is built by the default target as it is, so a new file needs no
+# entry anywhere, and the test runner does not wait for proofs.
+globs = ["Redstone", "Redstone.Defs.Spec.+", "Redstone.Props.Proof.+", "Redstone.Props.Lemmas.+", "Redstone.Props.Theorems.+", "Redstone.Props.Problems.+"]
 
 [[lean_lib]]
 name = "RedstoneExhaustive"
-# Exhaustive theorems that take hours of kernel time (`Redstone/Proof/README.md`, "Exhaustive
-# theorems"). Not a default target: `lake build` and CI do not build it; `lake build
-# RedstoneExhaustive` does.
-globs = ["RedstoneExhaustive", "RedstoneExhaustive.+"]
+# Exhaustive theorems that take hours of kernel time (`Redstone/Props/Proof/README.md`,
+# "Exhaustive theorems"), in `Redstone/Props/Exhaustive`. Not a default target: `lake build` and
+# CI do not build it; `lake build RedstoneExhaustive` does.
+roots = ["Redstone.Props.Exhaustive"]
+globs = ["Redstone.Props.Exhaustive", "Redstone.Props.Exhaustive.+"]
 
 [[lean_exe]]
 name = "difftest"

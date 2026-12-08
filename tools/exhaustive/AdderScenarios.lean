@@ -1,19 +1,19 @@
-import RedstoneExhaustive.FourBitAdder.Case
+import Redstone.Props.Exhaustive.FourBitAdder.Case
 
 /-!
 # A sample of the runs of the exhaustive 4-bit adder, as scenarios for the real server
 
-`RedstoneExhaustive/FourBitAdder` proves statements about 512 runs from the circuit at rest
+`Redstone/Props/Exhaustive/FourBitAdder` proves statements about 512 runs from the circuit at rest
 (`Sums`) and about single levers used on canonical levels (`Flips`). This script writes a
 sample of both as scenarios of the differential tests (`tests/FORMAT.md`), so that the real
 server is asked what it does with the same blocks and the same inputs:
 
-    lake build RedstoneExhaustive.FourBitAdder.Case
+    lake build Redstone.Props.Exhaustive.FourBitAdder.Case
     lake env lean tools/exhaustive/AdderScenarios.lean
     tools/record.sh tests/scenarios/exhaustive
 
 It is a script and not part of a library; nothing here is trusted by any theorem. The exporter
-of `tools/theorems` is not used: it reads `Redstone/Theorems` only and removes every scenario
+of `tools/theorems` is not used: it reads `Redstone/Props/Theorems` only and removes every scenario
 of `tests/scenarios/theorems` that it did not write.
 
 * `four-bit-adder--sum-a-b-c`: the circuit at rest, the levers of `(a, b, c)` used before game
@@ -29,7 +29,7 @@ open Redstone Redstone.Theorems.Arithmetic.FourBitAdder Redstone.Exhaustive.Four
 namespace Redstone.Exhaustive.AdderScenarios
 
 /-- 32 inputs: `a` and `b` run through all sixteen numbers twice, in different orders. None of
-them is one of the ten inputs of `Redstone/Theorems/Arithmetic`, whose scenarios are in
+them is one of the ten inputs of `Redstone/Props/Theorems/Arithmetic`, whose scenarios are in
 `tests/scenarios/theorems`. -/
 def sumSample : List (ℕ × ℕ × Bool) :=
   (List.range 32).map fun j => ((7 * j + 3) % 16, (11 * j + 8 + j / 16) % 16, j % 2 == 1)

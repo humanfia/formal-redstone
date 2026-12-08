@@ -743,8 +743,8 @@ def pending_scenarios():
 
 
 def table_ids(name):
-    """The items named in a table of `Redstone/Component/CookingTable.lean`."""
-    text = open("Redstone/Component/CookingTable.lean").read()
+    """The items named in a table of `Redstone/Defs/Component/CookingTable.lean`."""
+    text = open("Redstone/Defs/Component/CookingTable.lean").read()
     body = text[text.index(f"def {name} "):]
     return set(re.findall(r'"minecraft:([a-z0-9_]+)"', body[:body.index("\n]")]))
 

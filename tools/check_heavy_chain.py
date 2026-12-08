@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the heavy-chain rule of Redstone/Proof/README.md ("What it costs").
+"""Checks the heavy-chain rule of Redstone/Props/Proof/README.md ("What it costs").
 
 A proof file whose kernel evaluation needs several GB of memory is *heavy*. All heavy files of
 the repository have to form one chain of imports, so that Lake never checks two of them at the
@@ -7,8 +7,8 @@ same time. A heavy file says so by importing the heavy file before it on a line 
 comment that starts with `-- Heavy chain:`:
 
     -- Heavy chain: imported only so that the memory-heavy files are checked one after the
-    -- other; see "What it costs" in `Redstone/Proof/README.md`.
-    import Redstone.Theorems.Basics.RSLatch
+    -- other; see "What it costs" in `Redstone/Props/Proof/README.md`.
+    import Redstone.Props.Theorems.Basics.RSLatch
 
 This script reads those comments in every tracked `.lean` file and fails unless
 

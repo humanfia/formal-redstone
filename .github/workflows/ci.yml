@@ -5,7 +5,7 @@ name: CI
 # * `checks`: the word check and the heavy chain; seconds. The word check
 #   (`tools/check_words.py`) lists the missing proofs (the word `sorry`, the tactic `stop`,
 #   `sorryAx` by name) as warnings and in the job summary, and does not fail on them when they
-#   are under `Redstone/Problems`: a statement that is not proved yet may be written there as a
+#   are under `Redstone/Props/Problems`: a statement that is not proved yet may be written there as a
 #   theorem whose proof is missing. It fails on a missing proof anywhere else, on `admit`, on `native_decide`, on a new axiom, and on the options and functions
 #   that make Lean skip its kernel or leave proofs out. It looks for these last in every
 #   tracked file that can configure or call Lean, this one included, so their names are not
@@ -13,7 +13,7 @@ name: CI
 # * `model`: builds the model and the test runner (`lake build +Redstone difftest`) and replays
 #   every recorded scenario (`lake test`). No proof file is built here, so a change to the
 #   model is tested without waiting for the proofs.
-# * `proofs`: the proof files (`Redstone/Proof`, `Lemmas`, `Theorems`, `Spec`, `Problems`), in
+# * `proofs`: the proof files (`Redstone/Defs/Spec` and `Redstone/Props` but `Exhaustive`), in
 #   groups of about equal cost that are built at the same time
 #   (`tools/theorem_times.py shard`, from the table in `docs/theorem-build-times.md`). A group
 #   also builds the proof files it imports from other groups. Then it audits the axioms of
@@ -54,8 +54,8 @@ jobs:
         run: python3 tools/check_words.py
       # Compiled evaluation in a proof, and code the kernel cannot see. `decide +native` and the
       # axioms of the compiler are rejected in every Lean file. `unsafe`, `implemented_by` and
-      # `extern` are allowed only in the meta-level tools: `Redstone/Proof/Tactic.lean` and the
-      # adder case command of `RedstoneExhaustive` run compiled code to propose terms (literals,
+      # `extern` are allowed only in the meta-level tools: `Redstone/Props/Proof/Tactic.lean` and the
+      # adder case command of `Redstone/Props/Exhaustive` run compiled code to propose terms (literals,
       # checkpoints, a number of game ticks) that the kernel then checks, and
       # `tools/theorems/Export.lean` writes scenarios and proves nothing. A proof that trusted
       # compiled code in a way these patterns miss would still fail the axiom audit of `proofs`.
@@ -63,16 +63,24 @@ jobs:
         run: |
           if git grep -nE '\+native|native[[:space:]]*:=[[:space:]]*true|ofReduceBool|trustCompiler' -- '*.lean' \
               || git grep -nE "(^|[^[:alnum:]_.'])unsafe([[:space:]]|$)|@\[[^]]*(implemented_by|extern)|attribute[[:space:]]*\[[^]]*(implemented_by|extern)|unsafe(Cast|BaseIO|EIO|IO)|ptrAddrUnsafe" \
-                -- '*.lean' ':!Redstone/Proof/Tactic.lean' ':!tools/theorems/Export.lean' \
-                ':!RedstoneExhaustive/FourBitAdder/Case.lean'; then
+                -- '*.lean' ':!Redstone/Props/Proof/Tactic.lean' ':!tools/theorems/Export.lean' \
+                ':!Redstone/Props/Exhaustive/FourBitAdder/Case.lean'; then
             echo "::error::compiled evaluation in a proof, or unsafe code outside the meta-level tools"; exit 1
+          fi
+      # The definitions do not depend on the propositions: no file of the model, of
+      # `Redstone/Defs` or of the test runner imports one of `Redstone/Props`.
+      - name: The definitions import no proposition
+        run: |
+          if git grep -nE '^\s*(public\s+)?(meta\s+)?import\s+(all\s+)?Redstone\.Props\b' \
+              -- Redstone.lean Difftest.lean 'Redstone/Defs'; then
+            echo "::error::a file of Redstone/Defs imports Redstone/Props"; exit 1
           fi
       - name: Heavy proof files form one chain of imports
         run: python3 tools/check_heavy_chain.py
       - name: Every theorem file has a scenario on the server or is listed as not exported
         run: python3 tools/theorems/check_coverage.py
       # A warning, not an error: the exhaustive library is hours of kernel time on a cluster,
-      # and every change to the model makes it stale (Redstone/Proof/README.md).
+      # and every change to the model makes it stale (Redstone/Props/Proof/README.md).
       - name: The exhaustive library was built on these sources
         run: python3 tools/exhaustive/stamp.py check
 
@@ -93,7 +101,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .lake/build
-          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Spec/**', '!Redstone/Problems/**') }}
+          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/Defs/**', '!Redstone/Defs/Spec/**') }}
           restore-keys: |
             model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: Build the model and replay the scenarios
@@ -138,7 +146,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .lake/build
-          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/**', '!Redstone/Proof/**', '!Redstone/Lemmas/**', '!Redstone/Theorems/**', '!Redstone/Spec/**', '!Redstone/Problems/**') }}
+          key: model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Difftest.lean', 'Redstone/Defs/**', '!Redstone/Defs/Spec/**') }}
           restore-keys: |
             model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: Restore the proofs of this group
@@ -146,17 +154,11 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            .lake/build/lib/lean/Redstone/Proof
-            .lake/build/lib/lean/Redstone/Lemmas
-            .lake/build/lib/lean/Redstone/Theorems
-            .lake/build/lib/lean/Redstone/Spec
-            .lake/build/lib/lean/Redstone/Problems
-            .lake/build/ir/Redstone/Proof
-            .lake/build/ir/Redstone/Lemmas
-            .lake/build/ir/Redstone/Theorems
-            .lake/build/ir/Redstone/Spec
-            .lake/build/ir/Redstone/Problems
-          key: proofs-${{ strategy.job-index }}-of-${{ strategy.job-total }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Redstone/**') }}
+            .lake/build/lib/lean/Redstone/Defs/Spec
+            .lake/build/lib/lean/Redstone/Props
+            .lake/build/ir/Redstone/Defs/Spec
+            .lake/build/ir/Redstone/Props
+          key: proofs-${{ strategy.job-index }}-of-${{ strategy.job-total }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Redstone/**', '!Redstone/Props/Exhaustive/**', '!Redstone/Props/Exhaustive.lean') }}
           restore-keys: |
             proofs-${{ strategy.job-index }}-of-${{ strategy.job-total }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
       - name: The proof files of this group
@@ -187,14 +189,8 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
-            .lake/build/lib/lean/Redstone/Proof
-            .lake/build/lib/lean/Redstone/Lemmas
-            .lake/build/lib/lean/Redstone/Theorems
-            .lake/build/lib/lean/Redstone/Spec
-            .lake/build/lib/lean/Redstone/Problems
-            .lake/build/ir/Redstone/Proof
-            .lake/build/ir/Redstone/Lemmas
-            .lake/build/ir/Redstone/Theorems
-            .lake/build/ir/Redstone/Spec
-            .lake/build/ir/Redstone/Problems
+            .lake/build/lib/lean/Redstone/Defs/Spec
+            .lake/build/lib/lean/Redstone/Props
+            .lake/build/ir/Redstone/Defs/Spec
+            .lake/build/ir/Redstone/Props
           key: ${{ steps.proofs.outputs.cache-primary-key }}

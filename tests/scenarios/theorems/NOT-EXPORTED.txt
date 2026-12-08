@@ -1,32 +1,32 @@
-NO RUN in Redstone.Theorems.Analog.Common
-NO RUN in Redstone.Theorems.Analog.Index
-NO RUN in Redstone.Theorems.Arithmetic.Cell
-NO RUN in Redstone.Theorems.Arithmetic.TwoBitAdder.Layout
-NO RUN in Redstone.Theorems.Basics.Overview
-NO RUN in Redstone.Theorems.Clock.Overview
-NO RUN in Redstone.Theorems.ContainerSignal.Overview
-NO RUN in Redstone.Theorems.Dropper.Basic
-NO RUN in Redstone.Theorems.Hopper.Common
-NO RUN in Redstone.Theorems.Hopper.CycleStamps
-NO RUN in Redstone.Theorems.Hopper.TraceTicks
-NO RUN in Redstone.Theorems.Logic.Overview
-NO RUN in Redstone.Theorems.Memory.Index
-NO RUN in Redstone.Theorems.Memory.Observe
-NO RUN in Redstone.Theorems.Misc.Overview
-NO RUN in Redstone.Theorems.Observer.Overview
-NO RUN in Redstone.Theorems.PistonBasic.Cycle
-NO RUN in Redstone.Theorems.PistonBasic.Overview
-NO RUN in Redstone.Theorems.PistonDoor.Overview
-NO RUN in Redstone.Theorems.PistonDoor.SemiSeamlessMinimum
-NO RUN in Redstone.Theorems.PistonDoor.Smallest3x3
-NO RUN in Redstone.Theorems.PistonStructure.Overview
-NO RUN in Redstone.Theorems.Pulse.Trace
-NO RUN in Redstone.Theorems.RailMisc.Overview
-NO RUN in Redstone.Theorems.Wire.Overview
+NO RUN in Redstone.Props.Theorems.Analog.Common
+NO RUN in Redstone.Props.Theorems.Analog.Index
+NO RUN in Redstone.Props.Theorems.Arithmetic.Cell
+NO RUN in Redstone.Props.Theorems.Arithmetic.TwoBitAdder.Layout
+NO RUN in Redstone.Props.Theorems.Basics.Overview
+NO RUN in Redstone.Props.Theorems.Clock.Overview
+NO RUN in Redstone.Props.Theorems.ContainerSignal.Overview
+NO RUN in Redstone.Props.Theorems.Dropper.Basic
+NO RUN in Redstone.Props.Theorems.Hopper.Common
+NO RUN in Redstone.Props.Theorems.Hopper.CycleStamps
+NO RUN in Redstone.Props.Theorems.Hopper.TraceTicks
+NO RUN in Redstone.Props.Theorems.Logic.Overview
+NO RUN in Redstone.Props.Theorems.Memory.Index
+NO RUN in Redstone.Props.Theorems.Memory.Observe
+NO RUN in Redstone.Props.Theorems.Misc.Overview
+NO RUN in Redstone.Props.Theorems.Observer.Overview
+NO RUN in Redstone.Props.Theorems.PistonBasic.Cycle
+NO RUN in Redstone.Props.Theorems.PistonBasic.Overview
+NO RUN in Redstone.Props.Theorems.PistonDoor.Overview
+NO RUN in Redstone.Props.Theorems.PistonDoor.SemiSeamlessMinimum
+NO RUN in Redstone.Props.Theorems.PistonDoor.Smallest3x3
+NO RUN in Redstone.Props.Theorems.PistonStructure.Overview
+NO RUN in Redstone.Props.Theorems.Pulse.Trace
+NO RUN in Redstone.Props.Theorems.RailMisc.Overview
+NO RUN in Redstone.Props.Theorems.Wire.Overview
 SKIP Redstone.Frame.StableLamp.not_stableConjecture: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
-SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
-SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-theorems-container-signal-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-theorems-container-signal-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
 SKIP Redstone.Theorems.Hopper.count_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.enabled_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.periodic_of_commute: a run with a bound variable that is not a Boolean, a number or in a Fin

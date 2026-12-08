@@ -2,10 +2,10 @@
 """Generates the Lean tables about fuels and cooking recipes that the containers need.
 
     python3 tools/gen/gen_items.py $MC_REPORTS/blockdump.json $MC_SRC \\
-        Redstone/Component/CookingTable.lean
+        Redstone/Defs/Component/CookingTable.lean
 
 The maximal stack sizes of the items are not here: the one table of them is
-`Redstone.itemMaxStackSize` (`Redstone/Block/Generated/Items.lean`, by `gen_blocks.py`).
+`Redstone.itemMaxStackSize` (`Redstone/Defs/Block/Generated/Items.lean`, by `gen_blocks.py`).
 
 Sources:
 
@@ -243,7 +243,7 @@ def gen_cooking_table(dump, src):
     order = [i["id"] for i in dump["items"]]
     # The table needs nothing of the import; those who read the brewing recipes
     # (`Redstone.Component.Container`) need it to read the potion of a bottle.
-    out = HEADER.format(imp="Redstone.Block.Entity.Components",
+    out = HEADER.format(imp="Redstone.Defs.Block.Entity.Components",
                         title="Fuels, cooking recipes and brewing recipes")
     out += ("/-- The furnace fuels (the items with the component `minecraft:cooking_fuel`), with\n"
             "their burn time in a furnace and in a blast furnace or smoker. -/\n"
