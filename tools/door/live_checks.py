@@ -67,6 +67,17 @@ class Vanilla(unittest.TestCase):
                                     "data": {"Air": 300, "OnGround": True, "PortalCooldown": 0}}]
             cart = Experiment(Build(station), Protocol(1, 65, 40), fixed.cavity)
             enqueue("cart-stock", cart.scenario("cart-stock"))
+            # Minecart width in vanilla is 0.98F. Centre one at an exact integer face,
+            # then move it across that face by a sliver or a significant amount.
+            edge = 4 - 0.9800000190734863 / 2
+            boundary = deepcopy(station)
+            boundary["entities"] = [
+                {"type": "minecraft:minecart", "pos": [6.5, y, z]}
+                for y, z in ((15, edge), (18, edge + 1e-8), (21, edge + 1e-5),
+                             (24, -edge - 1e-8), (27, -edge - 0.25))]
+            boundary["entities"].append({"type": "minecraft:dragon_fireball", "pos": [6.5, 30, 3.75]})
+            border = Experiment(Build(boundary), Protocol(1, 2, 1))
+            enqueue("entity-faces", border.scenario("entity-faces"))
             for material in ("poplar", "oak", "polished_blackstone"):
                 button = deepcopy(station)
                 port = next(b for b in button["blocks"] if b["pos"] == button["input"])
@@ -149,6 +160,15 @@ class Vanilla(unittest.TestCase):
             self.assertEqual(entities["minecraft:cow"]["Health"], {"f": "41000000"})
             self.assertEqual(native["blockEntities"]["6,7,3"]["nbt"]["c"]["Items"][0]["c"]["count"], 64)
             self.assertTrue(evaluate(cart, trace("cart-stock"))["passed"])
+            poses = {e["bounds"][1]: e for e in trace("entity-faces")["frames"][0]["entities"]}
+            self.assertEqual(poses[15]["bounds"][5], 4)
+            self.assertGreater(poses[18]["bounds"][5], 4)
+            self.assertLess(poses[24]["bounds"][2], -4)
+            for y, z_min, z_max in ((15, 3, 3), (18, 3, 3), (21, 3, 4),
+                                    (24, -4, -4), (27, -5, -4), (30, 3, 4)):
+                self.assertEqual(poses[y]["hitboxCells"][2::3], [z_min, z_max])
+            self.assertFalse(poses[30]["blocksBuilding"])
+            self.assertTrue(any(f["entityMotions"] for f in trace("entity-faces")["frames"][1:]))
             for name, enabled in (("mob", True), ("mob-control", False)):
                 cow = next(e for e in trace(name)["frames"][0]["entities"] if e["type"] == "minecraft:cow")
                 self.assertIs(cow["mobAI"], enabled)
@@ -171,8 +191,18 @@ class Vanilla(unittest.TestCase):
             self.assertTrue(positive["passed"], positive)
             self.assertEqual(positive["candidate_box"]["dimensions"], (9, 8, 1))
             self.assertEqual(positive["moving_slime_honey"], [])
+            # Only the intermediate pose crosses the outer face. Both tick endpoints fit.
+            transit = trace("static-honey")
+            tick = fixed.phases[1][1] + 1
+            transit["frames"][tick]["entityMotions"] = [
+                {"type": "minecraft:dragon_fireball", "bounds": [6, 8, 3.25, 7, 9, 4.25],
+                 "hitboxCells": [6, 8, 3, 6, 8, 4]}]
+            failed = evaluate(fixed, transit)
+            self.assertEqual((failed["tick"], failed["failure"]["rule"]), (tick, "entity_hitbox_outside"))
+            self.assertEqual(failed["failure"]["required_box"]["max"], (14, 14, 4))
             hidden = {"type": "minecraft:armor_stand", "bounds": [10.1, 10, 3.1, 10.9, 11, 3.9],
-                      "invisible": True, "blocksBuilding": True, "collidesWithPlayer": False}
+                      "invisible": True, "blocksBuilding": True, "hitboxCells": [10, 10, 3, 10, 10, 3],
+                      "collidesWithPlayer": False}
             observed = trace("static-honey")
             _, opening, stable = fixed.phases[1]
             observed["frames"][opening]["entities"].append(hidden)

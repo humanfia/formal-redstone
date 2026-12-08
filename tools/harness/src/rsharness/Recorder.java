@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -38,6 +39,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -74,8 +76,12 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ScheduledTick;
 
@@ -459,6 +465,9 @@ final class Recorder {
       // The level random is reseeded after the setup, so that tick 1 starts from seed 0 whatever the setup drew.
       this.level.getRandom().setSeed(0L);
       server.getRandomSequences().clear();
+      if (s.inputProbe != null) {
+         DoorHitboxes.start();
+      }
       this.recordFrame(0);
    }
 
@@ -815,6 +824,39 @@ final class Recorder {
 
    private static final Comparator<BlockPos> XYZ = Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
 
+   static void writeBounds(final StringBuilder out, final AABB b) {
+      out.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)
+         .append(',').append(b.maxX).append(',').append(b.maxY).append(',').append(b.maxZ).append(']');
+      writeHitboxCells(out, b);
+   }
+
+   /** Cells with a positive collision against a hand-placed full cube, using the same shape
+    * operation as EntityGetter.isUnobstructed. Significant overlap counts even for entities
+    * with blocksBuilding=false. An AABB is rectangular: a cube at each end
+    * of an axis, centred on the other two axes, suffices to find the six outer faces. */
+   private static void writeHitboxCells(final StringBuilder sb, final AABB bounds) {
+      VoxelShape shape = Shapes.create(bounds);
+      BlockPos center = BlockPos.containing(bounds.getCenter());
+      sb.append(",\"hitboxCells\":");
+      if (!intersectsCube(shape, center)) {
+         sb.append("null");
+         return;
+      }
+      int[] cells = new int[6];
+      for (Direction.Axis axis : Direction.Axis.values()) {
+         int lo = Mth.floor(bounds.min(axis));
+         int hi = Mth.ceil(bounds.max(axis)) - 1;
+         int middle = center.get(axis);
+         cells[axis.ordinal()] = lo == middle || intersectsCube(shape, center.relative(axis, lo - middle)) ? lo : lo + 1;
+         cells[axis.ordinal() + 3] = hi == middle || intersectsCube(shape, center.relative(axis, hi - middle)) ? hi : hi - 1;
+      }
+      sb.append(Arrays.toString(cells));
+   }
+
+   private static boolean intersectsCube(final VoxelShape shape, final BlockPos cell) {
+      return Shapes.joinIsNotEmpty(Shapes.block().move(cell), shape, BooleanOp.AND);
+   }
+
    static void pos(final StringBuilder sb, final BlockPos pos) {
       sb.append('[').append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ()).append(']');
    }
@@ -839,6 +881,7 @@ final class Recorder {
             sb.append(",\"initialObservations\":[").append(String.join(",", this.doorSetupObservations.stream().map(Json::str).toList())).append(']');
          }
          DoorMotion.writeFrame(sb);
+         DoorHitboxes.writeFrame(sb);
       }
 
       // blocks
@@ -1033,14 +1076,13 @@ final class Recorder {
          sb.append(",\"onGround\":").append(entity.onGround());
          if (s.inputProbe != null) {
             var b = entity.getBoundingBox();
+            writeBounds(sb, b);
             if (entity instanceof Mob mob) {
                sb.append(",\"mobAI\":").append(!mob.isNoAi());
             }
             sb.append(",\"collidesWithPlayer\":").append(this.player.canCollideWith(entity));
             sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
             sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
-            sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)
-               .append(',').append(b.maxX).append(',').append(b.maxY).append(',').append(b.maxZ).append(']');
          }
          sb.append(",\"nbt\":").append(NbtJson.of(tag)).append('}');
       }
