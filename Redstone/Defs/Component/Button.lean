@@ -34,7 +34,7 @@ namespace Redstone.Component.Button
 
 /-- `ticksToStayPressed`, the second argument of the constructor of `ButtonBlock` in `Blocks`:
 20 for the two buttons of stone, 30 for the others. -/
-def ticksToStayPressed : Blocks.Button.Id → ℕ
+def ticksToStayPressed : Blocks.Button.Id → Nat
   | .stone_button | .polished_blackstone_button => 20
   | _ => 30
 
@@ -77,7 +77,7 @@ def press (id : Blocks.Button.Id) (s : Blocks.Button) (p : Pos) (byPlayer : Bool
 corners `(minX, minY, minZ)` and `(maxX, maxY, maxZ)`. The button is 6 wide, 4 high and 2 thick,
 or 1 thick when it is pressed, and lies against the block it is attached to. On a floor or a
 ceiling its long side runs along the axis perpendicular to `facing`. -/
-def shapeBounds (s : Blocks.Button) : (ℕ × ℕ × ℕ) × (ℕ × ℕ × ℕ) :=
+def shapeBounds (s : Blocks.Button) : (Nat × Nat × Nat) × (Nat × Nat × Nat) :=
   let t := if s.powered then 1 else 2
   match s.face, s.facing with
   | .floor, .north | .floor, .south => ((5, 0, 6), (11, t, 10))
@@ -98,7 +98,7 @@ arrow: the bounding box of an arrow is 0.5 wide and 0.5 high (`EntityDimensions.
 around its position), and `AABB.intersects` compares strictly. -/
 def arrowTouches (s : Blocks.Button) (p : Pos) (at' : Vec3) : Bool :=
   let (lo, hi) := shapeBounds s
-  let c (base : ℤ) (n : ℕ) : Float := Float.ofInt base + Float.ofNat n / 16
+  let c (base : Int) (n : Nat) : Float := Float.ofInt base + Float.ofNat n / 16
   at'.x - 0.25 < c p.x hi.1 && at'.x + 0.25 > c p.x lo.1 &&
     at'.y < c p.y hi.2.1 && at'.y + 0.5 > c p.y lo.2.1 &&
     at'.z - 0.25 < c p.z hi.2.2 && at'.z + 0.25 > c p.z lo.2.2
@@ -111,7 +111,7 @@ def hasArrow (id : Blocks.Button.Id) (s : Blocks.Button) (l : Level) (p : Pos) :
 
 /-- `firstArrow` of `checkPressed`: the first arrow that `hasArrow` finds, taken in the order of
 the level's entities, where the game takes the first of its entity search. -/
-def firstArrow? (id : Blocks.Button.Id) (s : Blocks.Button) (l : Level) (p : Pos) : Option ℕ :=
+def firstArrow? (id : Blocks.Button.Id) (s : Blocks.Button) (l : Level) (p : Pos) : Option Nat :=
   if canButtonBeActivatedByArrows id then
     (l.entities.find? fun e =>
       arrowTypes.contains e.data.typeName && arrowTouches s p e.base.pos).map (·.index)

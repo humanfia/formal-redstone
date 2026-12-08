@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Item properties
 
@@ -354,7 +352,7 @@ def flammable : List String :=
    "minecraft:yellow_wool_stairs"]
 
 /-- The items that have the component `minecraft:max_damage` by default, with its value. -/
-def maxDamage : List (String × ℕ) :=
+def maxDamage : List (String × Nat) :=
   [("minecraft:bow", 384),
    ("minecraft:brush", 64),
    ("minecraft:carrot_on_a_stick", 25),

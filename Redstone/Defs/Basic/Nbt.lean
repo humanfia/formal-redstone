@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # NBT
 
@@ -16,18 +14,18 @@ namespace Redstone
 
 /-- An NBT tag. Floating point values are kept as their IEEE bits. -/
 inductive Nbt
-  | byte (v : ℤ)
-  | short (v : ℤ)
-  | int (v : ℤ)
-  | long (v : ℤ)
-  | float (bits : ℕ)
-  | double (bits : ℕ)
+  | byte (v : Int)
+  | short (v : Int)
+  | int (v : Int)
+  | long (v : Int)
+  | float (bits : Nat)
+  | double (bits : Nat)
   | string (v : String)
   | list (l : List Nbt)
   | compound (l : List (String × Nbt))
-  | byteArray (l : List ℤ)
-  | intArray (l : List ℤ)
-  | longArray (l : List ℤ)
+  | byteArray (l : List Int)
+  | intArray (l : List Int)
+  | longArray (l : List Int)
   deriving Repr, Inhabited
 
 namespace Nbt
@@ -38,7 +36,7 @@ def get? : Nbt → String → Option Nbt
   | _, _ => none
 
 /-- The value of an integer tag of any width. -/
-def toInt? : Nbt → Option ℤ
+def toInt? : Nbt → Option Int
   | byte v | short v | int v | long v => some v
   | _ => none
 
@@ -56,7 +54,7 @@ def toList? : Nbt → Option (List Nbt)
   | _ => none
 
 /-- The integer at `key`, or `d` when the key is absent. -/
-def intD (t : Nbt) (key : String) (d : ℤ) : ℤ := ((t.get? key).bind toInt?).getD d
+def intD (t : Nbt) (key : String) (d : Int) : Int := ((t.get? key).bind toInt?).getD d
 
 /-- The boolean at `key`, or `d` when the key is absent. -/
 def boolD (t : Nbt) (key : String) (d : Bool) : Bool := ((t.get? key).bind toBool?).getD d

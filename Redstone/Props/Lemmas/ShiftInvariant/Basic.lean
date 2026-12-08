@@ -1331,7 +1331,7 @@ theorem dropResources_inv {state : Block} (hs : allowed K state = true) (p : Pos
   refine InvM.bind (getDrops_inv state p be) fun drops _ => ?_
   drops_off
   have hm := InvM.modify_random (K := K) (m := m) (dt := dt) (dc := dc)
-    ((·.nextDouble53.2)^[3 * drops.length])
+    (iterate (·.nextDouble53.2) (3 * drops.length))
   inv [spawnAfterBreak_inv hs p true, hm]
 
 attribute [local irreducible] Level.dropResources

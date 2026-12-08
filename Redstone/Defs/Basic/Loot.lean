@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Basic.Xoroshiro
+public import Redstone.Defs.Basic.Iterate
 
 /-!
 # Loot that depends on chance
@@ -40,12 +41,12 @@ namespace Redstone
 /-- A number provider (`ContextIntProvider`). -/
 inductive LootNumber
   /-- `ConstantValue`. -/
-  | const (n : ℤ)
+  | const (n : Int)
   /-- `UniformGenerator`: `Mth.nextInt(random, min, max)`. -/
-  | uniform (min max : ℤ)
+  | uniform (min max : Int)
   /-- `BinomialDistributionGenerator`: `n` draws of `nextFloat() < p`, the probability given as
   the least `threshold` with `p ≤ threshold / 2 ^ 24`. -/
-  | binomial (n threshold : ℕ)
+  | binomial (n threshold : Nat)
   deriving DecidableEq, Repr
 
 /-- What a loot function copies onto a stack. -/
@@ -63,14 +64,14 @@ inductive LootCondition
   /-- `LootItemRandomChanceCondition`, and `BonusLevelTableCondition` for a tool without the
   enchantment: draws `nextFloat()` and holds when the draw is below the probability, given as
   the least `threshold` with `p ≤ threshold / 2 ^ 24`. -/
-  | chance (threshold : ℕ)
+  | chance (threshold : Nat)
   /-- `ExplosionCondition`: without an explosion radius it holds and draws nothing; with one it
   draws `nextFloat()` and holds when the draw is at most `1 / radius`
   (`LootContext.decay`). -/
   | survivesExplosion
   /-- `LocationCheck` with a block predicate: the block `dy` above the block is `block` and has
   the given values of properties. Draws nothing. -/
-  | location (dy : ℤ) (block : String) (state : List (String × String))
+  | location (dy : Int) (block : String) (state : List (String × String))
   /-- A condition that the block state decides, and that fails: it stands after conditions
   that may draw, which are tested before it. -/
   | never
@@ -82,10 +83,10 @@ structure LootContext where
   /-- `LootContextParams.EXPLOSION_RADIUS`, which only an explosion that lets drops decay
   gives: the number of values `v` of a draw `nextFloat() = v / 2 ^ 24` with
   `v / 2 ^ 24 ≤ 1.0F / radius`, so that a draw passes when it is below this number. -/
-  decay : Option ℕ := none
+  decay : Option Nat := none
   /-- `LocationCheck`: whether the block `dy` above is the given block with the given values
   of properties. -/
-  location : ℤ → String → List (String × String) → Bool := fun _ _ _ => false
+  location : Int → String → List (String × String) → Bool := fun _ _ _ => false
   /-- `LootContextParams.BLOCK_STATE`: the value of a property of the block state, empty if it
   has none. -/
   state : String → String := fun _ => ""
@@ -103,9 +104,9 @@ inductive LootFunction
   | uniformBonus
   /-- `ApplyBonusCount` with the formula `binomial_with_bonus_count` for a tool without the
   enchantment: `extra` draws of `nextFloat() < probability`, each success adding one. -/
-  | binomialBonus (extra threshold : ℕ)
+  | binomialBonus (extra threshold : Nat)
   /-- `LimitCount`. -/
-  | limit (min max : Option ℤ)
+  | limit (min max : Option Int)
   /-- `ApplyExplosionDecay`: without an explosion radius nothing; with one, every item of the
   stack is kept when a draw `nextFloat()` is at most `1 / radius`. -/
   | explosionDecay
@@ -124,7 +125,7 @@ structure LootItem where
   /-- The functions of the entry, then those of its pool, then those of the table. -/
   functions : List LootFunction
   /-- `ItemStack.getMaxStackSize` of the item. -/
-  maxStack : ℕ
+  maxStack : Nat
   /-- The registry name of the item; for a dynamic entry the name of the drop. -/
   item : String := "minecraft:air"
   /-- The entry is a `DynamicLoot`: it gives the stacks of the dynamic drop
@@ -138,7 +139,7 @@ structure LootStack where
   /-- The registry name of the item. -/
   item : String
   /-- The count. -/
-  count : ℕ
+  count : Nat
   /-- What is copied onto the stack, in the order of the functions. -/
   copies : List LootCopy := []
   deriving DecidableEq, Repr
@@ -151,7 +152,7 @@ inductive LootEntry
   /-- The conditions of an `AlternativesEntry` that the block state does not decide: the
   `count` entries that follow are its alternatives, which are skipped when a condition
   fails. -/
-  | guard (conditions : List LootCondition) (count : ℕ)
+  | guard (conditions : List LootCondition) (count : Nat)
   deriving DecidableEq, Repr
 
 /-- A pool (`LootPool`) with a single entry: an item, or alternatives (`AlternativesEntry`). -/
@@ -160,7 +161,7 @@ structure LootPool where
   skipped when one fails. -/
   conditions : List LootCondition
   /-- The number of rolls. -/
-  rolls : ℕ
+  rolls : Nat
   /-- The alternatives, in order: the first item whose conditions hold is the entry of the
   roll. -/
   items : List LootEntry
@@ -172,9 +173,9 @@ structure ChanceLoot where
   /-- The key of the random sequence of the table, e.g. `minecraft:blocks/short_grass`. -/
   key : String
   /-- `RandomSupport.seedFromHashOf(key)`: the first eight bytes of the MD5 hash of the key. -/
-  hashLo : ℕ
+  hashLo : Nat
   /-- The second eight bytes of the MD5 hash of the key. -/
-  hashHi : ℕ
+  hashHi : Nat
   /-- The pools that are not excluded by a condition. -/
   pools : List LootPool
   deriving DecidableEq, Repr
@@ -185,11 +186,11 @@ inductive AfterBreak
   /-- Nothing: the block does not override the method. -/
   | nothing
   /-- `tryDropExperience` with `ConstantInt.of(amount)`: no number is drawn. -/
-  | experience (amount : ℕ)
+  | experience (amount : Nat)
   /-- `tryDropExperience` with `UniformInt.of(min, max)`: the amount is
   `min + nextInt(max - min + 1)`, drawn from the level's generator whether or not blocks
   drop. -/
-  | uniformExperience (min max : ℕ)
+  | uniformExperience (min max : Nat)
   /-- `SpawnerBlock`: `15 + nextInt(15) + nextInt(15)` experience. -/
   | spawner
   /-- `InfestedBlock`: a silverfish, if the game rule `block_drops` is on. -/
@@ -199,7 +200,7 @@ inductive AfterBreak
 namespace LootNumber
 
 /-- `ContextIntProvider.getInt`. -/
-def draw (r : Xoroshiro) : LootNumber → ℤ × Xoroshiro
+def draw (r : Xoroshiro) : LootNumber → Int × Xoroshiro
   | const n => (n, r)
   | uniform min max =>
     if min ≥ max then (min, r)
@@ -207,16 +208,16 @@ def draw (r : Xoroshiro) : LootNumber → ℤ × Xoroshiro
       let (v, r) := r.nextInt (max - min + 1).toNat
       (min + v, r)
   | binomial n threshold =>
-    (fun (acc : ℤ × Xoroshiro) =>
+    iterate (fun (acc : Int × Xoroshiro) =>
       let (v, r) := acc.2.nextFloat24
-      (if v < threshold then acc.1 + 1 else acc.1, r))^[n] (0, r)
+      (if v < threshold then acc.1 + 1 else acc.1, r)) n (0, r)
 
 end LootNumber
 
 namespace LootFunction
 
 /-- `LootItemFunction.apply` on a stack with the given count: the new count. -/
-def apply (context : LootContext) (count : ℤ) (r : Xoroshiro) : LootFunction → ℤ × Xoroshiro
+def apply (context : LootContext) (count : Int) (r : Xoroshiro) : LootFunction → Int × Xoroshiro
   | setCount add n =>
     let (v, r) := n.draw r
     ((if add then count else 0) + v, r)
@@ -262,21 +263,21 @@ def test (context : LootContext) (r : Xoroshiro) : List LootCondition → Bool �
   | .never :: _ => (false, r)
 
 /-- The functions of the entry applied to a stack of one item: the count. -/
-def count (context : LootContext) (i : LootItem) (r : Xoroshiro) : ℤ × Xoroshiro :=
-  i.functions.foldl (fun acc f => f.apply context acc.1 acc.2) ((1 : ℤ), r)
+def count (context : LootContext) (i : LootItem) (r : Xoroshiro) : Int × Xoroshiro :=
+  i.functions.foldl (fun acc f => f.apply context acc.1 acc.2) ((1 : Int), r)
 
 /-- The number of stacks the stack splitter of `LootTable.getRandomItems`
 (`createStackSplitter`) makes of a stack with the given count. A stack whose count is zero or
 negative is empty, and is still one stack. -/
-def splitCount (maxStack : ℕ) (count : ℤ) : ℕ :=
+def splitCount (maxStack : Nat) (count : Int) : Nat :=
   if count < maxStack then 1 else (count.toNat + maxStack - 1) / maxStack
 
 /-- `LootItem.createItemStack` (`DynamicLoot.createItemStack` for a dynamic entry, once for
 every stack of the dynamic drop) followed by the stack splitter: the number of stacks the
 entry gives. -/
-def stackCount (context : LootContext) (i : LootItem) (r : Xoroshiro) : ℕ × Xoroshiro :=
+def stackCount (context : LootContext) (i : LootItem) (r : Xoroshiro) : Nat × Xoroshiro :=
   if i.dynamic then
-    context.dynamic.foldl (fun (acc : ℕ × Xoroshiro) _ =>
+    context.dynamic.foldl (fun (acc : Nat × Xoroshiro) _ =>
       let (count, r) := i.count context acc.2
       (acc.1 + splitCount i.maxStack count, r)) (0, r)
   else
@@ -285,7 +286,7 @@ def stackCount (context : LootContext) (i : LootItem) (r : Xoroshiro) : ℕ × X
 
 /-- The loop of `LootTable.createStackSplitter`: `count` items as stacks of at most `maxStack`.
 `fuel` bounds the number of stacks; `count` is enough. -/
-def split (item : String) (copies : List LootCopy) (maxStack : ℕ) : ℕ → ℕ → List LootStack
+def split (item : String) (copies : List LootCopy) (maxStack : Nat) : Nat → Nat → List LootStack
   | 0, _ => []
   | fuel + 1, count =>
     if count = 0 then []
@@ -295,7 +296,7 @@ def split (item : String) (copies : List LootCopy) (maxStack : ℕ) : ℕ → �
 
 /-- The stack splitter on a stack of `count` of `item`. A stack whose count is zero or negative
 is empty, and is still one stack (with count zero here). -/
-def splitStacks (i : LootItem) (item : String) (count : ℤ) : List LootStack :=
+def splitStacks (i : LootItem) (item : String) (count : Int) : List LootStack :=
   let copies := i.functions.flatMap LootFunction.copies
   if count < i.maxStack then [⟨item, count.toNat, copies⟩]
   else split item copies i.maxStack count.toNat count.toNat
@@ -318,7 +319,7 @@ namespace LootPool
 /-- `LootPool.addRandomItem`: one roll. The alternatives are tried in order
 (`AlternativesEntry`); the first one whose conditions hold gives its stacks. `skip` is the
 number of entries to pass over, those of alternatives whose own conditions failed. -/
-def roll (context : LootContext) (r : Xoroshiro) (skip : ℕ) : List LootEntry → ℕ × Xoroshiro
+def roll (context : LootContext) (r : Xoroshiro) (skip : Nat) : List LootEntry → Nat × Xoroshiro
   | [] => (0, r)
   | e :: rest =>
     match skip, e with
@@ -332,16 +333,16 @@ def roll (context : LootContext) (r : Xoroshiro) (skip : ℕ) : List LootEntry �
 
 /-- `LootPool.addRandomItems`: the number of stacks of all rolls, none if a condition of the
 pool fails. -/
-def stackCount (context : LootContext) (p : LootPool) (r : Xoroshiro) : ℕ × Xoroshiro :=
+def stackCount (context : LootContext) (p : LootPool) (r : Xoroshiro) : Nat × Xoroshiro :=
   let (ok, r) := LootItem.test context r p.conditions
   if ok then
-    (fun (acc : ℕ × Xoroshiro) =>
+    iterate (fun (acc : Nat × Xoroshiro) =>
       let (n, r) := roll context acc.2 0 p.items
-      (acc.1 + n, r))^[p.rolls] (0, r)
+      (acc.1 + n, r)) p.rolls (0, r)
   else (0, r)
 
 /-- `LootPool.addRandomItem`, giving the stacks. -/
-def rollDrops (context : LootContext) (r : Xoroshiro) (skip : ℕ) :
+def rollDrops (context : LootContext) (r : Xoroshiro) (skip : Nat) :
     List LootEntry → List LootStack × Xoroshiro
   | [] => ([], r)
   | e :: rest =>
@@ -358,9 +359,9 @@ def rollDrops (context : LootContext) (r : Xoroshiro) (skip : ℕ) :
 def drops (context : LootContext) (p : LootPool) (r : Xoroshiro) : List LootStack × Xoroshiro :=
   let (ok, r) := LootItem.test context r p.conditions
   if ok then
-    (fun (acc : List LootStack × Xoroshiro) =>
+    iterate (fun (acc : List LootStack × Xoroshiro) =>
       let (s, r) := rollDrops context acc.2 0 p.items
-      (acc.1 ++ s, r))^[p.rolls] ([], r)
+      (acc.1 ++ s, r)) p.rolls ([], r)
   else ([], r)
 
 end LootPool
@@ -372,7 +373,7 @@ def newSequence (t : ChanceLoot) : Xoroshiro :=
   .sequence worldSeed t.hashLo t.hashHi
 
 /-- `LootTable.getRandomItems`: the number of stacks, drawing from the table's sequence. -/
-def stackCount (t : ChanceLoot) (context : LootContext) (r : Xoroshiro) : ℕ × Xoroshiro :=
+def stackCount (t : ChanceLoot) (context : LootContext) (r : Xoroshiro) : Nat × Xoroshiro :=
   t.pools.foldl (fun acc p =>
     let (n, r) := p.stackCount context acc.2
     (acc.1 + n, r)) (0, r)

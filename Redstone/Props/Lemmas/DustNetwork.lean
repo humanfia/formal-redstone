@@ -1,5 +1,6 @@
 import Redstone.Props.Lemmas.Dust
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # Settled powers on a directed dust network

@@ -22,18 +22,18 @@ structure Furnace where
   /-- `items`: ingredient (slot 0), fuel (slot 1), result (slot 2). -/
   items : Inventory := Inventory.empty 3
   /-- `litTimeRemaining` (`lit_time_remaining`): for how many more ticks the fuel burns. -/
-  litTimeRemaining : ℤ := 0
+  litTimeRemaining : Int := 0
   /-- `litTotalTime` (`lit_total_time`): the burn time of the fuel item that is burning. -/
-  litTotalTime : ℤ := 0
+  litTotalTime : Int := 0
   /-- `cookingTimer` (`cooking_time_spent`). -/
-  cookingTimer : ℤ := 0
+  cookingTimer : Int := 0
   /-- `cookingTotalTime` (`cooking_total_time`). -/
-  cookingTotalTime : ℤ := 0
+  cookingTotalTime : Int := 0
   /-- `speedMultiplier` (`speed_multiplier`), a `float` in the game; it is 1 or 2. -/
-  speedMultiplier : ℕ := 1
+  speedMultiplier : Nat := 1
   /-- `recipesUsed` (`RecipesUsed`): the recipes that were used, by name, each with the number
   of times, in the order of the names. -/
-  recipesUsed : List (String × ℕ) := []
+  recipesUsed : List (String × Nat) := []
   deriving DecidableEq, Repr
 
 namespace Furnace
@@ -43,7 +43,7 @@ instance : Inhabited Furnace := ⟨{}⟩
 
 /-- `recipesUsed.addTo(recipe, count)`: counts `count` more uses of the recipe named `name`.
 The list stays in the order of the names. -/
-def addRecipe : List (String × ℕ) → String → ℕ → List (String × ℕ)
+def addRecipe : List (String × Nat) → String → Nat → List (String × Nat)
   | [], name, count => [(name, count)]
   | (n, c) :: rest, name, count =>
     if n == name then (n, c + count) :: rest
@@ -55,7 +55,7 @@ not keep are ignored. -/
 def ofNbt? (t : Nbt) : Option Furnace := do
   if !t.plainContainer then none
   let items := Inventory.ofNbt 3 t
-  let recipes : List (String × ℕ) :=
+  let recipes : List (String × Nat) :=
     match t.get? "RecipesUsed" with
     | some (.compound entries) =>
       entries.foldl (fun acc (name, count) => addRecipe acc name ((count.toInt?.getD 0).toNat)) []

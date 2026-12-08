@@ -23,7 +23,7 @@ namespace Redstone.ItemDrop
 /-! ### The level's random number generator -/
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
@@ -66,7 +66,7 @@ def centerRelative (p : Pos) (d : Direction) (distance : Float) : Vec3 :=
 
 /-- `DefaultDispenseItemBehavior.spawnItem(level, itemStack, accuracy, direction, position)`:
 an item entity with the stack, thrown in the given direction. -/
-def spawnItem (stack : ItemStack) (accuracy : ℕ) (d : Direction) (position : Vec3) : M Unit := do
+def spawnItem (stack : ItemStack) (accuracy : Nat) (d : Direction) (position : Vec3) : M Unit := do
   let y := if d.axis = .y then position.y - 0.125 else position.y - 0.15625
   let pow := (← nextDouble) * 0.1 + 0.2
   let spread := 0.0172275 * accuracy.toFloat
@@ -80,12 +80,12 @@ def spawnItem (stack : ItemStack) (accuracy : ℕ) (d : Direction) (position : V
 /-- What makes an item entity, for `Entities.Physics.sectionEntry`, when it is made while the
 block entities are ticked: that is after every entity was ticked, so the number is larger than
 that of any entity's tick. -/
-def afterEntities : M ℕ := return (← get).nextEntityIndex + 1
+def afterEntities : M Nat := return (← get).nextEntityIndex + 1
 
 /-- The loop of `Containers.dropItemStack`: splits the stack into item entities of 10 to 30
 items, all at the same place. `fuel` bounds the number of entities; the count of the stack is
 enough. `actor` is as in `Entity.Item.spawnAtLocation`. -/
-def dropItemStackLoop (pos : Vec3) (actor : ℕ) : ℕ → ItemStack → M Unit
+def dropItemStackLoop (pos : Vec3) (actor : Nat) : Nat → ItemStack → M Unit
   | 0, stack => if stack.isEmpty then pure () else Level.setOverflow
   | fuel + 1, stack => do
     if stack.isEmpty then return
@@ -99,7 +99,7 @@ def dropItemStackLoop (pos : Vec3) (actor : ℕ) : ℕ → ItemStack → M Unit
 
 /-- `Containers.dropItemStack(level, x, y, z, itemStack)` at a block position. The position is
 drawn even for an empty stack. `actor` is as in `Entity.Item.spawnAtLocation`. -/
-def dropItemStack (p : Pos) (stack : ItemStack) (actor : ℕ := 0) : M Unit := do
+def dropItemStack (p : Pos) (stack : ItemStack) (actor : Nat := 0) : M Unit := do
   let x := Float.ofInt p.x + (← nextDouble) * 0.75 + 0.125
   let y := Float.ofInt p.y + (← nextDouble) * 0.75
   let z := Float.ofInt p.z + (← nextDouble) * 0.75 + 0.125

@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Door
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about doors, trapdoors and fence gates

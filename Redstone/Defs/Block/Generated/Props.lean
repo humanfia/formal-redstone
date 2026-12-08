@@ -896,13 +896,13 @@ def DirectionUpDown.toDirection : DirectionUpDown → Direction
   | .down => .down
 
 /-- Position of a value in the order `x, y, z`. -/
-def Axis.idx0 : Axis → ℕ
+def Axis.idx0 : Axis → Nat
   | .x => 0
   | .y => 1
   | .z => 2
 
 /-- Position of a value in the order `north, east, south, west, up, down`. -/
-def Direction.idx0 : Direction → ℕ
+def Direction.idx0 : Direction → Nat
   | .north => 0
   | .east => 1
   | .south => 2
@@ -911,7 +911,7 @@ def Direction.idx0 : Direction → ℕ
   | .down => 5
 
 /-- Position of a value in the order `harp, basedrum, snare, hat, bass, flute, bell, guitar, chime, xylophone, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling, trumpet, trumpet_exposed, trumpet_oxidized, trumpet_weathered, zombie, skeleton, creeper, dragon, wither_skeleton, piglin, custom_head`. -/
-def NoteBlockInstrument.idx0 : NoteBlockInstrument → ℕ
+def NoteBlockInstrument.idx0 : NoteBlockInstrument → Nat
   | .harp => 0
   | .basedrum => 1
   | .snare => 2
@@ -941,19 +941,19 @@ def NoteBlockInstrument.idx0 : NoteBlockInstrument → ℕ
   | .custom_head => 26
 
 /-- Position of a value in the order `north, south, west, east`. -/
-def HorizontalDirection.idx0 : HorizontalDirection → ℕ
+def HorizontalDirection.idx0 : HorizontalDirection → Nat
   | .north => 0
   | .south => 1
   | .west => 2
   | .east => 3
 
 /-- Position of a value in the order `head, foot`. -/
-def BedPart.idx0 : BedPart → ℕ
+def BedPart.idx0 : BedPart → Nat
   | .head => 0
   | .foot => 1
 
 /-- Position of a value in the order `north_south, east_west, ascending_east, ascending_west, ascending_north, ascending_south`. -/
-def RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth.idx0 : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → ℕ
+def RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth.idx0 : RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth → Nat
   | .north_south => 0
   | .east_west => 1
   | .ascending_east => 2
@@ -962,22 +962,22 @@ def RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscending
   | .ascending_south => 5
 
 /-- Position of a value in the order `upper, lower`. -/
-def DoubleBlockHalf.idx0 : DoubleBlockHalf → ℕ
+def DoubleBlockHalf.idx0 : DoubleBlockHalf → Nat
   | .upper => 0
   | .lower => 1
 
 /-- Position of a value in the order `normal, sticky`. -/
-def PistonType.idx0 : PistonType → ℕ
+def PistonType.idx0 : PistonType → Nat
   | .normal => 0
   | .sticky => 1
 
 /-- Position of a value in the order `top, bottom`. -/
-def Half.idx0 : Half → ℕ
+def Half.idx0 : Half → Nat
   | .top => 0
   | .bottom => 1
 
 /-- Position of a value in the order `straight, inner_left, inner_right, outer_left, outer_right`. -/
-def StairsShape.idx0 : StairsShape → ℕ
+def StairsShape.idx0 : StairsShape → Nat
   | .straight => 0
   | .inner_left => 1
   | .inner_right => 2
@@ -985,43 +985,43 @@ def StairsShape.idx0 : StairsShape → ℕ
   | .outer_right => 4
 
 /-- Position of a value in the order `top, bottom, double`. -/
-def SlabType.idx0 : SlabType → ℕ
+def SlabType.idx0 : SlabType → Nat
   | .top => 0
   | .bottom => 1
   | .double => 2
 
 /-- Position of a value in the order `unconnected, right, center, left`. -/
-def SideChainPart.idx0 : SideChainPart → ℕ
+def SideChainPart.idx0 : SideChainPart → Nat
   | .unconnected => 0
   | .right => 1
   | .center => 2
   | .left => 3
 
 /-- Position of a value in the order `uprooted, dormant, awake`. -/
-def CreakingHeartState.idx0 : CreakingHeartState → ℕ
+def CreakingHeartState.idx0 : CreakingHeartState → Nat
   | .uprooted => 0
   | .dormant => 1
   | .awake => 2
 
 /-- Position of a value in the order `single, left, right`. -/
-def ChestType.idx0 : ChestType → ℕ
+def ChestType.idx0 : ChestType → Nat
   | .single => 0
   | .left => 1
   | .right => 2
 
 /-- Position of a value in the order `up, side, none`. -/
-def RedstoneSide.idx0 : RedstoneSide → ℕ
+def RedstoneSide.idx0 : RedstoneSide → Nat
   | .up => 0
   | .side => 1
   | .none => 2
 
 /-- Position of a value in the order `left, right`. -/
-def DoorHingeSide.idx0 : DoorHingeSide → ℕ
+def DoorHingeSide.idx0 : DoorHingeSide → Nat
   | .left => 0
   | .right => 1
 
 /-- Position of a value in the order `north_south, east_west, ascending_east, ascending_west, ascending_north, ascending_south, south_east, south_west, north_west, north_east`. -/
-def RailShape.idx0 : RailShape → ℕ
+def RailShape.idx0 : RailShape → Nat
   | .north_south => 0
   | .east_west => 1
   | .ascending_east => 2
@@ -1034,29 +1034,29 @@ def RailShape.idx0 : RailShape → ℕ
   | .north_east => 9
 
 /-- Position of a value in the order `floor, wall, ceiling`. -/
-def AttachFace.idx0 : AttachFace → ℕ
+def AttachFace.idx0 : AttachFace → Nat
   | .floor => 0
   | .wall => 1
   | .ceiling => 2
 
 /-- Position of a value in the order `x, z`. -/
-def AxisXZ.idx0 : AxisXZ → ℕ
+def AxisXZ.idx0 : AxisXZ → Nat
   | .x => 0
   | .z => 1
 
 /-- Position of a value in the order `none, low, tall`. -/
-def WallSide.idx0 : WallSide → ℕ
+def WallSide.idx0 : WallSide → Nat
   | .none => 0
   | .low => 1
   | .tall => 2
 
 /-- Position of a value in the order `compare, subtract`. -/
-def ComparatorMode.idx0 : ComparatorMode → ℕ
+def ComparatorMode.idx0 : ComparatorMode → Nat
   | .compare => 0
   | .subtract => 1
 
 /-- Position of a value in the order `down, north, south, west, east`. -/
-def DirectionDownNorthSouthWestEast.idx0 : DirectionDownNorthSouthWestEast → ℕ
+def DirectionDownNorthSouthWestEast.idx0 : DirectionDownNorthSouthWestEast → Nat
   | .down => 0
   | .north => 1
   | .south => 2
@@ -1064,27 +1064,27 @@ def DirectionDownNorthSouthWestEast.idx0 : DirectionDownNorthSouthWestEast → �
   | .east => 4
 
 /-- Position of a value in the order `none, small, large`. -/
-def BambooLeaves.idx0 : BambooLeaves → ℕ
+def BambooLeaves.idx0 : BambooLeaves → Nat
   | .none => 0
   | .small => 1
   | .large => 2
 
 /-- Position of a value in the order `floor, ceiling, single_wall, double_wall`. -/
-def BellAttachType.idx0 : BellAttachType → ℕ
+def BellAttachType.idx0 : BellAttachType → Nat
   | .floor => 0
   | .ceiling => 1
   | .single_wall => 2
   | .double_wall => 3
 
 /-- Position of a value in the order `save, load, corner, data`. -/
-def StructureMode.idx0 : StructureMode → ℕ
+def StructureMode.idx0 : StructureMode → Nat
   | .save => 0
   | .load => 1
   | .corner => 2
   | .data => 3
 
 /-- Position of a value in the order `down_east, down_north, down_south, down_west, up_east, up_north, up_south, up_west, west_up, east_up, north_up, south_up`. -/
-def FrontAndTop.idx0 : FrontAndTop → ℕ
+def FrontAndTop.idx0 : FrontAndTop → Nat
   | .down_east => 0
   | .down_north => 1
   | .down_south => 2
@@ -1099,14 +1099,14 @@ def FrontAndTop.idx0 : FrontAndTop → ℕ
   | .south_up => 11
 
 /-- Position of a value in the order `start, log, fail, accept`. -/
-def TestBlockMode.idx0 : TestBlockMode → ℕ
+def TestBlockMode.idx0 : TestBlockMode → Nat
   | .start => 0
   | .log => 1
   | .fail => 2
   | .accept => 3
 
 /-- Position of a value in the order `dry, wet, dormant, erupting, continuous`. -/
-def PotentSulfurState.idx0 : PotentSulfurState → ℕ
+def PotentSulfurState.idx0 : PotentSulfurState → Nat
   | .dry => 0
   | .wet => 1
   | .dormant => 2
@@ -1114,20 +1114,20 @@ def PotentSulfurState.idx0 : PotentSulfurState → ℕ
   | .continuous => 4
 
 /-- Position of a value in the order `inactive, active, cooldown`. -/
-def SculkSensorPhase.idx0 : SculkSensorPhase → ℕ
+def SculkSensorPhase.idx0 : SculkSensorPhase → Nat
   | .inactive => 0
   | .active => 1
   | .cooldown => 2
 
 /-- Position of a value in the order `standing, sitting, running, star`. -/
-def Pose.idx0 : Pose → ℕ
+def Pose.idx0 : Pose → Nat
   | .standing => 0
   | .sitting => 1
   | .running => 2
   | .star => 3
 
 /-- Position of a value in the order `tip_merge, tip, frustum, middle, base`. -/
-def SpeleothemThickness.idx0 : SpeleothemThickness → ℕ
+def SpeleothemThickness.idx0 : SpeleothemThickness → Nat
   | .tip_merge => 0
   | .tip => 1
   | .frustum => 2
@@ -1135,19 +1135,19 @@ def SpeleothemThickness.idx0 : SpeleothemThickness → ℕ
   | .base => 4
 
 /-- Position of a value in the order `up, down`. -/
-def DirectionUpDown.idx0 : DirectionUpDown → ℕ
+def DirectionUpDown.idx0 : DirectionUpDown → Nat
   | .up => 0
   | .down => 1
 
 /-- Position of a value in the order `none, unstable, partial, full`. -/
-def Tilt.idx0 : Tilt → ℕ
+def Tilt.idx0 : Tilt → Nat
   | .none => 0
   | .unstable => 1
   | .«partial» => 2
   | .full => 3
 
 /-- Position of a value in the order `inactive, waiting_for_players, active, waiting_for_reward_ejection, ejecting_reward, cooldown`. -/
-def TrialSpawnerState.idx0 : TrialSpawnerState → ℕ
+def TrialSpawnerState.idx0 : TrialSpawnerState → Nat
   | .inactive => 0
   | .waiting_for_players => 1
   | .active => 2
@@ -1156,7 +1156,7 @@ def TrialSpawnerState.idx0 : TrialSpawnerState → ℕ
   | .cooldown => 5
 
 /-- Position of a value in the order `inactive, active, unlocking, ejecting`. -/
-def VaultState.idx0 : VaultState → ℕ
+def VaultState.idx0 : VaultState → Nat
   | .inactive => 0
   | .active => 1
   | .unlocking => 2

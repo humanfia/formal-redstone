@@ -191,13 +191,13 @@ def mapCounted (f : BlockEntities.Chest → BlockEntities.Chest) : BlockEntity �
 /-- The state of a `ContainerOpenersCounter`, for the block entities that have one (a chest, a
 trapped chest, a barrel, an ender chest): its count, and whether closing the menu of the player
 of the tests will call `stopOpen` on the block entity. -/
-def counter? : BlockEntity → Option (ℤ × Bool)
+def counter? : BlockEntity → Option (Int × Bool)
   | .chest d | .trappedChest d | .barrel d => some (d.openCount, d.viewed)
   | .enderChest d => some (d.openCount, d.viewed)
   | _ => none
 
 /-- The block entity with another count of its `ContainerOpenersCounter`. -/
-def withOpenCount (n : ℤ) : BlockEntity → BlockEntity
+def withOpenCount (n : Int) : BlockEntity → BlockEntity
   | .enderChest d => .enderChest { d with openCount := n }
   | be => mapCounted (fun d => { d with openCount := n }) be
 
@@ -231,7 +231,7 @@ def isShulkerBoxItem (id : String) : Bool :=
 
 /-- The cooking recipe of a furnace of kind `k` for an ingredient
 (`quickCheck.getRecipeFor`): the result, how many of it, and the cooking time. -/
-def FurnaceKind.recipe? (k : FurnaceKind) (ingredient : ItemStack) : Option (String × ℕ × ℕ) :=
+def FurnaceKind.recipe? (k : FurnaceKind) (ingredient : ItemStack) : Option (String × Nat × Nat) :=
   match k with
   | .furnace => Item.smeltingRecipes.lookup ingredient.item
   | .blastFurnace => Item.blastingRecipes.lookup ingredient.item
@@ -240,7 +240,7 @@ def FurnaceKind.recipe? (k : FurnaceKind) (ingredient : ItemStack) : Option (Str
 /-- `AbstractFurnaceBlockEntity.setRecipeUsed(recipe)` for the recipe that cooks `ingredient`:
 one more use of it in `used` (`recipesUsed`). -/
 def FurnaceKind.setRecipeUsed (k : FurnaceKind) (ingredient : ItemStack)
-    (used : List (String × ℕ)) : List (String × ℕ) :=
+    (used : List (String × Nat)) : List (String × Nat) :=
   let table :=
     match k with
     | .furnace => Item.smeltingExperience
@@ -261,31 +261,31 @@ def isCookingFuel (s : ItemStack) : Bool := (Item.cookingFuels.lookup s.item).is
 
 /-- `getBurnDuration(level, fuel)`: for how many ticks one item of the fuel burns; zero for an
 item that is not a fuel. -/
-def FurnaceKind.burnDuration (k : FurnaceKind) (fuel : ItemStack) : ℕ :=
+def FurnaceKind.burnDuration (k : FurnaceKind) (fuel : ItemStack) : Nat :=
   match Item.cookingFuels.lookup fuel.item with
   | some (normal, fast) => if k.fast then fast else normal
   | none => 0
 
 /-- `getSpeedMultiplier(level, fuel)`: how much faster than the recipe says the furnace cooks
 with this fuel; `1.0` for an item that is not a fuel. -/
-def FurnaceKind.fuelSpeed (k : FurnaceKind) (fuel : ItemStack) : ℕ :=
+def FurnaceKind.fuelSpeed (k : FurnaceKind) (fuel : ItemStack) : Nat :=
   if isCookingFuel fuel && k.fast then 2 else 1
 
 /-- `getTotalCookTime(recipe, entity)`: the recipe's cooking time divided by the speed
 multiplier, rounded up. -/
-def totalCookTime (cookingTime speed : ℕ) : ℤ :=
-  if speed > 0 then ((cookingTime + speed - 1) / speed : ℕ) else cookingTime
+def totalCookTime (cookingTime speed : Nat) : Int :=
+  if speed > 0 then ((cookingTime + speed - 1) / speed : Nat) else cookingTime
 
 /-- `getTotalCookTime(level, entity)`: the total cooking time for whatever is in the ingredient
 slot; 200 when it has no recipe. -/
-def FurnaceKind.totalCookTimeOf (k : FurnaceKind) (d : BlockEntities.Furnace) : ℤ :=
+def FurnaceKind.totalCookTimeOf (k : FurnaceKind) (d : BlockEntities.Furnace) : Int :=
   match k.recipe? (d.items.getItem 0) with
   | some (_, _, time) => totalCookTime time d.speedMultiplier
   | none => 200
 
 /-- The `float` nearest to a rational number, ties going to the even mantissa
 (`F32.roundFloat`). -/
-abbrev roundFloat (q : ℚ) : ℚ := F32.roundFloat q
+abbrev roundFloat (q : Rat) : Rat := F32.roundFloat q
 
 /-! ### Chests -/
 
@@ -349,7 +349,7 @@ inductive ContainerRef
   | single (p : Pos)
   | double (first second : Pos)
   | composter (p : Pos) (state : Blocks.Composter)
-  | entity (index : ℕ)
+  | entity (index : Nat)
   deriving DecidableEq, Repr
 
 /-- The positions of the block entities that make up the container. -/
@@ -404,11 +404,11 @@ def combine (l : Level) (state : Block) (p : Pos) (ignoreBeingBlocked : Bool) :
 /-- One turn of the loop of `getRedstoneSignalFromContainer`: a slot that is not empty adds
 `(float) count / maxStackSize` to the sum. Both the quotient and the sum are rounded to a
 `float`. -/
-def addSlot (limit : ℕ) (totalPercent : ℚ) (s : ItemStack) : ℚ :=
+def addSlot (limit : Nat) (totalPercent : Rat) (s : ItemStack) : Rat :=
   if s.isEmpty then totalPercent
   else
     roundFloat
-      (totalPercent + roundFloat ((s.count : ℚ) / (s.containerMaxStackSize limit : ℚ)))
+      (totalPercent + roundFloat ((s.count : Rat) / (s.containerMaxStackSize limit : Rat)))
 
 /-- `AbstractContainerMenu.getRedstoneSignalFromContainer` for a container with these slots,
 each of which holds at most `limit` items: 0 for an empty container, else 1 to 15 with the
@@ -423,10 +423,10 @@ For a container whose stacks all have a power of two as their greatest size, the
 
 Not represented: a stack whose greatest size is zero, for which the game divides by zero. No
 item has such a size, and the game refuses a `max_stack_size` component below 1. -/
-def redstoneSignal (items : Inventory) (limit : ℕ := 99) : ℕ :=
-  let totalPercent := roundFloat (items.foldl (addSlot limit) 0 / (items.length : ℚ))
+def redstoneSignal (items : Inventory) (limit : Nat := 99) : Nat :=
+  let totalPercent := roundFloat (items.foldl (addSlot limit) 0 / (items.length : Rat))
   -- `Mth.lerpDiscrete(totalPercent, 0, 15)`
-  ⌊roundFloat (totalPercent * 14)⌋.toNat + (if totalPercent > 0 then 1 else 0)
+  (roundFloat (totalPercent * 14)).floor.toNat + (if totalPercent > 0 then 1 else 0)
 
 /-- The slots of a container, those of a double chest one after the other. A composter has
 none here: what it holds is its fill level. -/
@@ -434,7 +434,7 @@ def ContainerRef.items (l : Level) (c : ContainerRef) : Inventory :=
   c.positions.flatMap fun p => ((l.blockEntities p).bind items?).getD []
 
 /-- `AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos))`. -/
-def redstoneSignalAt (l : Level) (p : Pos) : ℕ :=
+def redstoneSignalAt (l : Level) (p : Pos) : Nat :=
   match (l.blockEntities p).bind items? with
   | some items => redstoneSignal items
   | none => 0
@@ -465,7 +465,7 @@ def blockEntitySetChanged (p : Pos) : M Unit := do
 
 /-- `CrafterBlockEntity.smallerStackExist(baseSize, baseItem, baseSlot)`: a later enabled slot
 is empty or holds a smaller stack of the same item. -/
-def smallerStackExist (c : BlockEntities.Crafter) (base : ItemStack) (baseSlot : ℕ) : Bool :=
+def smallerStackExist (c : BlockEntities.Crafter) (base : ItemStack) (baseSlot : Nat) : Bool :=
   (List.range 9).any fun i =>
     i > baseSlot && !c.isSlotDisabled i &&
       let s := c.items.getItem i
@@ -480,7 +480,7 @@ namespace ContainerRef
 
 /-- `getContainerSize()`. A composter that is ready but has not turned its compost into bone
 meal yet (level 7) is an `EmptyContainer`. -/
-def size (c : ContainerRef) : M ℕ :=
+def size (c : ContainerRef) : M Nat :=
   match c with
   | .composter _ s => return if s.level.val = 7 then 0 else 1
   | .entity i => Entity.MinecartContainer.containerSize i
@@ -489,7 +489,7 @@ def size (c : ContainerRef) : M ℕ :=
 /-- The block entity that holds `slot`, and the slot's number in it
 (`CompoundContainer.getItem` and the like). The slots of a minecart are in no block entity:
 the operations below treat it before they ask. -/
-def locate (c : ContainerRef) (slot : ℕ) : M (Pos × ℕ) :=
+def locate (c : ContainerRef) (slot : Nat) : M (Pos × Nat) :=
   match c with
   | .single p | .composter p _ => return (p, slot)
   | .entity _ => return (⟨0, 0, 0⟩, slot)
@@ -498,7 +498,7 @@ def locate (c : ContainerRef) (slot : ℕ) : M (Pos × ℕ) :=
     return if slot ≥ n then (q, slot - n) else (p, slot)
 
 /-- `getItem(slot)`. The `OutputContainer` of a full composter holds one bone meal. -/
-def getItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
+def getItem (c : ContainerRef) (slot : Nat) : M ItemStack := do
   if let .composter _ s := c then
     return if s.level.val = 8 && slot = 0 then .of "minecraft:bone_meal" else .empty
   if let .entity e := c then return ← Entity.MinecartContainer.getItem e slot
@@ -513,7 +513,7 @@ def isEmpty (c : ContainerRef) : M Bool :=
   | _ => return (c.items (← get)).isEmpty
 
 /-- `Container.getMaxStackSize()`: how many items a slot holds at most. -/
-def maxStackSize (c : ContainerRef) : M ℕ := do
+def maxStackSize (c : ContainerRef) : M Nat := do
   match c with
   | .composter _ _ => return 1
   | .double _ _ | .entity _ => return 99
@@ -550,7 +550,7 @@ def isWorldly (c : ContainerRef) : M Bool := do
 
 /-- `getSlotsForFace(direction)` of a `WorldlyContainer`: the slots that can be reached through
 the given face, in the order in which they are tried. -/
-def slotsForFace (c : ContainerRef) (d : Direction) : M (List ℕ) := do
+def slotsForFace (c : ContainerRef) (d : Direction) : M (List Nat) := do
   match c with
   | .composter _ s =>
     return if s.level.val = 8 then (if d = .down then [0] else [])
@@ -567,14 +567,14 @@ def slotsForFace (c : ContainerRef) (d : Direction) : M (List ℕ) := do
       | _ => []
 
 /-- `HopperBlockEntity.getSlots(container, direction)`. -/
-def slots (c : ContainerRef) (d : Direction) : M (List ℕ) := do
+def slots (c : ContainerRef) (d : Direction) : M (List Nat) := do
   if ← c.isWorldly then c.slotsForFace d else return List.range (← c.size)
 
 /-- `canPlaceItem(slot, itemStack)`. A furnace asked about a stack that patches `cooking_fuel`
 sets `Level.overflow`: the model reads the fuels from the item. So do a brewing stand asked
 about a stack that patches `brewing_fuel` and a jukebox asked about one that patches
 `jukebox_playable`. -/
-def canPlaceItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Bool := do
+def canPlaceItem (c : ContainerRef) (slot : Nat) (s : ItemStack) : M Bool := do
   let .single p := c | return true
   match ← Level.getBlockEntity p with
   | some (.furnace d) | some (.blastFurnace d) | some (.smoker d) =>
@@ -612,7 +612,7 @@ def canPlaceItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Bool := do
 
 /-- `canPlaceItemThroughFace(slot, itemStack, direction)` of a `WorldlyContainer`. A composter
 takes what can be composted through its top, while it is not full. -/
-def canPlaceItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack)
+def canPlaceItemThroughFace (c : ContainerRef) (slot : Nat) (s : ItemStack)
     (d : Option Direction) : M Bool := do
   match c with
   | .composter _ cs =>
@@ -625,7 +625,7 @@ def canPlaceItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack)
     | _ => c.canPlaceItem slot s
 
 /-- `HopperBlockEntity.canPlaceItemInContainer(container, itemStack, slot, direction)`. -/
-def canPlaceItemInContainer (c : ContainerRef) (s : ItemStack) (slot : ℕ)
+def canPlaceItemInContainer (c : ContainerRef) (s : ItemStack) (slot : Nat)
     (d : Option Direction) : M Bool := do
   if !(← c.canPlaceItem slot s) then return false
   if ← c.isWorldly then c.canPlaceItemThroughFace slot s d else return true
@@ -643,7 +643,7 @@ def canTakeItem (c : ContainerRef) (into : Inventory) (s : ItemStack) : M Bool :
     | _ => true
 
 /-- `canTakeItemThroughFace(slot, itemStack, direction)` of a `WorldlyContainer`. -/
-def canTakeItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack) (d : Direction) :
+def canTakeItemThroughFace (c : ContainerRef) (slot : Nat) (s : ItemStack) (d : Direction) :
     M Bool := do
   match c with
   | .composter _ cs => return cs.level.val = 8 && d = .down && s.is "minecraft:bone_meal"
@@ -656,14 +656,14 @@ def canTakeItemThroughFace (c : ContainerRef) (slot : ℕ) (s : ItemStack) (d : 
       | _ => true
 
 /-- `HopperBlockEntity.canTakeItemFromContainer(into, from, itemStack, slot, direction)`. -/
-def canTakeItemFromContainer (c : ContainerRef) (into : Inventory) (s : ItemStack) (slot : ℕ)
+def canTakeItemFromContainer (c : ContainerRef) (into : Inventory) (s : ItemStack) (slot : Nat)
     (d : Direction) : M Bool := do
   if !(← c.canTakeItem into s) then return false
   if ← c.isWorldly then c.canTakeItemThroughFace slot s d else return true
 
 /-- `ChiseledBookShelfBlockEntity.updateState(slot)` after the slots of the bookshelf at `p`
 became `items`. -/
-def bookshelfUpdateState (p : Pos) (items : Inventory) (slot : ℕ) : M Unit := do
+def bookshelfUpdateState (p : Pos) (items : Inventory) (slot : Nat) : M Unit := do
   if let .chiseledBookShelf s ← Level.getBlock p then
     AnalogSource.bookshelfUpdateState s p items slot
 
@@ -674,7 +674,7 @@ def bookshelfUpdateState (p : Pos) (items : Inventory) (slot : ℕ) : M Unit := 
 * A jukebox gives its whole stack (`splitTheItem`), and its song stops.
 * A chiseled bookshelf gives the whole stack of the slot and shows the slot as empty.
 * The `OutputContainer` of a composter gives its bone meal and empties the composter. -/
-def removeItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
+def removeItem (c : ContainerRef) (slot : Nat) : M ItemStack := do
   if let .composter _ _ := c then
     let s ← c.getItem slot
     if !s.isEmpty then c.setChanged
@@ -709,7 +709,7 @@ def removeItem (c : ContainerRef) (slot : ℕ) : M ItemStack := do
   the stack as it is.
 * A chiseled bookshelf takes a book and shows the slot as occupied.
 * The `InputContainer` of a composter turns the item into a layer, or not, at once. -/
-def setItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Unit := do
+def setItem (c : ContainerRef) (slot : Nat) (s : ItemStack) : M Unit := do
   if let .composter p cs := c then
     if let some chance := AnalogSource.compostChance s.item then
       if !s.isEmpty then AnalogSource.composterAddLayer cs p chance
@@ -756,7 +756,7 @@ slot, so the slot is as before; the call of `setItem` then does nothing in a hop
 or a decorated pot and calls `setChanged` in the others. A jukebox and a chiseled bookshelf
 gave the stack away as a whole, so it comes back only through that call of `setItem`. The bone
 meal of a composter is lost, and the call empties the composter once more. -/
-def restoreItem (c : ContainerRef) (slot : ℕ) (s : ItemStack) : M Unit := do
+def restoreItem (c : ContainerRef) (slot : Nat) (s : ItemStack) : M Unit := do
   if let .composter _ _ := c then
     if s.count = 1 then c.setChanged
     return
@@ -824,7 +824,7 @@ of the stack as fits into one slot of the container and returns the rest. When t
 is a hopper that was empty, it gets a cooldown: eight ticks, or seven if it was ticked no
 earlier than the hopper the item comes from. `fromHopper` is the position of that hopper, if
 the item comes from one. -/
-def tryMoveInItem (fromHopper : Option Pos) (c : ContainerRef) (stack : ItemStack) (slot : ℕ)
+def tryMoveInItem (fromHopper : Option Pos) (c : ContainerRef) (stack : ItemStack) (slot : Nat)
     (direction : Option Direction) : M ItemStack := do
   let current ← c.getItem slot
   if !(← c.canPlaceItemInContainer stack slot direction) then return stack
@@ -854,7 +854,7 @@ def tryMoveInItem (fromHopper : Option Pos) (c : ContainerRef) (stack : ItemStac
               match fromHopper with
               | some f => pure ((← getHopper f).map (·.tickedGameTime))
               | none => pure none
-            let skip : ℤ := if fromTicked.any (h.tickedGameTime ≥ ·) then 1 else 0
+            let skip : Int := if fromTicked.any (h.tickedGameTime ≥ ·) then 1 else 0
             modifyHopper q fun h => { h with cooldownTime := 8 - skip }
     c.setChanged
   return stack
@@ -894,7 +894,7 @@ def onOpenOrClose (state : Block) (p : Pos) (isOpen : Bool) : M Unit :=
 /-- The counter's `openerCountChanged`. A chest or an ender chest sends a block event; a trapped
 chest also updates the neighbours of itself and of the block below when the count changed. A
 barrel does nothing. -/
-def openerCountChanged (state : Block) (p : Pos) (previous current : ℤ) : M Unit := do
+def openerCountChanged (state : Block) (p : Pos) (previous current : Int) : M Unit := do
   if let .enderChest _ := state then
     Level.blockEvent p state.id 1 current
     return
@@ -906,11 +906,11 @@ def openerCountChanged (state : Block) (p : Pos) (previous current : ℤ) : M Un
       Level.updateNeighborsAt (p.step .down) state.id
 
 /-- The count of the counter of the container at `p`. -/
-def openCount (l : Level) (p : Pos) : ℤ :=
+def openCount (l : Level) (p : Pos) : Int :=
   (((l.blockEntities p).bind counter?).map (·.1)).getD 0
 
 /-- Sets the count of the counter of the container at `p`. -/
-def setOpenCount (p : Pos) (n : ℤ) : M Unit := do
+def setOpenCount (p : Pos) (n : Int) : M Unit := do
   if let some be ← Level.getBlockEntity p then
     Level.setBlockEntity p (withOpenCount n be)
 
@@ -1051,7 +1051,7 @@ def chestUpdateShape (self : Block) (c : ChestState) (d : Direction) (neighbour 
 
 /-- The behaviour of a chest, a trapped chest or a copper chest. -/
 def chest (self : Block) (c : ChestState) : Behaviour :=
-  let own (l : Level) (p : Pos) : ℕ :=
+  let own (l : Level) (p : Pos) : Nat :=
     if c.trapped then
       -- `Mth.clamp(ChestBlockEntity.getOpenCount(level, pos), 0, 15)`
       (min (max (openCount l p) 0) 15).toNat
@@ -1192,11 +1192,11 @@ def furnaceStep (k : FurnaceKind) (d : BlockEntities.Furnace) :
               litTotalTime := newLitTime
               speedMultiplier := k.fuelSpeed fuel }
             if d.cookingTotalTime > 0 && d.cookingTimer < d.cookingTotalTime then
-              let ratio := roundFloat ((d.cookingTimer : ℚ) / d.cookingTotalTime)
+              let ratio := roundFloat ((d.cookingTimer : Rat) / d.cookingTotalTime)
               let total := totalCookTime time d.speedMultiplier
               d := { d with
                 cookingTotalTime := total
-                cookingTimer := ⌈roundFloat (ratio * total)⌉ }
+                cookingTimer := (roundFloat (ratio * total)).ceil }
             if newLitTime > 0 then
               let (items, dropped) := consumeFuel d.items
               d := { d with items := items }
@@ -1225,7 +1225,7 @@ of the block at `p`, for a recipe that was used `amount` times and gives the exp
 `float` bits are `value`: the whole part of the product, and one more with the probability of
 its fractional part, for which a number is drawn from the level's generator unless that part
 is zero. The game rule `block_drops` is not asked. -/
-def createExperience (p : Pos) (amount value : ℕ) : M Unit := do
+def createExperience (p : Pos) (amount value : Nat) : M Unit := do
   let product : Float32 := Float32.ofNat amount * Float32.ofBits value.toUInt32
   let whole := product.floor
   let fraction := product - whole
@@ -1240,7 +1240,7 @@ for the recipes `used`, by name with the number of uses: every recipe releases i
 identities, which is not the same in every run. That order shows as soon as two recipes have
 something to release (experience, or a number to draw), and then `Level.overflow` is set. A
 name that is not that of a cooking recipe is skipped, as in the game. -/
-def awardUsedRecipes (p : Pos) (used : List (String × ℕ)) : M Unit := do
+def awardUsedRecipes (p : Pos) (used : List (String × Nat)) : M Unit := do
   let table := Item.smeltingExperience ++ Item.blastingExperience ++ Item.smokingExperience
   let known := used.filterMap fun (name, amount) =>
     (table.find? (·.2.1 == name)).map fun (_, _, value) => (amount, value)
@@ -1377,7 +1377,7 @@ def brewingStandTick (self : Block) (p : Pos) : M Unit := do
   else if brewable && d.fuel > 0 then
     -- `(int)Math.ceil(400.0F / speedMultiplier)`
     let speed := if d.speedMultiplier > 0 then d.speedMultiplier else 1
-    let brewTime : ℤ := ((400 + speed - 1) / speed : ℕ)
+    let brewTime : Int := ((400 + speed - 1) / speed : Nat)
     d := { d with
       fuel := d.fuel - 1, brewTime := brewTime, totalBrewTime := brewTime
       ingredient := ingredient.item }

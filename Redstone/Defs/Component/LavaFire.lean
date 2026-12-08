@@ -42,17 +42,17 @@ def hasFlammableNeighbours (l : Level) (p : Pos) : Bool :=
   Direction.values.any fun d => isFlammable l (p.step d)
 
 /-- `pos.offset(random.nextInt(3) - 1, dy, random.nextInt(3) - 1)`. -/
-def randomOffset (p : Pos) (dy : ℤ) : M Pos := do
+def randomOffset (p : Pos) (dy : Int) : M Pos := do
   let dx ← Fire.nextInt 3
   let dz ← Fire.nextInt 3
   return ⟨p.x + dx - 1, p.y + dy, p.z + dz - 1⟩
 
 /-- The highest layer of the Overworld (`Level.getMaxY()`); a position above it is not loaded
 (`Level.isLoaded`). -/
-def maxY : ℤ := 319
+def maxY : Int := 319
 
 /-- The passes of `LavaFluid.randomTick` that climb: `passes` more of them, from `testPos`. -/
-def climb : ℕ → Pos → M Unit
+def climb : Nat → Pos → M Unit
   | 0, _ => pure ()
   | passes + 1, testPos => do
     let testPos ← randomOffset testPos 1

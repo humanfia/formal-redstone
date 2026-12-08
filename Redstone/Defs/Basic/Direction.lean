@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Directions and axes
 
@@ -18,7 +16,7 @@ inductive Axis
   | x
   | y
   | z
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
 /-- The six axis-aligned directions. `east` is `+x`, `up` is `+y`, `south` is `+z`. -/
 inductive Direction
@@ -28,12 +26,16 @@ inductive Direction
   | up
   | north
   | south
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
 
 namespace Direction
 
 /-- The directions in the order of Java's `Direction.values()`. -/
 def values : List Direction := [down, up, north, south, west, east]
+
+/-- Every direction is in `values`. -/
+theorem mem_values (d : Direction) : d ∈ values := by
+  cases d <;> decide
 
 /-- The order in which a block's neighbours receive neighbour updates
 (`NeighborUpdater.UPDATE_ORDER`). -/

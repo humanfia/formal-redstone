@@ -2,6 +2,7 @@ module
 
 public import Redstone.Defs.Mechanics.Update
 public import Redstone.Defs.Component.Weathering
+public import Redstone.Defs.Basic.Iterate
 
 /-!
 # Random ticks
@@ -83,18 +84,18 @@ namespace RandomTick
 /-! ### The table of ticking chunks -/
 
 /-- `ChunkPos.pack(x, z)`. -/
-def packChunk (x z : ℤ) : UInt64 :=
+def packChunk (x z : Int) : UInt64 :=
   let lo : UInt64 := (x % 2 ^ 32).toNat.toUInt64
   let hi : UInt64 := (z % 2 ^ 32).toNat.toUInt64
   lo ||| (hi <<< 32)
 
 /-- The low 32 bits of `v` as a Java `int`. -/
-def toInt32 (v : UInt64) : ℤ :=
+def toInt32 (v : UInt64) : Int :=
   let n := (v &&& 0xFFFFFFFF).toNat
-  if n < 2 ^ 31 then n else (n : ℤ) - 2 ^ 32
+  if n < 2 ^ 31 then n else (n : Int) - 2 ^ 32
 
 /-- `ChunkPos.unpack(key)`: the x and the z of the chunk. -/
-def unpackChunk (key : UInt64) : ℤ × ℤ := (toInt32 key, toInt32 (key >>> 32))
+def unpackChunk (key : UInt64) : Int × Int := (toInt32 key, toInt32 (key >>> 32))
 
 /-- `HashCommon.mix(long)` of fastutil. -/
 def mix (x : UInt64) : UInt64 :=
@@ -106,35 +107,35 @@ def mix (x : UInt64) : UInt64 :=
 table of `n` slots, `n` a power of two. The key 0 marks a free slot; the entry of the key 0 is
 kept apart (`containsNullKey`, the slot `n` of the game's arrays). -/
 structure ChunkTable where
-  n : ℕ := 16
+  n : Nat := 16
   key : Array UInt64 := Array.replicate 16 0
-  value : Array ℕ := Array.replicate 16 0
+  value : Array Nat := Array.replicate 16 0
   /-- The number of entries with a key other than 0. -/
-  realSize : ℕ := 0
+  realSize : Nat := 0
   /-- The value of the key 0, when it is in the map. -/
-  nullValue : Option ℕ := none
+  nullValue : Option Nat := none
 
 namespace ChunkTable
 
 /-- `size`. -/
-def size (t : ChunkTable) : ℕ := t.realSize + (if t.nullValue.isSome then 1 else 0)
+def size (t : ChunkTable) : Nat := t.realSize + (if t.nullValue.isSome then 1 else 0)
 
 /-- `HashCommon.maxFill(n, 0.75)`. -/
-def maxFill (n : ℕ) : ℕ := min ((3 * n + 3) / 4) (n - 1)
+def maxFill (n : Nat) : Nat := min ((3 * n + 3) / 4) (n - 1)
 
 /-- The slot of `k`, or the free slot where it would go: linear probing from `pos`. -/
-def probe (t : ChunkTable) (k : UInt64) : ℕ → ℕ → ℕ
+def probe (t : ChunkTable) (k : UInt64) : Nat → Nat → Nat
   | 0, pos => pos
   | fuel + 1, pos =>
     let cur : UInt64 := t.key[pos]!
     if cur = 0 ∨ cur = k then pos else probe t k fuel ((pos + 1) % t.n)
 
 /-- The home slot of `k` in a table of `n` slots. -/
-def home (n : ℕ) (k : UInt64) : ℕ := (mix k).toNat % n
+def home (n : Nat) (k : UInt64) : Nat := (mix k).toNat % n
 
 /-- `rehash(newN)`: the entries are moved into a table of `newN` slots, in the order of the old
 table from its last slot down. -/
-def rehash (t : ChunkTable) (newN : ℕ) : ChunkTable :=
+def rehash (t : ChunkTable) (newN : Nat) : ChunkTable :=
   let empty : ChunkTable :=
     { n := newN, key := Array.replicate newN 0, value := Array.replicate newN 0
       realSize := t.realSize, nullValue := t.nullValue }
@@ -145,9 +146,12 @@ def rehash (t : ChunkTable) (newN : ℕ) : ChunkTable :=
       let pos := acc.probe k newN (home newN k)
       { acc with key := acc.key.set! pos k, value := acc.value.set! pos t.value[i]! }
 
+/-- The least `k` with `n ≤ 2 ^ k`: `Nat.clog 2 n` of Mathlib. -/
+def clog2 (n : Nat) : Nat := if n ≤ 1 then 0 else (n - 1).log2 + 1
+
 /-- `HashCommon.arraySize(expected, 0.75)`: the least power of two that is at least
 `expected / 0.75`, and at least 2. -/
-def arraySize (expected : ℕ) : ℕ := max 2 (2 ^ Nat.clog 2 ((4 * expected + 2) / 3))
+def arraySize (expected : Nat) : Nat := max 2 (2 ^ clog2 ((4 * expected + 2) / 3))
 
 /-- The end of `insert`: `if (size++ >= maxFill) rehash(arraySize(size + 1, f))`, for a table
 whose size has been increased already. -/
@@ -155,7 +159,7 @@ def grow (t : ChunkTable) : ChunkTable :=
   if t.size - 1 ≥ maxFill t.n then t.rehash (arraySize (t.size + 1)) else t
 
 /-- `put(k, v)`. -/
-def put (t : ChunkTable) (k : UInt64) (v : ℕ) : ChunkTable :=
+def put (t : ChunkTable) (k : UInt64) (v : Nat) : ChunkTable :=
   if k = 0 then
     if t.nullValue.isSome then { t with nullValue := some v }
     else grow { t with nullValue := some v }
@@ -172,7 +176,7 @@ def contains (t : ChunkTable) (k : UInt64) : Bool :=
 
 /-- The entries in the order of `Long2ByteMaps.fastIterable`: the key 0 first, then the table
 from its last slot down. -/
-def entries (t : ChunkTable) : List (UInt64 × ℕ) :=
+def entries (t : ChunkTable) : List (UInt64 × Nat) :=
   (t.nullValue.map fun v => ((0 : UInt64), v)).toList ++
     (List.range t.n).reverse.filterMap fun i =>
       let k : UInt64 := t.key[i]!
@@ -181,13 +185,13 @@ def entries (t : ChunkTable) : List (UInt64 × ℕ) :=
 end ChunkTable
 
 /-- `ChunkMap.FORCED_TICKET_LEVEL`, the level of a force-loaded chunk: entity ticking. -/
-def forcedTicketLevel : ℕ := 31
+def forcedTicketLevel : Nat := 31
 
 /-- `ServerLevel.setChunkForced(x, z, true)` as the simulation chunk tracker sees it: the chunk
 gets the level of the ticket, and each of its eight neighbours that has none gets the next
 level (`ChunkTracker.checkNeighborsAfterUpdate`, x outside, z inside). -/
-def forceChunk (t : ChunkTable) (x z : ℤ) : ChunkTable :=
-  let offsets : List ℤ := [-1, 0, 1]
+def forceChunk (t : ChunkTable) (x z : Int) : ChunkTable :=
+  let offsets : List Int := [-1, 0, 1]
   offsets.foldl (init := t.put (packChunk x z) forcedTicketLevel) fun t dx =>
     offsets.foldl (init := t) fun t dz =>
       let k := packChunk (x + dx) (z + dz)
@@ -195,7 +199,7 @@ def forceChunk (t : ChunkTable) (x z : ℤ) : ChunkTable :=
 
 /-- The chunk coordinates the harness force-loads, in each direction (`Recorder.REGION_MIN_CHUNK`
 to `REGION_MAX_CHUNK`). -/
-def harnessChunkRange : List ℤ := (List.range 24).map fun i => (i : ℤ) - 8
+def harnessChunkRange : List Int := (List.range 24).map fun (i : Nat) => (i : Int) - 8
 
 /-- `simulationChunkTracker.chunks` of the harness world. -/
 def harnessTable : ChunkTable :=
@@ -205,7 +209,7 @@ def harnessTable : ChunkTable :=
 /-- The chunks that tick, in the order in which `ChunkMap.forEachBlockTickingChunk` goes through
 them: the entries of the table whose level makes them entity ticking
 (`ChunkLevel.isEntityTicking`). -/
-def tickingChunks : Array (ℤ × ℤ) :=
+def tickingChunks : Array (Int × Int) :=
   (harnessTable.entries.filterMap fun (k, level) =>
     if level ≤ forcedTicketLevel then some (unpackChunk k) else none).toArray
 
@@ -218,15 +222,15 @@ def tickingChunks : Array (ℤ × ℤ) :=
 /-! ### One chunk -/
 
 /-- The step of `Level.randValue` in `getBlockRandomPos`. -/
-def nextRandValue (randValue : ℕ) : ℕ := (randValue * 3 + 1013904223) % 2 ^ 32
+def nextRandValue (randValue : Nat) : Nat := (randValue * 3 + 1013904223) % 2 ^ 32
 
 /-- `Level.getBlockRandomPos(xo, yo, zo, 15)`: a position in the 16 × 16 × 16 cube at
 `(xo, yo, zo)`, drawn from `Level.randValue`. -/
-def getBlockRandomPos (xo yo zo : ℤ) : M Pos :=
+def getBlockRandomPos (xo yo zo : Int) : M Pos :=
   modifyGet fun l =>
     let r := nextRandValue l.randValue
     -- `val = randValue >> 2`, then `val & 15`, `val >> 16 & 15` and `val >> 8 & 15`.
-    (⟨xo + ((r >>> 2) % 16 : ℕ), yo + ((r >>> 18) % 16 : ℕ), zo + ((r >>> 10) % 16 : ℕ)⟩,
+    (⟨xo + ((r >>> 2) % 16 : Nat), yo + ((r >>> 18) % 16 : Nat), zo + ((r >>> 10) % 16 : Nat)⟩,
       { l with randValue := r })
 
 /-- One draw of `nextInt(48)` from the level's generator: the generator afterwards, and whether
@@ -236,8 +240,8 @@ def drawRef (random : JavaRandom) : JavaRandom × Bool :=
 
 /-- One draw for the precipitation with the draw `draw`, and a step `next` of `randValue`
 (`getBlockRandomPos`) when it gave zero. -/
-def stepRefWith (draw : JavaRandom → JavaRandom × Bool) (next : ℕ → ℕ) (s : JavaRandom × ℕ) :
-    JavaRandom × ℕ :=
+def stepRefWith (draw : JavaRandom → JavaRandom × Bool) (next : Nat → Nat) (s : JavaRandom × Nat) :
+    JavaRandom × Nat :=
   ((draw s.1).1, if (draw s.1).2 then next s.2 else s.2)
 
 /-- The `iceandsnow` part of `ServerLevel.tickChunk` for one chunk: `speed` draws of
@@ -245,11 +249,11 @@ def stepRefWith (draw : JavaRandom → JavaRandom × Bool) (next : ℕ → ℕ) 
 `tickPrecipitation`, which does nothing in the world of the harness. Only the two generators
 change, so this is a function on them: the level's random number generator and `randValue`.
 
-The loop is `Nat.iterate` of a step that takes the draw as an argument: the proofs below work
+The loop is `iterate` of a step that takes the draw as an argument: the proofs below work
 with any draw, so the kernel never meets the rejection loop of `nextInt`, with its 128 steps of
 fuel, on a seed it cannot compute (with the draw inline it tried to, and gave up). -/
-def iceAndSnowRef (speed : ℕ) (s : JavaRandom × ℕ) : JavaRandom × ℕ :=
-  (stepRefWith drawRef nextRandValue)^[speed] s
+def iceAndSnowRef (speed : Nat) (s : JavaRandom × Nat) : JavaRandom × Nat :=
+  iterate (stepRefWith drawRef nextRandValue) speed s
 
 /-- The step of the generator, `seed * 0x5DEECE66D + 0xB` modulo `2 ^ 48`, in 64-bit
 arithmetic. -/
@@ -258,7 +262,7 @@ def nextSeed64 (seed : UInt64) : UInt64 := (seed * 0x5DEECE66D + 0xB) &&& 0xFFFF
 /-- The rejection loop of `nextInt(48)` on the 48-bit seed in 64-bit arithmetic, as Java has
 it: the seed after the draw that was accepted. When the fuel runs out (`JavaRandom.nextIntLoop`
 then answers 0) the top bit is set. -/
-def nextInt48Seed : ℕ → UInt64 → UInt64
+def nextInt48Seed : Nat → UInt64 → UInt64
   | 0, seed => seed ||| 0x8000000000000000
   | fuel + 1, seed =>
     let seed := nextSeed64 seed
@@ -273,14 +277,14 @@ def drawFast (seed : UInt64) : UInt64 × Bool :=
   (seed, drawn ≥ 0x8000000000000000 || (seed >>> 17) % (48 : UInt64) == 0)
 
 /-- One draw on words with the draw `draw`, and the count of zeros. -/
-def stepFastWith (draw : UInt64 → UInt64 × Bool) (s : UInt64 × ℕ) : UInt64 × ℕ :=
+def stepFastWith (draw : UInt64 → UInt64 × Bool) (s : UInt64 × Nat) : UInt64 × Nat :=
   let d := draw s.1
   (d.1, if d.2 then s.2 + 1 else s.2)
 
 /-- `n` steps of `stepFastWith draw` from the seed `seed` and the count `zeros`, as a loop that
 the compiler specializes to the draw. -/
 @[specialize]
-def loopFastWith (draw : UInt64 → UInt64 × Bool) : ℕ → UInt64 → ℕ → UInt64 × ℕ
+def loopFastWith (draw : UInt64 → UInt64 × Bool) : Nat → UInt64 → Nat → UInt64 × Nat
   | 0, seed, zeros => (seed, zeros)
   | n + 1, seed, zeros =>
     let d := draw seed
@@ -288,18 +292,18 @@ def loopFastWith (draw : UInt64 → UInt64 × Bool) : ℕ → UInt64 → ℕ →
 
 /-- `iceAndSnowRef` computed with machine words. The arithmetic of the generator is modulo
 `2 ^ 48`, so the 64-bit product gives the same seed (`iceAndSnow_eq_fast`). -/
-def iceAndSnowFast (speed : ℕ) (s : JavaRandom × ℕ) : JavaRandom × ℕ :=
+def iceAndSnowFast (speed : Nat) (s : JavaRandom × Nat) : JavaRandom × Nat :=
   if speed = 0 then s
   else
     let r := loopFastWith drawFast speed s.1.seed.toUInt64 0
-    (⟨r.1.toNat⟩, nextRandValue^[r.2] s.2)
+    (⟨r.1.toNat⟩, iterate nextRandValue r.2 s.2)
 
 /-- `iceAndSnowRef`. A game tick makes `random_tick_speed` draws for each of the 576 chunks,
 and with numbers of arbitrary size that is what a scenario with a high speed spends its time
 on, so compiled code runs `iceAndSnowFast` in its place: `iceAndSnow_eq_fast` below, a
 `csimp` lemma, proves the two equal for every speed and every state, so the model that
 `lake test` runs is the one the theorems are about. -/
-def iceAndSnow (speed : ℕ) (s : JavaRandom × ℕ) : JavaRandom × ℕ := iceAndSnowRef speed s
+def iceAndSnow (speed : Nat) (s : JavaRandom × Nat) : JavaRandom × Nat := iceAndSnowRef speed s
 
 /-! #### The fast path is the reference
 
@@ -308,7 +312,7 @@ A word `u` stands for the seed `n` of a `JavaRandom` when the two agree in their
 them. -/
 
 /-- The word `u` and the number `n` agree modulo `2 ^ 48`. -/
-def SeedRel (u : UInt64) (n : ℕ) : Prop := u.toNat % 2 ^ 48 = n % 2 ^ 48
+def SeedRel (u : UInt64) (n : Nat) : Prop := u.toNat % 2 ^ 48 = n % 2 ^ 48
 
 private theorem ite_of_pos {α : Sort _} {c : Prop} [Decidable c] {a b : α} (h : c) :
     (if c then a else b) = a := by simp [h]
@@ -320,7 +324,7 @@ private theorem toNat_mask (x : UInt64) : (x &&& 0xFFFFFFFFFFFF).toNat = x.toNat
   rw [UInt64.toNat_and, show (0xFFFFFFFFFFFF : UInt64).toNat = 2 ^ 48 - 1 from rfl,
     Nat.and_two_pow_sub_one_eq_mod]
 
-private theorem nextSeed64_toNat (u : UInt64) (n : ℕ) (h : SeedRel u n) :
+private theorem nextSeed64_toNat (u : UInt64) (n : Nat) (h : SeedRel u n) :
     (nextSeed64 u).toNat = (n * 0x5DEECE66D + 0xB) &&& JavaRandom.mask := by
   rw [nextSeed64, toNat_mask, JavaRandom.mask, Nat.and_two_pow_sub_one_eq_mod, UInt64.toNat_add,
     UInt64.toNat_mul, show (0x5DEECE66D : UInt64).toNat = 0x5DEECE66D from rfl,
@@ -367,14 +371,14 @@ private theorem zero_iff (s : UInt64) :
   rw [beq_iff_eq, ← UInt64.toNat_inj, UInt64.toNat_mod, UInt64.toNat_shiftRight]
   simp only [UInt64.reduceToNat, Nat.reduceMod]
 
-private theorem nextInt48Seed_succ (f : ℕ) (u : UInt64) :
+private theorem nextInt48Seed_succ (f : Nat) (u : UInt64) :
     nextInt48Seed (f + 1) u =
       if nextSeed64 u >>> 17 - (nextSeed64 u >>> 17) % (48 : UInt64) + 47 < 0x80000000 then
         nextSeed64 u
       else nextInt48Seed f (nextSeed64 u) := by
   rw [nextInt48Seed]
 
-private theorem nextIntLoop_succ (f n : ℕ) :
+private theorem nextIntLoop_succ (f n : Nat) :
     JavaRandom.nextIntLoop 48 (f + 1) ⟨n⟩ =
       if ((n * 0x5DEECE66D + 0xB) &&& JavaRandom.mask) >>> 17 -
           (((n * 0x5DEECE66D + 0xB) &&& JavaRandom.mask) >>> 17) % 48 + (48 - 1) < 2 ^ 31 then
@@ -386,7 +390,7 @@ private theorem nextIntLoop_succ (f n : ℕ) :
 
 /-- The rejection loop of `nextInt(48)` on words and on numbers, with fuel `f + 1`: the same
 seed afterwards, and a zero for the same draws. -/
-theorem nextInt48Seed_spec (f : ℕ) (u : UInt64) (n : ℕ) (h : SeedRel u n) :
+theorem nextInt48Seed_spec (f : Nat) (u : UInt64) (n : Nat) (h : SeedRel u n) :
     (JavaRandom.nextIntLoop 48 (f + 1) ⟨n⟩).2 =
         ⟨(nextInt48Seed (f + 1) u &&& 0xFFFFFFFFFFFF).toNat⟩ ∧
       ((JavaRandom.nextIntLoop 48 (f + 1) ⟨n⟩).1 = 0 ↔
@@ -418,10 +422,10 @@ theorem nextInt48Seed_spec (f : ℕ) (u : UInt64) (n : ℕ) (h : SeedRel u n) :
 
 /-- One draw of `nextInt(48)`, on numbers and on words: afterwards the two stand for the same
 seed, and both say whether the draw gave zero. -/
-theorem drawRef_eq (u : UInt64) (n : ℕ) (h : SeedRel u n) :
+theorem drawRef_eq (u : UInt64) (n : Nat) (h : SeedRel u n) :
     drawRef ⟨n⟩ = (⟨(drawFast u).1.toNat⟩, (drawFast u).2) := by
   have hspec := nextInt48Seed_spec 127 u n h
-  rw [show (127 + 1 : ℕ) = 128 from rfl] at hspec
+  rw [show (127 + 1 : Nat) = 128 from rfl] at hspec
   have hnext : JavaRandom.nextInt ⟨n⟩ 48 = JavaRandom.nextIntLoop 48 128 ⟨n⟩ := by
     rw [JavaRandom.nextInt, ite_of_neg (show ¬ (48 &&& (48 - 1) = 0) by decide)]
   unfold drawRef drawFast
@@ -432,10 +436,10 @@ theorem drawRef_eq (u : UInt64) (n : ℕ) (h : SeedRel u n) :
 
 /-- One step on numbers and on words, from the same seed, for draws that agree. -/
 theorem stepWith_eq (dR : JavaRandom → JavaRandom × Bool) (dF : UInt64 → UInt64 × Bool)
-    (g : ℕ → ℕ) (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2))
-    (u : UInt64) (n z v : ℕ) (h : SeedRel u n) :
-    stepRefWith dR g (⟨n⟩, g^[z] v) =
-      (⟨(stepFastWith dF (u, z)).1.toNat⟩, g^[(stepFastWith dF (u, z)).2] v) := by
+    (g : Nat → Nat) (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2))
+    (u : UInt64) (n z v : Nat) (h : SeedRel u n) :
+    stepRefWith dR g (⟨n⟩, iterate g z v) =
+      (⟨(stepFastWith dF (u, z)).1.toNat⟩, iterate g ((stepFastWith dF (u, z)).2) v) := by
   unfold stepRefWith stepFastWith
   dsimp only
   rw [hd u n h]
@@ -443,20 +447,20 @@ theorem stepWith_eq (dR : JavaRandom → JavaRandom × Bool) (dF : UInt64 → UI
   obtain ⟨u', b⟩ := q
   cases b
   · rfl
-  · change (_, g (g^[z] v)) = (_, g^[z + 1] v)
-    rw [Function.iterate_succ_apply']
+  · change (_, g (iterate g z v)) = (_, iterate g (z + 1) v)
+    rw [iterate_succ_apply']
 
 /-- `speed` steps on numbers and on words, from the same seed, for draws that agree. -/
 theorem iterate_stepWith_eq (dR : JavaRandom → JavaRandom × Bool) (dF : UInt64 → UInt64 × Bool)
-    (g : ℕ → ℕ) (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2))
-    (speed : ℕ) (u : UInt64) (z v : ℕ) :
-    (stepRefWith dR g)^[speed] (⟨u.toNat⟩, g^[z] v) =
-      (⟨((stepFastWith dF)^[speed] (u, z)).1.toNat⟩,
-        g^[((stepFastWith dF)^[speed] (u, z)).2] v) := by
+    (g : Nat → Nat) (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2))
+    (speed : Nat) (u : UInt64) (z v : Nat) :
+    iterate (stepRefWith dR g) speed (⟨u.toNat⟩, iterate g z v) =
+      (⟨(iterate (stepFastWith dF) speed (u, z)).1.toNat⟩,
+        iterate g ((iterate (stepFastWith dF) speed (u, z)).2) v) := by
   induction speed generalizing u z with
   | zero => rfl
   | succ k ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply,
+    rw [iterate_succ_apply, iterate_succ_apply,
       stepWith_eq dR dF g hd u u.toNat z v rfl]
     generalize stepFastWith dF (u, z) = q
     obtain ⟨u', z'⟩ := q
@@ -465,27 +469,27 @@ theorem iterate_stepWith_eq (dR : JavaRandom → JavaRandom × Bool) (dF : UInt6
 /-- At least one step from any state, on numbers and on words, for draws that agree: the word
 starts from the 64 low bits of the seed and no zeros. -/
 theorem iterate_stepWith_eq_start (dR : JavaRandom → JavaRandom × Bool)
-    (dF : UInt64 → UInt64 × Bool) (g : ℕ → ℕ)
-    (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2)) (k n v : ℕ) :
-    (stepRefWith dR g)^[k + 1] (⟨n⟩, v) =
-      (⟨((stepFastWith dF)^[k + 1] (n.toUInt64, 0)).1.toNat⟩,
-        g^[((stepFastWith dF)^[k + 1] (n.toUInt64, 0)).2] v) := by
+    (dF : UInt64 → UInt64 × Bool) (g : Nat → Nat)
+    (hd : ∀ u n, SeedRel u n → dR ⟨n⟩ = (⟨(dF u).1.toNat⟩, (dF u).2)) (k n v : Nat) :
+    iterate (stepRefWith dR g) (k + 1) (⟨n⟩, v) =
+      (⟨(iterate (stepFastWith dF) (k + 1) (n.toUInt64, 0)).1.toNat⟩,
+        iterate g ((iterate (stepFastWith dF) (k + 1) (n.toUInt64, 0)).2) v) := by
   have h : SeedRel n.toUInt64 n := by
     unfold SeedRel
     rw [Nat.toUInt64, UInt64.toNat_ofNat', Nat.mod_mod_of_dvd _ (by decide)]
   have h1 : stepRefWith dR g (⟨n⟩, v) = _ := stepWith_eq dR dF g hd n.toUInt64 n 0 v h
-  rw [Function.iterate_succ_apply, Function.iterate_succ_apply, h1]
+  rw [iterate_succ_apply, iterate_succ_apply, h1]
   generalize stepFastWith dF (n.toUInt64, 0) = q
   obtain ⟨u', z'⟩ := q
   exact iterate_stepWith_eq dR dF g hd k u' z' v
 
 /-- The loop is the iteration of the step. -/
-theorem loopFastWith_eq (draw : UInt64 → UInt64 × Bool) (n : ℕ) (seed : UInt64) (zeros : ℕ) :
-    loopFastWith draw n seed zeros = (stepFastWith draw)^[n] (seed, zeros) := by
+theorem loopFastWith_eq (draw : UInt64 → UInt64 × Bool) (n : Nat) (seed : UInt64) (zeros : Nat) :
+    loopFastWith draw n seed zeros = iterate (stepFastWith draw) n (seed, zeros) := by
   induction n generalizing seed zeros with
   | zero => rfl
   | succ k ih =>
-    rw [loopFastWith, Function.iterate_succ_apply, ih]
+    rw [loopFastWith, iterate_succ_apply, ih]
     rfl
 
 /-- The fast path of the random ticks is their definition, for every speed and every state of
@@ -507,8 +511,8 @@ def fluidIsRandomlyTicking (s : FluidState) : Bool := s.fluid.isLava
 /-- `LevelChunkSection.isRandomlyTicking` for the section with the corner `(minX, minY, minZ)`:
 it holds a block that gets random ticks. Only the part of the section inside `box` is looked
 at. -/
-def sectionIsRandomlyTicking (l : Level) (box : Pos × Pos) (minX minY minZ : ℤ) : Bool :=
-  let range (lo hi : ℤ) : List ℤ := (List.range (hi + 1 - lo).toNat).map fun i => lo + i
+def sectionIsRandomlyTicking (l : Level) (box : Pos × Pos) (minX minY minZ : Int) : Bool :=
+  let range (lo hi : Int) : List Int := (List.range (hi + 1 - lo).toNat).map fun (i : Nat) => lo + i
   (range (max minX box.1.x) (min (minX + 15) box.2.x)).any fun x =>
     (range (max minY box.1.y) (min (minY + 15) box.2.y)).any fun y =>
       (range (max minZ box.1.z) (min (minZ + 15) box.2.z)).any fun z =>
@@ -537,7 +541,7 @@ def inBox (box : Pos × Pos) (p : Pos) : Bool :=
 /-- One random tick in the section with the corner `(minX, minY, minZ)`: the body of the inner
 loop of `ServerLevel.tickChunk`. A block outside `box` that would get a random tick is one
 the level did not announce (`Level.randomTickBox`): `Level.overflow`. -/
-def randomTickIn (box : Pos × Pos) (minX minY minZ : ℤ) : M Unit := do
+def randomTickIn (box : Pos × Pos) (minX minY minZ : Int) : M Unit := do
   let p ← getBlockRandomPos minX minY minZ
   let state ← Level.getBlock p
   let fluidState := state.fluidState
@@ -549,19 +553,19 @@ def randomTickIn (box : Pos × Pos) (minX minY minZ : ℤ) : M Unit := do
 
 /-- The section indices of a chunk of the overworld, from the bottom: section `i` begins at
 y = `16 * i - 64`. -/
-def sectionCount : ℕ := 24
+def sectionCount : Nat := 24
 
 /-- The chunk meets the box. -/
-def chunkMeetsBox (box : Pos × Pos) (chunk : ℤ × ℤ) : Bool :=
+def chunkMeetsBox (box : Pos × Pos) (chunk : Int × Int) : Bool :=
   box.1.x ≤ chunk.1 * 16 + 15 && chunk.1 * 16 ≤ box.2.x &&
     box.1.z ≤ chunk.2 * 16 + 15 && chunk.2 * 16 ≤ box.2.z
 
 /-- How many chunks meet the box. -/
-def boxChunkCount (box : Pos × Pos) : ℕ :=
+def boxChunkCount (box : Pos × Pos) : Nat :=
   ((box.2.x / 16 + 1 - box.1.x / 16).toNat) * ((box.2.z / 16 + 1 - box.1.z / 16).toNat)
 
 /-- `ServerLevel.tickChunk(chunk, speed)` for the chunk `(cx, cz)`. -/
-def tickChunk (box : Option (Pos × Pos)) (speed : ℕ) (chunk : ℤ × ℤ) : M Unit := do
+def tickChunk (box : Option (Pos × Pos)) (speed : Nat) (chunk : Int × Int) : M Unit := do
   let minX := chunk.1 * 16
   let minZ := chunk.2 * 16
   modify fun l =>
@@ -570,7 +574,7 @@ def tickChunk (box : Option (Pos × Pos)) (speed : ℕ) (chunk : ℤ × ℤ) : M
   if let some box := box then
     if chunkMeetsBox box chunk then
       (List.range sectionCount).forM fun i => do
-        let minY := 16 * (i : ℤ) - 64
+        let minY := 16 * (i : Int) - 64
         if sectionIsRandomlyTicking (← get) box minX minY minZ then
           (List.range speed).forM fun _ => randomTickIn box minX minY minZ
 

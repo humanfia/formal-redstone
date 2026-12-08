@@ -53,15 +53,15 @@ structure Recipe where
   /-- The recipe is shaped. -/
   shaped : Bool
   /-- The width of the pattern of a shaped recipe, after `ShapedRecipePattern.shrink`. -/
-  width : ℕ
+  width : Nat
   /-- The height of the pattern of a shaped recipe. -/
-  height : ℕ
+  height : Nat
   /-- The cells of a shaped recipe row by row, or the ingredients of a shapeless recipe. -/
   ingredients : List Ingredient
   /-- The item crafted. -/
   result : String
   /-- How many of it. -/
-  count : ℕ
+  count : Nat
   deriving Repr
 
 /-- `Ingredient.test`: the item `id` is accepted by the ingredient. `tags` lists the items of
@@ -73,9 +73,9 @@ def Ingredient.test (tags : List (String × List String)) (ing : Ingredient) (id
 /-- The crafting grid without its empty outer rows and columns (`CraftingInput`). -/
 structure CraftingInput where
   /-- The width of what is left. -/
-  width : ℕ
+  width : Nat
   /-- The height of what is left. -/
-  height : ℕ
+  height : Nat
   /-- The stacks, row by row. -/
   items : Inventory
   deriving Repr
@@ -83,8 +83,8 @@ structure CraftingInput where
 namespace CraftingInput
 
 /-- `CraftingInput.ofPositioned(width, height, items).input()`. -/
-def ofPositioned (width height : ℕ) (items : Inventory) : CraftingInput :=
-  let full (x y : ℕ) : Bool := !(items.getItem (x + y * width)).isEmpty
+def ofPositioned (width height : Nat) (items : Inventory) : CraftingInput :=
+  let full (x y : Nat) : Bool := !(items.getItem (x + y * width)).isEmpty
   let cols := (List.range width).filter fun x => (List.range height).any (full x ·)
   let rows := (List.range height).filter fun y => (List.range width).any (full · y)
   match cols.head?, cols.getLast?, rows.head?, rows.getLast? with
@@ -97,7 +97,7 @@ def ofPositioned (width height : ℕ) (items : Inventory) : CraftingInput :=
   | _, _, _, _ => ⟨0, 0, []⟩
 
 /-- `ingredientCount`: the number of stacks in the grid. -/
-def ingredientCount (input : CraftingInput) : ℕ := input.items.countP (!·.isEmpty)
+def ingredientCount (input : CraftingInput) : Nat := input.items.countP (!·.isEmpty)
 
 /-- The names of the items in the grid, one per stack. -/
 def ids (input : CraftingInput) : List String := (input.items.filter (!·.isEmpty)).map (·.id)
@@ -142,7 +142,7 @@ structure Tables where
   /-- The items that have the component `minecraft:dye`, with their colour. -/
   dyes : List (String × String)
   /-- The items that have `minecraft:max_damage` and `minecraft:damage`, with the former. -/
-  maxDamage : List (String × ℕ)
+  maxDamage : List (String × Nat)
   /-- The enchantment tag `#minecraft:curse`. -/
   curses : List String
   /-- The components that some items have by default, each with its value as `Nbt.render`
@@ -154,7 +154,7 @@ file gives it. -/
 inductive Special
   /-- `FireworkRocketRecipe`: `count` rockets `result` from one `shell`, one to three `fuel`
   and any number of `star`. -/
-  | fireworkRocket (shell fuel star : Ingredient) (result : String) (count : ℕ)
+  | fireworkRocket (shell fuel star : Ingredient) (result : String) (count : Nat)
   /-- `FireworkStarRecipe`: a star from `fuel` and dyes, with at most one shape ingredient
   (`shapes` gives the shape each makes), `trail` and `twinkle`. -/
   | fireworkStar (shapes : List (String × Ingredient)) (trail twinkle fuel dye : Ingredient)
@@ -164,14 +164,14 @@ inductive Special
   /-- `TransmuteRecipe`: the stack `input` with `min` to `max` stacks `material` becomes
   `count` items `result`, or of its own item if there is none, with the components it had;
   `addMaterialCount` adds the number of materials to the count. -/
-  | transmute (input material : Ingredient) (min max : ℕ) (result : Option String) (count : ℕ)
+  | transmute (input material : Ingredient) (min max : Nat) (result : Option String) (count : Nat)
       (addMaterialCount : Bool)
   /-- `DyeRecipe`: the stack `target` with dyes becomes the item `result` with the components
   it had and the colour mixed from its own and the dyes'. -/
   | dyeItem (target dye : Ingredient) (result : String)
   /-- `ImbueRecipe`: eight `material` around a `source` become `count` items `result` with the
   potion contents of the source. -/
-  | imbue (material source : Ingredient) (result : String) (count : ℕ)
+  | imbue (material source : Ingredient) (result : String) (count : Nat)
   /-- `DecoratedPotRecipe`: four items in a diamond become a pot that shows them. -/
   | decoratedPot (back left right front : Ingredient) (result : String)
   /-- `RepairItemRecipe`: two damaged items of a kind become one. -/
@@ -182,7 +182,7 @@ inductive Special
   /-- `BookCloningRecipe`: a written book `source` whose generation is from `minGeneration` to
   `maxGeneration`, with any number of `material`, becomes as many items `result` of the next
   generation; the book stays in the grid. -/
-  | bookCloning (source material : Ingredient) (minGeneration maxGeneration : ℤ)
+  | bookCloning (source material : Ingredient) (minGeneration maxGeneration : Int)
       (result : String)
   /-- `ShieldDecorationRecipe`: a `target` without patterns and a banner `banner` become the
   item `result` with the patterns and the colour of the banner. -/
@@ -206,9 +206,9 @@ structure Explosion where
   /-- `shape`, by name. -/
   shape : String := "small_ball"
   /-- `colors`. -/
-  colors : List ℤ := []
+  colors : List Int := []
   /-- `fadeColors`. -/
-  fadeColors : List ℤ := []
+  fadeColors : List Int := []
   /-- `hasTrail`. -/
   hasTrail : Bool := false
   /-- `hasTwinkle`. -/
@@ -229,7 +229,7 @@ def render (e : Explosion) : String :=
 /-- Reads the saved form. -/
 def parse (v : String) : Option Explosion := do
   let t ← Nbt.unrender v
-  let ints (key : String) : Option (List ℤ) :=
+  let ints (key : String) : Option (List Int) :=
     match t.get? key with
     | none => some []
     | some (.intArray l) => some l
@@ -254,14 +254,14 @@ namespace Special
 open Components
 
 /-- `DyeColor.getFireworkColor`, by the name of the colour. -/
-def fireworkColors : List (String × ℤ) :=
+def fireworkColors : List (String × Int) :=
   [("white", 15790320), ("orange", 15435844), ("magenta", 12801229), ("light_blue", 6719955),
    ("yellow", 14602026), ("lime", 4312372), ("pink", 14188952), ("gray", 4408131),
    ("light_gray", 11250603), ("cyan", 2651799), ("purple", 8073150), ("blue", 2437522),
    ("brown", 5320730), ("green", 3887386), ("red", 11743532), ("black", 1973019)]
 
 /-- `DyeColor.getTextureDiffuseColor` without its alpha, by the name of the colour. -/
-def textureDiffuseColors : List (String × ℕ) :=
+def textureDiffuseColors : List (String × Nat) :=
   [("white", 16383998), ("orange", 16351261), ("magenta", 13061821), ("light_blue", 3847130),
    ("yellow", 16701501), ("lime", 8439583), ("pink", 15961002), ("gray", 4673362),
    ("light_gray", 10329495), ("cyan", 1481884), ("purple", 8991416), ("blue", 3949738),
@@ -270,11 +270,11 @@ def textureDiffuseColors : List (String × ℕ) :=
 /-- `DyedItemColor.applyDyes(currentDye, dyes)`: the colour of an item, if it has one, mixed
 with those of the dyes; colours are `0xRRGGBB`. The channels are averaged and then scaled, in
 `float` arithmetic, so that the brightest has the average of the brightest channels. -/
-def applyDyes (current : Option ℕ) (dyes : List ℕ) : ℕ :=
+def applyDyes (current : Option Nat) (dyes : List Nat) : Nat :=
   let colors := current.toList ++ dyes
-  let red (c : ℕ) : ℕ := c / 65536 % 256
-  let green (c : ℕ) : ℕ := c / 256 % 256
-  let blue (c : ℕ) : ℕ := c % 256
+  let red (c : Nat) : Nat := c / 65536 % 256
+  let green (c : Nat) : Nat := c / 256 % 256
+  let blue (c : Nat) : Nat := c % 256
   let count := colors.length
   let r := (colors.map red).sum / count
   let g := (colors.map green).sum / count
@@ -283,7 +283,7 @@ def applyDyes (current : Option ℕ) (dyes : List ℕ) : ℕ :=
   let averageIntensity : Float32 := Float32.ofNat intensityTotal / Float32.ofNat count
   let resultIntensity : Float32 := Float32.ofNat (max r (max g b))
   -- `(int)(channel * averageIntensity / resultIntensity)`; the cast of `NaN` is 0.
-  let scale (v : ℕ) : ℕ :=
+  let scale (v : Nat) : Nat :=
     (Float32.ofNat v * averageIntensity / resultIntensity).toUInt32.toNat % 256
   scale r * 65536 + scale g * 256 + scale b
 
@@ -308,16 +308,16 @@ def dyeColor (s : ItemStack) : Option String :=
     if s.removes "minecraft:dye" then some "white" else some ((T.dyes.lookup s.id).getD "white")
 
 /-- `stack.getOrDefault(DataComponents.DYE, DyeColor.WHITE).getFireworkColor()`. -/
-def dyeFireworkColor (s : ItemStack) : Option ℤ :=
+def dyeFireworkColor (s : ItemStack) : Option Int :=
   (dyeColor T s).bind fun c => fireworkColors.lookup c
 
 /-- `new ItemStack(item, count, patch)` for an item whose default components are known. -/
-def create (id : String) (count : ℕ) (patch : List (String × String)) : Option ItemStack :=
+def create (id : String) (count : Nat) (patch : List (String × String)) : Option ItemStack :=
   (T.defaults.lookup id).bind (ItemStack.sanitize id count patch)
 
 /-- `TransmuteRecipe.createWithOriginalComponents`: `count` items `id` with the patch of
 `source`. A patch is already right for its own item. -/
-def createWithOriginalComponents (id : String) (count : ℕ) (source : ItemStack) :
+def createWithOriginalComponents (id : String) (count : Nat) (source : ItemStack) :
     Option ItemStack :=
   if source.id == id then some { id, count, components := source.components }
   else create T id count source.components
@@ -346,7 +346,7 @@ def finish? : Option ItemStack → Crafted
   | none => .unknown
 
 /-- `FireworkRocketRecipe`. -/
-def craftFireworkRocket (shell fuel star : Ingredient) (result : String) (count : ℕ)
+def craftFireworkRocket (shell fuel star : Ingredient) (result : String) (count : Nat)
     (input : CraftingInput) : Crafted :=
   let filled := input.items.filter (!·.isEmpty)
   let shells := filled.countP (test T shell)
@@ -369,14 +369,14 @@ def craftFireworkStar (shapes : List (String × Ingredient)) (trail twinkle fuel
   let filled := input.items.filter (!·.isEmpty)
   let findShape (s : ItemStack) : Option String := (shapes.find? fun e => test T e.2 s).map (·.1)
   -- `matches` sorts every stack into one kind, in this order.
-  let kind (s : ItemStack) : ℕ :=
+  let kind (s : ItemStack) : Nat :=
     if test T twinkle s then 0
     else if test T trail s then 1
     else if test T fuel s then 2
     else if test T dye s && hasDye T s then 3
     else if (findShape s).isSome then 4
     else 5
-  let n (k : ℕ) : ℕ := filled.countP (kind · == k)
+  let n (k : Nat) : Nat := filled.countP (kind · == k)
   if input.ingredientCount < 2 || n 0 > 1 || n 1 > 1 || n 2 != 1 || n 3 < 1 || n 4 > 1 ||
       n 5 > 0 then .noMatch
   else
@@ -423,8 +423,8 @@ def craftFireworkStarFade (target dye : Ingredient) (result : String) (input : C
               "minecraft:firework_explosion" (Explosion.render { e with fadeColors := colors })
 
 /-- `TransmuteRecipe`. -/
-def craftTransmute (inputIngredient material : Ingredient) (min max : ℕ)
-    (result : Option String) (count : ℕ) (addMaterialCount : Bool) (input : CraftingInput) :
+def craftTransmute (inputIngredient material : Ingredient) (min max : Nat)
+    (result : Option String) (count : Nat) (addMaterialCount : Bool) (input : CraftingInput) :
     Crafted :=
   let filled := input.items.filter (!·.isEmpty)
   let materials := filled.filter fun s => !test T inputIngredient s
@@ -435,7 +435,7 @@ def craftTransmute (inputIngredient material : Ingredient) (min max : ℕ)
     match filled.filter (test T inputIngredient) with
     | [found] =>
       -- `computeResult(inputIngredient, materialCount)`
-      let compute (extra : ℕ) : Option ItemStack :=
+      let compute (extra : Nat) : Option ItemStack :=
         createWithOriginalComponents T (result.getD found.id) (count + extra) found
       let resultCount := if addMaterialCount then materials.length + count else count
       let «matches» : Option Bool :=
@@ -458,7 +458,7 @@ def craftDye (target dye : Ingredient) (result : String) (input : CraftingInput)
     match filled.filter (test T target) with
     | [targetStack] =>
       -- `targetStack.get(DataComponents.DYED_COLOR)`, an `int` of which 24 bits are read
-      let current : Option (Option ℕ) :=
+      let current : Option (Option Nat) :=
         match targetStack.patched? component with
         | none => some none
         | some v =>
@@ -475,7 +475,7 @@ def craftDye (target dye : Ingredient) (result : String) (input : CraftingInput)
     | _ => .noMatch
 
 /-- `ImbueRecipe`. -/
-def craftImbue (material source : Ingredient) (result : String) (count : ℕ)
+def craftImbue (material source : Ingredient) (result : String) (count : Nat)
     (input : CraftingInput) : Crafted :=
   if input.width != 3 || input.height != 3 || input.ingredientCount != 9 ||
       !((List.range 9).all fun i =>
@@ -511,7 +511,7 @@ def craftImbue (material source : Ingredient) (result : String) (count : ℕ)
 /-- `DecoratedPotRecipe`. -/
 def craftDecoratedPot (back left right front : Ingredient) (result : String)
     (input : CraftingInput) : Crafted :=
-  let cell (x y : ℕ) : ItemStack := input.items.getItem (x + y * 3)
+  let cell (x y : Nat) : ItemStack := input.items.getItem (x + y * 3)
   if input.width != 3 || input.height != 3 || input.ingredientCount != 4 ||
       !(test T back (cell 1 0) && test T left (cell 0 1) && test T right (cell 2 1) &&
         test T front (cell 1 2)) then .noMatch
@@ -537,16 +537,16 @@ def craftRepair (input : CraftingInput) : Crafted :=
     if !(b.id == a.id && a.count == 1 && b.count == 1 && has a maxDamage && has b maxDamage &&
         has a damage && has b damage) then .noMatch
     else
-      let int? (s : ItemStack) (component : String) (default : Option ℤ) : Option ℤ :=
+      let int? (s : ItemStack) (component : String) (default : Option Int) : Option Int :=
         match s.patched? component with
         | some v =>
           match Nbt.unrender v with
           | some (.int n) => some n
           | _ => none
         | none => default
-      let default : Option ℤ := (T.maxDamage.lookup a.id).map fun n => (n : ℤ)
+      let default : Option Int := (T.maxDamage.lookup a.id).map fun n => (n : Int)
       -- `EnchantmentHelper.getEnchantmentsForCrafting`
-      let enchantments (s : ItemStack) : Option (List (String × ℤ)) :=
+      let enchantments (s : ItemStack) : Option (List (String × Int)) :=
         match s.patched? "minecraft:enchantments" with
         | none => some []
         | some v =>
@@ -562,7 +562,7 @@ def craftRepair (input : CraftingInput) : Crafted :=
       | some max1, some max2, some damage1, some damage2, some enchantments1,
           some enchantments2 =>
         -- `Mth.clamp(value, 0, max)`, as `getDamageValue` and `setDamageValue` apply it
-        let clamp (v m : ℤ) : ℤ := if v < 0 then 0 else Min.min v m
+        let clamp (v m : Int) : Int := if v < 0 then 0 else Min.min v m
         let durability := Max.max max1 max2
         let remaining := (max1 - clamp damage1 max1) + (max2 - clamp damage2 max2) +
           (durability * 5).tdiv 100
@@ -599,7 +599,7 @@ def getComponent (s : ItemStack) (component : String) : Option (Option String) :
 
 /-- `stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)`: the number
 of its layers. -/
-def patternCount (s : ItemStack) : Option ℕ :=
+def patternCount (s : ItemStack) : Option Nat :=
   match getComponent T s "minecraft:banner_patterns" with
   | none => none
   | some none => some 0
@@ -629,7 +629,7 @@ def craftBannerDuplicate (banner : Ingredient) (result : String) (input : Crafti
         | none => .noMatch
 
 /-- `BookCloningRecipe`. -/
-def craftBookCloning (source material : Ingredient) (minGeneration maxGeneration : ℤ)
+def craftBookCloning (source material : Ingredient) (minGeneration maxGeneration : Int)
     (result : String) (input : CraftingInput) : Crafted :=
   let component := "minecraft:written_book_content"
   let filled := input.items.filter (!·.isEmpty)
@@ -646,7 +646,7 @@ def craftBookCloning (source material : Ingredient) (minGeneration maxGeneration
         match Nbt.unrender v with
         | some (.compound fields) =>
           -- `WrittenBookContent.CODEC`: a generation of 0 is left out
-          let generation : Option ℤ :=
+          let generation : Option Int :=
             match fields.lookup "generation" with
             | none => some 0
             | some (.int g) => some g

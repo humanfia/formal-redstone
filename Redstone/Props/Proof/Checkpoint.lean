@@ -1,4 +1,5 @@
 import Redstone.Defs.Mechanics.Input
+import Redstone.Props.Proof.Base
 
 /-!
 # Checkpoints: comparing levels, and joining the ticks of a run
@@ -279,10 +280,10 @@ theorem runSchedule_idle (n : ℕ) (l : Level) : r.runSchedule (.idle n) l = r.s
   | zero => rfl
   | succ n ih =>
     change r.runSchedule ([] :: Schedule.idle n) l = _
-    rw [steps, Function.iterate_succ_apply, ← steps, ← ih, runSchedule_cons, stepWith_nil]
+    rw [steps, iterate_succ_apply, ← steps, ← ih, runSchedule_cons, stepWith_nil]
 
 theorem steps_add (m n : ℕ) (l : Level) : r.steps (m + n) l = r.steps n (r.steps m l) := by
-  rw [steps, steps, steps, Nat.add_comm, Function.iterate_add_apply]
+  rw [steps, steps, steps, Nat.add_comm, iterate_add_apply]
 
 variable {r}
 

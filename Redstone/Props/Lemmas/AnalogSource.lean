@@ -1,6 +1,7 @@
 import Redstone.Defs.Component.AnalogSource
 import Redstone.Props.Lemmas.ContainerSignal
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # The signals of the blocks a comparator measures, in closed form

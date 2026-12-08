@@ -46,7 +46,7 @@ Java classes: `LiquidBlock`, `BubbleColumnBlock`, `MagmaBlock`, `SoulSandBlock`,
 namespace Redstone.Component.Fluid
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
@@ -84,7 +84,7 @@ def getColumnState (below occupy : Block) : Block :=
 /-- The loop of `BubbleColumnBlock.updateColumn`: the cells above take the state `column` for
 as long as they are water sources or bubble columns and change by it. The model's world has no
 top; `fuel` bounds the height of the column. -/
-def updateColumnLoop (column : Block) : ℕ → Pos → M Unit
+def updateColumnLoop (column : Block) : Nat → Pos → M Unit
   | 0, q => do if canOccupy (← Level.getBlock q) then Level.setOverflow
   | fuel + 1, q => do
     if canOccupy (← Level.getBlock q) then
@@ -187,11 +187,11 @@ when the 27 cells of the cube around it hold water and at least 16 cells of the 
 that cube (the three squares of side 5 through the conduit, without what lies in the cube) hold
 a block of `#minecraft:conduit_effect_block`. -/
 def conduitActive (l : Level) (p : Pos) : Bool :=
-  let near : List ℤ := [-1, 0, 1]
-  let far : List ℤ := [-2, -1, 0, 1, 2]
+  let near : List Int := [-1, 0, 1]
+  let far : List Int := [-2, -1, 0, 1, 2]
   let water := near.all fun ox => near.all fun oy => near.all fun oz =>
     (l.blockAt ⟨p.x + ox, p.y + oy, p.z + oz⟩).fluidState.fluid.isWater
-  let frame (ox oy oz : ℤ) : Bool :=
+  let frame (ox oy oz : Int) : Bool :=
     let ax := ox.natAbs
     let ay := oy.natAbs
     let az := oz.natAbs

@@ -101,7 +101,7 @@ def yCurve : CubicCurve := .ofControls bezierY1 (1 - bezierY1)
 
 /-- The loop of `CubicBezier.solveTBisect(x, initialT)`, bounded by `fuel` rounds: bisection
 for a `t` in `[t0, t1]` with `xCurve.sample t` close to `x`, starting from the guess `t`. -/
-def solveTBisectLoop (x : Float32) : ℕ → Float32 → Float32 → Float32 → Float32
+def solveTBisectLoop (x : Float32) : Nat → Float32 → Float32 → Float32 → Float32
   | 0, _, _, t => t
   | fuel + 1, t0, t1, t =>
     if t0 < t1 then
@@ -119,7 +119,7 @@ def solveTBisect (x initialT : Float32) : Float32 := solveTBisectLoop x 64 0 1 i
 
 /-- The loop of `CubicBezier.solveT(x)`: `n` more rounds of Newton's method from the guess `t`,
 then bisection. -/
-def solveTLoop (x : Float32) : ℕ → Float32 → Float32
+def solveTLoop (x : Float32) : Nat → Float32 → Float32
   | 0, t => solveTBisect x t
   | n + 1, t =>
     let error := xCurve.sample t - x
@@ -140,7 +140,7 @@ The track of the timeline `minecraft:day` has two keyframes at tick 6000, with v
 0, and a period of 24000 ticks. `KeyframeTrackSampler` turns it into a segment from 0 at tick
 -18000 to 360 at tick 6000 and a segment from 0 at tick 6000 to 360 at tick 30000: the angle is
 0 at noon and grows through the day, eased by a cubic Bézier curve. -/
-def sunAngle (clock : ℕ) : Float32 :=
+def sunAngle (clock : Nat) : Float32 :=
   let t := clock % 24000
   if t = 6000 then 0
   else
@@ -152,9 +152,9 @@ def sunAngle (clock : ℕ) : Float32 :=
 
 /-- A segment of a baked keyframe track (`KeyframeTrackSampler.Segment`) with linear easing. -/
 structure Segment where
-  fromTicks : ℤ
+  fromTicks : Int
   fromValue : Float32
-  toTicks : ℤ
+  toTicks : Int
   toValue : Float32
 
 /-- The segments of the track of `SKY_LIGHT_LEVEL` in the timeline `minecraft:day`. Its
@@ -164,7 +164,7 @@ def skyLightSegments : List Segment :=
     ⟨13670, nightFactor, 22330, nightFactor⟩, ⟨22330, nightFactor, 133 + 24000, 1⟩]
 
 /-- `KeyframeTrackSampler.sample` on one segment, with linear easing. -/
-def Segment.sample (s : Segment) (t : ℤ) : Float32 :=
+def Segment.sample (s : Segment) (t : Int) : Float32 :=
   if t ≤ s.fromTicks then s.fromValue
   else if t ≥ s.toTicks then s.toValue
   else
@@ -173,8 +173,8 @@ def Segment.sample (s : Segment) (t : ℤ) : Float32 :=
 
 /-- `KeyframeTrackSampler.sample(ticks)` for the track of `SKY_LIGHT_LEVEL`: the factor by which
 the time of day multiplies the sky light level. -/
-def skyLightFactor (clock : ℕ) : Float32 :=
-  let t : ℤ := clock % 24000
+def skyLightFactor (clock : Nat) : Float32 :=
+  let t : Int := clock % 24000
   match skyLightSegments.find? (t < ·.toTicks) with
   | some s => s.sample t
   | none => nightFactor
@@ -182,7 +182,7 @@ def skyLightFactor (clock : ℕ) : Float32 :=
 /-- `EnvironmentAttributes.SKY_LIGHT_LEVEL` (`getDimensionValue`): the default 15, multiplied by
 the factor of the time of day, blended towards 4 by rain or by a thunderstorm
 (`WeatherAttributes`), and brought into the range from 0 to 15. -/
-def skyLightLevel (clock : ℕ) (weather : Weather) : Float32 :=
+def skyLightLevel (clock : Nat) (weather : Weather) : Float32 :=
   let result := 15 * skyLightFactor clock
   let result :=
     match weather with
@@ -193,7 +193,7 @@ def skyLightLevel (clock : ℕ) (weather : Weather) : Float32 :=
 
 /-- `Level.skyDarken` as `Level.updateSkyBrightness` sets it: `(int) (15.0F - skyLightLevel)`.
 It is 0 by day in clear weather and 11 at night. -/
-def skyDarken (clock : ℕ) (weather : Weather) : ℕ :=
+def skyDarken (clock : Nat) (weather : Weather) : Nat :=
   (15 - skyLightLevel clock weather).toUInt8.toNat
 
 /-! ### Cosine -/
@@ -206,7 +206,7 @@ def cos (i : Float32) : Float32 :=
   (Float.sin (Float.ofNat index / sinScale)).toFloat32
 
 /-- `Math.round(x)` for a `float`, cut off below at 0 and above at 15. -/
-def roundClamped (x : Float32) : ℕ :=
+def roundClamped (x : Float32) : Nat :=
   let r := (x.toFloat + 0.5).floor
   if r ≤ 0 then 0 else if r ≥ 15 then 15 else r.toUInt8.toNat
 

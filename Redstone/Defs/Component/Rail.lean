@@ -146,7 +146,7 @@ def canConnectTo (r : RailState) (q : Pos) : Bool :=
   r.hasConnection q || r.connections.length != 2
 
 /-- `countPotentialConnections`: the number of horizontal neighbours with a rail. -/
-def countPotentialConnections (l : Level) (p : Pos) : ℕ :=
+def countPotentialConnections (l : Level) (p : Pos) : Nat :=
   Direction.horizontals.countP fun d => hasRail l (p.step d)
 
 /-- `hasNeighborRail(pos)`, for the rail at `self`: there is a rail at `q` (or above or below
@@ -340,7 +340,7 @@ def railUpdateState (self : Block) (p : Pos) (block : BlockId) : M Unit := do
 directions, for a rail of the block `id` that is on and receives a signal, through rails of that
 block that are on. `fuel` is `8 - searchDepth`. -/
 def findPoweredRailSignal (env : Env) (l : Level) (id : Blocks.PoweredRail.Id) :
-    ℕ → Pos → StraightShape → Bool → Bool
+    Nat → Pos → StraightShape → Bool → Bool
   | 0, _, _, _ => false
   | fuel + 1, p, shape, forward =>
     -- The next position, whether the position below it is tried as well, and whether the

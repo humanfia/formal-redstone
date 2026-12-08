@@ -22,16 +22,16 @@ inductive GameEventSource
   /-- A player. Players are not entities of the model. -/
   | player
   /-- The entity with the given index. -/
-  | entity (index : ℕ)
+  | entity (index : Nat)
   /-- An entity known only by the UUID of a saved vibration (`VibrationInfo.uuid`, four ints),
   which names no entity of the world: `VibrationInfo.getEntity` finds nothing. -/
-  | saved (uuid : List ℤ)
+  | saved (uuid : List Int)
   deriving DecidableEq, Repr
 
 namespace GameEventSource
 
 /-- The UUID of the player of the tests (`tests/FORMAT.md`), as the four ints of its NBT form. -/
-def playerUuid : List ℤ := [0, 0, 0, 1]
+def playerUuid : List Int := [0, 0, 0, 1]
 
 /-- `VibrationInfo.getEntity(level)`: the entity behind a vibration when it arrives. A vibration
 made in this run keeps a reference to its entity. One read from saved data only has the UUID,
@@ -50,13 +50,13 @@ structure VibrationInfo where
   /-- The registry name of the game event. -/
   gameEvent : String
   /-- The distance from the origin to the listener, a `float`, as its bits. -/
-  distance : ℕ
+  distance : Nat
   /-- The first coordinate of the origin, a `double`, as its bits. -/
-  x : ℕ
+  x : Nat
   /-- The second coordinate of the origin. -/
-  y : ℕ
+  y : Nat
   /-- The third coordinate of the origin. -/
-  z : ℕ
+  z : Nat
   /-- The entity that caused the event (`uuid`, `entity`). -/
   source : Option GameEventSource
   deriving DecidableEq, Repr
@@ -64,12 +64,12 @@ structure VibrationInfo where
 namespace VibrationInfo
 
 /-- The bits of a float tag. -/
-def floatBits? : Nbt → Option ℕ
+def floatBits? : Nbt → Option Nat
   | .float bits => some bits
   | _ => none
 
 /-- The bits of a double tag. -/
-def doubleBits? : Nbt → Option ℕ
+def doubleBits? : Nbt → Option Nat
   | .double bits => some bits
   | _ => none
 
@@ -113,10 +113,10 @@ structure VibrationData where
   /-- `currentVibration`: the vibration that is travelling to the listener. -/
   currentVibration : Option VibrationInfo
   /-- `travelTimeInTicks`: the game ticks it still needs. -/
-  travelTimeInTicks : ℕ
+  travelTimeInTicks : Nat
   /-- `selectionStrategy` (`VibrationSelector.currentVibrationData`): the best candidate heard
   so far, with the game time at which it was heard. -/
-  selector : Option (VibrationInfo × ℤ)
+  selector : Option (VibrationInfo × Int)
   deriving DecidableEq, Repr, Inhabited
 
 namespace VibrationData

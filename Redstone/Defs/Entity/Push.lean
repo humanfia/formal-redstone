@@ -68,11 +68,11 @@ namespace Redstone.Entity.Push
 
 /-- `Mth.SIN[index]`: the table of 65536 sines of the game, `(float)Math.sin(i /
 10430.378350470453)`, with the `Math.sin` of the virtual machine. -/
-def sinTable (index : ℕ) : Float32 :=
+def sinTable (index : Nat) : Float32 :=
   (Tnt.JavaMath.sin (Float.ofNat index / Float.ofBits 0x40c45f306dc9c883)).toFloat32
 
 /-- The index of the table for an angle that was scaled: `(int)((long)v & 65535L)`. -/
-def sinIndex (v : Float) : ℕ := (v.toInt64.toInt % 65536).toNat
+def sinIndex (v : Float) : Nat := (v.toInt64.toInt % 65536).toNat
 
 /-- `Mth.sin(double)`. -/
 def mthSin (x : Float) : Float32 := sinTable (sinIndex (x * Float.ofBits 0x40c45f306dc9c883))
@@ -107,7 +107,7 @@ def minecartBox? (e : Entity) : Option AABB :=
 /-- When the entity was last put into the entity section it is in
 (`Entities.Physics.sectionEntry`), for the kinds of entity that keep it. An entity of another
 kind counts as having been in its section from the start. -/
-def sectionEntry (e : Entity) : ℕ × ℕ :=
+def sectionEntry (e : Entity) : Nat × Nat :=
   match e.data with
   | .item d => d.phys.sectionEntry
   | .fallingBlock d => d.phys.sectionEntry
@@ -116,17 +116,17 @@ def sectionEntry (e : Entity) : ℕ × ℕ :=
   | _ => (0, 0)
 
 /-- `SectionPos.posToSectionCoord(double)`: the coordinate of the 16-block section of `v`. -/
-def sectionCoord (v : Float) : ℤ := (Phys.floor v).fdiv 16
+def sectionCoord (v : Float) : Int := (Phys.floor v).fdiv 16
 
 /-- The entity section a point lies in (`SectionPos.of(BlockPos.containing(p))`). -/
-def sectionOf (p : Vec3) : ℤ × ℤ × ℤ := (sectionCoord p.x, sectionCoord p.y, sectionCoord p.z)
+def sectionOf (p : Vec3) : Int × Int × Int := (sectionCoord p.x, sectionCoord p.y, sectionCoord p.z)
 
 /-- The place of an entity in the order in which `EntitySectionStorage` goes through the
 entities of a region: sections by x, then by z and y, the last two as the unsigned numbers that
 `SectionPos.asLong` packs (sections with a negative coordinate come last); inside a section the
 entities in the order in which they entered it (`EntitySection.storage` is a list; entities that
 entered at the same moment are in the order of their creation). -/
-def sectionKey (e : Entity) : List ℤ :=
+def sectionKey (e : Entity) : List Int :=
   let p := e.base.pos
   let entry := sectionEntry e
   [sectionCoord p.x, sectionCoord p.z % 2 ^ 22, sectionCoord p.y % 2 ^ 20, entry.1, entry.2,
@@ -151,7 +151,7 @@ def insertBySection (e : Entity × AABB) : List (Entity × AABB) → List (Entit
 `except` whose bounding box meets `box`, in the order in which the game finds them, each with
 its box. `boxOf` is the predicate and the bounding box in one: it gives the box of an entity that
 passes. -/
-def getEntities (l : Level) (except : ℕ) (box : AABB) (boxOf : Entity → Option AABB) :
+def getEntities (l : Level) (except : Nat) (box : AABB) (boxOf : Entity → Option AABB) :
     List (Entity × AABB) :=
   let found := l.entities.filterMap fun e =>
     if e.index == except then none
@@ -196,7 +196,7 @@ def snapsToGrid (b : AABB) : Bool :=
 /-- `Level.getEntityCollisions(source, area)`: the boxes of the entities that the entity with
 index `source` can collide with and that meet `area`, grown by `1.0E-7`, in the order in which
 the game finds them. The flag tells that one of them is not modelled. -/
-def entityColliders (l : Level) (source : ℕ) (vehicle : Bool) (area : AABB) : List AABB × Bool :=
+def entityColliders (l : Level) (source : Nat) (vehicle : Bool) (area : AABB) : List AABB × Bool :=
   -- `AABB.getSize()`
   if (area.size .x + area.size .y + area.size .z) / 3.0 < Phys.eps7 then ([], false)
   else
@@ -213,12 +213,12 @@ def normalize (v : Vec3) : Vec3 :=
   if dist < Phys.eps5f then .zero else ⟨v.x / dist, v.y / dist, v.z / dist⟩
 
 /-- `Entity.setDeltaMovement` for the entity with the given index. -/
-def setMotion (index : ℕ) (v : Vec3) : M Unit :=
+def setMotion (index : Nat) (v : Vec3) : M Unit :=
   Level.modifyEntity index fun e => { e with base := { e.base with motion := v } }
 
 /-- `Entity.push(xa, ya, za)` for the entity with the given index: the push is added to its
 velocity, unless it is not finite. -/
-def pushBy (index : ℕ) (xa ya za : Float) : M Unit :=
+def pushBy (index : Nat) (xa ya za : Float) : M Unit :=
   if xa.isFinite && ya.isFinite && za.isFinite then
     Level.modifyEntity index fun e =>
       { e with base := { e.base with motion := e.base.motion.add ⟨xa, ya, za⟩ } }
@@ -229,7 +229,7 @@ index `this`. Nothing happens unless the other minecart lies along the way this 
 cosine of the angle is `0.8F` or more). Then two minecarts of which neither or both are furnace
 minecarts share the mean of their velocities and are pushed apart; a furnace minecart keeps
 `0.95` of its velocity and gives it to the other one. -/
-def pushOtherMinecart (this other : ℕ) (xa za : Float) : M Unit := do
+def pushOtherMinecart (this other : Nat) (xa za : Float) : M Unit := do
   let l ← get
   let some t := l.entity? this | return
   let some o := l.entity? other | return
@@ -268,7 +268,7 @@ pushed apart along the line between them, the harder the nearer they are, unless
 the same place. Only another minecart is modelled as the entity that pushes; anything else
 (`this.push(-xa, 0.0, -za)` and `entity.push(xa / 4.0, 0.0, za / 4.0)`) moves an entity whose
 motion the model does not follow, and sets `Level.overflow`. -/
-def minecartPush (this entity : ℕ) : M Unit := do
+def minecartPush (this entity : Nat) : M Unit := do
   let l ← get
   let some t := l.entity? this | return
   let some e := l.entity? entity | return
@@ -307,7 +307,7 @@ on landing) goes on with its tick in the game and still pushes the minecarts nex
 where it was; `ghost` is that minecart, as its tick left it. It is put back into the level for
 the pushes, which change its velocity as well (the next minecart it pushes sees the changed
 one), and taken out again afterwards. -/
-def pushAndPickupEntities (index : ℕ) (ghost : Option Entity := none) : M Unit := do
+def pushAndPickupEntities (index : Nat) (ghost : Option Entity := none) : M Unit := do
   let l ← get
   let ghost := if (l.entity? index).isSome then none else ghost.filter (·.index == index)
   let some c := l.entity? index <|> ghost | return

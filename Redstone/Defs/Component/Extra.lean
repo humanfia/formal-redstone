@@ -71,13 +71,13 @@ namespace Redstone.Component.Extra
 /-! ### The level's random generator -/
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
 
 /-- `Mth.nextInt(level.getRandom(), min, max)`: a number from `min` to `max`, both included. -/
-def mthNextInt (min max : ℕ) : M ℕ := do
+def mthNextInt (min max : Nat) : M Nat := do
   if min ≥ max then return min else return (← nextInt (max - min + 1)) + min
 
 /-! ### Skulls -/
@@ -144,7 +144,7 @@ at most six steps from the sponge, and the neighbours of an accepted position ar
 the order of `Direction.values`. `queue` holds the positions to visit with their depth. Returns
 the number of accepted positions. The queue never holds more than `1 + 6 * 64` entries over the
 whole search, which bounds the number of steps. -/
-def absorbLoop (start : Pos) : ℕ → List (Pos × ℕ) → List Pos → ℕ → M ℕ
+def absorbLoop (start : Pos) : Nat → List (Pos × Nat) → List Pos → Nat → M Nat
   | _, [], _, count => return count
   | 0, _ :: _, _, count => do
     Level.setOverflow
@@ -174,7 +174,7 @@ def sponge (self : Block) : Behaviour :=
 
 /-- `FrostedIceBlock.fewerNeigboursThan(level, pos, limit)`: fewer than `limit` of the six
 neighbours are frosted ice. -/
-def fewerNeighboursThan (l : Level) (p : Pos) (limit : ℕ) : Bool :=
+def fewerNeighboursThan (l : Level) (p : Pos) (limit : Nat) : Bool :=
   (Direction.values.filter fun d => (l.blockAt (p.step d)).is .frosted_ice).length < limit
 
 /-- `IceBlock.melt`, in a dimension where water does not evaporate: the ice becomes water. -/
@@ -222,7 +222,7 @@ def frostedIce (s : Blocks.FrostedIce) : Behaviour :=
 /-! ### Potent sulfur -/
 
 /-- `PotentSulfurBlockEntity.GEYSER_SALT`, as the bits of the `long`. -/
-def geyserSalt : ℕ := Xoroshiro.ofLong (-904011478)
+def geyserSalt : Nat := Xoroshiro.ofLong (-904011478)
 
 /-- `PotentSulfurBlockEntity.geyserPositional(level, pos)`. -/
 def geyserPositional (p : Pos) : Xoroshiro :=
@@ -264,7 +264,7 @@ def findNoxiousGasSourceBlock (l : Level) (origin : Pos) : Option Pos :=
   go 5 (origin.step .up)
 where
   /-- Walks up from `p` for at most `n` positions. -/
-  go : ℕ → Pos → Option Pos
+  go : Nat → Pos → Option Pos
     | 0, _ => none
     | n + 1, p =>
       let state := l.blockAt p
@@ -280,7 +280,7 @@ def waitingCountdownTick (s : PotentSulfurState) (p : Pos) : M Unit := do
   if l.gameTime % 20 ≠ 0 then return
   let some source := findNoxiousGasSourceBlock l p | return
   let some (.potentSulfur d) := l.blockEntities p | return
-  let waterBlocks : ℤ := source.y - p.y - 1
+  let waterBlocks : Int := source.y - p.y - 1
   let countdown :=
     if d.countdown ≤ 0 then
       let random := geyserPositional p
@@ -296,11 +296,11 @@ def waitingCountdownTick (s : PotentSulfurState) (p : Pos) : M Unit := do
 
 /-- `PotentSulfurBlockEntity.getUnobstructedBlockCount(level, pos, waterBlocks)`: how many of
 the `6 * waterBlocks` blocks from `pos` upwards the geyser reaches before one stops it. -/
-def unobstructedBlockCount (l : Level) (pos : Pos) (waterBlocks : ℤ) : ℤ :=
+def unobstructedBlockCount (l : Level) (pos : Pos) (waterBlocks : Int) : Int :=
   go (6 * waterBlocks).toNat 0 pos
 where
   /-- Walks up from `p`, the `i`-th block, for at most `n` more blocks. -/
-  go : ℕ → ℤ → Pos → ℤ
+  go : Nat → Int → Pos → Int
     | 0, i, _ => i
     | n + 1, i, p => if isGeyserPassable (l.blockAt p) then go n (i + 1) (p.step .up) else i
 
@@ -333,7 +333,7 @@ def launchEntityTick (p : Pos) : M Unit := do
   let l ← get
   if l.entities.isEmpty then return
   let some source := findNoxiousGasSourceBlock l p | return
-  let waterBlocks : ℤ := source.y - p.y - 1
+  let waterBlocks : Int := source.y - p.y - 1
   let geyserForceHeight := unobstructedBlockCount l (p.step .up) waterBlocks
   let aabb :=
     (AABB.ofBlock (p.step .up)).expandTowards ⟨0.0, Phys.ofInt (geyserForceHeight - 1), 0.0⟩
@@ -430,7 +430,7 @@ def potentSulfur (s : Blocks.PotentSulfur) : Behaviour :=
 
 /-- `SlimeBlock.stepOn`: an entity that walks on slime without bouncing is slowed down. Entities
 of the model never step carefully (`isSteppingCarefully` is sneaking). -/
-def slimeStepOn (index : ℕ) : M Unit :=
+def slimeStepOn (index : Nat) : M Unit :=
   Level.modifyEntity index fun e =>
     let m := e.base.motion
     let absDeltaY := m.y.abs
@@ -476,7 +476,7 @@ def honeySlideEffects (e : Entity) : Bool :=
 slowly (`doSlideMovement`) and its fall distance is reset. For the entities that show it
 (`maybeDoSlideEffects`) the level's random generator is drawn from twice, for the sound and
 for the particles. An entity whose width the model does not know sets `Level.overflow`. -/
-def honeyEntityInside (p : Pos) (index : ℕ) : M Unit := do
+def honeyEntityInside (p : Pos) (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let some info := Entity.Still.info? e | Level.setOverflow
   if honeyIsSlidingDown p e info.width then

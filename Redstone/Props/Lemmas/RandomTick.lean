@@ -1,5 +1,6 @@
 import Redstone.Defs.Mechanics.RandomTick
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # The fast path of the random ticks

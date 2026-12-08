@@ -71,7 +71,7 @@ structure Physics where
   /-- `Entity.isNoGravity()`, saved as `NoGravity`. -/
   noGravity : Bool := false
   /-- `Entity.tickCount`: the number of game ticks the entity has been ticked. Not saved. -/
-  tickCount : ℕ := 0
+  tickCount : Nat := 0
   /-- `Entity.noPhysics`: the entity moves through blocks. Not saved. -/
   noPhysics : Bool := false
   /-- `Entity.horizontalCollision`. Not saved. -/
@@ -93,7 +93,7 @@ structure Physics where
   creation and whenever `Entity.setPos` takes it to another section): the game time, and what
   did it, `0` for something that happens before the entities are ticked and `i + 1` for the tick
   of the entity with index `i`. A section lists its entities in this order. Not saved. -/
-  sectionEntry : ℕ × ℕ := (0, 0)
+  sectionEntry : Nat × Nat := (0, 0)
   /-- `Entity.movementThisTick`: the movements made since the effects of blocks were last
   applied. Not saved. -/
   movementThisTick : List Movement := []
@@ -104,13 +104,13 @@ structure Physics where
   tick `pistonDeltasGameTime`. Not saved. -/
   pistonDeltas : Vec3 := ⟨0, 0, 0⟩
   /-- `Entity.pistonDeltasGameTime`. Not saved. -/
-  pistonDeltasGameTime : ℕ := 0
+  pistonDeltasGameTime : Nat := 0
   /-- `Entity.wasTouchingWater` (`isInWater()`): the entity was in water when it last updated
   its fluid interaction. Not saved. -/
   wasTouchingWater : Bool := false
   /-- `Entity.remainingFireTicks`, saved as `Fire`. It is not compared with the server: of what
   sets an entity on fire the model has lava only. -/
-  remainingFireTicks : ℤ := 0
+  remainingFireTicks : Int := 0
   deriving Repr, Inhabited
 
 instance : BEq Physics :=

@@ -26,9 +26,9 @@ structure Lightning where
   constructed : Bool := false
   /-- `life`: counts down from 2; while it is not negative the bolt strikes the entities
   around it. -/
-  life : ℤ := 2
+  life : Int := 2
   /-- `flashes`: how many times the bolt will still flash again. -/
-  flashes : ℕ := 0
+  flashes : Nat := 0
   /-- `Entity.random`, the bolt's own generator. It is `none` before the bolt is constructed. -/
   random : Option JavaRandom := none
   deriving Repr, Inhabited

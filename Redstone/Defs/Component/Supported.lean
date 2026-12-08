@@ -316,8 +316,8 @@ the crop, then for each of the nine blocks below and around it 1 if it grows cro
 and 3 if it is wet farmland, a quarter of that for the eight blocks around; and it halves the
 sum when the crop has its own kind on both axes beside it, or else on a diagonal. Every one of
 these numbers is a multiple of an eighth, so the sum is exact. -/
-def getGrowthSpeed (type : BlockId) (l : Level) (p : Pos) : ℕ :=
-  let offsets : List ℤ := [-1, 0, 1]
+def getGrowthSpeed (type : BlockId) (l : Level) (p : Pos) : Nat :=
+  let offsets : List Int := [-1, 0, 1]
   let speed := offsets.foldl (init := 8) fun speed xx =>
     offsets.foldl (init := speed) fun speed zz =>
       let b := l.blockAt ⟨p.x + xx, p.y - 1, p.z + zz⟩
@@ -344,13 +344,13 @@ def getGrowthSpeed (type : BlockId) (l : Level) (p : Pos) : ℕ :=
 that decides whether a crop grows. The quotient `200 / speed` is at most 50 and, when it is not
 whole, differs from a whole number by more than the rounding of a `float`, so the integer part
 is that of the exact quotient. -/
-def growthBound (speed : ℕ) : ℕ := 200 / speed + 1
+def growthBound (speed : Nat) : Nat := 200 / speed + 1
 
 /-- A block of `CropBlock`: its age, `getMaxAge()`, and `getStateForAge`. -/
 structure CropKind where
-  age : ℕ
-  maxAge : ℕ
-  withAge : ℕ → Block
+  age : Nat
+  maxAge : Nat
+  withAge : Nat → Block
 
 /-- The crop a block is: wheat, carrots, potatoes, beetroots (four ages), and the torchflower
 crop, which becomes a torchflower at age 2 (`TorchflowerCropBlock.getStateForAge`). -/
@@ -395,7 +395,7 @@ def cropBonemeal (self : Block) (k : CropKind) (p : Pos) : M Bool := do
   return true
 
 /-- The stem with the given age. -/
-def stemWithAge (id : Blocks.Stem.Id) (s : Blocks.Stem) (age : ℕ) : Block :=
+def stemWithAge (id : Blocks.Stem.Id) (s : Blocks.Stem) (age : Nat) : Block :=
   .stem id ⟨finOr age s.age⟩
 
 /-- `StemBlock.randomTick`: where the light is 9 or more and the chance of the crops allows it,
@@ -439,7 +439,7 @@ def stemBonemeal (id : Blocks.Stem.Id) (s : Blocks.Stem) (p : Pos) : M Bool := d
   return true
 
 /-- `PitcherCropBlock.canGrow(level, lowerPos, lowerState, newAge)`. -/
-def pitcherCanGrow (l : Level) (lowerPos : Pos) (lower : Blocks.PitcherCrop) (newAge : ℕ) : Bool :=
+def pitcherCanGrow (l : Level) (lowerPos : Pos) (lower : Blocks.PitcherCrop) (newAge : Nat) : Bool :=
   let above := lowerPos.step .up
   let aboveState := l.blockAt above
   lower.age.val < 4 && hasSufficientLight l lowerPos && isInsideBuildHeight above &&
@@ -482,9 +482,9 @@ def pitcherBonemeal (s : Blocks.PitcherCrop) (p : Pos) : M Bool := do
 /-- `MushroomBlock.canSpread`: at most four mushrooms of the kind within four blocks
 horizontally and one vertically, the mushroom itself among them. -/
 def mushroomCanSpread (self : Block) (l : Level) (p : Pos) : Bool :=
-  let count := (List.range 9).foldl (init := 0) fun n dx =>
-    (List.range 3).foldl (init := n) fun n dy =>
-      (List.range 9).foldl (init := n) fun n dz =>
+  let count := (List.range 9).foldl (init := 0) fun n (dx : Nat) =>
+    (List.range 3).foldl (init := n) fun n (dy : Nat) =>
+      (List.range 9).foldl (init := n) fun n (dz : Nat) =>
         if (l.blockAt ⟨p.x + dx - 4, p.y + dy - 1, p.z + dz - 4⟩).id == self.id then n + 1 else n
   count ≤ 4
 
@@ -548,8 +548,8 @@ the pickle, at its height and one below (26 places, the pickle's own left out), 
 six a block of water over a coral block becomes a sea pickle of 1 to 4 pickles; then the
 pickle itself gets four. -/
 def seaPickleBonemeal (s : Blocks.SeaPickle) (p : Pos) : M Unit := do
-  let mut zSpan : ℕ := 1
-  let mut zOffSet : ℤ := 0
+  let mut zSpan : Nat := 1
+  let mut zOffSet : Int := 0
   for x in [0:5] do
     for z in [0:zSpan] do
       -- `endY = 2 + pos.getY() - 1`, and `startY` from `endY - 2` up to `endY`
@@ -602,13 +602,13 @@ def placeWithRandomHeight (stemBottomPos : Pos) (facing : HorizontalDirection) :
   let desiredHeight ← nextIntBetween 2 5
   let l ← get
   let height :=
-    ((List.range desiredHeight).takeWhile fun i =>
+    ((List.range desiredHeight).takeWhile fun (i : Nat) =>
       bigDripleafCanGrowInto l ⟨stemBottomPos.x, stemBottomPos.y + i, stemBottomPos.z⟩).length
   -- the stems below `leafY = stemBottomPos.getY() + height - 1`, then the leaf
   for i in [0:height - 1] do
     let q : Pos := ⟨stemBottomPos.x, stemBottomPos.y + i, stemBottomPos.z⟩
     bigDripleafStemPlace q (((← get).fluidStateAt q).is .water) facing
-  bigDripleafPlace ⟨stemBottomPos.x, stemBottomPos.y + (height - 1 : ℕ), stemBottomPos.z⟩ facing
+  bigDripleafPlace ⟨stemBottomPos.x, stemBottomPos.y + (height - 1 : Nat), stemBottomPos.z⟩ facing
 
 /-- `SmallDripleafBlock.performBonemeal` on the lower half at `p`: the upper half becomes the
 fluid it holds (`setBlock` with the flags 18, without shape updates), and a big dripleaf of
@@ -624,7 +624,7 @@ def smallDripleafGrow (s : Blocks.SmallDripleaf) (p : Pos) : M Unit := do
 overworld day sets it to `TRUE` at tick 12600 and to `FALSE` at tick 23401 (`Timelines`, a
 track of a type that is not interpolated: each keyframe holds until the next). The dimension
 and the biome of the test world set nothing else, so the attribute is never `DEFAULT`. -/
-def eyeblossomOpen (dayTime : ℕ) : Bool :=
+def eyeblossomOpen (dayTime : Nat) : Bool :=
   let time := dayTime % 24000
   12600 ≤ time && time < 23401
 
@@ -636,8 +636,8 @@ def spawnTransformParticle : M Unit := do
 /-- The positions of the box from `lo` to `hi` in the order of `BlockScanUtils.findBlocks`:
 sections by x, then z, then y, and inside a section by y, then z, then x. -/
 def findBlocksOrder (lo hi : Pos) : List Pos :=
-  let range (a b : ℤ) : List ℤ := (List.range (b + 1 - a).toNat).map fun i => a + i
-  let sections (a b : ℤ) : List (ℤ × ℤ) :=
+  let range (a b : Int) : List Int := (List.range (b + 1 - a).toNat).map fun (i : Nat) => a + i
+  let sections (a b : Int) : List (Int × Int) :=
     (range (a / 16) (b / 16)).map fun s => (max (16 * s) a, min (16 * s + 15) b)
   (sections lo.x hi.x).flatMap fun (x0, x1) =>
     (sections lo.z hi.z).flatMap fun (z0, z1) =>
@@ -674,10 +674,10 @@ def eyeblossomTryChangingState (isOpen : Bool) (p : Pos) : M Bool := do
 
 /-- `nextFloat() < 0.45` and `nextFloat() < 0.4`, where the game compares the `float` with a
 `double`: the bounds for the numerator of the draw. -/
-def saplingBonemealBound : ℕ := 7549748
+def saplingBonemealBound : Nat := 7549748
 
 @[inherit_doc saplingBonemealBound]
-def mushroomBonemealBound : ℕ := 6710887
+def mushroomBonemealBound : Nat := 6710887
 
 /-- `BoneMealItem.growCrop` for the block `self` of this component at `p`: whether the block is
 a valid target of bone meal, having applied it if so. What bone meal would grow from world
@@ -787,7 +787,7 @@ def isFullWaterBlock (l : Level) (p : Pos) : Bool :=
 of `j / 16` random steps, given up at a block with a full collision shape; where seagrass can
 stand at its end, a full block of water becomes seagrass, and seagrass with water above it
 becomes tall seagrass one time in ten. -/
-def growWaterPlantAttempt (p : Pos) (j : ℕ) : M Unit := do
+def growWaterPlantAttempt (p : Pos) (j : Nat) : M Unit := do
   let mut testPos := p
   for _ in [0:j / 16] do
     let dx ← nextInt 3
@@ -795,7 +795,7 @@ def growWaterPlantAttempt (p : Pos) (j : ℕ) : M Unit := do
     let b ← nextInt 3
     let dz ← nextInt 3
     -- `(random.nextInt(3) - 1) * random.nextInt(3) / 2` in `int` arithmetic
-    let dy : ℤ := (((a : ℤ) - 1) * b).tdiv 2
+    let dy : Int := (((a : Int) - 1) * b).tdiv 2
     testPos := ⟨testPos.x + dx - 1, testPos.y + dy, testPos.z + dz - 1⟩
     -- `isCollisionShapeFullBlock`
     if (FaceShape.ofIndex ((← get).blockAt testPos).attrs.collision).isFullBlock then return

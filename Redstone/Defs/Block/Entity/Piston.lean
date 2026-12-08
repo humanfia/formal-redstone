@@ -56,9 +56,9 @@ structure Piston where
   /-- `isSourcePiston`: this is the piston's own head or base. -/
   isSourcePiston : Bool := false
   /-- `progress`: how far the block has moved, from 0 to 1. -/
-  progress : ℚ := 0
+  progress : Rat := 0
   /-- `progressO`: `progress` before the last tick. This is the value that is saved. -/
-  progressO : ℚ := 0
+  progressO : Rat := 0
   deriving DecidableEq, Repr
 
 namespace Piston
@@ -87,7 +87,7 @@ def collisionFaceShape (d : Piston) : FaceShape :=
     if d.isSourcePiston then
       .pistonHead ⟨d.direction, d.extending != decide (1 - d.progress < 1 / 4), .normal⟩
     else d.movedState
-  let extendedProgress : ℚ := if d.extending then d.progress - 1 else 1 - d.progress
+  let extendedProgress : Rat := if d.extending then d.progress - 1 else 1 - d.progress
   let move (b : RatBox) : RatBox :=
     match d.direction with
     | .down => { b with minY := b.minY - extendedProgress, maxY := b.maxY - extendedProgress }
@@ -103,17 +103,17 @@ def collisionFaceShape (d : Piston) : FaceShape :=
 the face shape is the full square, or covers `CENTER_SUPPORT_SHAPE` (the column
 `Block.column(2, 0, 10)`), or covers `RIGID_SUPPORT_SHAPE` (the cube without the column
 `Block.column(12, 0, 16)`). -/
-def supportMasksOfShape (s : FaceShape) : ℕ × ℕ × ℕ :=
+def supportMasksOfShape (s : FaceShape) : Nat × Nat × Nat :=
   let center := FaceShape.ofBoxes [RatBox.ofPixels 7 0 7 9 10 9]
   let rigid := FaceShape.ofBoxes [RatBox.ofPixels 0 0 0 2 16 16, RatBox.ofPixels 14 0 0 16 16 16,
     RatBox.ofPixels 0 0 0 16 16 2, RatBox.ofPixels 0 0 14 16 16 16]
-  let mask (test : FaceShape → Bool) : ℕ :=
+  let mask (test : FaceShape → Bool) : Nat :=
     Direction.values.foldl
       (fun m dir => if test (s.faceShape dir) then m ||| (1 <<< dir.bit) else m) 0
   (mask FaceShape.isFullBlock, mask (FaceShape.subset center), mask (FaceShape.subset rigid))
 
 /-- The mask of a single face, or no face. -/
-def faceMask (cond : Bool) (dir : Direction) : ℕ := if cond then 1 <<< dir.bit else 0
+def faceMask (cond : Bool) (dir : Direction) : Nat := if cond then 1 <<< dir.bit else 0
 
 /-- The faces of the `moving_piston` with this block entity that are sturdy
 (`BlockState.isFaceSturdy`, which reads the collision shape of the block entity), as the masks
@@ -129,7 +129,7 @@ def faceMask (cond : Bool) (dir : Direction) : ℕ := if cond then 1 <<< dir.bit
   the face it comes from, and arrived it is the cube.
 
 Any other moved block goes through the general computation. -/
-def supportMasks (d : Piston) : ℕ × ℕ × ℕ :=
+def supportMasks (d : Piston) : Nat × Nat × Nat :=
   let general (_ : Unit) := supportMasksOfShape d.collisionFaceShape
   let vertical := d.direction = .up || d.direction = .down
   if d.isSourcePiston then
@@ -160,7 +160,7 @@ def supportMasks (d : Piston) : ℕ × ℕ × ℕ :=
   else general ()
 
 /-- `Direction.from3DDataValue(data)`. -/
-def from3DDataValue (data : ℤ) : Direction :=
+def from3DDataValue (data : Int) : Direction :=
   match (data.tmod 6).natAbs with
   | 0 => .down
   | 1 => .up
@@ -170,12 +170,12 @@ def from3DDataValue (data : ℤ) : Direction :=
   | _ => .east
 
 /-- `Direction.get3DDataValue()`. -/
-def get3DDataValue (d : Direction) : ℤ := d.bit
+def get3DDataValue (d : Direction) : Int := d.bit
 
 /-- The value of a finite 32-bit float given by its IEEE bits. Infinities and NaNs are read as
 if their exponent were an ordinary one. -/
-def ofFloatBits (bits : ℕ) : ℚ :=
-  let sign : ℚ := if bits.testBit 31 then -1 else 1
+def ofFloatBits (bits : Nat) : Rat :=
+  let sign : Rat := if bits.testBit 31 then -1 else 1
   let exp := (bits >>> 23) &&& 0xff
   let mant := bits &&& 0x7fffff
   if exp = 0 then sign * mant / 2 ^ 149
@@ -200,7 +200,7 @@ def blockOfNbt? (t : Nbt) : Option Block :=
 /-- Reads the data from the block entity's saved NBT (`loadAdditional`), as the data of a block
 entity that was ticked after `progressO` was set; see the module docstring. -/
 def ofNbt? (t : Nbt) : Option Piston :=
-  let progressO : ℚ :=
+  let progressO : Rat :=
     match t.get? "progress" with
     | some (.float bits) => ofFloatBits bits
     | _ => 0
@@ -218,7 +218,7 @@ def ofNbt? (t : Nbt) : Option Piston :=
 direction and every progress a piston produces. -/
 def supportMaskCases : List Piston :=
   Direction.values.flatMap fun direction =>
-    [(0 : ℚ), 1 / 2, 1].flatMap fun progress =>
+    [(0 : Rat), 1 / 2, 1].flatMap fun progress =>
       [Blocks.PistonBase.Id.piston, .sticky_piston].flatMap fun id =>
         let type : PistonType :=
           match id with

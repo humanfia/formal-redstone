@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Data.Nat.Pairing
 public import Redstone.Defs.Basic.Pos
 
 /-!
@@ -13,7 +12,7 @@ The representation is chosen for the Lean kernel, which is what checks the theor
 circuits by evaluating the model:
 
 * A position is packed into one natural number (`Pos.key`): each coordinate is sent to a
-  natural number by the zigzag encoding, and the three numbers are paired with `Nat.pair`. The
+  natural number by the zigzag encoding, and the three numbers are paired with `Pos.pair`. The
   kernel computes with natural number literals natively, so the key costs a few steps.
 * The map is a binary trie on that key (`Trie`). A read or a write walks one node per bit of
   the key, whatever was written before.
@@ -28,7 +27,7 @@ Maps with infinitely many entries cannot be represented.
 
 namespace Redstone
 
-/-- A binary trie with keys in `ℕ`. The key `0` is at the root; the key `k + 1` is in the left
+/-- A binary trie with keys in `Nat`. The key `0` is at the root; the key `k + 1` is in the left
 subtree when `k` is even and in the right subtree when `k` is odd, under the key `k / 2`. -/
 inductive Trie (α : Type) where
   | leaf
@@ -40,13 +39,13 @@ namespace Trie
 variable {α : Type}
 
 /-- The value at a key. -/
-def get : Trie α → ℕ → Option α
+def get : Trie α → Nat → Option α
   | leaf, _ => none
   | node _ v _, 0 => v
   | node l _ r, k + 1 => if k % 2 = 0 then l.get (k / 2) else r.get (k / 2)
 
 /-- The trie with one entry, at key `k`; `fuel` must exceed `k`. -/
-def singletonAux : ℕ → ℕ → α → Trie α
+def singletonAux : Nat → Nat → α → Trie α
   | 0, _, v => node leaf (some v) leaf
   | _ + 1, 0, v => node leaf (some v) leaf
   | fuel + 1, k + 1, v =>
@@ -54,10 +53,10 @@ def singletonAux : ℕ → ℕ → α → Trie α
     else node leaf none (singletonAux fuel (k / 2) v)
 
 /-- The trie with one entry. -/
-def singleton (k : ℕ) (v : α) : Trie α := singletonAux (k + 1) k v
+def singleton (k : Nat) (v : α) : Trie α := singletonAux (k + 1) k v
 
 /-- The trie with the value at key `k` set to `v`. -/
-def insert : Trie α → ℕ → α → Trie α
+def insert : Trie α → Nat → α → Trie α
   | leaf, k, v => singleton k v
   | node l _ r, 0, v => node l (some v) r
   | node l x r, k + 1, v =>
@@ -69,13 +68,13 @@ def mk : Trie α → Option α → Trie α → Trie α
   | l, v, r => node l v r
 
 /-- The trie without the key `k`. -/
-def erase : Trie α → ℕ → Trie α
+def erase : Trie α → Nat → Trie α
   | leaf, _ => leaf
   | node l _ r, 0 => mk l none r
   | node l x r, k + 1 => if k % 2 = 0 then mk (l.erase (k / 2)) x r else mk l x (r.erase (k / 2))
 
 /-- The entries of the trie, with their keys. -/
-def toList : Trie α → List (ℕ × α)
+def toList : Trie α → List (Nat × α)
   | leaf => []
   | node l v r =>
     (v.map fun x => (0, x)).toList ++ (l.toList.map fun e => (2 * e.1 + 1, e.2)) ++
@@ -86,25 +85,25 @@ def WF : Trie α → Prop
   | leaf => True
   | node l v r => l.WF ∧ r.WF ∧ ¬(l = leaf ∧ v = none ∧ r = leaf)
 
-@[simp] theorem get_leaf (k : ℕ) : (leaf : Trie α).get k = none := rfl
+@[simp] theorem get_leaf (k : Nat) : (leaf : Trie α).get k = none := rfl
 
 @[simp] theorem get_node_zero (l r : Trie α) (v : Option α) : (node l v r).get 0 = v := rfl
 
-@[simp] theorem get_node_succ (l r : Trie α) (v : Option α) (k : ℕ) :
+@[simp] theorem get_node_succ (l r : Trie α) (v : Option α) (k : Nat) :
     (node l v r).get (k + 1) = if k % 2 = 0 then l.get (k / 2) else r.get (k / 2) := rfl
 
-@[simp] theorem get_mk (l r : Trie α) (v : Option α) (k : ℕ) :
+@[simp] theorem get_mk (l r : Trie α) (v : Option α) (k : Nat) :
     (mk l v r).get k = (node l v r).get k := by
   unfold mk
   split
   · cases k <;> simp
   · rfl
 
-theorem singletonAux_ne_leaf (fuel k : ℕ) (v : α) : singletonAux fuel k v ≠ leaf := by
+theorem singletonAux_ne_leaf (fuel k : Nat) (v : α) : singletonAux fuel k v ≠ leaf := by
   cases fuel <;> cases k <;> simp only [singletonAux] <;> try split
   all_goals exact fun h => by cases h
 
-theorem get_singletonAux (fuel k k' : ℕ) (v : α) (h : k < fuel) :
+theorem get_singletonAux (fuel k k' : Nat) (v : α) (h : k < fuel) :
     (singletonAux fuel k v).get k' = if k' = k then some v else none := by
   induction fuel generalizing k k' with
   | zero => omega
@@ -128,7 +127,7 @@ theorem get_singletonAux (fuel k k' : ℕ) (v : α) (h : k < fuel) :
         · have h2 : (k' / 2 = k / 2) ↔ k' = k := by omega
           simp [hp, hp', ih _ _ hk, h2]
 
-theorem wf_singletonAux (fuel k : ℕ) (v : α) : (singletonAux fuel k v).WF := by
+theorem wf_singletonAux (fuel k : Nat) (v : α) : (singletonAux fuel k v).WF := by
   induction fuel generalizing k with
   | zero => simp [singletonAux, WF]
   | succ fuel ih =>
@@ -138,7 +137,7 @@ theorem wf_singletonAux (fuel k : ℕ) (v : α) : (singletonAux fuel k v).WF := 
       simp only [singletonAux]
       split <;> simp [WF, ih, singletonAux_ne_leaf]
 
-theorem get_insert (t : Trie α) (k k' : ℕ) (v : α) :
+theorem get_insert (t : Trie α) (k k' : Nat) (v : α) :
     (t.insert k v).get k' = if k' = k then some v else t.get k' := by
   induction t generalizing k k' with
   | leaf => simp [insert, singleton, get_singletonAux]
@@ -161,7 +160,7 @@ theorem get_insert (t : Trie α) (k k' : ℕ) (v : α) :
         · have h2 : (k' / 2 = k / 2) ↔ k' = k := by omega
           simp [hp, hp', ihr, h2]
 
-theorem get_erase (t : Trie α) (k k' : ℕ) :
+theorem get_erase (t : Trie α) (k k' : Nat) :
     (t.erase k).get k' = if k' = k then none else t.get k' := by
   induction t generalizing k k' with
   | leaf => simp [erase]
@@ -184,14 +183,14 @@ theorem get_erase (t : Trie α) (k k' : ℕ) :
         · have h2 : (k' / 2 = k / 2) ↔ k' = k := by omega
           simp [hp, hp', ihr, h2]
 
-theorem insert_ne_leaf (t : Trie α) (k : ℕ) (v : α) : t.insert k v ≠ leaf := by
+theorem insert_ne_leaf (t : Trie α) (k : Nat) (v : α) : t.insert k v ≠ leaf := by
   cases t with
   | leaf => exact singletonAux_ne_leaf _ _ _
   | node l x r =>
     cases k <;> simp only [insert] <;> try split
     all_goals exact fun h => by cases h
 
-theorem wf_insert (t : Trie α) (k : ℕ) (v : α) (h : t.WF) : (t.insert k v).WF := by
+theorem wf_insert (t : Trie α) (k : Nat) (v : α) (h : t.WF) : (t.insert k v).WF := by
   induction t generalizing k with
   | leaf => exact wf_singletonAux _ _ _
   | node l x r ihl ihr =>
@@ -209,7 +208,7 @@ theorem wf_mk (l r : Trie α) (v : Option α) (hl : l.WF) (hr : r.WF) : (mk l v 
   · rename_i h
     exact ⟨hl, hr, fun ⟨a, b, c⟩ => h a b c⟩
 
-theorem wf_erase (t : Trie α) (k : ℕ) (h : t.WF) : (t.erase k).WF := by
+theorem wf_erase (t : Trie α) (k : Nat) (h : t.WF) : (t.erase k).WF := by
   induction t generalizing k with
   | leaf => trivial
   | node l x r ihl ihr =>
@@ -247,7 +246,7 @@ theorem ext_of_wf (t t' : Trie α) (h : t.WF) (h' : t'.WF) (heq : ∀ k, t.get k
     t = t' := by
   induction t generalizing t' with
   | leaf =>
-    by_contra hne
+    refine Classical.byContradiction fun hne => ?_
     obtain ⟨k, hk⟩ := exists_get_of_ne_leaf t' h' (Ne.symm hne)
     exact hk (by rw [← heq k]; rfl)
   | node l v r ihl ihr =>
@@ -272,7 +271,7 @@ def map {β : Type} (f : α → β) : Trie α → Trie β
   | leaf => leaf
   | node l v r => node (l.map f) (v.map f) (r.map f)
 
-theorem get_map {β : Type} (f : α → β) (t : Trie α) (k : ℕ) :
+theorem get_map {β : Type} (f : α → β) (t : Trie α) (k : Nat) :
     (t.map f).get k = (t.get k).map f := by
   induction t generalizing k with
   | leaf => rfl
@@ -300,7 +299,7 @@ theorem wf_map {β : Type} (f : α → β) (t : Trie α) (h : t.WF) : (t.map f).
     | some x => exact absurd b (by simp)
 
 /-- The list of entries of a trie holds exactly its entries. -/
-theorem mem_toList_iff (t : Trie α) (k : ℕ) (v : α) : (k, v) ∈ t.toList ↔ t.get k = some v := by
+theorem mem_toList_iff (t : Trie α) (k : Nat) (v : α) : (k, v) ∈ t.toList ↔ t.get k = some v := by
   induction t generalizing k with
   | leaf => simp [toList]
   | node l x r ihl ihr =>
@@ -359,36 +358,87 @@ end Trie
 namespace Pos
 
 /-- The zigzag encoding of an integer: `0, -1, 1, -2, 2, ...` are sent to `0, 1, 2, 3, 4, ...`. -/
-def zigzag : ℤ → ℕ
+def zigzag : Int → Nat
   | .ofNat n => 2 * n
   | .negSucc n => 2 * n + 1
 
 /-- The inverse of `zigzag`. -/
-def unzigzag (n : ℕ) : ℤ := if n % 2 = 0 then .ofNat (n / 2) else .negSucc (n / 2)
+def unzigzag (n : Nat) : Int := if n % 2 = 0 then .ofNat (n / 2) else .negSucc (n / 2)
 
-@[simp] theorem unzigzag_zigzag (x : ℤ) : unzigzag (zigzag x) = x := by
+@[simp] theorem unzigzag_zigzag (x : Int) : unzigzag (zigzag x) = x := by
   cases x with
   | ofNat n => simp [zigzag, unzigzag]
   | negSucc n =>
     have h2 : (2 * n + 1) / 2 = n := by omega
     simp [zigzag, unzigzag, h2]
 
-@[simp] theorem zigzag_unzigzag (n : ℕ) : zigzag (unzigzag n) = n := by
+@[simp] theorem zigzag_unzigzag (n : Nat) : zigzag (unzigzag n) = n := by
   unfold unzigzag
   split <;> simp only [zigzag] <;> omega
 
+/-- The pairing function of `Nat.pair` in Mathlib: a bijection from pairs of natural numbers to
+natural numbers, `(a, b) ↦ b * b + a` when `a < b` and `a * a + a + b` otherwise. -/
+def pair (a b : Nat) : Nat := if a < b then b * b + a else a * a + a + b
+
+/-- The inverse of `pair`, as `Nat.unpair` in Mathlib. -/
+def unpair (n : Nat) : Nat × Nat :=
+  let s := n.sqrt
+  if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)
+
+/-- The square root of `s * s + a` is `s` when `a ≤ s + s`. -/
+private theorem sqrt_add_eq (s a : Nat) (h : a ≤ s + s) : (s * s + a).sqrt = s := by
+  have h1 := Nat.sqrt_le (s * s + a)
+  have h2 := Nat.lt_succ_sqrt (s * s + a)
+  have hle : (s * s + a).sqrt ≤ s := by
+    refine Nat.le_of_lt_succ (Nat.lt_of_not_le fun hc => ?_)
+    have := Nat.mul_le_mul hc hc
+    simp only [Nat.succ_eq_add_one, Nat.add_mul, Nat.mul_add] at this
+    omega
+  have hge : s ≤ (s * s + a).sqrt := by
+    refine Nat.le_of_lt_succ (Nat.lt_of_not_le fun hc => ?_)
+    have := Nat.mul_le_mul hc hc
+    simp only [Nat.succ_eq_add_one, Nat.add_mul, Nat.mul_add] at h2 this
+    omega
+  omega
+
+@[simp] theorem unpair_pair (a b : Nat) : unpair (pair a b) = (a, b) := by
+  unfold pair unpair
+  by_cases h : a < b
+  · simp only [h, ite_true]
+    rw [sqrt_add_eq b a (by omega)]
+    simp [Nat.add_sub_cancel_left, h]
+  · simp only [h, ite_false]
+    rw [show a * a + a + b = a * a + (a + b) by omega, sqrt_add_eq a (a + b) (by omega)]
+    have : ¬(a * a + (a + b) - a * a < a) := by omega
+    simp only [this, ite_false, Prod.mk.injEq, true_and]
+    omega
+
+@[simp] theorem pair_unpair (n : Nat) : pair (unpair n).1 (unpair n).2 = n := by
+  have h1 := Nat.sqrt_le n
+  have h2 := Nat.lt_succ_sqrt n
+  simp only [Nat.succ_eq_add_one, Nat.add_mul, Nat.mul_add] at h2
+  unfold unpair pair
+  generalize n.sqrt = s at h1 h2
+  by_cases h : n - s * s < s
+  · simp only [h, ite_true]
+    omega
+  · simp only [h, ite_false]
+    have : ¬s < n - s * s - s := by omega
+    simp only [this, ite_false]
+    omega
+
 /-- The natural number that stands for a position in a `PosMap`. Every natural number stands
 for exactly one position (`key_injective`, `key_surjective`). -/
-def key (p : Pos) : ℕ := Nat.pair (zigzag p.x) (Nat.pair (zigzag p.y) (zigzag p.z))
+def key (p : Pos) : Nat := pair (zigzag p.x) (pair (zigzag p.y) (zigzag p.z))
 
 /-- The position a key stands for. -/
-def ofKey (k : ℕ) : Pos :=
-  ⟨unzigzag k.unpair.1, unzigzag k.unpair.2.unpair.1, unzigzag k.unpair.2.unpair.2⟩
+def ofKey (k : Nat) : Pos :=
+  ⟨unzigzag (unpair k).1, unzigzag (unpair (unpair k).2).1, unzigzag (unpair (unpair k).2).2⟩
 
 @[simp] theorem ofKey_key (p : Pos) : ofKey (key p) = p := by
   simp [ofKey, key]
 
-@[simp] theorem key_ofKey (k : ℕ) : key (ofKey k) = k := by
+@[simp] theorem key_ofKey (k : Nat) : key (ofKey k) = k := by
   simp [ofKey, key]
 
 theorem key_injective : Function.Injective key :=

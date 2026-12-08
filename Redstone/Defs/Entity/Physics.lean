@@ -83,7 +83,7 @@ def ofBoxes (boxes : List AABB) : Shape where
 
 /-- The shape number `i` of the table generated from the server. A collision shape has the grid
 that the game gives it; for any other shape the grid is made by the faces of its boxes. -/
-def ofIndex (i : ℕ) : Shape :=
+def ofIndex (i : Nat) : Shape :=
   let boxes := AABB.listOfBits (Block.shapeBits.getD i #[]).toList
   match Block.shapeGridBits.getD i #[] with
   | #[xs, ys, zs] => ⟨boxes, xs.map .ofBits, ys.map .ofBits, zs.map .ofBits⟩
@@ -114,10 +114,10 @@ def coords (s : Shape) : Axis → Array Float
   | .z => s.zs
 
 /-- `DiscreteVoxelShape.getSize(axis)`: the number of cells along an axis. -/
-def size (s : Shape) (ax : Axis) : ℤ := ((s.coords ax).size : ℤ) - 1
+def size (s : Shape) (ax : Axis) : Int := ((s.coords ax).size : Int) - 1
 
 /-- `DiscreteVoxelShape.isFullWide(x, y, z)`: the cell with these indices exists and is full. -/
-def isFullWide (s : Shape) (i j k : ℤ) : Bool :=
+def isFullWide (s : Shape) (i j k : Int) : Bool :=
   if i < 0 || j < 0 || k < 0 then false else
   match s.xs[i.toNat]?, s.xs[i.toNat + 1]?, s.ys[j.toNat]?, s.ys[j.toNat + 1]?,
     s.zs[k.toNat]?, s.zs[k.toNat + 1]? with
@@ -127,7 +127,7 @@ def isFullWide (s : Shape) (i j k : ℤ) : Bool :=
   | _, _, _, _, _, _ => false
 
 /-- `isFullWide` with the first index along `ax` and the other two along the remaining axes. -/
-def isFullAlong (s : Shape) (ax : Axis) (a b c : ℤ) : Bool :=
+def isFullAlong (s : Shape) (ax : Axis) (a b c : Int) : Bool :=
   match ax with
   | .x => s.isFullWide a b c
   | .y => s.isFullWide b a c
@@ -215,17 +215,17 @@ structure PlacedShape where
 namespace PlacedShape
 
 /-- `VoxelShape.get(axis, i)` of the moved shape. -/
-def get (s : PlacedShape) (ax : Axis) (i : ℤ) : Float :=
+def get (s : PlacedShape) (ax : Axis) (i : Int) : Float :=
   ((s.shape.coords ax)[i.toNat]?).getD 0 + s.pos.coord ax
 
 /-- `VoxelShape.findIndex(axis, coord)`: the index of the cell that contains `coord`, which is
 `-1` below the shape and the number of cells above it. -/
-def findIndex (s : PlacedShape) (ax : Axis) (coord : Float) : ℤ :=
+def findIndex (s : PlacedShape) (ax : Axis) (coord : Float) : Int :=
   let off := s.pos.coord ax
-  (((s.shape.coords ax).toList.takeWhile fun c => !(coord < c + off)).length : ℤ) - 1
+  (((s.shape.coords ax).toList.takeWhile fun c => !(coord < c + off)).length : Int) - 1
 
 /-- The integers from `lo` to `hi - 1`. -/
-def range (lo hi : ℤ) : List ℤ := (List.range (hi - lo).toNat).map fun i => lo + i
+def range (lo hi : Int) : List Int := (List.range (hi - lo).toNat).map fun (i : Nat) => lo + i
 
 /-- `VoxelShape.collide(axis, moving, distance)`: how far the box `moving` can travel along
 `ax`, at most `distance`, before it meets the shape. -/
@@ -242,7 +242,7 @@ def collide (s : PlacedShape) (ax : Axis) (moving : AABB) (distance : Float) : F
     let bMax := Min.min (s.shape.size bx) (s.findIndex bx (moving.max bx - Phys.eps7) + 1)
     let cMin := Max.max 0 (s.findIndex cx (moving.min cx + Phys.eps7))
     let cMax := Min.min (s.shape.size cx) (s.findIndex cx (moving.max cx - Phys.eps7) + 1)
-    let full (a : ℤ) : Bool :=
+    let full (a : Int) : Bool :=
       (range bMin bMax).any fun b => (range cMin cMax).any fun c => s.shape.isFullAlong ax a b c
     if distance > 0 then
       match (range (aMax + 1) (s.shape.size ax)).find? full with
@@ -263,7 +263,7 @@ on its own (the operation is `BooleanOp.AND`): for each merged cell, the cell of
 and the cell of the second list it lies in. The state is the next index in each list, the last
 coordinate written, and the points written so far, last first. -/
 def indirectLoop (first second : Array Float) :
-    ℕ → ℕ → ℕ → Option Float → List (ℤ × ℤ) → List (ℤ × ℤ)
+    Nat → Nat → Nat → Option Float → List (Int × Int) → List (Int × Int)
   | 0, _, _, _, out => out
   | fuel + 1, fi, si, last, out =>
     let ranOutOfFirst := fi ≥ first.size
@@ -280,17 +280,17 @@ def indirectLoop (first second : Array Float) :
         let fi := if choseFirst then fi + 1 else fi
         let si := if choseFirst then si else si + 1
         let nextValue := if choseFirst then first[fi - 1]?.getD 0 else second[si - 1]?.getD 0
-        let entry : ℤ × ℤ := ((fi : ℤ) - 1, (si : ℤ) - 1)
+        let entry : Int × Int := ((fi : Int) - 1, (si : Int) - 1)
         if last.any (· ≥ nextValue - Phys.eps7) then
           indirectLoop first second fuel fi si last (entry :: out.tail)
         else indirectLoop first second fuel fi si (some nextValue) (entry :: out)
 
 /-- `IndexMerger.forMergedIndexes` of the merger that `Shapes.createIndexMerger` builds for two
 coordinate lists that overlap: the pairs of cells that the merged cells lie in. -/
-def mergedCells (first second : Array Float) : List (ℤ × ℤ) :=
+def mergedCells (first second : Array Float) : List (Int × Int) :=
   if first.size == second.size &&
       (first.toList.zip second.toList).all (fun (a, b) => a.toBits == b.toBits) then
-    (List.range (first.size - 1)).map fun i => ((i : ℤ), (i : ℤ))
+    (List.range (first.size - 1)).map fun (i : Nat) => ((i : Int), (i : Int))
   else
     let points := (indirectLoop first second (first.size + second.size + 1) 0 0 none []).reverse
     points.dropLast
@@ -306,7 +306,7 @@ def intersectsBox (s : PlacedShape) (box : AABB) : Bool :=
       s.shape.max ax + s.pos.coord ax < box.min ax - Phys.eps7 ||
         box.max ax < s.shape.min ax + s.pos.coord ax - Phys.eps7 then false
   else
-    let cells (ax : Axis) : List ℤ :=
+    let cells (ax : Axis) : List Int :=
       let moved := (s.shape.coords ax).map (· + s.pos.coord ax)
       (mergedCells moved #[box.min ax, box.max ax]).filterMap fun (i, j) =>
         if j == 0 then some i else none
@@ -406,7 +406,7 @@ def fallDistanceReductionBits (b : Block) : UInt32 :=
 end Block
 
 /-- A rational number as a `double`. Exact for the progress of a piston, which is 0, 1/2 or 1. -/
-def Phys.ofRat (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+def Phys.ofRat (q : Rat) : Float := Float.ofInt q.num / Float.ofNat q.den
 
 /-- `Direction.getStepX()`, `getStepY()` and `getStepZ()`, as `double` values. -/
 def Direction.stepVec : Direction → Vec3
@@ -571,7 +571,7 @@ def noBlockCollision (l : Level) (box : AABB) : Bool := (l.blockCollisions box).
 neither the collision shape of a block nor the box of an entity that can be collided with
 (`Entity.Push.entityColliders`) overlaps `box`. The second flag tells that a block or an entity
 whose collision shape is not modelled was near. The world border is left out. -/
-def noCollision (l : Level) (source : ℕ) (box : AABB) : Bool × Bool :=
+def noCollision (l : Level) (source : Nat) (box : AABB) : Bool × Bool :=
   let (blocks, unmodelled) :=
     l.blockCollisions box none (((l.entity? source).map Entity.collisionContext).getD .empty)
   let (entities, unknown) := Entity.Push.entityColliders l source false box
@@ -637,7 +637,7 @@ def entityShape (box : AABB) : PlacedShape := ⟨Shape.ofBoxes [box], ⟨0, 0, 0
 cannot step up and is no vehicle: the entities in its way come first
 (`Level.getEntityCollisions`, see `Entity.Push.entityColliders`), then the blocks. The flag tells
 that a block or an entity whose collision shape is not modelled was near. -/
-def collide (l : Level) (source : ℕ) (box : AABB) (movement : Vec3)
+def collide (l : Level) (source : Nat) (box : AABB) (movement : Vec3)
     (noClip : Option Direction := none) (ctx : CollisionContext := .empty) : Vec3 × Bool :=
   if movement.lengthSqr == 0 then (movement, false)
   else
@@ -655,15 +655,15 @@ namespace Entity
 /-- `Entity.getId()`. The harness resets the counter of entity ids, and the first id goes to the
 player of the `use` actions, so the entity with index `i` has id `i + 2`, as long as every
 entity that is created is in the world at the end of the tick. -/
-def id (e : Entity) : ℕ := e.index + 2
+def id (e : Entity) : Nat := e.index + 2
 
 /-- The seed of `Entity.random`: the harness seeds the generator of the entity with id `n` with
 `n * 0x9E3779B97F4A7C15` (see `tests/FORMAT.md`), under the same assumption as `id`. -/
-def randomOfId (n : ℕ) : JavaRandom := .ofSeed ((n * 0x9E3779B97F4A7C15) % 2 ^ 64)
+def randomOfId (n : Nat) : JavaRandom := .ofSeed ((n * 0x9E3779B97F4A7C15) % 2 ^ 64)
 
 /-- The generator after the constructor of `Entity`, which draws the UUID of the entity
 (`Mth.createInsecureUUID`: two `nextLong`). -/
-def randomAfterUuid (n : ℕ) : JavaRandom :=
+def randomAfterUuid (n : Nat) : JavaRandom :=
   let r := randomOfId n
   let r := (r.next 32).2
   let r := (r.next 32).2
@@ -703,17 +703,17 @@ structure Kind where
   /-- The offset of `getBlockPosBelowThatAffectsMyMovement`. -/
   movementOffset : Float := Phys.f 0x3f000011
   /-- `causeFallDamage(fallDistance, ...)` for the entity with the given index. -/
-  causeFallDamage : ℕ → Float → M Unit := fun _ _ => pure ()
+  causeFallDamage : Nat → Float → M Unit := fun _ _ => pure ()
   /-- `fireImmune()`. -/
   fireImmune : Entity → Bool := fun _ => false
   /-- `lavaHurt()` for the entity with the given index, which is not immune to fire. -/
-  lavaHurt : ℕ → M Unit := fun _ => pure ()
+  lavaHurt : Nat → M Unit := fun _ => pure ()
   /-- `hurt(damageSources().inFire(), damage)` for the entity with the given index, which is not
   immune to fire: what a block of fire does to it. `none` for a kind that does not say: fire
   then sets `Level.overflow`. -/
-  fireHurt : Option (ℕ → ℕ → M Unit) := none
+  fireHurt : Option (Nat → Nat → M Unit) := none
   /-- `Entity.random` of the entity with the given id, as its constructor left it. -/
-  initialRandom : ℕ → JavaRandom := randomAfterUuid
+  initialRandom : Nat → JavaRandom := randomAfterUuid
 
 /-- `Entity.random`: the entity's own generator. -/
 def random (k : Kind) (e : Entity) : JavaRandom := e.phys.random.getD (k.initialRandom e.id)
@@ -839,7 +839,7 @@ def restitute (k : Kind) (effectState : Block) (e : Entity) (xCollision zCollisi
 /-- `Entity.limitPistonMovement(vec)` at game time `gameTime`: pistons move an entity by at most
 0.51 along each axis in one game tick (`pistonDeltas`), and one push moves it along one axis.
 Returns the movement that is left, and the state with the movement counted. -/
-def limitPistonMovement (gameTime : ℕ) (p : Entities.Physics) (vec : Vec3) :
+def limitPistonMovement (gameTime : Nat) (p : Entities.Physics) (vec : Vec3) :
     Vec3 × Entities.Physics :=
   if vec.lengthSqr ≤ Phys.eps7 then (vec, p)
   else
@@ -865,19 +865,19 @@ end Entity
 namespace Level
 
 /-- The entity with the given index, if it is alive. -/
-def getEntity (i : ℕ) : M (Option Entity) := return (← get).entity? i
+def getEntity (i : Nat) : M (Option Entity) := return (← get).entity? i
 
 /-- Replaces the entity that has the index of `e`. -/
 def setEntity (e : Entity) : M Unit := modifyEntity e.index fun _ => e
 
 /-- The entity section a point lies in (`SectionPos.of(BlockPos.containing(p))`). -/
-def sectionOf (p : Vec3) : ℤ × ℤ × ℤ :=
+def sectionOf (p : Vec3) : Int × Int × Int :=
   (Phys.floor p.x / 16, Phys.floor p.y / 16, Phys.floor p.z / 16)
 
 /-- `Entity.setPos(pos)`: the entity moves to `pos`. When that takes it to another entity
 section it is added at the end of that section (`EntitySection.add`); `actor` tells what moves
 the entity, as in `Entities.Physics.sectionEntry`. -/
-def setPos (e : Entity) (pos : Vec3) (gameTime actor : ℕ) : Entity :=
+def setPos (e : Entity) (pos : Vec3) (gameTime actor : Nat) : Entity :=
   let moved : Entity := { e with base := { e.base with pos := pos } }
   if sectionOf e.base.pos == sectionOf pos then moved
   else moved.modifyPhys fun p => { p with sectionEntry := (gameTime, actor) }
@@ -885,7 +885,7 @@ def setPos (e : Entity) (pos : Vec3) (gameTime actor : ℕ) : Entity :=
 /-- `Entity.checkFallDamage(ya, onGround, onState, pos)` followed by the bounce and the block
 speed factor: the end of `Entity.move`, from the point where the entity has its new position
 and its collision flags. -/
-def finishMove (k : Entity.Kind) (i : ℕ) (delta movement : Vec3) (xCollision zCollision : Bool) :
+def finishMove (k : Entity.Kind) (i : Nat) (delta movement : Vec3) (xCollision zCollision : Bool) :
     M Unit := do
   let some e ← getEntity i | return
   let l ← get
@@ -928,7 +928,7 @@ When the movement takes the entity to another entity section, it enters that sec
 every entity that entered it during the ticks of the entities (pistons move entities while the
 block entities are ticked); two entities that pistons take to the same section in one game
 tick are kept in the order of their creation. -/
-def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) (piston : Option Direction := none) :
+def moveEntity (k : Entity.Kind) (i : Nat) (delta : Vec3) (piston : Option Direction := none) :
     M Unit := do
   let some e ← getEntity i | return
   let l ← get
@@ -984,7 +984,7 @@ def moveEntity (k : Entity.Kind) (i : ℕ) (delta : Vec3) (piston : Option Direc
     finishMove k i delta movement xCollision zCollision
 
 /-- `Entity.applyGravity` for the entity with index `i`. -/
-def applyGravity (k : Entity.Kind) (i : ℕ) : M Unit :=
+def applyGravity (k : Entity.Kind) (i : Nat) : M Unit :=
   modifyEntity i fun e =>
     if e.phys.noGravity || k.gravity == 0 then e
     else { e with base := { e.base with motion := e.base.motion.add ⟨0.0, -k.gravity, 0.0⟩ } }
@@ -999,7 +999,7 @@ TNT and minecarts, which move by code of their own, keep it in their data, and t
 uses it in the same way. A projectile keeps it for the one `Entity.move` it makes, when a piston
 moves it. The entities the model does not move at all (mobs and the other kinds) are left as
 they are. -/
-def makeStuckInBlock (i : ℕ) (multiplier : Vec3) : M Unit := do
+def makeStuckInBlock (i : Nat) (multiplier : Vec3) : M Unit := do
   let some e ← getEntity i | return
   match e.data with
   | .item _ | .fallingBlock _ | .experienceOrb _ =>
@@ -1018,7 +1018,7 @@ def makeStuckInBlock (i : ℕ) (multiplier : Vec3) : M Unit := do
 
 /-- `Entity.teleportRelative(0, dy, 0)` for the entity with index `i`, one of the kinds the model
 moves: it is put `dy` higher (`snapTo`), and keeps its velocity. -/
-def teleportUp (i : ℕ) (dy : Float) : M Unit := do
+def teleportUp (i : Nat) (dy : Float) : M Unit := do
   let some e ← getEntity i | return
   let pos : Vec3 := ⟨e.base.pos.x, e.base.pos.y + dy, e.base.pos.z⟩
   let now := (← get).gameTime
@@ -1036,7 +1036,7 @@ whose box is `box`, is lifted out of `added`, the part of the block at `p` that 
 adds to the collision shape of the old one, in the coordinates of the block. The entity is moved
 up by a block and then as far down again as the added part lets it
 (`Shapes.collide(Axis.Y, box.move(0, 1, 0), offsetShape, -1)`). -/
-def pushEntityUp (i : ℕ) (box : AABB) (p : Pos) (added : List AABB) : M Unit := do
+def pushEntityUp (i : Nat) (box : AABB) (p : Pos) (added : List AABB) : M Unit := do
   let shape : PlacedShape := ⟨Shape.ofBoxes added, p⟩
   let offset := Phys.collideShapes .y (box.move ⟨0.0, 1.0, 0.0⟩) [shape] (-1.0)
   teleportUp i (1.0 + offset)
@@ -1045,7 +1045,7 @@ def pushEntityUp (i : ℕ) (box : AABB) (p : Pos) (added : List AABB) : M Unit :
 that the fluids on its way asked for are applied, as long as the entity is there. Lava sets an
 entity that is not immune to fire on fire for 15 seconds (`lavaIgnite`) and hurts it
 (`lavaHurt`); water puts it out (`clearFire`). -/
-def applyFluidEffects (k : Entity.Kind) (i : ℕ) (effects : List Entity.Touch.FluidEffect) :
+def applyFluidEffects (k : Entity.Kind) (i : Nat) (effects : List Entity.Touch.FluidEffect) :
     M Unit := do
   for effect in effects do
     let some e ← getEntity i | return
@@ -1081,7 +1081,7 @@ it met act on it. An entity that was burning and was put out makes a sound, whos
 two numbers from the entity's generator; an entity that does not burn and was not set on fire
 gets `remainingFireTicks` of 0 (`-getFireImmuneTicks()`, which is 0 for every entity that is
 no player). -/
-def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit := do
+def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : Nat) : M Unit := do
   let some e ← getEntity i | return
   if e.phys.noPhysics then return
   let l ← get
@@ -1106,7 +1106,7 @@ def applyEffectsFromBlocksForLastMovements (k : Entity.Kind) (i : ℕ) : M Unit 
 /-- `Entity.applyEffectsFromBlocks()` for the entity with index `i`: the effects of blocks are
 applied for the movements the entity made since the last time. `old` is where the entity was
 when its tick began (`Entity.oldPosition`). -/
-def applyEffectsFromBlocks (k : Entity.Kind) (i : ℕ) (old : Vec3) : M Unit := do
+def applyEffectsFromBlocks (k : Entity.Kind) (i : Nat) (old : Vec3) : M Unit := do
   let some e ← getEntity i | return
   let final := Entity.Touch.finalMovements e.phys.movementThisTick old e.base.pos
   setEntity (e.modifyPhys fun p =>
@@ -1119,7 +1119,7 @@ fluids its box reaches (`Entity.Fluid.update`). In water its fall ends, and if i
 water before it makes a splash, unless this is its first tick (`firstTick`): the splash draws
 from the entity's generator and is a game event. Then water and lava push it. Returns what the
 entity found, which the game keeps until the next update (`getFluidHeight`, `isInLava`). -/
-def updateFluidInteraction (k : Entity.Kind) (width : UInt32) (i : ℕ) (firstTick : Bool) :
+def updateFluidInteraction (k : Entity.Kind) (width : UInt32) (i : Nat) (firstTick : Bool) :
     M Entity.Fluid.Interaction := do
   let some e ← getEntity i | return {}
   let found := Entity.Fluid.update (← get) (k.dims.box e.base.pos)

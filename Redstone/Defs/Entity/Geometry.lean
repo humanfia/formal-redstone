@@ -53,15 +53,15 @@ def max (a b : Float) : Float :=
   else if a ≥ b then a else b
 
 /-- `Mth.floor`: the largest integer not above `v`. -/
-def floor (v : Float) : ℤ :=
+def floor (v : Float) : Int :=
   let w := v.floor
-  if w < 0 then -((0 - w).toUInt64.toNat : ℤ) else (w.toUInt64.toNat : ℤ)
+  if w < 0 then -((0 - w).toUInt64.toNat : Int) else (w.toUInt64.toNat : Int)
 
 /-- `Mth.ceil`: the smallest integer not below `v`. -/
-def ceil (v : Float) : ℤ := -floor (-v)
+def ceil (v : Float) : Int := -floor (-v)
 
 /-- An integer as a `double`. -/
-def ofInt (n : ℤ) : Float := Float.ofInt n
+def ofInt (n : Int) : Float := Float.ofInt n
 
 /-- `Mth.equal`: the two numbers differ by less than `1.0E-5F`. -/
 def equal (a b : Float) : Bool := (b - a).abs < eps5f
@@ -207,8 +207,8 @@ def blocks (b : AABB) : List Pos :=
   let width := (Phys.floor b.maxX - x0 + 1).toNat
   let height := (Phys.floor b.maxY - y0 + 1).toNat
   let depth := (Phys.floor b.maxZ - z0 + 1).toNat
-  (List.range depth).flatMap fun z => (List.range height).flatMap fun y =>
-    (List.range width).map fun x => ⟨x0 + x, y0 + y, z0 + z⟩
+  (List.range depth).flatMap fun (z : Nat) => (List.range height).flatMap fun (y : Nat) =>
+    (List.range width).map fun (x : Nat) => ⟨x0 + x, y0 + y, z0 + z⟩
 
 /-- `AABB.clipPoint`: the ray from `(fromA, fromB, fromC)` along `(da, db, dc)` crosses the
 plane `a = point` at a parameter between zero and `scale`, within the rectangle of the face.

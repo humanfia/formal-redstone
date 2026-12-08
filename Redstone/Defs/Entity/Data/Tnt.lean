@@ -22,7 +22,7 @@ namespace Redstone.Entities
 /-- The data of the entity besides `Base`. -/
 structure Tnt where
   /-- `getFuse()`: the game ticks left before the explosion (`fuse` in the saved data). -/
-  fuse : ℤ
+  fuse : Int
   /-- The bits of the `float` `explosionPower` (`explosion_power`; 4.0 when absent). -/
   explosionPower : UInt32
   /-- `Entity.fallDistance`, a `double` (`fall_distance`). -/
@@ -39,7 +39,7 @@ structure Tnt where
   tick `pistonDeltasGameTime`. Not saved. -/
   pistonDeltas : Vec3 := ⟨0, 0, 0⟩
   /-- `Entity.pistonDeltasGameTime`. Not saved. -/
-  pistonDeltasGameTime : ℕ := 0
+  pistonDeltasGameTime : Nat := 0
   /-- `Entity.stuckSpeedMultiplier`, set by blocks such as cobwebs. Not saved. -/
   stuckSpeedMultiplier : Vec3 := ⟨0, 0, 0⟩
   /-- `Entity.movementThisTick`: the movements made by others (the lid of a shulker box) since
@@ -63,7 +63,7 @@ instance : BEq Tnt :=
 
 /-- `Mth.clamp(power, 0.0F, 128.0F)` on the bits of a `float`, as `readAdditionalSaveData`
 applies it to `explosion_power`. -/
-def clampPower (bits : ℕ) : UInt32 :=
+def clampPower (bits : Nat) : UInt32 :=
   let f := Float32.ofBits (UInt32.ofNat bits)
   if f < 0.0 then 0 else if f > 128.0 then 0x43000000 else UInt32.ofNat bits
 

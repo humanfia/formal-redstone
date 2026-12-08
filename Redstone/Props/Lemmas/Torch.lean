@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Torch
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the redstone torch

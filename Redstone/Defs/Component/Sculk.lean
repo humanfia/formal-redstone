@@ -104,11 +104,11 @@ def isVibrationResonator (b : Block) : Bool := b.is .amethyst_block
 /-! ### Game events -/
 
 /-- `VibrationSystem.getResonanceEventByFrequency`. -/
-def resonanceEvent (frequency : ℕ) : String := s!"minecraft:resonate_{frequency}"
+def resonanceEvent (frequency : Nat) : String := s!"minecraft:resonate_{frequency}"
 
 /-- `VibrationSystem.getGameEventFrequency`: the frequency of a game event, from 1 to 15, or 0
 for an event that is not a vibration. -/
-def gameEventFrequency (event : String) : ℕ :=
+def gameEventFrequency (event : String) : Nat :=
   match event with
   | "minecraft:step" | "minecraft:swim" | "minecraft:flap" => 1
   | "minecraft:projectile_land" | "minecraft:hit_ground" | "minecraft:splash"
@@ -145,7 +145,7 @@ Vibrations are computed in `double` and `float` arithmetic as the game does; Lea
 and `Float32` are these types. -/
 
 /-- `Mth.floor`. -/
-def floorInt (x : Float) : ℤ := x.floor.toInt64.toInt
+def floorInt (x : Float) : Int := x.floor.toInt64.toInt
 
 /-- `Vec3.atCenterOf(pos)`. -/
 def centerOf (p : Pos) : Vec3 :=
@@ -162,7 +162,7 @@ def distanceTo (a b : Vec3) : Float :=
   Float.sqrt (xd * xd + yd * yd + zd * zd)
 
 /-- `Vec3i.distSqr`, as an integer. -/
-def distSqr (a b : Pos) : ℤ :=
+def distSqr (a b : Pos) : Int :=
   (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z)
 
 /-- `VibrationSystem.Listener.distanceBetweenInBlocks`. -/
@@ -185,11 +185,11 @@ def posOf (v : VibrationInfo) : Vec3 :=
     Float.ofBits (UInt64.ofNat v.z)⟩
 
 /-- `User.calculateTravelTimeInTicks`: one game tick per block, rounded down. -/
-def travelTime (v : VibrationInfo) : ℕ := (floorInt (distanceOf v).toFloat).toNat
+def travelTime (v : VibrationInfo) : Nat := (floorInt (distanceOf v).toFloat).toNat
 
 /-- `VibrationSystem.getRedstoneStrengthForDistance(distance, listenerRadius)`: 15 next to the
 listener, falling to 1 at the edge of its range. -/
-def redstoneStrengthForDistance (distance : Float32) (listenerRadius : ℕ) : ℕ :=
+def redstoneStrengthForDistance (distance : Float32) (listenerRadius : Nat) : Nat :=
   let powerScale := 15.0 / Float.ofNat listenerRadius
   (max 1 (15 - floorInt (powerScale * distance.toFloat))).toNat
 
@@ -202,7 +202,7 @@ def lerp (alpha p0 p1 : Float) : Float := p0 + alpha * (p1 - p0)
 def frac (x : Float) : Float := x - x.floor
 
 /-- `Mth.sign`. -/
-def sign (x : Float) : ℤ := if x == 0.0 then 0 else if x > 0.0 then 1 else -1
+def sign (x : Float) : Int := if x == 0.0 then 0 else if x > 0.0 then 1 else -1
 
 /-- `Double.MAX_VALUE`. -/
 def maxDouble : Float := Float.ofBits 0x7FEFFFFFFFFFFFFF
@@ -212,8 +212,8 @@ def nudgeEnds : Float := Float.ofBits 0xBE7AD7F29ABCAF48
 
 /-- The loop of `BlockGetter.traverseBlocks`, bounded by `fuel` steps: walks from block to
 block along the line, and tells whether a block satisfying `hit` is reached before the end. -/
-def traverseLoop (hit : Pos → Bool) (signX signY signZ : ℤ) (tDeltaX tDeltaY tDeltaZ : Float) :
-    ℕ → Pos → Float → Float → Float → Bool
+def traverseLoop (hit : Pos → Bool) (signX signY signZ : Int) (tDeltaX tDeltaY tDeltaZ : Float) :
+    Nat → Pos → Float → Float → Float → Bool
   | 0, _, _, _, _ => false
   | fuel + 1, cur, tX, tY, tZ =>
     if tX ≤ 1.0 ∨ tY ≤ 1.0 ∨ tZ ≤ 1.0 then
@@ -230,7 +230,7 @@ def traverseLoop (hit : Pos → Bool) (signX signY signZ : ℤ) (tDeltaX tDeltaY
 /-- `BlockGetter.traverseBlocks(from, to, ...)` for a visitor that stops at the blocks
 satisfying `hit`: some block on the line from `start` to `stop` satisfies `hit`. The line is
 at most `fuel` blocks long. -/
-def traverseBlocks (hit : Pos → Bool) (start stop : Vec3) (fuel : ℕ) : Bool :=
+def traverseBlocks (hit : Pos → Bool) (start stop : Vec3) (fuel : Nat) : Bool :=
   if start == stop then false
   else
     let toX := lerp nudgeEnds stop.x start.x
@@ -308,7 +308,7 @@ def withPhase (b : Block) (phase : SculkSensorPhase) : Block :=
   | b => b
 
 /-- `state.setValue(POWER, power)`. -/
-def withPower (b : Block) (power : ℕ) : Block :=
+def withPower (b : Block) (power : Nat) : Block :=
   let power : Fin 16 := ⟨min power 15, by omega⟩
   match b with
   | .sculkSensor s => .sculkSensor { s with power := power }
@@ -316,7 +316,7 @@ def withPower (b : Block) (power : ℕ) : Block :=
   | b => b
 
 /-- `getActiveTicks`: how long a sensor stays active. -/
-def activeTicks (b : Block) : ℕ := if b.is .calibrated_sculk_sensor then 10 else 30
+def activeTicks (b : Block) : Nat := if b.is .calibrated_sculk_sensor then 10 else 30
 
 /-! ### Listeners -/
 
@@ -342,10 +342,10 @@ constructor of `Entity` draws it first of all, as two `nextLong`, from the gener
 test harness seeds with the id of the entity times `0x9E3779B97F4A7C15`; the id of the entity
 with index `i` is `i + 2` (`Entity.id` and `Entity.randomOfId`, which are defined above this
 module, with what they assume). -/
-def entityUuid (index : ℕ) : List ℤ :=
+def entityUuid (index : Nat) : List Int :=
   let r := JavaRandom.ofSeed (((index + 2) * 0x9E3779B97F4A7C15) % 2 ^ 64)
   -- `nextLong()`: `((long) next(32) << 32) + next(32)`, the second as a signed `int`
-  let nextLong (r : JavaRandom) : ℕ × JavaRandom :=
+  let nextLong (r : JavaRandom) : Nat × JavaRandom :=
     let (upper, r) := r.next 32
     let (lower, r) := r.next 32
     ((upper * 2 ^ 32 + lower + (if lower ≥ 2 ^ 31 then 2 ^ 64 - 2 ^ 32 else 0)) % 2 ^ 64, r)
@@ -353,7 +353,7 @@ def entityUuid (index : ℕ) : List ℤ :=
   let (least, _) := nextLong r
   let most := (most &&& 0xFFFFFFFFFFFF0FFF) ||| 0x4000
   let least := (least &&& 0x3FFFFFFFFFFFFFFF) ||| 2 ^ 63
-  let int (n : ℕ) : ℤ := if n ≥ 2 ^ 31 then (n : ℤ) - 2 ^ 32 else n
+  let int (n : Nat) : Int := if n ≥ 2 ^ 31 then (n : Int) - 2 ^ 32 else n
   [int (most >>> 32), int (most % 2 ^ 32), int (least >>> 32), int (least % 2 ^ 32)]
 
 /-- A vibration as the game saves it: of the entity that caused it only the UUID is written
@@ -377,7 +377,7 @@ def savedData (be : BlockEntity) : BlockEntity :=
   | none => be
 
 /-- `User.getListenerRadius`. -/
-def listenerRadius : BlockEntity → ℕ
+def listenerRadius : BlockEntity → Nat
   | .calibratedSculkSensor _ => 16
   | _ => 8
 
@@ -476,8 +476,8 @@ def canReceiveVibration (be : BlockEntity) (state : Block) (q src : Pos) (event 
 /-- `VibrationSelector.shouldReplaceVibration`: among the events heard in one game tick the
 nearest wins, and among equally near ones the one of highest frequency. A candidate left from
 an earlier game tick is kept. -/
-def shouldReplaceVibration (selector : Option (VibrationInfo × ℤ)) (new : VibrationInfo)
-    (now : ℤ) : Bool :=
+def shouldReplaceVibration (selector : Option (VibrationInfo × Int)) (new : VibrationInfo)
+    (now : Int) : Bool :=
   match selector with
   | none => true
   | some (previous, tick) =>
@@ -490,7 +490,7 @@ def shouldReplaceVibration (selector : Option (VibrationInfo × ℤ)) (new : Vib
 listener at `q` (`VibrationSelector.addCandidate`). -/
 def scheduleVibration (q : Pos) (event : String) (source : Option GameEventSource)
     (origin : Vec3) : M Unit := do
-  let now : ℤ := (← get).gameTime
+  let now : Int := (← get).gameTime
   let new := vibrationInfo event origin (centerOf q) source
   modifyData q fun d =>
     if shouldReplaceVibration d.selector new now then { d with selector := some (new, now) }
@@ -525,7 +525,7 @@ def onGameEventAt (event : String) (origin : Vec3) (context : GameEventContext) 
   (l.blockEntityTickers ++ l.pendingBlockEntityTickers).forM fun q => do
     let some be ← Level.getBlockEntity q | return
     if (vibrationData? be).isSome then
-      let r : ℤ := listenerRadius be
+      let r : Int := listenerRadius be
       if distSqr q src ≤ r * r then handleGameEvent q event context origin
 
 /-- `Level.gameEvent(event, pos, context)`: the reaction of vibration listeners to the game
@@ -536,7 +536,7 @@ def onGameEvent (event : String) (p : Pos) (context : GameEventContext) : M Unit
 /-- `Entity.gameEvent(event)`, and `Level.gameEvent(event, entity.position(), Context.of(entity,
 state))`: the entity with index `i`, which is at `pos`, announces the event `event` where it
 is, as its own; `affectedState` is the block state the event is about, if any. -/
-def entityGameEvent (event : String) (i : ℕ) (pos : Vec3) (affectedState : Option Block := none) :
+def entityGameEvent (event : String) (i : Nat) (pos : Vec3) (affectedState : Option Block := none) :
     M Unit :=
   onGameEventAt event pos { sourceEntity := some (.entity i), affectedState }
 
@@ -550,7 +550,7 @@ def updateNeighbours (q : Pos) (block : BlockId) : M Unit := do
 
 /-- `SculkSensorBlock.tryResonateVibration`: every block of amethyst next to the sensor repeats
 the vibration, as the resonance event of its frequency. -/
-def tryResonateVibration (source : Option GameEventSource) (q : Pos) (frequency : ℕ) :
+def tryResonateVibration (source : Option GameEventSource) (q : Pos) (frequency : Nat) :
     M Unit :=
   Direction.values.forM fun d => do
     let relativePos := q.step d
@@ -561,7 +561,7 @@ def tryResonateVibration (source : Option GameEventSource) (q : Pos) (frequency 
 
 /-- `SculkSensorBlock.activate`. -/
 def activate (source : Option GameEventSource) (q : Pos) (state : Block) (st : SensorState)
-    (calculatedPower vibrationFrequency : ℕ) : M Unit := do
+    (calculatedPower vibrationFrequency : Nat) : M Unit := do
   discard <| Level.setBlock q (withPower (withPhase state .active) calculatedPower)
   Level.scheduleTick q state.id (activeTicks state)
   updateNeighbours q state.id
@@ -576,7 +576,7 @@ def deactivate (q : Pos) (state : Block) : M Unit := do
   updateNeighbours q state.id
 
 /-- `SculkSensorBlockEntity.setLastVibrationFrequency`, for the sensor at `q`. -/
-def setLastVibrationFrequency (q : Pos) (frequency : ℕ) : M Unit := do
+def setLastVibrationFrequency (q : Pos) (frequency : Nat) : M Unit := do
   match ← Level.getBlockEntity q with
   | some (.sculkSensor d) =>
     Level.setBlockEntity q (.sculkSensor { d with lastVibrationFrequency := frequency })
@@ -648,7 +648,7 @@ def vibrationTick (q : Pos) : M Unit := do
   let some be ← Level.getBlockEntity q | return
   let some data := vibrationData? be | return
   let block := listenerBlock be
-  let now : ℤ := (← get).gameTime
+  let now : Int := (← get).gameTime
   if data.currentVibration.isNone then
     if let some (info, tick) := data.selector then
       if tick < now then
@@ -668,7 +668,7 @@ def vibrationTick (q : Pos) : M Unit := do
 /-- The behaviour of a sculk sensor, calibrated or not (`SculkSensorBlock`,
 `CalibratedSculkSensorBlock`). -/
 def sensor (self : Block) (st : SensorState) : Behaviour :=
-  let signal (d : Direction) : ℕ := if st.facing = some d then 0 else st.power
+  let signal (d : Direction) : Nat := if st.facing = some d then 0 else st.power
   { Behaviour.inert self with
     updateShape := fun p _ _ _ => do
       if st.waterlogged then Level.scheduleFluidTick p .water Fluid.water.tickDelay

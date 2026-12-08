@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Mechanics.Tick
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the phases of a game tick

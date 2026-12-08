@@ -200,7 +200,7 @@ the entity with index `i`: the entity is moved by `delta` in the direction `move
 in its way, the effects of the blocks on this way are applied, and the movement is taken off
 the record of the movements of this tick (`removeLatestMovementRecording`). An entity whose
 motion the model does not have sets `Level.overflow`. -/
-def moveEntityByPiston (pistonDirection : Direction) (i : ℕ) (delta : Float)
+def moveEntityByPiston (pistonDirection : Direction) (i : Nat) (delta : Float)
     (movement : Direction) : M Unit := do
   let some e ← Level.getEntity i | return
   let previousPos := e.base.pos
@@ -225,7 +225,7 @@ def moveEntityByPiston (pistonDirection : Direction) (i : ℕ) (delta : Float)
 /-- `PistonMovingBlockEntity.fixEntityWithinPistonBase(pos, entity, direction, deltaProgress)`:
 an entity that the head of a retracting piston pushed into the base at `pos` is moved back out
 of the base, against the movement. -/
-def fixEntityWithinPistonBase (pos : Pos) (i : ℕ) (direction : Direction)
+def fixEntityWithinPistonBase (pos : Pos) (i : Nat) (direction : Direction)
     (deltaProgress : Float) : M Unit := do
   let some e ← Level.getEntity i | return
   let some entityAabb := boundingBox? e | return
@@ -241,7 +241,7 @@ def fixEntityWithinPistonBase (pos : Pos) (i : ℕ) (direction : Direction)
 /-- `PistonMovingBlockEntity.moveCollidedEntities(level, pos, newProgress, self)` for the block
 entity `self` at `pos`, before its progress becomes `newProgress`: the entities in the space
 the moved block is about to take are pushed out of it. -/
-def moveCollidedEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Unit := do
+def moveCollidedEntities (pos : Pos) (newProgress : Rat) (self : Piston) : M Unit := do
   let movement := self.movementDirection
   let deltaProgress := Phys.ofRat (newProgress - self.progress)
   let state := collisionRelatedBlockState self
@@ -291,7 +291,7 @@ def moveCollidedEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Uni
 
 /-- `PistonMovingBlockEntity.moveStuckEntities(level, pos, newProgress, self)`: a honey block
 that moves sideways takes along the entities that stand on it. -/
-def moveStuckEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Unit := do
+def moveStuckEntities (pos : Pos) (newProgress : Rat) (self : Piston) : M Unit := do
   if !self.movedState.is .honey_block then return
   let movement := self.movementDirection
   if movement.axis = .y then return
@@ -310,7 +310,7 @@ def moveStuckEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Unit :
 
 /-- The part of `PistonMovingBlockEntity.tick` that moves entities, for the block entity
 `self` at `pos`, before its progress becomes `newProgress`. -/
-def moveEntities (pos : Pos) (newProgress : ℚ) (self : Piston) : M Unit := do
+def moveEntities (pos : Pos) (newProgress : Rat) (self : Piston) : M Unit := do
   moveCollidedEntities pos newProgress self
   moveStuckEntities pos newProgress self
 

@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Rail
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about rails

@@ -45,29 +45,29 @@ namespace Redstone.Component.Weathering
 open Block.Weathering (WeatherState)
 
 /-- `Enum.ordinal()` of a `WeatherState`. -/
-def ordinal : WeatherState → ℕ
+def ordinal : WeatherState → Nat
   | .unaffected => 0
   | .exposed => 1
   | .weathered => 2
   | .oxidized => 3
 
 /-- The whole number nearest to `q`, the even one when two are equally near. -/
-def roundHalfEven (q : ℚ) : ℤ :=
+def roundHalfEven (q : Rat) : Int :=
   let f := q.floor
   let r := q - f
   if r < 1 / 2 then f else if 1 / 2 < r then f + 1 else if f % 2 = 0 then f else f + 1
 
 /-- The loop of `roundFloat`: looks for the power of two that brings `q` to `2 ^ 23` or more. -/
-def roundFloatLoop (q : ℚ) : ℕ → ℕ → ℚ
+def roundFloatLoop (q : Rat) : Nat → Nat → Rat
   | 0, _ => q
   | fuel + 1, k =>
-    if (2 : ℚ) ^ 23 ≤ q * 2 ^ k then roundHalfEven (q * 2 ^ k) / 2 ^ k
+    if (2 : Rat) ^ 23 ≤ q * 2 ^ k then roundHalfEven (q * 2 ^ k) / 2 ^ k
     else roundFloatLoop q fuel (k + 1)
 
 /-- The `float` (IEEE single precision, 24 significant bits) nearest to `q`, as a fraction, for
 `0 < q < 2 ^ 24` that is not below the smallest normal number: what a `float` operation with
 the exact result `q` returns, and what the constant `q` written in the source denotes. -/
-def roundFloat (q : ℚ) : ℚ := if q ≤ 0 then 0 else roundFloatLoop q 128 0
+def roundFloat (q : Rat) : Rat := if q ≤ 0 then 0 else roundFloatLoop q 128 0
 
 /-- `WeatheringCopper.getNext(state)`: the next stage of the copper block `state`, with the same
 properties (`Block.withPropertiesOf`). -/
@@ -76,14 +76,14 @@ def getNext (state : Block) : Option Block := do
   Block.ofProps? next fun name => state.toProps.lookup name
 
 /-- `WeatheringCopper.getChanceModifier`. -/
-def chanceModifier : WeatherState → ℚ
+def chanceModifier : WeatherState → Rat
   | .unaffected => 3 / 4
   | _ => 1
 
 /-- The offsets of `BlockPos.withinManhattan(origin, 4)` other than the origin itself. The order
 does not matter to `getNextState`. -/
-def scanOffsets : List (ℤ × ℤ × ℤ) :=
-  let range : List ℤ := [-4, -3, -2, -1, 0, 1, 2, 3, 4]
+def scanOffsets : List (Int × Int × Int) :=
+  let range : List Int := [-4, -3, -2, -1, 0, 1, 2, 3, 4]
   range.flatMap fun dx => range.flatMap fun dy => range.filterMap fun dz =>
     if dx.natAbs + dy.natAbs + dz.natAbs ≤ 4 ∧ (dx, dy, dz) ≠ (0, 0, 0) then some (dx, dy, dz)
     else none
@@ -97,17 +97,17 @@ def agesAround (l : Level) (p : Pos) : List WeatherState :=
 /-- The chance with which a block of age `own` weathers when the copper around it has the ages
 `ages`, none of them less than `own`: `chance * chance * getChanceModifier()` of
 `ChangeOverTimeBlock.getNextState`, in `float` arithmetic. -/
-def actualChance (own : WeatherState) (ages : List WeatherState) : ℚ :=
+def actualChance (own : WeatherState) (ages : List WeatherState) : Rat :=
   let older := (ages.filter fun a => ordinal own < ordinal a).length
   let same := ages.length - older
-  let chance := roundFloat ((older + 1 : ℚ) / (older + same + 1 : ℚ))
+  let chance := roundFloat ((older + 1 : Rat) / (older + same + 1 : Rat))
   roundFloat (roundFloat (chance * chance) * chanceModifier own)
 
 /-- `random.nextFloat() < chance`, for a chance given exactly. -/
-def nextFloatBelow (chance : ℚ) : M Bool :=
+def nextFloatBelow (chance : Rat) : M Bool :=
   modifyGet fun l =>
     let (n, r) := l.random.nextFloat24
-    (decide ((n : ℚ) / 2 ^ 24 < chance), { l with random := r })
+    (decide ((n : Rat) / 2 ^ 24 < chance), { l with random := r })
 
 /-- `ChangeOverTimeBlock.getNextState(state, level, pos, random)` for a copper block of age
 `own`: the state the block weathers to now, if it does. -/
@@ -117,7 +117,7 @@ def getNextState (own : WeatherState) (state : Block) (p : Pos) : M (Option Bloc
   if ← nextFloatBelow (actualChance own ages) then return getNext state else return none
 
 /-- `eachBlockOncePerDayChance`, the `float` written `0.05688889F`. -/
-def eachBlockOncePerDayChance : ℚ := roundFloat (5688889 / 100000000)
+def eachBlockOncePerDayChance : Rat := roundFloat (5688889 / 100000000)
 
 /-- `ChangeOverTimeBlock.changeOverTime(state, level, pos, random)`. -/
 def changeOverTime (own : WeatherState) (state : Block) (p : Pos) : M Unit := do

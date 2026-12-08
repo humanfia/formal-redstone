@@ -19,7 +19,7 @@ namespace Redstone
 namespace Block
 
 /-- The attribute records 0 to 6, for `0 ≤ i ≤ 6`. -/
-def attrRecords0To6 (i : ℕ) : Attrs :=
+def attrRecords0To6 (i : Nat) : Attrs :=
   bif i.blt 3 then
     bif i.blt 1 then
       { air := true, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 0, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -41,7 +41,7 @@ def attrRecords0To6 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 3, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 7 to 13, for `7 ≤ i ≤ 13`. -/
-def attrRecords7To13 (i : ℕ) : Attrs :=
+def attrRecords7To13 (i : Nat) : Attrs :=
   bif i.blt 10 then
     bif i.blt 8 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 3, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -63,7 +63,7 @@ def attrRecords7To13 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 6, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 14 to 20, for `14 ≤ i ≤ 20`. -/
-def attrRecords14To20 (i : ℕ) : Attrs :=
+def attrRecords14To20 (i : Nat) : Attrs :=
   bif i.blt 17 then
     bif i.blt 15 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 7, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -85,7 +85,7 @@ def attrRecords14To20 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x42c80000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=3]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 21 to 27, for `21 ≤ i ≤ 27`. -/
-def attrRecords21To27 (i : ℕ) : Attrs :=
+def attrRecords21To27 (i : Nat) : Attrs :=
   bif i.blt 24 then
     bif i.blt 22 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x42c80000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=4]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -107,7 +107,7 @@ def attrRecords21To27 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x42c80000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:lava[level=1]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 28 to 34, for `28 ≤ i ≤ 34`. -/
-def attrRecords28To34 (i : ℕ) : Attrs :=
+def attrRecords28To34 (i : Nat) : Attrs :=
   bif i.blt 31 then
     bif i.blt 29 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x42c80000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:lava[level=2]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -129,7 +129,7 @@ def attrRecords28To34 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x42c80000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:lava[level=8]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 35 to 41, for `35 ≤ i ≤ 41`. -/
-def attrRecords35To41 (i : ℕ) : Attrs :=
+def attrRecords35To41 (i : Nat) : Attrs :=
   bif i.blt 38 then
     bif i.blt 36 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x3e800000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -151,7 +151,7 @@ def attrRecords35To41 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f333333, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 42 to 48, for `42 ≤ i ≤ 48`. -/
-def attrRecords42To48 (i : ℕ) : Attrs :=
+def attrRecords42To48 (i : Nat) : Attrs :=
   bif i.blt 45 then
     bif i.blt 43 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 1, outline := 1, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -173,7 +173,7 @@ def attrRecords42To48 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 49 to 56, for `49 ≤ i ≤ 56`. -/
-def attrRecords49To56 (i : ℕ) : Attrs :=
+def attrRecords49To56 (i : Nat) : Attrs :=
   bif i.blt 53 then
     bif i.blt 51 then
       bif i.blt 50 then
@@ -198,7 +198,7 @@ def attrRecords49To56 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 15, outline := 15, supportShape := 15, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 0 to 56, for `0 ≤ i ≤ 56`. -/
-def attrRecords0To56 (i : ℕ) : Attrs :=
+def attrRecords0To56 (i : Nat) : Attrs :=
   bif i.blt 28 then
     bif i.blt 14 then
       bif i.blt 7 then
@@ -223,7 +223,7 @@ def attrRecords0To56 (i : ℕ) : Attrs :=
         attrRecords49To56 i
 
 /-- The attribute records 57 to 63, for `57 ≤ i ≤ 63`. -/
-def attrRecords57To63 (i : ℕ) : Attrs :=
+def attrRecords57To63 (i : Nat) : Attrs :=
   bif i.blt 60 then
     bif i.blt 58 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 16, outline := 16, supportShape := 16, lightDampening := 0, lightOcclusion := 0 }
@@ -245,7 +245,7 @@ def attrRecords57To63 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f333333, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 17, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 64 to 70, for `64 ≤ i ≤ 70`. -/
-def attrRecords64To70 (i : ℕ) : Attrs :=
+def attrRecords64To70 (i : Nat) : Attrs :=
   bif i.blt 67 then
     bif i.blt 65 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f333333, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 18, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -267,7 +267,7 @@ def attrRecords64To70 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 61, sturdyRigid := 1, fluid := "", collision := 23, outline := 23, supportShape := 23, lightDampening := 0, lightOcclusion := 23 }
 
 /-- The attribute records 71 to 77, for `71 ≤ i ≤ 77`. -/
-def attrRecords71To77 (i : ℕ) : Attrs :=
+def attrRecords71To77 (i : Nat) : Attrs :=
   bif i.blt 74 then
     bif i.blt 72 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 24, outline := 24, supportShape := 24, lightDampening := 0, lightOcclusion := 24 }
@@ -289,7 +289,7 @@ def attrRecords71To77 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 28, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 78 to 84, for `78 ≤ i ≤ 84`. -/
-def attrRecords78To84 (i : ℕ) : Attrs :=
+def attrRecords78To84 (i : Nat) : Attrs :=
   bif i.blt 81 then
     bif i.blt 79 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 2, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -311,7 +311,7 @@ def attrRecords78To84 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 8, sturdyCenter := 8, sturdyRigid := 8, fluid := "", collision := 34, outline := 34, supportShape := 34, lightDampening := 0, lightOcclusion := 34 }
 
 /-- The attribute records 85 to 91, for `85 ≤ i ≤ 91`. -/
-def attrRecords85To91 (i : ℕ) : Attrs :=
+def attrRecords85To91 (i : Nat) : Attrs :=
   bif i.blt 88 then
     bif i.blt 86 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 8, sturdyCenter := 8, sturdyRigid := 8, fluid := "", collision := 35, outline := 35, supportShape := 35, lightDampening := 0, lightOcclusion := 35 }
@@ -333,7 +333,7 @@ def attrRecords85To91 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 3, sturdyRigid := 1, fluid := "", collision := 41, outline := 41, supportShape := 41, lightDampening := 0, lightOcclusion := 41 }
 
 /-- The attribute records 92 to 98, for `92 ≤ i ≤ 98`. -/
-def attrRecords92To98 (i : ℕ) : Attrs :=
+def attrRecords92To98 (i : Nat) : Attrs :=
   bif i.blt 95 then
     bif i.blt 93 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 6, sturdyCenter := 6, sturdyRigid := 6, fluid := "minecraft:water[level=0]", collision := 42, outline := 42, supportShape := 42, lightDampening := 1, lightOcclusion := 42 }
@@ -355,7 +355,7 @@ def attrRecords92To98 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 45, outline := 45, supportShape := 45, lightDampening := 1, lightOcclusion := 45 }
 
 /-- The attribute records 99 to 105, for `99 ≤ i ≤ 105`. -/
-def attrRecords99To105 (i : ℕ) : Attrs :=
+def attrRecords99To105 (i : Nat) : Attrs :=
   bif i.blt 102 then
     bif i.blt 100 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 45, outline := 45, supportShape := 45, lightDampening := 0, lightOcclusion := 45 }
@@ -377,7 +377,7 @@ def attrRecords99To105 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "", collision := 48, outline := 48, supportShape := 48, lightDampening := 0, lightOcclusion := 48 }
 
 /-- The attribute records 106 to 113, for `106 ≤ i ≤ 113`. -/
-def attrRecords106To113 (i : ℕ) : Attrs :=
+def attrRecords106To113 (i : Nat) : Attrs :=
   bif i.blt 110 then
     bif i.blt 108 then
       bif i.blt 107 then
@@ -402,7 +402,7 @@ def attrRecords106To113 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 10, sturdyCenter := 10, sturdyRigid := 10, fluid := "", collision := 52, outline := 52, supportShape := 52, lightDampening := 0, lightOcclusion := 52 }
 
 /-- The attribute records 57 to 113, for `57 ≤ i ≤ 113`. -/
-def attrRecords57To113 (i : ℕ) : Attrs :=
+def attrRecords57To113 (i : Nat) : Attrs :=
   bif i.blt 85 then
     bif i.blt 71 then
       bif i.blt 64 then
@@ -427,7 +427,7 @@ def attrRecords57To113 (i : ℕ) : Attrs :=
         attrRecords106To113 i
 
 /-- The attribute records 114 to 120, for `114 ≤ i ≤ 120`. -/
-def attrRecords114To120 (i : ℕ) : Attrs :=
+def attrRecords114To120 (i : Nat) : Attrs :=
   bif i.blt 117 then
     bif i.blt 115 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 42, sturdyCenter := 42, sturdyRigid := 42, fluid := "minecraft:water[level=0]", collision := 53, outline := 53, supportShape := 53, lightDampening := 1, lightOcclusion := 53 }
@@ -449,7 +449,7 @@ def attrRecords114To120 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 56, outline := 56, supportShape := 56, lightDampening := 1, lightOcclusion := 56 }
 
 /-- The attribute records 121 to 127, for `121 ≤ i ≤ 127`. -/
-def attrRecords121To127 (i : ℕ) : Attrs :=
+def attrRecords121To127 (i : Nat) : Attrs :=
   bif i.blt 124 then
     bif i.blt 122 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 56, outline := 56, supportShape := 56, lightDampening := 0, lightOcclusion := 56 }
@@ -471,7 +471,7 @@ def attrRecords121To127 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 25, sturdyCenter := 25, sturdyRigid := 25, fluid := "", collision := 59, outline := 59, supportShape := 59, lightDampening := 0, lightOcclusion := 59 }
 
 /-- The attribute records 128 to 134, for `128 ≤ i ≤ 134`. -/
-def attrRecords128To134 (i : ℕ) : Attrs :=
+def attrRecords128To134 (i : Nat) : Attrs :=
   bif i.blt 131 then
     bif i.blt 129 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 60, outline := 60, supportShape := 60, lightDampening := 1, lightOcclusion := 60 }
@@ -493,7 +493,7 @@ def attrRecords128To134 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 17, sturdyCenter := 17, sturdyRigid := 17, fluid := "minecraft:water[level=0]", collision := 63, outline := 63, supportShape := 63, lightDampening := 1, lightOcclusion := 63 }
 
 /-- The attribute records 135 to 141, for `135 ≤ i ≤ 141`. -/
-def attrRecords135To141 (i : ℕ) : Attrs :=
+def attrRecords135To141 (i : Nat) : Attrs :=
   bif i.blt 138 then
     bif i.blt 136 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 17, sturdyCenter := 17, sturdyRigid := 17, fluid := "", collision := 63, outline := 63, supportShape := 63, lightDampening := 0, lightOcclusion := 63 }
@@ -515,7 +515,7 @@ def attrRecords135To141 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 66, outline := 66, supportShape := 66, lightDampening := 0, lightOcclusion := 66 }
 
 /-- The attribute records 142 to 148, for `142 ≤ i ≤ 148`. -/
-def attrRecords142To148 (i : ℕ) : Attrs :=
+def attrRecords142To148 (i : Nat) : Attrs :=
   bif i.blt 145 then
     bif i.blt 143 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 18, outline := 18, supportShape := 18, lightDampening := 1, lightOcclusion := 18 }
@@ -537,7 +537,7 @@ def attrRecords142To148 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 68, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 149 to 155, for `149 ≤ i ≤ 155`. -/
-def attrRecords149To155 (i : ℕ) : Attrs :=
+def attrRecords149To155 (i : Nat) : Attrs :=
   bif i.blt 152 then
     bif i.blt 150 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -559,7 +559,7 @@ def attrRecords149To155 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 4, sturdyCenter := 4, sturdyRigid := 4, fluid := "", collision := 70, outline := 70, supportShape := 70, lightDampening := 0, lightOcclusion := 70 }
 
 /-- The attribute records 156 to 162, for `156 ≤ i ≤ 162`. -/
-def attrRecords156To162 (i : ℕ) : Attrs :=
+def attrRecords156To162 (i : Nat) : Attrs :=
   bif i.blt 159 then
     bif i.blt 157 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 32, sturdyCenter := 32, sturdyRigid := 32, fluid := "minecraft:water[level=0]", collision := 71, outline := 71, supportShape := 71, lightDampening := 1, lightOcclusion := 71 }
@@ -581,7 +581,7 @@ def attrRecords156To162 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 14, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 74, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 163 to 170, for `163 ≤ i ≤ 170`. -/
-def attrRecords163To170 (i : ℕ) : Attrs :=
+def attrRecords163To170 (i : Nat) : Attrs :=
   bif i.blt 167 then
     bif i.blt 165 then
       bif i.blt 164 then
@@ -606,7 +606,7 @@ def attrRecords163To170 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 82, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 114 to 170, for `114 ≤ i ≤ 170`. -/
-def attrRecords114To170 (i : ℕ) : Attrs :=
+def attrRecords114To170 (i : Nat) : Attrs :=
   bif i.blt 142 then
     bif i.blt 128 then
       bif i.blt 121 then
@@ -631,7 +631,7 @@ def attrRecords114To170 (i : ℕ) : Attrs :=
         attrRecords163To170 i
 
 /-- The attribute records 171 to 177, for `171 ≤ i ≤ 177`. -/
-def attrRecords171To177 (i : ℕ) : Attrs :=
+def attrRecords171To177 (i : Nat) : Attrs :=
   bif i.blt 174 then
     bif i.blt 172 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 83, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -653,7 +653,7 @@ def attrRecords171To177 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 89, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 178 to 184, for `178 ≤ i ≤ 184`. -/
-def attrRecords178To184 (i : ℕ) : Attrs :=
+def attrRecords178To184 (i : Nat) : Attrs :=
   bif i.blt 181 then
     bif i.blt 179 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 90, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -675,7 +675,7 @@ def attrRecords178To184 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 96, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 185 to 191, for `185 ≤ i ≤ 191`. -/
-def attrRecords185To191 (i : ℕ) : Attrs :=
+def attrRecords185To191 (i : Nat) : Attrs :=
   bif i.blt 188 then
     bif i.blt 186 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 97, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -697,7 +697,7 @@ def attrRecords185To191 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 103, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 192 to 199, for `192 ≤ i ≤ 199`. -/
-def attrRecords192To199 (i : ℕ) : Attrs :=
+def attrRecords192To199 (i : Nat) : Attrs :=
   bif i.blt 196 then
     bif i.blt 194 then
       bif i.blt 193 then
@@ -722,7 +722,7 @@ def attrRecords192To199 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 200 to 206, for `200 ≤ i ≤ 206`. -/
-def attrRecords200To206 (i : ℕ) : Attrs :=
+def attrRecords200To206 (i : Nat) : Attrs :=
   bif i.blt 203 then
     bif i.blt 201 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x41200000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -744,7 +744,7 @@ def attrRecords200To206 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 38, sturdyCenter := 38, sturdyRigid := 38, fluid := "", collision := 44, outline := 44, supportShape := 44, lightDampening := 0, lightOcclusion := 44 }
 
 /-- The attribute records 207 to 213, for `207 ≤ i ≤ 213`. -/
-def attrRecords207To213 (i : ℕ) : Attrs :=
+def attrRecords207To213 (i : Nat) : Attrs :=
   bif i.blt 210 then
     bif i.blt 208 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 45, outline := 45, supportShape := 45, lightDampening := 1, lightOcclusion := 45 }
@@ -766,7 +766,7 @@ def attrRecords207To213 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "minecraft:water[level=0]", collision := 48, outline := 48, supportShape := 48, lightDampening := 1, lightOcclusion := 48 }
 
 /-- The attribute records 214 to 220, for `214 ≤ i ≤ 220`. -/
-def attrRecords214To220 (i : ℕ) : Attrs :=
+def attrRecords214To220 (i : Nat) : Attrs :=
   bif i.blt 217 then
     bif i.blt 215 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "", collision := 48, outline := 48, supportShape := 48, lightDampening := 0, lightOcclusion := 48 }
@@ -788,7 +788,7 @@ def attrRecords214To220 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 51, outline := 51, supportShape := 51, lightDampening := 0, lightOcclusion := 51 }
 
 /-- The attribute records 221 to 228, for `221 ≤ i ≤ 228`. -/
-def attrRecords221To228 (i : ℕ) : Attrs :=
+def attrRecords221To228 (i : Nat) : Attrs :=
   bif i.blt 225 then
     bif i.blt 223 then
       bif i.blt 222 then
@@ -813,7 +813,7 @@ def attrRecords221To228 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 55, outline := 55, supportShape := 55, lightDampening := 0, lightOcclusion := 55 }
 
 /-- The attribute records 171 to 228, for `171 ≤ i ≤ 228`. -/
-def attrRecords171To228 (i : ℕ) : Attrs :=
+def attrRecords171To228 (i : Nat) : Attrs :=
   bif i.blt 200 then
     bif i.blt 185 then
       bif i.blt 178 then
@@ -838,7 +838,7 @@ def attrRecords171To228 (i : ℕ) : Attrs :=
         attrRecords221To228 i
 
 /-- The attribute records 229 to 235, for `229 ≤ i ≤ 235`. -/
-def attrRecords229To235 (i : ℕ) : Attrs :=
+def attrRecords229To235 (i : Nat) : Attrs :=
   bif i.blt 232 then
     bif i.blt 230 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 56, outline := 56, supportShape := 56, lightDampening := 1, lightOcclusion := 56 }
@@ -860,7 +860,7 @@ def attrRecords229To235 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 25, sturdyCenter := 25, sturdyRigid := 25, fluid := "minecraft:water[level=0]", collision := 59, outline := 59, supportShape := 59, lightDampening := 1, lightOcclusion := 59 }
 
 /-- The attribute records 236 to 242, for `236 ≤ i ≤ 242`. -/
-def attrRecords236To242 (i : ℕ) : Attrs :=
+def attrRecords236To242 (i : Nat) : Attrs :=
   bif i.blt 239 then
     bif i.blt 237 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 25, sturdyCenter := 25, sturdyRigid := 25, fluid := "", collision := 59, outline := 59, supportShape := 59, lightDampening := 0, lightOcclusion := 59 }
@@ -882,7 +882,7 @@ def attrRecords236To242 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 18, sturdyCenter := 18, sturdyRigid := 18, fluid := "", collision := 62, outline := 62, supportShape := 62, lightDampening := 0, lightOcclusion := 62 }
 
 /-- The attribute records 243 to 249, for `243 ≤ i ≤ 249`. -/
-def attrRecords243To249 (i : ℕ) : Attrs :=
+def attrRecords243To249 (i : Nat) : Attrs :=
   bif i.blt 246 then
     bif i.blt 244 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 17, sturdyCenter := 17, sturdyRigid := 17, fluid := "minecraft:water[level=0]", collision := 63, outline := 63, supportShape := 63, lightDampening := 1, lightOcclusion := 63 }
@@ -904,7 +904,7 @@ def attrRecords243To249 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 110, outline := 110, supportShape := 110, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 250 to 256, for `250 ≤ i ≤ 256`. -/
-def attrRecords250To256 (i : ℕ) : Attrs :=
+def attrRecords250To256 (i : Nat) : Attrs :=
   bif i.blt 253 then
     bif i.blt 251 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 110, outline := 110, supportShape := 110, lightDampening := 0, lightOcclusion := 0 }
@@ -926,7 +926,7 @@ def attrRecords250To256 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 5, sturdyRigid := 0, fluid := "", collision := 113, outline := 113, supportShape := 113, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 257 to 263, for `257 ≤ i ≤ 263`. -/
-def attrRecords257To263 (i : ℕ) : Attrs :=
+def attrRecords257To263 (i : Nat) : Attrs :=
   bif i.blt 260 then
     bif i.blt 258 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 9, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 114, outline := 114, supportShape := 114, lightDampening := 1, lightOcclusion := 0 }
@@ -948,7 +948,7 @@ def attrRecords257To263 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 119, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 264 to 270, for `264 ≤ i ≤ 270`. -/
-def attrRecords264To270 (i : ℕ) : Attrs :=
+def attrRecords264To270 (i : Nat) : Attrs :=
   bif i.blt 267 then
     bif i.blt 265 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 120, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -970,7 +970,7 @@ def attrRecords264To270 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 126, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 271 to 277, for `271 ≤ i ≤ 277`. -/
-def attrRecords271To277 (i : ℕ) : Attrs :=
+def attrRecords271To277 (i : Nat) : Attrs :=
   bif i.blt 274 then
     bif i.blt 272 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 127, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -992,7 +992,7 @@ def attrRecords271To277 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 133, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 278 to 285, for `278 ≤ i ≤ 285`. -/
-def attrRecords278To285 (i : ℕ) : Attrs :=
+def attrRecords278To285 (i : Nat) : Attrs :=
   bif i.blt 282 then
     bif i.blt 280 then
       bif i.blt 279 then
@@ -1017,7 +1017,7 @@ def attrRecords278To285 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 141, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 229 to 285, for `229 ≤ i ≤ 285`. -/
-def attrRecords229To285 (i : ℕ) : Attrs :=
+def attrRecords229To285 (i : Nat) : Attrs :=
   bif i.blt 257 then
     bif i.blt 243 then
       bif i.blt 236 then
@@ -1042,7 +1042,7 @@ def attrRecords229To285 (i : ℕ) : Attrs :=
         attrRecords278To285 i
 
 /-- The attribute records 286 to 292, for `286 ≤ i ≤ 292`. -/
-def attrRecords286To292 (i : ℕ) : Attrs :=
+def attrRecords286To292 (i : Nat) : Attrs :=
   bif i.blt 289 then
     bif i.blt 287 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 142, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1064,7 +1064,7 @@ def attrRecords286To292 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 148, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 293 to 299, for `293 ≤ i ≤ 299`. -/
-def attrRecords293To299 (i : ℕ) : Attrs :=
+def attrRecords293To299 (i : Nat) : Attrs :=
   bif i.blt 296 then
     bif i.blt 294 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 149, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1086,7 +1086,7 @@ def attrRecords293To299 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 155, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 300 to 306, for `300 ≤ i ≤ 306`. -/
-def attrRecords300To306 (i : ℕ) : Attrs :=
+def attrRecords300To306 (i : Nat) : Attrs :=
   bif i.blt 303 then
     bif i.blt 301 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 156, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1108,7 +1108,7 @@ def attrRecords300To306 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 162, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 307 to 314, for `307 ≤ i ≤ 314`. -/
-def attrRecords307To314 (i : ℕ) : Attrs :=
+def attrRecords307To314 (i : Nat) : Attrs :=
   bif i.blt 311 then
     bif i.blt 309 then
       bif i.blt 308 then
@@ -1133,7 +1133,7 @@ def attrRecords307To314 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 170, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 315 to 321, for `315 ≤ i ≤ 321`. -/
-def attrRecords315To321 (i : ℕ) : Attrs :=
+def attrRecords315To321 (i : Nat) : Attrs :=
   bif i.blt 318 then
     bif i.blt 316 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 171, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1155,7 +1155,7 @@ def attrRecords315To321 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 177, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 322 to 328, for `322 ≤ i ≤ 328`. -/
-def attrRecords322To328 (i : ℕ) : Attrs :=
+def attrRecords322To328 (i : Nat) : Attrs :=
   bif i.blt 325 then
     bif i.blt 323 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 178, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1177,7 +1177,7 @@ def attrRecords322To328 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 184, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 329 to 335, for `329 ≤ i ≤ 335`. -/
-def attrRecords329To335 (i : ℕ) : Attrs :=
+def attrRecords329To335 (i : Nat) : Attrs :=
   bif i.blt 332 then
     bif i.blt 330 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 185, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1199,7 +1199,7 @@ def attrRecords329To335 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 191, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 336 to 343, for `336 ≤ i ≤ 343`. -/
-def attrRecords336To343 (i : ℕ) : Attrs :=
+def attrRecords336To343 (i : Nat) : Attrs :=
   bif i.blt 340 then
     bif i.blt 338 then
       bif i.blt 337 then
@@ -1224,7 +1224,7 @@ def attrRecords336To343 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 196, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 286 to 343, for `286 ≤ i ≤ 343`. -/
-def attrRecords286To343 (i : ℕ) : Attrs :=
+def attrRecords286To343 (i : Nat) : Attrs :=
   bif i.blt 315 then
     bif i.blt 300 then
       bif i.blt 293 then
@@ -1249,7 +1249,7 @@ def attrRecords286To343 (i : ℕ) : Attrs :=
         attrRecords336To343 i
 
 /-- The attribute records 344 to 350, for `344 ≤ i ≤ 350`. -/
-def attrRecords344To350 (i : ℕ) : Attrs :=
+def attrRecords344To350 (i : Nat) : Attrs :=
   bif i.blt 347 then
     bif i.blt 345 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 18, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1271,7 +1271,7 @@ def attrRecords344To350 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40600000, light := 13, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 351 to 357, for `351 ≤ i ≤ 357`. -/
-def attrRecords351To357 (i : ℕ) : Attrs :=
+def attrRecords351To357 (i : Nat) : Attrs :=
   bif i.blt 354 then
     bif i.blt 352 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 200, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -1293,7 +1293,7 @@ def attrRecords351To357 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 8, sturdyCenter := 8, sturdyRigid := 8, fluid := "minecraft:water[level=0]", collision := 202, outline := 202, supportShape := 202, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 358 to 364, for `358 ≤ i ≤ 364`. -/
-def attrRecords358To364 (i : ℕ) : Attrs :=
+def attrRecords358To364 (i : Nat) : Attrs :=
   bif i.blt 361 then
     bif i.blt 359 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 8, sturdyCenter := 8, sturdyRigid := 8, fluid := "", collision := 202, outline := 202, supportShape := 202, lightDampening := 0, lightOcclusion := 0 }
@@ -1315,7 +1315,7 @@ def attrRecords358To364 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 16, sturdyCenter := 16, sturdyRigid := 16, fluid := "", collision := 201, outline := 201, supportShape := 201, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 365 to 371, for `365 ≤ i ≤ 371`. -/
-def attrRecords365To371 (i : ℕ) : Attrs :=
+def attrRecords365To371 (i : Nat) : Attrs :=
   bif i.blt 368 then
     bif i.blt 366 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 205, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -1337,7 +1337,7 @@ def attrRecords365To371 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 208, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 372 to 378, for `372 ≤ i ≤ 378`. -/
-def attrRecords372To378 (i : ℕ) : Attrs :=
+def attrRecords372To378 (i : Nat) : Attrs :=
   bif i.blt 375 then
     bif i.blt 373 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 208, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1359,7 +1359,7 @@ def attrRecords372To378 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 0, outline := 211, supportShape := 211, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 379 to 385, for `379 ≤ i ≤ 385`. -/
-def attrRecords379To385 (i : ℕ) : Attrs :=
+def attrRecords379To385 (i : Nat) : Attrs :=
   bif i.blt 382 then
     bif i.blt 380 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 212, outline := 213, supportShape := 213, lightDampening := 1, lightOcclusion := 0 }
@@ -1381,7 +1381,7 @@ def attrRecords379To385 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 218, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 386 to 392, for `386 ≤ i ≤ 392`. -/
-def attrRecords386To392 (i : ℕ) : Attrs :=
+def attrRecords386To392 (i : Nat) : Attrs :=
   bif i.blt 389 then
     bif i.blt 387 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 219, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1403,7 +1403,7 @@ def attrRecords386To392 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 225, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 393 to 400, for `393 ≤ i ≤ 400`. -/
-def attrRecords393To400 (i : ℕ) : Attrs :=
+def attrRecords393To400 (i : Nat) : Attrs :=
   bif i.blt 397 then
     bif i.blt 395 then
       bif i.blt 394 then
@@ -1428,7 +1428,7 @@ def attrRecords393To400 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 73, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 344 to 400, for `344 ≤ i ≤ 400`. -/
-def attrRecords344To400 (i : ℕ) : Attrs :=
+def attrRecords344To400 (i : Nat) : Attrs :=
   bif i.blt 372 then
     bif i.blt 358 then
       bif i.blt 351 then
@@ -1453,7 +1453,7 @@ def attrRecords344To400 (i : ℕ) : Attrs :=
         attrRecords393To400 i
 
 /-- The attribute records 401 to 407, for `401 ≤ i ≤ 407`. -/
-def attrRecords401To407 (i : ℕ) : Attrs :=
+def attrRecords401To407 (i : Nat) : Attrs :=
   bif i.blt 404 then
     bif i.blt 402 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 74, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1475,7 +1475,7 @@ def attrRecords401To407 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 77, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 408 to 414, for `408 ≤ i ≤ 414`. -/
-def attrRecords408To414 (i : ℕ) : Attrs :=
+def attrRecords408To414 (i : Nat) : Attrs :=
   bif i.blt 411 then
     bif i.blt 409 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 77, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1497,7 +1497,7 @@ def attrRecords408To414 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 231, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 415 to 421, for `415 ≤ i ≤ 421`. -/
-def attrRecords415To421 (i : ℕ) : Attrs :=
+def attrRecords415To421 (i : Nat) : Attrs :=
   bif i.blt 418 then
     bif i.blt 416 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 232, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1519,7 +1519,7 @@ def attrRecords415To421 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 238, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 422 to 429, for `422 ≤ i ≤ 429`. -/
-def attrRecords422To429 (i : ℕ) : Attrs :=
+def attrRecords422To429 (i : Nat) : Attrs :=
   bif i.blt 426 then
     bif i.blt 424 then
       bif i.blt 423 then
@@ -1544,7 +1544,7 @@ def attrRecords422To429 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 61, sturdyRigid := 1, fluid := "", collision := 18, outline := 197, supportShape := 197, lightDampening := 0, lightOcclusion := 197 }
 
 /-- The attribute records 430 to 436, for `430 ≤ i ≤ 436`. -/
-def attrRecords430To436 (i : ℕ) : Attrs :=
+def attrRecords430To436 (i : Nat) : Attrs :=
   bif i.blt 433 then
     bif i.blt 431 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 61, sturdyRigid := 1, fluid := "", collision := 197, outline := 23, supportShape := 23, lightDampening := 0, lightOcclusion := 23 }
@@ -1566,7 +1566,7 @@ def attrRecords430To436 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 243, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 437 to 443, for `437 ≤ i ≤ 443`. -/
-def attrRecords437To443 (i : ℕ) : Attrs :=
+def attrRecords437To443 (i : Nat) : Attrs :=
   bif i.blt 440 then
     bif i.blt 438 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 29, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1588,7 +1588,7 @@ def attrRecords437To443 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 248, outline := 249, supportShape := 248, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 444 to 450, for `444 ≤ i ≤ 450`. -/
-def attrRecords444To450 (i : ℕ) : Attrs :=
+def attrRecords444To450 (i : Nat) : Attrs :=
   bif i.blt 447 then
     bif i.blt 445 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 250, outline := 251, supportShape := 250, lightDampening := 1, lightOcclusion := 0 }
@@ -1610,7 +1610,7 @@ def attrRecords444To450 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 254, outline := 255, supportShape := 254, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 451 to 458, for `451 ≤ i ≤ 458`. -/
-def attrRecords451To458 (i : ℕ) : Attrs :=
+def attrRecords451To458 (i : Nat) : Attrs :=
   bif i.blt 455 then
     bif i.blt 453 then
       bif i.blt 452 then
@@ -1635,7 +1635,7 @@ def attrRecords451To458 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 262, outline := 263, supportShape := 262, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 401 to 458, for `401 ≤ i ≤ 458`. -/
-def attrRecords401To458 (i : ℕ) : Attrs :=
+def attrRecords401To458 (i : Nat) : Attrs :=
   bif i.blt 430 then
     bif i.blt 415 then
       bif i.blt 408 then
@@ -1660,7 +1660,7 @@ def attrRecords401To458 (i : ℕ) : Attrs :=
         attrRecords451To458 i
 
 /-- The attribute records 0 to 458, for `0 ≤ i ≤ 458`. -/
-def attrRecords0To458 (i : ℕ) : Attrs :=
+def attrRecords0To458 (i : Nat) : Attrs :=
   bif i.blt 229 then
     bif i.blt 114 then
       bif i.blt 57 then
@@ -1685,7 +1685,7 @@ def attrRecords0To458 (i : ℕ) : Attrs :=
         attrRecords401To458 i
 
 /-- The attribute records 459 to 465, for `459 ≤ i ≤ 465`. -/
-def attrRecords459To465 (i : ℕ) : Attrs :=
+def attrRecords459To465 (i : Nat) : Attrs :=
   bif i.blt 462 then
     bif i.blt 460 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 264, outline := 265, supportShape := 264, lightDampening := 1, lightOcclusion := 0 }
@@ -1707,7 +1707,7 @@ def attrRecords459To465 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 268, outline := 269, supportShape := 268, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 466 to 472, for `466 ≤ i ≤ 472`. -/
-def attrRecords466To472 (i : ℕ) : Attrs :=
+def attrRecords466To472 (i : Nat) : Attrs :=
   bif i.blt 469 then
     bif i.blt 467 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 270, outline := 271, supportShape := 270, lightDampening := 0, lightOcclusion := 0 }
@@ -1729,7 +1729,7 @@ def attrRecords466To472 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 198, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 473 to 479, for `473 ≤ i ≤ 479`. -/
-def attrRecords473To479 (i : ℕ) : Attrs :=
+def attrRecords473To479 (i : Nat) : Attrs :=
   bif i.blt 476 then
     bif i.blt 474 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fa00000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -1751,7 +1751,7 @@ def attrRecords473To479 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 15, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 480 to 486, for `480 ≤ i ≤ 486`. -/
-def attrRecords480To486 (i : ℕ) : Attrs :=
+def attrRecords480To486 (i : Nat) : Attrs :=
   bif i.blt 483 then
     bif i.blt 481 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0xbf800000, light := 11, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 257, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -1773,7 +1773,7 @@ def attrRecords480To486 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 278, outline := 278, supportShape := 278, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 487 to 493, for `487 ≤ i ≤ 493`. -/
-def attrRecords487To493 (i : ℕ) : Attrs :=
+def attrRecords487To493 (i : Nat) : Attrs :=
   bif i.blt 490 then
     bif i.blt 488 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f000000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 279, outline := 279, supportShape := 279, lightDampening := 0, lightOcclusion := 0 }
@@ -1795,7 +1795,7 @@ def attrRecords487To493 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 8, sturdyCenter := 8, sturdyRigid := 8, fluid := "", collision := 202, outline := 202, supportShape := 202, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 494 to 500, for `494 ≤ i ≤ 500`. -/
-def attrRecords494To500 (i : ℕ) : Attrs :=
+def attrRecords494To500 (i : Nat) : Attrs :=
   bif i.blt 497 then
     bif i.blt 495 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 283, outline := 283, supportShape := 283, lightDampening := 1, lightOcclusion := 0 }
@@ -1817,7 +1817,7 @@ def attrRecords494To500 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 32, sturdyCenter := 32, sturdyRigid := 32, fluid := "minecraft:water[level=0]", collision := 203, outline := 203, supportShape := 203, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 501 to 507, for `501 ≤ i ≤ 507`. -/
-def attrRecords501To507 (i : ℕ) : Attrs :=
+def attrRecords501To507 (i : Nat) : Attrs :=
   bif i.blt 504 then
     bif i.blt 502 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 32, sturdyCenter := 32, sturdyRigid := 32, fluid := "", collision := 203, outline := 203, supportShape := 203, lightDampening := 0, lightOcclusion := 0 }
@@ -1839,7 +1839,7 @@ def attrRecords501To507 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 286, outline := 286, supportShape := 286, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 508 to 515, for `508 ≤ i ≤ 515`. -/
-def attrRecords508To515 (i : ℕ) : Attrs :=
+def attrRecords508To515 (i : Nat) : Attrs :=
   bif i.blt 512 then
     bif i.blt 510 then
       bif i.blt 509 then
@@ -1864,7 +1864,7 @@ def attrRecords508To515 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 290, outline := 290, supportShape := 290, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 459 to 515, for `459 ≤ i ≤ 515`. -/
-def attrRecords459To515 (i : ℕ) : Attrs :=
+def attrRecords459To515 (i : Nat) : Attrs :=
   bif i.blt 487 then
     bif i.blt 473 then
       bif i.blt 466 then
@@ -1889,7 +1889,7 @@ def attrRecords459To515 (i : ℕ) : Attrs :=
         attrRecords508To515 i
 
 /-- The attribute records 516 to 522, for `516 ≤ i ≤ 522`. -/
-def attrRecords516To522 (i : ℕ) : Attrs :=
+def attrRecords516To522 (i : Nat) : Attrs :=
   bif i.blt 519 then
     bif i.blt 517 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 289, outline := 289, supportShape := 289, lightDampening := 0, lightOcclusion := 0 }
@@ -1911,7 +1911,7 @@ def attrRecords516To522 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 293, outline := 293, supportShape := 293, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 523 to 529, for `523 ≤ i ≤ 529`. -/
-def attrRecords523To529 (i : ℕ) : Attrs :=
+def attrRecords523To529 (i : Nat) : Attrs :=
   bif i.blt 526 then
     bif i.blt 524 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 294, outline := 294, supportShape := 294, lightDampening := 1, lightOcclusion := 0 }
@@ -1933,7 +1933,7 @@ def attrRecords523To529 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "", collision := 296, outline := 296, supportShape := 296, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 530 to 536, for `530 ≤ i ≤ 536`. -/
-def attrRecords530To536 (i : ℕ) : Attrs :=
+def attrRecords530To536 (i : Nat) : Attrs :=
   bif i.blt 533 then
     bif i.blt 531 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 297, outline := 297, supportShape := 297, lightDampening := 1, lightOcclusion := 0 }
@@ -1955,7 +1955,7 @@ def attrRecords530To536 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 299, outline := 299, supportShape := 299, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 537 to 544, for `537 ≤ i ≤ 544`. -/
-def attrRecords537To544 (i : ℕ) : Attrs :=
+def attrRecords537To544 (i : Nat) : Attrs :=
   bif i.blt 541 then
     bif i.blt 539 then
       bif i.blt 538 then
@@ -1980,7 +1980,7 @@ def attrRecords537To544 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 287, outline := 287, supportShape := 287, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 545 to 551, for `545 ≤ i ≤ 551`. -/
-def attrRecords545To551 (i : ℕ) : Attrs :=
+def attrRecords545To551 (i : Nat) : Attrs :=
   bif i.blt 548 then
     bif i.blt 546 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 288, outline := 288, supportShape := 288, lightDampening := 0, lightOcclusion := 0 }
@@ -2002,7 +2002,7 @@ def attrRecords545To551 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 292, outline := 292, supportShape := 292, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 552 to 558, for `552 ≤ i ≤ 558`. -/
-def attrRecords552To558 (i : ℕ) : Attrs :=
+def attrRecords552To558 (i : Nat) : Attrs :=
   bif i.blt 555 then
     bif i.blt 553 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 291, outline := 291, supportShape := 291, lightDampening := 0, lightOcclusion := 0 }
@@ -2024,7 +2024,7 @@ def attrRecords552To558 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 295, outline := 295, supportShape := 295, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 559 to 565, for `559 ≤ i ≤ 565`. -/
-def attrRecords559To565 (i : ℕ) : Attrs :=
+def attrRecords559To565 (i : Nat) : Attrs :=
   bif i.blt 562 then
     bif i.blt 560 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 296, outline := 296, supportShape := 296, lightDampening := 1, lightOcclusion := 0 }
@@ -2046,7 +2046,7 @@ def attrRecords559To565 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 298, outline := 298, supportShape := 298, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 566 to 573, for `566 ≤ i ≤ 573`. -/
-def attrRecords566To573 (i : ℕ) : Attrs :=
+def attrRecords566To573 (i : Nat) : Attrs :=
   bif i.blt 570 then
     bif i.blt 568 then
       bif i.blt 567 then
@@ -2071,7 +2071,7 @@ def attrRecords566To573 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 302, outline := 302, supportShape := 302, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 516 to 573, for `516 ≤ i ≤ 573`. -/
-def attrRecords516To573 (i : ℕ) : Attrs :=
+def attrRecords516To573 (i : Nat) : Attrs :=
   bif i.blt 545 then
     bif i.blt 530 then
       bif i.blt 523 then
@@ -2096,7 +2096,7 @@ def attrRecords516To573 (i : ℕ) : Attrs :=
         attrRecords566To573 i
 
 /-- The attribute records 574 to 580, for `574 ≤ i ≤ 580`. -/
-def attrRecords574To580 (i : ℕ) : Attrs :=
+def attrRecords574To580 (i : Nat) : Attrs :=
   bif i.blt 577 then
     bif i.blt 575 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 303, outline := 303, supportShape := 303, lightDampening := 1, lightOcclusion := 0 }
@@ -2118,7 +2118,7 @@ def attrRecords574To580 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 303, outline := 303, supportShape := 303, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 581 to 587, for `581 ≤ i ≤ 587`. -/
-def attrRecords581To587 (i : ℕ) : Attrs :=
+def attrRecords581To587 (i : Nat) : Attrs :=
   bif i.blt 584 then
     bif i.blt 582 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 303, outline := 303, supportShape := 303, lightDampening := 0, lightOcclusion := 0 }
@@ -2140,7 +2140,7 @@ def attrRecords581To587 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 288, outline := 288, supportShape := 288, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 588 to 594, for `588 ≤ i ≤ 594`. -/
-def attrRecords588To594 (i : ℕ) : Attrs :=
+def attrRecords588To594 (i : Nat) : Attrs :=
   bif i.blt 591 then
     bif i.blt 589 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 287, outline := 287, supportShape := 287, lightDampening := 0, lightOcclusion := 0 }
@@ -2162,7 +2162,7 @@ def attrRecords588To594 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 291, outline := 291, supportShape := 291, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 595 to 601, for `595 ≤ i ≤ 601`. -/
-def attrRecords595To601 (i : ℕ) : Attrs :=
+def attrRecords595To601 (i : Nat) : Attrs :=
   bif i.blt 598 then
     bif i.blt 596 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 292, outline := 292, supportShape := 292, lightDampening := 1, lightOcclusion := 0 }
@@ -2184,7 +2184,7 @@ def attrRecords595To601 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 294, outline := 294, supportShape := 294, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 602 to 608, for `602 ≤ i ≤ 608`. -/
-def attrRecords602To608 (i : ℕ) : Attrs :=
+def attrRecords602To608 (i : Nat) : Attrs :=
   bif i.blt 605 then
     bif i.blt 603 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 295, outline := 295, supportShape := 295, lightDampening := 1, lightOcclusion := 0 }
@@ -2206,7 +2206,7 @@ def attrRecords602To608 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 297, outline := 297, supportShape := 297, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 609 to 615, for `609 ≤ i ≤ 615`. -/
-def attrRecords609To615 (i : ℕ) : Attrs :=
+def attrRecords609To615 (i : Nat) : Attrs :=
   bif i.blt 612 then
     bif i.blt 610 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 298, outline := 298, supportShape := 298, lightDampening := 0, lightOcclusion := 0 }
@@ -2228,7 +2228,7 @@ def attrRecords609To615 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 305, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 616 to 622, for `616 ≤ i ≤ 622`. -/
-def attrRecords616To622 (i : ℕ) : Attrs :=
+def attrRecords616To622 (i : Nat) : Attrs :=
   bif i.blt 619 then
     bif i.blt 617 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 306, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2250,7 +2250,7 @@ def attrRecords616To622 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 312, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 623 to 630, for `623 ≤ i ≤ 630`. -/
-def attrRecords623To630 (i : ℕ) : Attrs :=
+def attrRecords623To630 (i : Nat) : Attrs :=
   bif i.blt 627 then
     bif i.blt 625 then
       bif i.blt 624 then
@@ -2275,7 +2275,7 @@ def attrRecords623To630 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 82, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 574 to 630, for `574 ≤ i ≤ 630`. -/
-def attrRecords574To630 (i : ℕ) : Attrs :=
+def attrRecords574To630 (i : Nat) : Attrs :=
   bif i.blt 602 then
     bif i.blt 588 then
       bif i.blt 581 then
@@ -2300,7 +2300,7 @@ def attrRecords574To630 (i : ℕ) : Attrs :=
         attrRecords623To630 i
 
 /-- The attribute records 631 to 637, for `631 ≤ i ≤ 637`. -/
-def attrRecords631To637 (i : ℕ) : Attrs :=
+def attrRecords631To637 (i : Nat) : Attrs :=
   bif i.blt 634 then
     bif i.blt 632 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 83, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2322,7 +2322,7 @@ def attrRecords631To637 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 89, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 638 to 644, for `638 ≤ i ≤ 644`. -/
-def attrRecords638To644 (i : ℕ) : Attrs :=
+def attrRecords638To644 (i : Nat) : Attrs :=
   bif i.blt 641 then
     bif i.blt 639 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 90, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2344,7 +2344,7 @@ def attrRecords638To644 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 96, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 645 to 651, for `645 ≤ i ≤ 651`. -/
-def attrRecords645To651 (i : ℕ) : Attrs :=
+def attrRecords645To651 (i : Nat) : Attrs :=
   bif i.blt 648 then
     bif i.blt 646 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 97, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2366,7 +2366,7 @@ def attrRecords645To651 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 103, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 652 to 659, for `652 ≤ i ≤ 659`. -/
-def attrRecords652To659 (i : ℕ) : Attrs :=
+def attrRecords652To659 (i : Nat) : Attrs :=
   bif i.blt 656 then
     bif i.blt 654 then
       bif i.blt 653 then
@@ -2391,7 +2391,7 @@ def attrRecords652To659 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 316, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 660 to 666, for `660 ≤ i ≤ 666`. -/
-def attrRecords660To666 (i : ℕ) : Attrs :=
+def attrRecords660To666 (i : Nat) : Attrs :=
   bif i.blt 663 then
     bif i.blt 661 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 315, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2413,7 +2413,7 @@ def attrRecords660To666 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 319, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 667 to 673, for `667 ≤ i ≤ 673`. -/
-def attrRecords667To673 (i : ℕ) : Attrs :=
+def attrRecords667To673 (i : Nat) : Attrs :=
   bif i.blt 670 then
     bif i.blt 668 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 320, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2435,7 +2435,7 @@ def attrRecords667To673 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 322, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 674 to 680, for `674 ≤ i ≤ 680`. -/
-def attrRecords674To680 (i : ℕ) : Attrs :=
+def attrRecords674To680 (i : Nat) : Attrs :=
   bif i.blt 677 then
     bif i.blt 675 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 323, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2457,7 +2457,7 @@ def attrRecords674To680 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 325, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 681 to 688, for `681 ≤ i ≤ 688`. -/
-def attrRecords681To688 (i : ℕ) : Attrs :=
+def attrRecords681To688 (i : Nat) : Attrs :=
   bif i.blt 685 then
     bif i.blt 683 then
       bif i.blt 682 then
@@ -2482,7 +2482,7 @@ def attrRecords681To688 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 329, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 631 to 688, for `631 ≤ i ≤ 688`. -/
-def attrRecords631To688 (i : ℕ) : Attrs :=
+def attrRecords631To688 (i : Nat) : Attrs :=
   bif i.blt 660 then
     bif i.blt 645 then
       bif i.blt 638 then
@@ -2507,7 +2507,7 @@ def attrRecords631To688 (i : ℕ) : Attrs :=
         attrRecords681To688 i
 
 /-- The attribute records 689 to 695, for `689 ≤ i ≤ 695`. -/
-def attrRecords689To695 (i : ℕ) : Attrs :=
+def attrRecords689To695 (i : Nat) : Attrs :=
   bif i.blt 692 then
     bif i.blt 690 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 330, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2529,7 +2529,7 @@ def attrRecords689To695 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 334, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 696 to 702, for `696 ≤ i ≤ 702`. -/
-def attrRecords696To702 (i : ℕ) : Attrs :=
+def attrRecords696To702 (i : Nat) : Attrs :=
   bif i.blt 699 then
     bif i.blt 697 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 333, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2551,7 +2551,7 @@ def attrRecords696To702 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 337, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 703 to 709, for `703 ≤ i ≤ 709`. -/
-def attrRecords703To709 (i : ℕ) : Attrs :=
+def attrRecords703To709 (i : Nat) : Attrs :=
   bif i.blt 706 then
     bif i.blt 704 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 338, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2573,7 +2573,7 @@ def attrRecords703To709 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 340, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 710 to 716, for `710 ≤ i ≤ 716`. -/
-def attrRecords710To716 (i : ℕ) : Attrs :=
+def attrRecords710To716 (i : Nat) : Attrs :=
   bif i.blt 713 then
     bif i.blt 711 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 341, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2595,7 +2595,7 @@ def attrRecords710To716 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 343, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 717 to 723, for `717 ≤ i ≤ 723`. -/
-def attrRecords717To723 (i : ℕ) : Attrs :=
+def attrRecords717To723 (i : Nat) : Attrs :=
   bif i.blt 720 then
     bif i.blt 718 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 344, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2617,7 +2617,7 @@ def attrRecords717To723 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 79, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 724 to 730, for `724 ≤ i ≤ 730`. -/
-def attrRecords724To730 (i : ℕ) : Attrs :=
+def attrRecords724To730 (i : Nat) : Attrs :=
   bif i.blt 727 then
     bif i.blt 725 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 78, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2639,7 +2639,7 @@ def attrRecords724To730 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 82, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 731 to 737, for `731 ≤ i ≤ 737`. -/
-def attrRecords731To737 (i : ℕ) : Attrs :=
+def attrRecords731To737 (i : Nat) : Attrs :=
   bif i.blt 734 then
     bif i.blt 732 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 83, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2661,7 +2661,7 @@ def attrRecords731To737 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 85, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 738 to 745, for `738 ≤ i ≤ 745`. -/
-def attrRecords738To745 (i : ℕ) : Attrs :=
+def attrRecords738To745 (i : Nat) : Attrs :=
   bif i.blt 742 then
     bif i.blt 740 then
       bif i.blt 739 then
@@ -2686,7 +2686,7 @@ def attrRecords738To745 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 89, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 689 to 745, for `689 ≤ i ≤ 745`. -/
-def attrRecords689To745 (i : ℕ) : Attrs :=
+def attrRecords689To745 (i : Nat) : Attrs :=
   bif i.blt 717 then
     bif i.blt 703 then
       bif i.blt 696 then
@@ -2711,7 +2711,7 @@ def attrRecords689To745 (i : ℕ) : Attrs :=
         attrRecords738To745 i
 
 /-- The attribute records 746 to 752, for `746 ≤ i ≤ 752`. -/
-def attrRecords746To752 (i : ℕ) : Attrs :=
+def attrRecords746To752 (i : Nat) : Attrs :=
   bif i.blt 749 then
     bif i.blt 747 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 90, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2733,7 +2733,7 @@ def attrRecords746To752 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 92, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 753 to 759, for `753 ≤ i ≤ 759`. -/
-def attrRecords753To759 (i : ℕ) : Attrs :=
+def attrRecords753To759 (i : Nat) : Attrs :=
   bif i.blt 756 then
     bif i.blt 754 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 93, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2755,7 +2755,7 @@ def attrRecords753To759 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 97, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 760 to 766, for `760 ≤ i ≤ 766`. -/
-def attrRecords760To766 (i : ℕ) : Attrs :=
+def attrRecords760To766 (i : Nat) : Attrs :=
   bif i.blt 763 then
     bif i.blt 761 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 96, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2777,7 +2777,7 @@ def attrRecords760To766 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 100, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 767 to 774, for `767 ≤ i ≤ 774`. -/
-def attrRecords767To774 (i : ℕ) : Attrs :=
+def attrRecords767To774 (i : Nat) : Attrs :=
   bif i.blt 771 then
     bif i.blt 769 then
       bif i.blt 768 then
@@ -2802,7 +2802,7 @@ def attrRecords767To774 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 104, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 775 to 781, for `775 ≤ i ≤ 781`. -/
-def attrRecords775To781 (i : ℕ) : Attrs :=
+def attrRecords775To781 (i : Nat) : Attrs :=
   bif i.blt 778 then
     bif i.blt 776 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 105, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2824,7 +2824,7 @@ def attrRecords775To781 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 107, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 782 to 788, for `782 ≤ i ≤ 788`. -/
-def attrRecords782To788 (i : ℕ) : Attrs :=
+def attrRecords782To788 (i : Nat) : Attrs :=
   bif i.blt 785 then
     bif i.blt 783 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 7, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 108, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2846,7 +2846,7 @@ def attrRecords782To788 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 315, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 789 to 795, for `789 ≤ i ≤ 795`. -/
-def attrRecords789To795 (i : ℕ) : Attrs :=
+def attrRecords789To795 (i : Nat) : Attrs :=
   bif i.blt 792 then
     bif i.blt 790 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 316, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2868,7 +2868,7 @@ def attrRecords789To795 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 320, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 796 to 803, for `796 ≤ i ≤ 803`. -/
-def attrRecords796To803 (i : ℕ) : Attrs :=
+def attrRecords796To803 (i : Nat) : Attrs :=
   bif i.blt 800 then
     bif i.blt 798 then
       bif i.blt 797 then
@@ -2893,7 +2893,7 @@ def attrRecords796To803 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 324, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 746 to 803, for `746 ≤ i ≤ 803`. -/
-def attrRecords746To803 (i : ℕ) : Attrs :=
+def attrRecords746To803 (i : Nat) : Attrs :=
   bif i.blt 775 then
     bif i.blt 760 then
       bif i.blt 753 then
@@ -2918,7 +2918,7 @@ def attrRecords746To803 (i : ℕ) : Attrs :=
         attrRecords796To803 i
 
 /-- The attribute records 804 to 810, for `804 ≤ i ≤ 810`. -/
-def attrRecords804To810 (i : ℕ) : Attrs :=
+def attrRecords804To810 (i : Nat) : Attrs :=
   bif i.blt 807 then
     bif i.blt 805 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 323, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -2940,7 +2940,7 @@ def attrRecords804To810 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 327, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 811 to 817, for `811 ≤ i ≤ 817`. -/
-def attrRecords811To817 (i : ℕ) : Attrs :=
+def attrRecords811To817 (i : Nat) : Attrs :=
   bif i.blt 814 then
     bif i.blt 812 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 328, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2962,7 +2962,7 @@ def attrRecords811To817 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 330, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 818 to 824, for `818 ≤ i ≤ 824`. -/
-def attrRecords818To824 (i : ℕ) : Attrs :=
+def attrRecords818To824 (i : Nat) : Attrs :=
   bif i.blt 821 then
     bif i.blt 819 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 331, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -2984,7 +2984,7 @@ def attrRecords818To824 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 333, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 825 to 831, for `825 ≤ i ≤ 831`. -/
-def attrRecords825To831 (i : ℕ) : Attrs :=
+def attrRecords825To831 (i : Nat) : Attrs :=
   bif i.blt 828 then
     bif i.blt 826 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 334, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3006,7 +3006,7 @@ def attrRecords825To831 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 338, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 832 to 838, for `832 ≤ i ≤ 838`. -/
-def attrRecords832To838 (i : ℕ) : Attrs :=
+def attrRecords832To838 (i : Nat) : Attrs :=
   bif i.blt 835 then
     bif i.blt 833 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 337, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3028,7 +3028,7 @@ def attrRecords832To838 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 341, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 839 to 845, for `839 ≤ i ≤ 845`. -/
-def attrRecords839To845 (i : ℕ) : Attrs :=
+def attrRecords839To845 (i : Nat) : Attrs :=
   bif i.blt 842 then
     bif i.blt 840 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 342, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -3050,7 +3050,7 @@ def attrRecords839To845 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 344, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 846 to 852, for `846 ≤ i ≤ 852`. -/
-def attrRecords846To852 (i : ℕ) : Attrs :=
+def attrRecords846To852 (i : Nat) : Attrs :=
   bif i.blt 849 then
     bif i.blt 847 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 345, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -3072,7 +3072,7 @@ def attrRecords846To852 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 78, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 853 to 860, for `853 ≤ i ≤ 860`. -/
-def attrRecords853To860 (i : ℕ) : Attrs :=
+def attrRecords853To860 (i : Nat) : Attrs :=
   bif i.blt 857 then
     bif i.blt 855 then
       bif i.blt 854 then
@@ -3097,7 +3097,7 @@ def attrRecords853To860 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 82, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 804 to 860, for `804 ≤ i ≤ 860`. -/
-def attrRecords804To860 (i : ℕ) : Attrs :=
+def attrRecords804To860 (i : Nat) : Attrs :=
   bif i.blt 832 then
     bif i.blt 818 then
       bif i.blt 811 then
@@ -3122,7 +3122,7 @@ def attrRecords804To860 (i : ℕ) : Attrs :=
         attrRecords853To860 i
 
 /-- The attribute records 861 to 867, for `861 ≤ i ≤ 867`. -/
-def attrRecords861To867 (i : ℕ) : Attrs :=
+def attrRecords861To867 (i : Nat) : Attrs :=
   bif i.blt 864 then
     bif i.blt 862 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 83, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3144,7 +3144,7 @@ def attrRecords861To867 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 87, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 868 to 874, for `868 ≤ i ≤ 874`. -/
-def attrRecords868To874 (i : ℕ) : Attrs :=
+def attrRecords868To874 (i : Nat) : Attrs :=
   bif i.blt 871 then
     bif i.blt 869 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 86, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3166,7 +3166,7 @@ def attrRecords868To874 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 90, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 875 to 881, for `875 ≤ i ≤ 881`. -/
-def attrRecords875To881 (i : ℕ) : Attrs :=
+def attrRecords875To881 (i : Nat) : Attrs :=
   bif i.blt 878 then
     bif i.blt 876 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 91, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -3188,7 +3188,7 @@ def attrRecords875To881 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 93, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 882 to 889, for `882 ≤ i ≤ 889`. -/
-def attrRecords882To889 (i : ℕ) : Attrs :=
+def attrRecords882To889 (i : Nat) : Attrs :=
   bif i.blt 886 then
     bif i.blt 884 then
       bif i.blt 883 then
@@ -3213,7 +3213,7 @@ def attrRecords882To889 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 97, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 890 to 896, for `890 ≤ i ≤ 896`. -/
-def attrRecords890To896 (i : ℕ) : Attrs :=
+def attrRecords890To896 (i : Nat) : Attrs :=
   bif i.blt 893 then
     bif i.blt 891 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 98, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -3235,7 +3235,7 @@ def attrRecords890To896 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 100, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 897 to 903, for `897 ≤ i ≤ 903`. -/
-def attrRecords897To903 (i : ℕ) : Attrs :=
+def attrRecords897To903 (i : Nat) : Attrs :=
   bif i.blt 900 then
     bif i.blt 898 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 101, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3257,7 +3257,7 @@ def attrRecords897To903 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 105, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 904 to 910, for `904 ≤ i ≤ 910`. -/
-def attrRecords904To910 (i : ℕ) : Attrs :=
+def attrRecords904To910 (i : Nat) : Attrs :=
   bif i.blt 907 then
     bif i.blt 905 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 104, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -3279,7 +3279,7 @@ def attrRecords904To910 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 108, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 911 to 918, for `911 ≤ i ≤ 918`. -/
-def attrRecords911To918 (i : ℕ) : Attrs :=
+def attrRecords911To918 (i : Nat) : Attrs :=
   bif i.blt 915 then
     bif i.blt 913 then
       bif i.blt 912 then
@@ -3304,7 +3304,7 @@ def attrRecords911To918 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 348, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 861 to 918, for `861 ≤ i ≤ 918`. -/
-def attrRecords861To918 (i : ℕ) : Attrs :=
+def attrRecords861To918 (i : Nat) : Attrs :=
   bif i.blt 890 then
     bif i.blt 875 then
       bif i.blt 868 then
@@ -3329,7 +3329,7 @@ def attrRecords861To918 (i : ℕ) : Attrs :=
         attrRecords911To918 i
 
 /-- The attribute records 459 to 918, for `459 ≤ i ≤ 918`. -/
-def attrRecords459To918 (i : ℕ) : Attrs :=
+def attrRecords459To918 (i : Nat) : Attrs :=
   bif i.blt 689 then
     bif i.blt 574 then
       bif i.blt 516 then
@@ -3354,7 +3354,7 @@ def attrRecords459To918 (i : ℕ) : Attrs :=
         attrRecords861To918 i
 
 /-- The attribute records 919 to 925, for `919 ≤ i ≤ 925`. -/
-def attrRecords919To925 (i : ℕ) : Attrs :=
+def attrRecords919To925 (i : Nat) : Attrs :=
   bif i.blt 922 then
     bif i.blt 920 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 262, outline := 348, supportShape := 349, lightDampening := 0, lightOcclusion := 0 }
@@ -3376,7 +3376,7 @@ def attrRecords919To925 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 22, sturdyCenter := 22, sturdyRigid := 22, fluid := "", collision := 43, outline := 43, supportShape := 43, lightDampening := 0, lightOcclusion := 43 }
 
 /-- The attribute records 926 to 932, for `926 ≤ i ≤ 932`. -/
-def attrRecords926To932 (i : ℕ) : Attrs :=
+def attrRecords926To932 (i : Nat) : Attrs :=
   bif i.blt 929 then
     bif i.blt 927 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 38, sturdyCenter := 38, sturdyRigid := 38, fluid := "minecraft:water[level=0]", collision := 44, outline := 44, supportShape := 44, lightDampening := 1, lightOcclusion := 44 }
@@ -3398,7 +3398,7 @@ def attrRecords926To932 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 5, sturdyCenter := 5, sturdyRigid := 5, fluid := "minecraft:water[level=0]", collision := 47, outline := 47, supportShape := 47, lightDampening := 1, lightOcclusion := 47 }
 
 /-- The attribute records 933 to 939, for `933 ≤ i ≤ 939`. -/
-def attrRecords933To939 (i : ℕ) : Attrs :=
+def attrRecords933To939 (i : Nat) : Attrs :=
   bif i.blt 936 then
     bif i.blt 934 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 5, sturdyCenter := 5, sturdyRigid := 5, fluid := "", collision := 47, outline := 47, supportShape := 47, lightDampening := 0, lightOcclusion := 47 }
@@ -3420,7 +3420,7 @@ def attrRecords933To939 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 50, outline := 50, supportShape := 50, lightDampening := 0, lightOcclusion := 50 }
 
 /-- The attribute records 940 to 946, for `940 ≤ i ≤ 946`. -/
-def attrRecords940To946 (i : ℕ) : Attrs :=
+def attrRecords940To946 (i : Nat) : Attrs :=
   bif i.blt 943 then
     bif i.blt 941 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 51, outline := 51, supportShape := 51, lightDampening := 1, lightOcclusion := 51 }
@@ -3442,7 +3442,7 @@ def attrRecords940To946 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 26, sturdyCenter := 26, sturdyRigid := 26, fluid := "minecraft:water[level=0]", collision := 54, outline := 54, supportShape := 54, lightDampening := 1, lightOcclusion := 54 }
 
 /-- The attribute records 947 to 953, for `947 ≤ i ≤ 953`. -/
-def attrRecords947To953 (i : ℕ) : Attrs :=
+def attrRecords947To953 (i : Nat) : Attrs :=
   bif i.blt 950 then
     bif i.blt 948 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 26, sturdyCenter := 26, sturdyRigid := 26, fluid := "", collision := 54, outline := 54, supportShape := 54, lightDampening := 0, lightOcclusion := 54 }
@@ -3464,7 +3464,7 @@ def attrRecords947To953 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 9, sturdyCenter := 9, sturdyRigid := 9, fluid := "", collision := 57, outline := 57, supportShape := 57, lightDampening := 0, lightOcclusion := 57 }
 
 /-- The attribute records 954 to 960, for `954 ≤ i ≤ 960`. -/
-def attrRecords954To960 (i : ℕ) : Attrs :=
+def attrRecords954To960 (i : Nat) : Attrs :=
   bif i.blt 957 then
     bif i.blt 955 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 41, sturdyCenter := 41, sturdyRigid := 41, fluid := "minecraft:water[level=0]", collision := 58, outline := 58, supportShape := 58, lightDampening := 1, lightOcclusion := 58 }
@@ -3486,7 +3486,7 @@ def attrRecords954To960 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 61, outline := 61, supportShape := 61, lightDampening := 1, lightOcclusion := 61 }
 
 /-- The attribute records 961 to 967, for `961 ≤ i ≤ 967`. -/
-def attrRecords961To967 (i : ℕ) : Attrs :=
+def attrRecords961To967 (i : Nat) : Attrs :=
   bif i.blt 964 then
     bif i.blt 962 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 61, outline := 61, supportShape := 61, lightDampening := 0, lightOcclusion := 61 }
@@ -3508,7 +3508,7 @@ def attrRecords961To967 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 34, sturdyCenter := 34, sturdyRigid := 34, fluid := "", collision := 64, outline := 64, supportShape := 64, lightDampening := 0, lightOcclusion := 64 }
 
 /-- The attribute records 968 to 975, for `968 ≤ i ≤ 975`. -/
-def attrRecords968To975 (i : ℕ) : Attrs :=
+def attrRecords968To975 (i : Nat) : Attrs :=
   bif i.blt 972 then
     bif i.blt 970 then
       bif i.blt 969 then
@@ -3533,7 +3533,7 @@ def attrRecords968To975 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 18, outline := 18, supportShape := 18, lightDampening := 0, lightOcclusion := 18 }
 
 /-- The attribute records 919 to 975, for `919 ≤ i ≤ 975`. -/
-def attrRecords919To975 (i : ℕ) : Attrs :=
+def attrRecords919To975 (i : Nat) : Attrs :=
   bif i.blt 947 then
     bif i.blt 933 then
       bif i.blt 926 then
@@ -3558,7 +3558,7 @@ def attrRecords919To975 (i : ℕ) : Attrs :=
         attrRecords968To975 i
 
 /-- The attribute records 976 to 982, for `976 ≤ i ≤ 982`. -/
-def attrRecords976To982 (i : ℕ) : Attrs :=
+def attrRecords976To982 (i : Nat) : Attrs :=
   bif i.blt 979 then
     bif i.blt 977 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "minecraft:water[level=0]", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -3580,7 +3580,7 @@ def attrRecords976To982 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 352, outline := 354, supportShape := 352, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 983 to 989, for `983 ≤ i ≤ 989`. -/
-def attrRecords983To989 (i : ℕ) : Attrs :=
+def attrRecords983To989 (i : Nat) : Attrs :=
   bif i.blt 986 then
     bif i.blt 984 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -3602,7 +3602,7 @@ def attrRecords983To989 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 358, outline := 359, supportShape := 358, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 990 to 996, for `990 ≤ i ≤ 996`. -/
-def attrRecords990To996 (i : ℕ) : Attrs :=
+def attrRecords990To996 (i : Nat) : Attrs :=
   bif i.blt 993 then
     bif i.blt 991 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 361, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
@@ -3624,7 +3624,7 @@ def attrRecords990To996 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 366, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 997 to 1003, for `997 ≤ i ≤ 1003`. -/
-def attrRecords997To1003 (i : ℕ) : Attrs :=
+def attrRecords997To1003 (i : Nat) : Attrs :=
   bif i.blt 1000 then
     bif i.blt 998 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 367, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
@@ -3646,7 +3646,7 @@ def attrRecords997To1003 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 370, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1004 to 1010, for `1004 ≤ i ≤ 1010`. -/
-def attrRecords1004To1010 (i : ℕ) : Attrs :=
+def attrRecords1004To1010 (i : Nat) : Attrs :=
   bif i.blt 1007 then
     bif i.blt 1005 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 358, outline := 368, supportShape := 358, lightDampening := 0, lightOcclusion := 0 }
@@ -3668,7 +3668,7 @@ def attrRecords1004To1010 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 363, outline := 371, supportShape := 363, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1011 to 1017, for `1011 ≤ i ≤ 1017`. -/
-def attrRecords1011To1017 (i : ℕ) : Attrs :=
+def attrRecords1011To1017 (i : Nat) : Attrs :=
   bif i.blt 1014 then
     bif i.blt 1012 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 365, outline := 372, supportShape := 365, lightDampening := 0, lightOcclusion := 0 }
@@ -3690,7 +3690,7 @@ def attrRecords1011To1017 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 377, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1018 to 1024, for `1018 ≤ i ≤ 1024`. -/
-def attrRecords1018To1024 (i : ℕ) : Attrs :=
+def attrRecords1018To1024 (i : Nat) : Attrs :=
   bif i.blt 1021 then
     bif i.blt 1019 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 378, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
@@ -3712,7 +3712,7 @@ def attrRecords1018To1024 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 383, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1025 to 1032, for `1025 ≤ i ≤ 1032`. -/
-def attrRecords1025To1032 (i : ℕ) : Attrs :=
+def attrRecords1025To1032 (i : Nat) : Attrs :=
   bif i.blt 1029 then
     bif i.blt 1027 then
       bif i.blt 1026 then
@@ -3737,7 +3737,7 @@ def attrRecords1025To1032 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 392, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 976 to 1032, for `976 ≤ i ≤ 1032`. -/
-def attrRecords976To1032 (i : ℕ) : Attrs :=
+def attrRecords976To1032 (i : Nat) : Attrs :=
   bif i.blt 1004 then
     bif i.blt 990 then
       bif i.blt 983 then
@@ -3762,7 +3762,7 @@ def attrRecords976To1032 (i : ℕ) : Attrs :=
         attrRecords1025To1032 i
 
 /-- The attribute records 1033 to 1039, for `1033 ≤ i ≤ 1039`. -/
-def attrRecords1033To1039 (i : ℕ) : Attrs :=
+def attrRecords1033To1039 (i : Nat) : Attrs :=
   bif i.blt 1036 then
     bif i.blt 1034 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 393, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -3784,7 +3784,7 @@ def attrRecords1033To1039 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 396, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1040 to 1046, for `1040 ≤ i ≤ 1046`. -/
-def attrRecords1040To1046 (i : ℕ) : Attrs :=
+def attrRecords1040To1046 (i : Nat) : Attrs :=
   bif i.blt 1043 then
     bif i.blt 1041 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 384, outline := 394, supportShape := 384, lightDampening := 0, lightOcclusion := 0 }
@@ -3806,7 +3806,7 @@ def attrRecords1040To1046 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 397, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1047 to 1053, for `1047 ≤ i ≤ 1053`. -/
-def attrRecords1047To1053 (i : ℕ) : Attrs :=
+def attrRecords1047To1053 (i : Nat) : Attrs :=
   bif i.blt 1050 then
     bif i.blt 1048 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 398, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
@@ -3828,7 +3828,7 @@ def attrRecords1047To1053 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 401, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1054 to 1060, for `1054 ≤ i ≤ 1060`. -/
-def attrRecords1054To1060 (i : ℕ) : Attrs :=
+def attrRecords1054To1060 (i : Nat) : Attrs :=
   bif i.blt 1057 then
     bif i.blt 1055 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 402, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
@@ -3850,7 +3850,7 @@ def attrRecords1054To1060 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 405, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1061 to 1067, for `1061 ≤ i ≤ 1067`. -/
-def attrRecords1061To1067 (i : ℕ) : Attrs :=
+def attrRecords1061To1067 (i : Nat) : Attrs :=
   bif i.blt 1064 then
     bif i.blt 1062 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 384, outline := 406, supportShape := 384, lightDampening := 1, lightOcclusion := 0 }
@@ -3872,7 +3872,7 @@ def attrRecords1061To1067 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 389, outline := 409, supportShape := 389, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1068 to 1074, for `1068 ≤ i ≤ 1074`. -/
-def attrRecords1068To1074 (i : ℕ) : Attrs :=
+def attrRecords1068To1074 (i : Nat) : Attrs :=
   bif i.blt 1071 then
     bif i.blt 1069 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 410, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -3894,7 +3894,7 @@ def attrRecords1068To1074 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 413, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1075 to 1081, for `1075 ≤ i ≤ 1081`. -/
-def attrRecords1075To1081 (i : ℕ) : Attrs :=
+def attrRecords1075To1081 (i : Nat) : Attrs :=
   bif i.blt 1078 then
     bif i.blt 1076 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 414, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -3916,7 +3916,7 @@ def attrRecords1075To1081 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 417, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1082 to 1089, for `1082 ≤ i ≤ 1089`. -/
-def attrRecords1082To1089 (i : ℕ) : Attrs :=
+def attrRecords1082To1089 (i : Nat) : Attrs :=
   bif i.blt 1086 then
     bif i.blt 1084 then
       bif i.blt 1083 then
@@ -3941,7 +3941,7 @@ def attrRecords1082To1089 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 421, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1033 to 1089, for `1033 ≤ i ≤ 1089`. -/
-def attrRecords1033To1089 (i : ℕ) : Attrs :=
+def attrRecords1033To1089 (i : Nat) : Attrs :=
   bif i.blt 1061 then
     bif i.blt 1047 then
       bif i.blt 1040 then
@@ -3966,7 +3966,7 @@ def attrRecords1033To1089 (i : ℕ) : Attrs :=
         attrRecords1082To1089 i
 
 /-- The attribute records 1090 to 1096, for `1090 ≤ i ≤ 1096`. -/
-def attrRecords1090To1096 (i : ℕ) : Attrs :=
+def attrRecords1090To1096 (i : Nat) : Attrs :=
   bif i.blt 1093 then
     bif i.blt 1091 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 422, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
@@ -3988,7 +3988,7 @@ def attrRecords1090To1096 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 425, outline := 427, supportShape := 425, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1097 to 1103, for `1097 ≤ i ≤ 1103`. -/
-def attrRecords1097To1103 (i : ℕ) : Attrs :=
+def attrRecords1097To1103 (i : Nat) : Attrs :=
   bif i.blt 1100 then
     bif i.blt 1098 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 429, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
@@ -4010,7 +4010,7 @@ def attrRecords1097To1103 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 433, outline := 434, supportShape := 433, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1104 to 1110, for `1104 ≤ i ≤ 1110`. -/
-def attrRecords1104To1110 (i : ℕ) : Attrs :=
+def attrRecords1104To1110 (i : Nat) : Attrs :=
   bif i.blt 1107 then
     bif i.blt 1105 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 436, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -4032,7 +4032,7 @@ def attrRecords1104To1110 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 439, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1111 to 1118, for `1111 ≤ i ≤ 1118`. -/
-def attrRecords1111To1118 (i : ℕ) : Attrs :=
+def attrRecords1111To1118 (i : Nat) : Attrs :=
   bif i.blt 1115 then
     bif i.blt 1113 then
       bif i.blt 1112 then
@@ -4057,7 +4057,7 @@ def attrRecords1111To1118 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 433, outline := 441, supportShape := 433, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1119 to 1125, for `1119 ≤ i ≤ 1125`. -/
-def attrRecords1119To1125 (i : ℕ) : Attrs :=
+def attrRecords1119To1125 (i : Nat) : Attrs :=
   bif i.blt 1122 then
     bif i.blt 1120 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 442, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
@@ -4079,7 +4079,7 @@ def attrRecords1119To1125 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 447, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1126 to 1132, for `1126 ≤ i ≤ 1132`. -/
-def attrRecords1126To1132 (i : ℕ) : Attrs :=
+def attrRecords1126To1132 (i : Nat) : Attrs :=
   bif i.blt 1129 then
     bif i.blt 1127 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 448, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -4101,7 +4101,7 @@ def attrRecords1126To1132 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 453, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1133 to 1139, for `1133 ≤ i ≤ 1139`. -/
-def attrRecords1133To1139 (i : ℕ) : Attrs :=
+def attrRecords1133To1139 (i : Nat) : Attrs :=
   bif i.blt 1136 then
     bif i.blt 1134 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 455, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -4123,7 +4123,7 @@ def attrRecords1133To1139 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 460, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1140 to 1147, for `1140 ≤ i ≤ 1147`. -/
-def attrRecords1140To1147 (i : ℕ) : Attrs :=
+def attrRecords1140To1147 (i : Nat) : Attrs :=
   bif i.blt 1144 then
     bif i.blt 1142 then
       bif i.blt 1141 then
@@ -4148,7 +4148,7 @@ def attrRecords1140To1147 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 466, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1090 to 1147, for `1090 ≤ i ≤ 1147`. -/
-def attrRecords1090To1147 (i : ℕ) : Attrs :=
+def attrRecords1090To1147 (i : Nat) : Attrs :=
   bif i.blt 1119 then
     bif i.blt 1104 then
       bif i.blt 1097 then
@@ -4173,7 +4173,7 @@ def attrRecords1090To1147 (i : ℕ) : Attrs :=
         attrRecords1140To1147 i
 
 /-- The attribute records 1148 to 1154, for `1148 ≤ i ≤ 1154`. -/
-def attrRecords1148To1154 (i : ℕ) : Attrs :=
+def attrRecords1148To1154 (i : Nat) : Attrs :=
   bif i.blt 1151 then
     bif i.blt 1149 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 464, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
@@ -4195,7 +4195,7 @@ def attrRecords1148To1154 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 467, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1155 to 1161, for `1155 ≤ i ≤ 1161`. -/
-def attrRecords1155To1161 (i : ℕ) : Attrs :=
+def attrRecords1155To1161 (i : Nat) : Attrs :=
   bif i.blt 1158 then
     bif i.blt 1156 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 468, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -4217,7 +4217,7 @@ def attrRecords1155To1161 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 471, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1162 to 1168, for `1162 ≤ i ≤ 1168`. -/
-def attrRecords1162To1168 (i : ℕ) : Attrs :=
+def attrRecords1162To1168 (i : Nat) : Attrs :=
   bif i.blt 1165 then
     bif i.blt 1163 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 472, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -4239,7 +4239,7 @@ def attrRecords1162To1168 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 475, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1169 to 1175, for `1169 ≤ i ≤ 1175`. -/
-def attrRecords1169To1175 (i : ℕ) : Attrs :=
+def attrRecords1169To1175 (i : Nat) : Attrs :=
   bif i.blt 1172 then
     bif i.blt 1170 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 476, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -4261,7 +4261,7 @@ def attrRecords1169To1175 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 479, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1176 to 1182, for `1176 ≤ i ≤ 1182`. -/
-def attrRecords1176To1182 (i : ℕ) : Attrs :=
+def attrRecords1176To1182 (i : Nat) : Attrs :=
   bif i.blt 1179 then
     bif i.blt 1177 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 480, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -4283,7 +4283,7 @@ def attrRecords1176To1182 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 483, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1183 to 1189, for `1183 ≤ i ≤ 1189`. -/
-def attrRecords1183To1189 (i : ℕ) : Attrs :=
+def attrRecords1183To1189 (i : Nat) : Attrs :=
   bif i.blt 1186 then
     bif i.blt 1184 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 484, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -4305,7 +4305,7 @@ def attrRecords1183To1189 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 487, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1190 to 1196, for `1190 ≤ i ≤ 1196`. -/
-def attrRecords1190To1196 (i : ℕ) : Attrs :=
+def attrRecords1190To1196 (i : Nat) : Attrs :=
   bif i.blt 1193 then
     bif i.blt 1191 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 485, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -4327,7 +4327,7 @@ def attrRecords1190To1196 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 418, outline := 488, supportShape := 418, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1197 to 1204, for `1197 ≤ i ≤ 1204`. -/
-def attrRecords1197To1204 (i : ℕ) : Attrs :=
+def attrRecords1197To1204 (i : Nat) : Attrs :=
   bif i.blt 1201 then
     bif i.blt 1199 then
       bif i.blt 1198 then
@@ -4352,7 +4352,7 @@ def attrRecords1197To1204 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 425, outline := 493, supportShape := 425, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1148 to 1204, for `1148 ≤ i ≤ 1204`. -/
-def attrRecords1148To1204 (i : ℕ) : Attrs :=
+def attrRecords1148To1204 (i : Nat) : Attrs :=
   bif i.blt 1176 then
     bif i.blt 1162 then
       bif i.blt 1155 then
@@ -4377,7 +4377,7 @@ def attrRecords1148To1204 (i : ℕ) : Attrs :=
         attrRecords1197To1204 i
 
 /-- The attribute records 1205 to 1211, for `1205 ≤ i ≤ 1211`. -/
-def attrRecords1205To1211 (i : ℕ) : Attrs :=
+def attrRecords1205To1211 (i : Nat) : Attrs :=
   bif i.blt 1208 then
     bif i.blt 1206 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 494, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
@@ -4399,7 +4399,7 @@ def attrRecords1205To1211 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 433, outline := 497, supportShape := 433, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1212 to 1218, for `1212 ≤ i ≤ 1218`. -/
-def attrRecords1212To1218 (i : ℕ) : Attrs :=
+def attrRecords1212To1218 (i : Nat) : Attrs :=
   bif i.blt 1215 then
     bif i.blt 1213 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 498, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -4421,7 +4421,7 @@ def attrRecords1212To1218 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 501, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1219 to 1225, for `1219 ≤ i ≤ 1225`. -/
-def attrRecords1219To1225 (i : ℕ) : Attrs :=
+def attrRecords1219To1225 (i : Nat) : Attrs :=
   bif i.blt 1222 then
     bif i.blt 1220 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 502, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -4443,7 +4443,7 @@ def attrRecords1219To1225 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 505, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1226 to 1233, for `1226 ≤ i ≤ 1233`. -/
-def attrRecords1226To1233 (i : ℕ) : Attrs :=
+def attrRecords1226To1233 (i : Nat) : Attrs :=
   bif i.blt 1230 then
     bif i.blt 1228 then
       bif i.blt 1227 then
@@ -4468,7 +4468,7 @@ def attrRecords1226To1233 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 507, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1234 to 1240, for `1234 ≤ i ≤ 1240`. -/
-def attrRecords1234To1240 (i : ℕ) : Attrs :=
+def attrRecords1234To1240 (i : Nat) : Attrs :=
   bif i.blt 1237 then
     bif i.blt 1235 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 508, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -4490,7 +4490,7 @@ def attrRecords1234To1240 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 511, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1241 to 1247, for `1241 ≤ i ≤ 1247`. -/
-def attrRecords1241To1247 (i : ℕ) : Attrs :=
+def attrRecords1241To1247 (i : Nat) : Attrs :=
   bif i.blt 1244 then
     bif i.blt 1242 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 512, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -4512,7 +4512,7 @@ def attrRecords1241To1247 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 515, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1248 to 1254, for `1248 ≤ i ≤ 1254`. -/
-def attrRecords1248To1254 (i : ℕ) : Attrs :=
+def attrRecords1248To1254 (i : Nat) : Attrs :=
   bif i.blt 1251 then
     bif i.blt 1249 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 516, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -4534,7 +4534,7 @@ def attrRecords1248To1254 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 519, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1255 to 1262, for `1255 ≤ i ≤ 1262`. -/
-def attrRecords1255To1262 (i : ℕ) : Attrs :=
+def attrRecords1255To1262 (i : Nat) : Attrs :=
   bif i.blt 1259 then
     bif i.blt 1257 then
       bif i.blt 1256 then
@@ -4559,7 +4559,7 @@ def attrRecords1255To1262 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 521, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1205 to 1262, for `1205 ≤ i ≤ 1262`. -/
-def attrRecords1205To1262 (i : ℕ) : Attrs :=
+def attrRecords1205To1262 (i : Nat) : Attrs :=
   bif i.blt 1234 then
     bif i.blt 1219 then
       bif i.blt 1212 then
@@ -4584,7 +4584,7 @@ def attrRecords1205To1262 (i : ℕ) : Attrs :=
         attrRecords1255To1262 i
 
 /-- The attribute records 1263 to 1269, for `1263 ≤ i ≤ 1269`. -/
-def attrRecords1263To1269 (i : ℕ) : Attrs :=
+def attrRecords1263To1269 (i : Nat) : Attrs :=
   bif i.blt 1266 then
     bif i.blt 1264 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 522, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -4606,7 +4606,7 @@ def attrRecords1263To1269 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 525, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1270 to 1276, for `1270 ≤ i ≤ 1276`. -/
-def attrRecords1270To1276 (i : ℕ) : Attrs :=
+def attrRecords1270To1276 (i : Nat) : Attrs :=
   bif i.blt 1273 then
     bif i.blt 1271 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 526, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -4628,7 +4628,7 @@ def attrRecords1270To1276 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 529, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1277 to 1283, for `1277 ≤ i ≤ 1283`. -/
-def attrRecords1277To1283 (i : ℕ) : Attrs :=
+def attrRecords1277To1283 (i : Nat) : Attrs :=
   bif i.blt 1280 then
     bif i.blt 1278 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 530, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -4650,7 +4650,7 @@ def attrRecords1277To1283 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 533, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1284 to 1290, for `1284 ≤ i ≤ 1290`. -/
-def attrRecords1284To1290 (i : ℕ) : Attrs :=
+def attrRecords1284To1290 (i : Nat) : Attrs :=
   bif i.blt 1287 then
     bif i.blt 1285 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 534, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -4672,7 +4672,7 @@ def attrRecords1284To1290 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 537, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1291 to 1297, for `1291 ≤ i ≤ 1297`. -/
-def attrRecords1291To1297 (i : ℕ) : Attrs :=
+def attrRecords1291To1297 (i : Nat) : Attrs :=
   bif i.blt 1294 then
     bif i.blt 1292 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 538, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -4694,7 +4694,7 @@ def attrRecords1291To1297 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 541, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1298 to 1304, for `1298 ≤ i ≤ 1304`. -/
-def attrRecords1298To1304 (i : ℕ) : Attrs :=
+def attrRecords1298To1304 (i : Nat) : Attrs :=
   bif i.blt 1301 then
     bif i.blt 1299 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 539, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -4716,7 +4716,7 @@ def attrRecords1298To1304 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40a00000, light := 7, sturdyFull := 1, sturdyCenter := 61, sturdyRigid := 1, fluid := "", collision := 23, outline := 23, supportShape := 23, lightDampening := 0, lightOcclusion := 23 }
 
 /-- The attribute records 1305 to 1311, for `1305 ≤ i ≤ 1311`. -/
-def attrRecords1305To1311 (i : ℕ) : Attrs :=
+def attrRecords1305To1311 (i : Nat) : Attrs :=
   bif i.blt 1308 then
     bif i.blt 1306 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f000000, light := 1, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 544, outline := 544, supportShape := 544, lightDampening := 0, lightOcclusion := 0 }
@@ -4738,7 +4738,7 @@ def attrRecords1305To1311 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x40400000, light := 1, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 28, outline := 28, supportShape := 28, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1312 to 1319, for `1312 ≤ i ≤ 1319`. -/
-def attrRecords1312To1319 (i : ℕ) : Attrs :=
+def attrRecords1312To1319 (i : Nat) : Attrs :=
   bif i.blt 1316 then
     bif i.blt 1314 then
       bif i.blt 1313 then
@@ -4763,7 +4763,7 @@ def attrRecords1312To1319 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 553, outline := 553, supportShape := 553, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1263 to 1319, for `1263 ≤ i ≤ 1319`. -/
-def attrRecords1263To1319 (i : ℕ) : Attrs :=
+def attrRecords1263To1319 (i : Nat) : Attrs :=
   bif i.blt 1291 then
     bif i.blt 1277 then
       bif i.blt 1270 then
@@ -4788,7 +4788,7 @@ def attrRecords1263To1319 (i : ℕ) : Attrs :=
         attrRecords1312To1319 i
 
 /-- The attribute records 1320 to 1326, for `1320 ≤ i ≤ 1326`. -/
-def attrRecords1320To1326 (i : ℕ) : Attrs :=
+def attrRecords1320To1326 (i : Nat) : Attrs :=
   bif i.blt 1323 then
     bif i.blt 1321 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 554, outline := 554, supportShape := 554, lightDampening := 0, lightOcclusion := 0 }
@@ -4810,7 +4810,7 @@ def attrRecords1320To1326 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 560, outline := 560, supportShape := 560, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1327 to 1333, for `1327 ≤ i ≤ 1333`. -/
-def attrRecords1327To1333 (i : ℕ) : Attrs :=
+def attrRecords1327To1333 (i : Nat) : Attrs :=
   bif i.blt 1330 then
     bif i.blt 1328 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 561, outline := 561, supportShape := 561, lightDampening := 0, lightOcclusion := 0 }
@@ -4832,7 +4832,7 @@ def attrRecords1327To1333 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 567, outline := 567, supportShape := 567, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1334 to 1340, for `1334 ≤ i ≤ 1340`. -/
-def attrRecords1334To1340 (i : ℕ) : Attrs :=
+def attrRecords1334To1340 (i : Nat) : Attrs :=
   bif i.blt 1337 then
     bif i.blt 1335 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x41b40000, light := 7, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 110, outline := 110, supportShape := 110, lightDampening := 1, lightOcclusion := 0 }
@@ -4854,7 +4854,7 @@ def attrRecords1334To1340 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 572, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1341 to 1348, for `1341 ≤ i ≤ 1348`. -/
-def attrRecords1341To1348 (i : ℕ) : Attrs :=
+def attrRecords1341To1348 (i : Nat) : Attrs :=
   bif i.blt 1345 then
     bif i.blt 1343 then
       bif i.blt 1342 then
@@ -4879,7 +4879,7 @@ def attrRecords1341To1348 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 352, outline := 353, supportShape := 352, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1349 to 1355, for `1349 ≤ i ≤ 1355`. -/
-def attrRecords1349To1355 (i : ℕ) : Attrs :=
+def attrRecords1349To1355 (i : Nat) : Attrs :=
   bif i.blt 1352 then
     bif i.blt 1350 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 352, outline := 354, supportShape := 352, lightDampening := 0, lightOcclusion := 0 }
@@ -4901,7 +4901,7 @@ def attrRecords1349To1355 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 355, outline := 357, supportShape := 355, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1356 to 1362, for `1356 ≤ i ≤ 1362`. -/
-def attrRecords1356To1362 (i : ℕ) : Attrs :=
+def attrRecords1356To1362 (i : Nat) : Attrs :=
   bif i.blt 1359 then
     bif i.blt 1357 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 358, outline := 359, supportShape := 358, lightDampening := 1, lightOcclusion := 0 }
@@ -4923,7 +4923,7 @@ def attrRecords1356To1362 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 363, outline := 364, supportShape := 363, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1363 to 1369, for `1363 ≤ i ≤ 1369`. -/
-def attrRecords1363To1369 (i : ℕ) : Attrs :=
+def attrRecords1363To1369 (i : Nat) : Attrs :=
   bif i.blt 1366 then
     bif i.blt 1364 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 366, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
@@ -4945,7 +4945,7 @@ def attrRecords1363To1369 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 369, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1370 to 1377, for `1370 ≤ i ≤ 1377`. -/
-def attrRecords1370To1377 (i : ℕ) : Attrs :=
+def attrRecords1370To1377 (i : Nat) : Attrs :=
   bif i.blt 1374 then
     bif i.blt 1372 then
       bif i.blt 1371 then
@@ -4970,7 +4970,7 @@ def attrRecords1370To1377 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 363, outline := 371, supportShape := 363, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1320 to 1377, for `1320 ≤ i ≤ 1377`. -/
-def attrRecords1320To1377 (i : ℕ) : Attrs :=
+def attrRecords1320To1377 (i : Nat) : Attrs :=
   bif i.blt 1349 then
     bif i.blt 1334 then
       bif i.blt 1327 then
@@ -4995,7 +4995,7 @@ def attrRecords1320To1377 (i : ℕ) : Attrs :=
         attrRecords1370To1377 i
 
 /-- The attribute records 919 to 1377, for `919 ≤ i ≤ 1377`. -/
-def attrRecords919To1377 (i : ℕ) : Attrs :=
+def attrRecords919To1377 (i : Nat) : Attrs :=
   bif i.blt 1148 then
     bif i.blt 1033 then
       bif i.blt 976 then
@@ -5020,7 +5020,7 @@ def attrRecords919To1377 (i : ℕ) : Attrs :=
         attrRecords1320To1377 i
 
 /-- The attribute records 1378 to 1384, for `1378 ≤ i ≤ 1384`. -/
-def attrRecords1378To1384 (i : ℕ) : Attrs :=
+def attrRecords1378To1384 (i : Nat) : Attrs :=
   bif i.blt 1381 then
     bif i.blt 1379 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 365, outline := 372, supportShape := 365, lightDampening := 0, lightOcclusion := 0 }
@@ -5042,7 +5042,7 @@ def attrRecords1378To1384 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 377, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1385 to 1391, for `1385 ≤ i ≤ 1391`. -/
-def attrRecords1385To1391 (i : ℕ) : Attrs :=
+def attrRecords1385To1391 (i : Nat) : Attrs :=
   bif i.blt 1388 then
     bif i.blt 1386 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 378, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
@@ -5064,7 +5064,7 @@ def attrRecords1385To1391 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 383, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1392 to 1398, for `1392 ≤ i ≤ 1398`. -/
-def attrRecords1392To1398 (i : ℕ) : Attrs :=
+def attrRecords1392To1398 (i : Nat) : Attrs :=
   bif i.blt 1395 then
     bif i.blt 1393 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 384, outline := 385, supportShape := 384, lightDampening := 1, lightOcclusion := 0 }
@@ -5086,7 +5086,7 @@ def attrRecords1392To1398 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 389, outline := 390, supportShape := 389, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1399 to 1405, for `1399 ≤ i ≤ 1405`. -/
-def attrRecords1399To1405 (i : ℕ) : Attrs :=
+def attrRecords1399To1405 (i : Nat) : Attrs :=
   bif i.blt 1402 then
     bif i.blt 1400 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 392, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -5108,7 +5108,7 @@ def attrRecords1399To1405 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 395, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1406 to 1412, for `1406 ≤ i ≤ 1412`. -/
-def attrRecords1406To1412 (i : ℕ) : Attrs :=
+def attrRecords1406To1412 (i : Nat) : Attrs :=
   bif i.blt 1409 then
     bif i.blt 1407 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 396, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -5130,7 +5130,7 @@ def attrRecords1406To1412 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 399, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1413 to 1419, for `1413 ≤ i ≤ 1419`. -/
-def attrRecords1413To1419 (i : ℕ) : Attrs :=
+def attrRecords1413To1419 (i : Nat) : Attrs :=
   bif i.blt 1416 then
     bif i.blt 1414 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 397, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
@@ -5152,7 +5152,7 @@ def attrRecords1413To1419 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "", collision := 374, outline := 400, supportShape := 374, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1420 to 1426, for `1420 ≤ i ≤ 1426`. -/
-def attrRecords1420To1426 (i : ℕ) : Attrs :=
+def attrRecords1420To1426 (i : Nat) : Attrs :=
   bif i.blt 1423 then
     bif i.blt 1421 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 401, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
@@ -5174,7 +5174,7 @@ def attrRecords1420To1426 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 404, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1427 to 1434, for `1427 ≤ i ≤ 1434`. -/
-def attrRecords1427To1434 (i : ℕ) : Attrs :=
+def attrRecords1427To1434 (i : Nat) : Attrs :=
   bif i.blt 1431 then
     bif i.blt 1429 then
       bif i.blt 1428 then
@@ -5199,7 +5199,7 @@ def attrRecords1427To1434 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 389, outline := 409, supportShape := 389, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1378 to 1434, for `1378 ≤ i ≤ 1434`. -/
-def attrRecords1378To1434 (i : ℕ) : Attrs :=
+def attrRecords1378To1434 (i : Nat) : Attrs :=
   bif i.blt 1406 then
     bif i.blt 1392 then
       bif i.blt 1385 then
@@ -5224,7 +5224,7 @@ def attrRecords1378To1434 (i : ℕ) : Attrs :=
         attrRecords1427To1434 i
 
 /-- The attribute records 1435 to 1441, for `1435 ≤ i ≤ 1441`. -/
-def attrRecords1435To1441 (i : ℕ) : Attrs :=
+def attrRecords1435To1441 (i : Nat) : Attrs :=
   bif i.blt 1438 then
     bif i.blt 1436 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 410, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -5246,7 +5246,7 @@ def attrRecords1435To1441 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 413, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1442 to 1448, for `1442 ≤ i ≤ 1448`. -/
-def attrRecords1442To1448 (i : ℕ) : Attrs :=
+def attrRecords1442To1448 (i : Nat) : Attrs :=
   bif i.blt 1445 then
     bif i.blt 1443 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 414, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -5268,7 +5268,7 @@ def attrRecords1442To1448 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 417, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1449 to 1455, for `1449 ≤ i ≤ 1455`. -/
-def attrRecords1449To1455 (i : ℕ) : Attrs :=
+def attrRecords1449To1455 (i : Nat) : Attrs :=
   bif i.blt 1452 then
     bif i.blt 1450 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 415, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
@@ -5290,7 +5290,7 @@ def attrRecords1449To1455 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 418, outline := 419, supportShape := 418, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1456 to 1463, for `1456 ≤ i ≤ 1463`. -/
-def attrRecords1456To1463 (i : ℕ) : Attrs :=
+def attrRecords1456To1463 (i : Nat) : Attrs :=
   bif i.blt 1460 then
     bif i.blt 1458 then
       bif i.blt 1457 then
@@ -5315,7 +5315,7 @@ def attrRecords1456To1463 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 425, outline := 427, supportShape := 425, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1464 to 1470, for `1464 ≤ i ≤ 1470`. -/
-def attrRecords1464To1470 (i : ℕ) : Attrs :=
+def attrRecords1464To1470 (i : Nat) : Attrs :=
   bif i.blt 1467 then
     bif i.blt 1465 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 429, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
@@ -5337,7 +5337,7 @@ def attrRecords1464To1470 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 433, outline := 434, supportShape := 433, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1471 to 1477, for `1471 ≤ i ≤ 1477`. -/
-def attrRecords1471To1477 (i : ℕ) : Attrs :=
+def attrRecords1471To1477 (i : Nat) : Attrs :=
   bif i.blt 1474 then
     bif i.blt 1472 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 436, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -5359,7 +5359,7 @@ def attrRecords1471To1477 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 439, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1478 to 1484, for `1478 ≤ i ≤ 1484`. -/
-def attrRecords1478To1484 (i : ℕ) : Attrs :=
+def attrRecords1478To1484 (i : Nat) : Attrs :=
   bif i.blt 1481 then
     bif i.blt 1479 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 440, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -5381,7 +5381,7 @@ def attrRecords1478To1484 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 443, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1485 to 1492, for `1485 ≤ i ≤ 1492`. -/
-def attrRecords1485To1492 (i : ℕ) : Attrs :=
+def attrRecords1485To1492 (i : Nat) : Attrs :=
   bif i.blt 1489 then
     bif i.blt 1487 then
       bif i.blt 1486 then
@@ -5406,7 +5406,7 @@ def attrRecords1485To1492 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 447, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1435 to 1492, for `1435 ≤ i ≤ 1492`. -/
-def attrRecords1435To1492 (i : ℕ) : Attrs :=
+def attrRecords1435To1492 (i : Nat) : Attrs :=
   bif i.blt 1464 then
     bif i.blt 1449 then
       bif i.blt 1442 then
@@ -5431,7 +5431,7 @@ def attrRecords1435To1492 (i : ℕ) : Attrs :=
         attrRecords1485To1492 i
 
 /-- The attribute records 1493 to 1499, for `1493 ≤ i ≤ 1499`. -/
-def attrRecords1493To1499 (i : ℕ) : Attrs :=
+def attrRecords1493To1499 (i : Nat) : Attrs :=
   bif i.blt 1496 then
     bif i.blt 1494 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 448, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -5453,7 +5453,7 @@ def attrRecords1493To1499 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 453, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1500 to 1506, for `1500 ≤ i ≤ 1506`. -/
-def attrRecords1500To1506 (i : ℕ) : Attrs :=
+def attrRecords1500To1506 (i : Nat) : Attrs :=
   bif i.blt 1503 then
     bif i.blt 1501 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 455, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -5475,7 +5475,7 @@ def attrRecords1500To1506 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 460, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1507 to 1513, for `1507 ≤ i ≤ 1513`. -/
-def attrRecords1507To1513 (i : ℕ) : Attrs :=
+def attrRecords1507To1513 (i : Nat) : Attrs :=
   bif i.blt 1510 then
     bif i.blt 1508 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 462, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -5497,7 +5497,7 @@ def attrRecords1507To1513 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 465, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1514 to 1520, for `1514 ≤ i ≤ 1520`. -/
-def attrRecords1514To1520 (i : ℕ) : Attrs :=
+def attrRecords1514To1520 (i : Nat) : Attrs :=
   bif i.blt 1517 then
     bif i.blt 1515 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 466, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -5519,7 +5519,7 @@ def attrRecords1514To1520 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 469, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1521 to 1527, for `1521 ≤ i ≤ 1527`. -/
-def attrRecords1521To1527 (i : ℕ) : Attrs :=
+def attrRecords1521To1527 (i : Nat) : Attrs :=
   bif i.blt 1524 then
     bif i.blt 1522 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 467, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -5541,7 +5541,7 @@ def attrRecords1521To1527 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 470, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1528 to 1534, for `1528 ≤ i ≤ 1534`. -/
-def attrRecords1528To1534 (i : ℕ) : Attrs :=
+def attrRecords1528To1534 (i : Nat) : Attrs :=
   bif i.blt 1531 then
     bif i.blt 1529 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 471, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -5563,7 +5563,7 @@ def attrRecords1528To1534 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 474, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1535 to 1541, for `1535 ≤ i ≤ 1541`. -/
-def attrRecords1535To1541 (i : ℕ) : Attrs :=
+def attrRecords1535To1541 (i : Nat) : Attrs :=
   bif i.blt 1538 then
     bif i.blt 1536 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 475, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
@@ -5585,7 +5585,7 @@ def attrRecords1535To1541 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 478, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1542 to 1549, for `1542 ≤ i ≤ 1549`. -/
-def attrRecords1542To1549 (i : ℕ) : Attrs :=
+def attrRecords1542To1549 (i : Nat) : Attrs :=
   bif i.blt 1546 then
     bif i.blt 1544 then
       bif i.blt 1543 then
@@ -5610,7 +5610,7 @@ def attrRecords1542To1549 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 483, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1493 to 1549, for `1493 ≤ i ≤ 1549`. -/
-def attrRecords1493To1549 (i : ℕ) : Attrs :=
+def attrRecords1493To1549 (i : Nat) : Attrs :=
   bif i.blt 1521 then
     bif i.blt 1507 then
       bif i.blt 1500 then
@@ -5635,7 +5635,7 @@ def attrRecords1493To1549 (i : ℕ) : Attrs :=
         attrRecords1542To1549 i
 
 /-- The attribute records 1550 to 1556, for `1550 ≤ i ≤ 1556`. -/
-def attrRecords1550To1556 (i : ℕ) : Attrs :=
+def attrRecords1550To1556 (i : Nat) : Attrs :=
   bif i.blt 1553 then
     bif i.blt 1551 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 484, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -5657,7 +5657,7 @@ def attrRecords1550To1556 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 487, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1557 to 1563, for `1557 ≤ i ≤ 1563`. -/
-def attrRecords1557To1563 (i : ℕ) : Attrs :=
+def attrRecords1557To1563 (i : Nat) : Attrs :=
   bif i.blt 1560 then
     bif i.blt 1558 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 485, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -5679,7 +5679,7 @@ def attrRecords1557To1563 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 418, outline := 488, supportShape := 418, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1564 to 1570, for `1564 ≤ i ≤ 1570`. -/
-def attrRecords1564To1570 (i : ℕ) : Attrs :=
+def attrRecords1564To1570 (i : Nat) : Attrs :=
   bif i.blt 1567 then
     bif i.blt 1565 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 489, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
@@ -5701,7 +5701,7 @@ def attrRecords1564To1570 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 425, outline := 492, supportShape := 425, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1571 to 1578, for `1571 ≤ i ≤ 1578`. -/
-def attrRecords1571To1578 (i : ℕ) : Attrs :=
+def attrRecords1571To1578 (i : Nat) : Attrs :=
   bif i.blt 1575 then
     bif i.blt 1573 then
       bif i.blt 1572 then
@@ -5726,7 +5726,7 @@ def attrRecords1571To1578 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 433, outline := 497, supportShape := 433, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1579 to 1585, for `1579 ≤ i ≤ 1585`. -/
-def attrRecords1579To1585 (i : ℕ) : Attrs :=
+def attrRecords1579To1585 (i : Nat) : Attrs :=
   bif i.blt 1582 then
     bif i.blt 1580 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 498, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -5748,7 +5748,7 @@ def attrRecords1579To1585 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 501, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1586 to 1592, for `1586 ≤ i ≤ 1592`. -/
-def attrRecords1586To1592 (i : ℕ) : Attrs :=
+def attrRecords1586To1592 (i : Nat) : Attrs :=
   bif i.blt 1589 then
     bif i.blt 1587 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 502, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -5770,7 +5770,7 @@ def attrRecords1586To1592 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 505, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1593 to 1599, for `1593 ≤ i ≤ 1599`. -/
-def attrRecords1593To1599 (i : ℕ) : Attrs :=
+def attrRecords1593To1599 (i : Nat) : Attrs :=
   bif i.blt 1596 then
     bif i.blt 1594 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 433, outline := 503, supportShape := 433, lightDampening := 0, lightOcclusion := 0 }
@@ -5792,7 +5792,7 @@ def attrRecords1593To1599 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 506, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1600 to 1607, for `1600 ≤ i ≤ 1607`. -/
-def attrRecords1600To1607 (i : ℕ) : Attrs :=
+def attrRecords1600To1607 (i : Nat) : Attrs :=
   bif i.blt 1604 then
     bif i.blt 1602 then
       bif i.blt 1601 then
@@ -5817,7 +5817,7 @@ def attrRecords1600To1607 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 511, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1550 to 1607, for `1550 ≤ i ≤ 1607`. -/
-def attrRecords1550To1607 (i : ℕ) : Attrs :=
+def attrRecords1550To1607 (i : Nat) : Attrs :=
   bif i.blt 1579 then
     bif i.blt 1564 then
       bif i.blt 1557 then
@@ -5842,7 +5842,7 @@ def attrRecords1550To1607 (i : ℕ) : Attrs :=
         attrRecords1600To1607 i
 
 /-- The attribute records 1608 to 1614, for `1608 ≤ i ≤ 1614`. -/
-def attrRecords1608To1614 (i : ℕ) : Attrs :=
+def attrRecords1608To1614 (i : Nat) : Attrs :=
   bif i.blt 1611 then
     bif i.blt 1609 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 512, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -5864,7 +5864,7 @@ def attrRecords1608To1614 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 515, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1615 to 1621, for `1615 ≤ i ≤ 1621`. -/
-def attrRecords1615To1621 (i : ℕ) : Attrs :=
+def attrRecords1615To1621 (i : Nat) : Attrs :=
   bif i.blt 1618 then
     bif i.blt 1616 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 516, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -5886,7 +5886,7 @@ def attrRecords1615To1621 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 519, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1622 to 1628, for `1622 ≤ i ≤ 1628`. -/
-def attrRecords1622To1628 (i : ℕ) : Attrs :=
+def attrRecords1622To1628 (i : Nat) : Attrs :=
   bif i.blt 1625 then
     bif i.blt 1623 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 520, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -5908,7 +5908,7 @@ def attrRecords1622To1628 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 523, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1629 to 1635, for `1629 ≤ i ≤ 1635`. -/
-def attrRecords1629To1635 (i : ℕ) : Attrs :=
+def attrRecords1629To1635 (i : Nat) : Attrs :=
   bif i.blt 1632 then
     bif i.blt 1630 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 521, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -5930,7 +5930,7 @@ def attrRecords1629To1635 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 524, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1636 to 1642, for `1636 ≤ i ≤ 1642`. -/
-def attrRecords1636To1642 (i : ℕ) : Attrs :=
+def attrRecords1636To1642 (i : Nat) : Attrs :=
   bif i.blt 1639 then
     bif i.blt 1637 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 525, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
@@ -5952,7 +5952,7 @@ def attrRecords1636To1642 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 528, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1643 to 1649, for `1643 ≤ i ≤ 1649`. -/
-def attrRecords1643To1649 (i : ℕ) : Attrs :=
+def attrRecords1643To1649 (i : Nat) : Attrs :=
   bif i.blt 1646 then
     bif i.blt 1644 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 529, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
@@ -5974,7 +5974,7 @@ def attrRecords1643To1649 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 532, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1650 to 1656, for `1650 ≤ i ≤ 1656`. -/
-def attrRecords1650To1656 (i : ℕ) : Attrs :=
+def attrRecords1650To1656 (i : Nat) : Attrs :=
   bif i.blt 1653 then
     bif i.blt 1651 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 533, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
@@ -5996,7 +5996,7 @@ def attrRecords1650To1656 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 536, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1657 to 1664, for `1657 ≤ i ≤ 1664`. -/
-def attrRecords1657To1664 (i : ℕ) : Attrs :=
+def attrRecords1657To1664 (i : Nat) : Attrs :=
   bif i.blt 1661 then
     bif i.blt 1659 then
       bif i.blt 1658 then
@@ -6021,7 +6021,7 @@ def attrRecords1657To1664 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 541, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1608 to 1664, for `1608 ≤ i ≤ 1664`. -/
-def attrRecords1608To1664 (i : ℕ) : Attrs :=
+def attrRecords1608To1664 (i : Nat) : Attrs :=
   bif i.blt 1636 then
     bif i.blt 1622 then
       bif i.blt 1615 then
@@ -6046,7 +6046,7 @@ def attrRecords1608To1664 (i : ℕ) : Attrs :=
         attrRecords1657To1664 i
 
 /-- The attribute records 1665 to 1671, for `1665 ≤ i ≤ 1671`. -/
-def attrRecords1665To1671 (i : ℕ) : Attrs :=
+def attrRecords1665To1671 (i : Nat) : Attrs :=
   bif i.blt 1668 then
     bif i.blt 1666 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 539, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -6068,7 +6068,7 @@ def attrRecords1665To1671 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 574, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1672 to 1678, for `1672 ≤ i ≤ 1678`. -/
-def attrRecords1672To1678 (i : ℕ) : Attrs :=
+def attrRecords1672To1678 (i : Nat) : Attrs :=
   bif i.blt 1675 then
     bif i.blt 1673 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 575, outline := 575, supportShape := 575, lightDampening := 0, lightOcclusion := 0 }
@@ -6090,7 +6090,7 @@ def attrRecords1672To1678 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 581, outline := 581, supportShape := 581, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1679 to 1685, for `1679 ≤ i ≤ 1685`. -/
-def attrRecords1679To1685 (i : ℕ) : Attrs :=
+def attrRecords1679To1685 (i : Nat) : Attrs :=
   bif i.blt 1682 then
     bif i.blt 1680 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 582, outline := 582, supportShape := 582, lightDampening := 0, lightOcclusion := 0 }
@@ -6112,7 +6112,7 @@ def attrRecords1679To1685 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 110, outline := 110, supportShape := 110, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1686 to 1693, for `1686 ≤ i ≤ 1693`. -/
-def attrRecords1686To1693 (i : ℕ) : Attrs :=
+def attrRecords1686To1693 (i : Nat) : Attrs :=
   bif i.blt 1690 then
     bif i.blt 1688 then
       bif i.blt 1687 then
@@ -6137,7 +6137,7 @@ def attrRecords1686To1693 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 9, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 114, outline := 114, supportShape := 114, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1694 to 1700, for `1694 ≤ i ≤ 1700`. -/
-def attrRecords1694To1700 (i : ℕ) : Attrs :=
+def attrRecords1694To1700 (i : Nat) : Attrs :=
   bif i.blt 1697 then
     bif i.blt 1695 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 0, sturdyCenter := 9, sturdyRigid := 0, fluid := "", collision := 114, outline := 114, supportShape := 114, lightDampening := 0, lightOcclusion := 0 }
@@ -6159,7 +6159,7 @@ def attrRecords1694To1700 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 2, fluid := "", collision := 590, outline := 590, supportShape := 590, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1701 to 1707, for `1701 ≤ i ≤ 1707`. -/
-def attrRecords1701To1707 (i : ℕ) : Attrs :=
+def attrRecords1701To1707 (i : Nat) : Attrs :=
   bif i.blt 1704 then
     bif i.blt 1702 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 2, fluid := "", collision := 591, outline := 591, supportShape := 591, lightDampening := 0, lightOcclusion := 0 }
@@ -6181,7 +6181,7 @@ def attrRecords1701To1707 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 0, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1708 to 1714, for `1708 ≤ i ≤ 1714`. -/
-def attrRecords1708To1714 (i : ℕ) : Attrs :=
+def attrRecords1708To1714 (i : Nat) : Attrs :=
   bif i.blt 1711 then
     bif i.blt 1709 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 1, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -6203,7 +6203,7 @@ def attrRecords1708To1714 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 4, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1715 to 1722, for `1715 ≤ i ≤ 1722`. -/
-def attrRecords1715To1722 (i : ℕ) : Attrs :=
+def attrRecords1715To1722 (i : Nat) : Attrs :=
   bif i.blt 1719 then
     bif i.blt 1717 then
       bif i.blt 1716 then
@@ -6228,7 +6228,7 @@ def attrRecords1715To1722 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 8, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1665 to 1722, for `1665 ≤ i ≤ 1722`. -/
-def attrRecords1665To1722 (i : ℕ) : Attrs :=
+def attrRecords1665To1722 (i : Nat) : Attrs :=
   bif i.blt 1694 then
     bif i.blt 1679 then
       bif i.blt 1672 then
@@ -6253,7 +6253,7 @@ def attrRecords1665To1722 (i : ℕ) : Attrs :=
         attrRecords1715To1722 i
 
 /-- The attribute records 1723 to 1729, for `1723 ≤ i ≤ 1729`. -/
-def attrRecords1723To1729 (i : ℕ) : Attrs :=
+def attrRecords1723To1729 (i : Nat) : Attrs :=
   bif i.blt 1726 then
     bif i.blt 1724 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 8, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 0, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -6275,7 +6275,7 @@ def attrRecords1723To1729 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 11, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 0, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1730 to 1736, for `1730 ≤ i ≤ 1736`. -/
-def attrRecords1730To1736 (i : ℕ) : Attrs :=
+def attrRecords1730To1736 (i : Nat) : Attrs :=
   bif i.blt 1733 then
     bif i.blt 1731 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 12, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -6297,7 +6297,7 @@ def attrRecords1730To1736 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1737 to 1743, for `1737 ≤ i ≤ 1743`. -/
-def attrRecords1737To1743 (i : ℕ) : Attrs :=
+def attrRecords1737To1743 (i : Nat) : Attrs :=
   bif i.blt 1740 then
     bif i.blt 1738 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0xbf800000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 0, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -6319,7 +6319,7 @@ def attrRecords1737To1743 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 284, outline := 284, supportShape := 284, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1744 to 1750, for `1744 ≤ i ≤ 1750`. -/
-def attrRecords1744To1750 (i : ℕ) : Attrs :=
+def attrRecords1744To1750 (i : Nat) : Attrs :=
   bif i.blt 1747 then
     bif i.blt 1745 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 4, sturdyCenter := 4, sturdyRigid := 4, fluid := "minecraft:water[level=0]", collision := 204, outline := 204, supportShape := 204, lightDampening := 1, lightOcclusion := 0 }
@@ -6341,7 +6341,7 @@ def attrRecords1744To1750 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 109, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1751 to 1757, for `1751 ≤ i ≤ 1757`. -/
-def attrRecords1751To1757 (i : ℕ) : Attrs :=
+def attrRecords1751To1757 (i : Nat) : Attrs :=
   bif i.blt 1754 then
     bif i.blt 1752 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 1, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -6363,7 +6363,7 @@ def attrRecords1751To1757 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 66, outline := 66, supportShape := 66, lightDampening := 0, lightOcclusion := 66 }
 
 /-- The attribute records 1758 to 1764, for `1758 ≤ i ≤ 1764`. -/
-def attrRecords1758To1764 (i : ℕ) : Attrs :=
+def attrRecords1758To1764 (i : Nat) : Attrs :=
   bif i.blt 1761 then
     bif i.blt 1759 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 18, outline := 18, supportShape := 18, lightDampening := 1, lightOcclusion := 18 }
@@ -6385,7 +6385,7 @@ def attrRecords1758To1764 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 599, outline := 599, supportShape := 599, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1765 to 1771, for `1765 ≤ i ≤ 1771`. -/
-def attrRecords1765To1771 (i : ℕ) : Attrs :=
+def attrRecords1765To1771 (i : Nat) : Attrs :=
   bif i.blt 1768 then
     bif i.blt 1766 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 600, outline := 600, supportShape := 600, lightDampening := 1, lightOcclusion := 0 }
@@ -6407,7 +6407,7 @@ def attrRecords1765To1771 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 606, outline := 606, supportShape := 606, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1772 to 1779, for `1772 ≤ i ≤ 1779`. -/
-def attrRecords1772To1779 (i : ℕ) : Attrs :=
+def attrRecords1772To1779 (i : Nat) : Attrs :=
   bif i.blt 1776 then
     bif i.blt 1774 then
       bif i.blt 1773 then
@@ -6432,7 +6432,7 @@ def attrRecords1772To1779 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 614, outline := 614, supportShape := 614, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1723 to 1779, for `1723 ≤ i ≤ 1779`. -/
-def attrRecords1723To1779 (i : ℕ) : Attrs :=
+def attrRecords1723To1779 (i : Nat) : Attrs :=
   bif i.blt 1751 then
     bif i.blt 1737 then
       bif i.blt 1730 then
@@ -6457,7 +6457,7 @@ def attrRecords1723To1779 (i : ℕ) : Attrs :=
         attrRecords1772To1779 i
 
 /-- The attribute records 1780 to 1786, for `1780 ≤ i ≤ 1786`. -/
-def attrRecords1780To1786 (i : ℕ) : Attrs :=
+def attrRecords1780To1786 (i : Nat) : Attrs :=
   bif i.blt 1783 then
     bif i.blt 1781 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 615, outline := 615, supportShape := 615, lightDampening := 1, lightOcclusion := 0 }
@@ -6479,7 +6479,7 @@ def attrRecords1780To1786 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 621, outline := 621, supportShape := 621, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1787 to 1793, for `1787 ≤ i ≤ 1793`. -/
-def attrRecords1787To1793 (i : ℕ) : Attrs :=
+def attrRecords1787To1793 (i : Nat) : Attrs :=
   bif i.blt 1790 then
     bif i.blt 1788 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 622, outline := 622, supportShape := 622, lightDampening := 1, lightOcclusion := 0 }
@@ -6501,7 +6501,7 @@ def attrRecords1787To1793 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 210, outline := 210, supportShape := 210, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1794 to 1800, for `1794 ≤ i ≤ 1800`. -/
-def attrRecords1794To1800 (i : ℕ) : Attrs :=
+def attrRecords1794To1800 (i : Nat) : Attrs :=
   bif i.blt 1797 then
     bif i.blt 1795 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 628, outline := 628, supportShape := 628, lightDampening := 1, lightOcclusion := 0 }
@@ -6523,7 +6523,7 @@ def attrRecords1794To1800 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 634, outline := 634, supportShape := 634, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1801 to 1808, for `1801 ≤ i ≤ 1808`. -/
-def attrRecords1801To1808 (i : ℕ) : Attrs :=
+def attrRecords1801To1808 (i : Nat) : Attrs :=
   bif i.blt 1805 then
     bif i.blt 1803 then
       bif i.blt 1802 then
@@ -6548,7 +6548,7 @@ def attrRecords1801To1808 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 642, outline := 642, supportShape := 642, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1809 to 1815, for `1809 ≤ i ≤ 1815`. -/
-def attrRecords1809To1815 (i : ℕ) : Attrs :=
+def attrRecords1809To1815 (i : Nat) : Attrs :=
   bif i.blt 1812 then
     bif i.blt 1810 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 643, outline := 643, supportShape := 643, lightDampening := 1, lightOcclusion := 0 }
@@ -6570,7 +6570,7 @@ def attrRecords1809To1815 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 649, outline := 649, supportShape := 649, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1816 to 1822, for `1816 ≤ i ≤ 1822`. -/
-def attrRecords1816To1822 (i : ℕ) : Attrs :=
+def attrRecords1816To1822 (i : Nat) : Attrs :=
   bif i.blt 1819 then
     bif i.blt 1817 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 650, outline := 650, supportShape := 650, lightDampening := 1, lightOcclusion := 0 }
@@ -6592,7 +6592,7 @@ def attrRecords1816To1822 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 656, outline := 656, supportShape := 656, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1823 to 1829, for `1823 ≤ i ≤ 1829`. -/
-def attrRecords1823To1829 (i : ℕ) : Attrs :=
+def attrRecords1823To1829 (i : Nat) : Attrs :=
   bif i.blt 1826 then
     bif i.blt 1824 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 657, outline := 657, supportShape := 657, lightDampening := 1, lightOcclusion := 0 }
@@ -6614,7 +6614,7 @@ def attrRecords1823To1829 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3ecccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 1, outline := 1, supportShape := 242, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1830 to 1837, for `1830 ≤ i ≤ 1837`. -/
-def attrRecords1830To1837 (i : ℕ) : Attrs :=
+def attrRecords1830To1837 (i : Nat) : Attrs :=
   bif i.blt 1834 then
     bif i.blt 1832 then
       bif i.blt 1831 then
@@ -6639,7 +6639,7 @@ def attrRecords1830To1837 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 664, outline := 666, supportShape := 664, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1780 to 1837, for `1780 ≤ i ≤ 1837`. -/
-def attrRecords1780To1837 (i : ℕ) : Attrs :=
+def attrRecords1780To1837 (i : Nat) : Attrs :=
   bif i.blt 1809 then
     bif i.blt 1794 then
       bif i.blt 1787 then
@@ -6664,7 +6664,7 @@ def attrRecords1780To1837 (i : ℕ) : Attrs :=
         attrRecords1830To1837 i
 
 /-- The attribute records 1378 to 1837, for `1378 ≤ i ≤ 1837`. -/
-def attrRecords1378To1837 (i : ℕ) : Attrs :=
+def attrRecords1378To1837 (i : Nat) : Attrs :=
   bif i.blt 1608 then
     bif i.blt 1493 then
       bif i.blt 1435 then
@@ -6689,7 +6689,7 @@ def attrRecords1378To1837 (i : ℕ) : Attrs :=
         attrRecords1780To1837 i
 
 /-- The attribute records 1838 to 1844, for `1838 ≤ i ≤ 1844`. -/
-def attrRecords1838To1844 (i : ℕ) : Attrs :=
+def attrRecords1838To1844 (i : Nat) : Attrs :=
   bif i.blt 1841 then
     bif i.blt 1839 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f266666, light := 0, sturdyFull := 1, sturdyCenter := 61, sturdyRigid := 1, fluid := "", collision := 199, outline := 199, supportShape := 199, lightDampening := 0, lightOcclusion := 199 }
@@ -6711,7 +6711,7 @@ def attrRecords1838To1844 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1845 to 1851, for `1845 ≤ i ≤ 1851`. -/
-def attrRecords1845To1851 (i : ℕ) : Attrs :=
+def attrRecords1845To1851 (i : Nat) : Attrs :=
   bif i.blt 1848 then
     bif i.blt 1846 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push, destroySpeedBits := 0x3fb33333, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -6733,7 +6733,7 @@ def attrRecords1845To1851 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 38, sturdyCenter := 38, sturdyRigid := 38, fluid := "minecraft:water[level=0]", collision := 44, outline := 44, supportShape := 44, lightDampening := 1, lightOcclusion := 44 }
 
 /-- The attribute records 1852 to 1858, for `1852 ≤ i ≤ 1858`. -/
-def attrRecords1852To1858 (i : ℕ) : Attrs :=
+def attrRecords1852To1858 (i : Nat) : Attrs :=
   bif i.blt 1855 then
     bif i.blt 1853 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 38, sturdyCenter := 38, sturdyRigid := 38, fluid := "", collision := 44, outline := 44, supportShape := 44, lightDampening := 0, lightOcclusion := 44 }
@@ -6755,7 +6755,7 @@ def attrRecords1852To1858 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 5, sturdyCenter := 5, sturdyRigid := 5, fluid := "", collision := 47, outline := 47, supportShape := 47, lightDampening := 0, lightOcclusion := 47 }
 
 /-- The attribute records 1859 to 1865, for `1859 ≤ i ≤ 1865`. -/
-def attrRecords1859To1865 (i : ℕ) : Attrs :=
+def attrRecords1859To1865 (i : Nat) : Attrs :=
   bif i.blt 1862 then
     bif i.blt 1860 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "minecraft:water[level=0]", collision := 48, outline := 48, supportShape := 48, lightDampening := 1, lightOcclusion := 48 }
@@ -6777,7 +6777,7 @@ def attrRecords1859To1865 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 51, outline := 51, supportShape := 51, lightDampening := 1, lightOcclusion := 51 }
 
 /-- The attribute records 1866 to 1872, for `1866 ≤ i ≤ 1872`. -/
-def attrRecords1866To1872 (i : ℕ) : Attrs :=
+def attrRecords1866To1872 (i : Nat) : Attrs :=
   bif i.blt 1869 then
     bif i.blt 1867 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 51, outline := 51, supportShape := 51, lightDampening := 0, lightOcclusion := 51 }
@@ -6799,7 +6799,7 @@ def attrRecords1866To1872 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 26, sturdyCenter := 26, sturdyRigid := 26, fluid := "", collision := 54, outline := 54, supportShape := 54, lightDampening := 0, lightOcclusion := 54 }
 
 /-- The attribute records 1873 to 1879, for `1873 ≤ i ≤ 1879`. -/
-def attrRecords1873To1879 (i : ℕ) : Attrs :=
+def attrRecords1873To1879 (i : Nat) : Attrs :=
   bif i.blt 1876 then
     bif i.blt 1874 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 55, outline := 55, supportShape := 55, lightDampening := 1, lightOcclusion := 55 }
@@ -6821,7 +6821,7 @@ def attrRecords1873To1879 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 41, sturdyCenter := 41, sturdyRigid := 41, fluid := "minecraft:water[level=0]", collision := 58, outline := 58, supportShape := 58, lightDampening := 1, lightOcclusion := 58 }
 
 /-- The attribute records 1880 to 1886, for `1880 ≤ i ≤ 1886`. -/
-def attrRecords1880To1886 (i : ℕ) : Attrs :=
+def attrRecords1880To1886 (i : Nat) : Attrs :=
   bif i.blt 1883 then
     bif i.blt 1881 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 41, sturdyCenter := 41, sturdyRigid := 41, fluid := "", collision := 58, outline := 58, supportShape := 58, lightDampening := 0, lightOcclusion := 58 }
@@ -6843,7 +6843,7 @@ def attrRecords1880To1886 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 61, outline := 61, supportShape := 61, lightDampening := 0, lightOcclusion := 61 }
 
 /-- The attribute records 1887 to 1894, for `1887 ≤ i ≤ 1894`. -/
-def attrRecords1887To1894 (i : ℕ) : Attrs :=
+def attrRecords1887To1894 (i : Nat) : Attrs :=
   bif i.blt 1891 then
     bif i.blt 1889 then
       bif i.blt 1888 then
@@ -6868,7 +6868,7 @@ def attrRecords1887To1894 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 33, sturdyCenter := 33, sturdyRigid := 33, fluid := "", collision := 65, outline := 65, supportShape := 65, lightDampening := 0, lightOcclusion := 65 }
 
 /-- The attribute records 1838 to 1894, for `1838 ≤ i ≤ 1894`. -/
-def attrRecords1838To1894 (i : ℕ) : Attrs :=
+def attrRecords1838To1894 (i : Nat) : Attrs :=
   bif i.blt 1866 then
     bif i.blt 1852 then
       bif i.blt 1845 then
@@ -6893,7 +6893,7 @@ def attrRecords1838To1894 (i : ℕ) : Attrs :=
         attrRecords1887To1894 i
 
 /-- The attribute records 1895 to 1901, for `1895 ≤ i ≤ 1901`. -/
-def attrRecords1895To1901 (i : ℕ) : Attrs :=
+def attrRecords1895To1901 (i : Nat) : Attrs :=
   bif i.blt 1898 then
     bif i.blt 1896 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3fe66666, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 66, outline := 66, supportShape := 66, lightDampening := 1, lightOcclusion := 66 }
@@ -6915,7 +6915,7 @@ def attrRecords1895To1901 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 574, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1902 to 1908, for `1902 ≤ i ≤ 1908`. -/
-def attrRecords1902To1908 (i : ℕ) : Attrs :=
+def attrRecords1902To1908 (i : Nat) : Attrs :=
   bif i.blt 1905 then
     bif i.blt 1903 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 1, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -6937,7 +6937,7 @@ def attrRecords1902To1908 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 674, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1909 to 1915, for `1909 ≤ i ≤ 1915`. -/
-def attrRecords1909To1915 (i : ℕ) : Attrs :=
+def attrRecords1909To1915 (i : Nat) : Attrs :=
   bif i.blt 1912 then
     bif i.blt 1910 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 674, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -6959,7 +6959,7 @@ def attrRecords1909To1915 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 675, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1916 to 1922, for `1916 ≤ i ≤ 1922`. -/
-def attrRecords1916To1922 (i : ℕ) : Attrs :=
+def attrRecords1916To1922 (i : Nat) : Attrs :=
   bif i.blt 1919 then
     bif i.blt 1917 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 676, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -6981,7 +6981,7 @@ def attrRecords1916To1922 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 679, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1923 to 1929, for `1923 ≤ i ≤ 1929`. -/
-def attrRecords1923To1929 (i : ℕ) : Attrs :=
+def attrRecords1923To1929 (i : Nat) : Attrs :=
   bif i.blt 1926 then
     bif i.blt 1924 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 679, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -7003,7 +7003,7 @@ def attrRecords1923To1929 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 678, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1930 to 1936, for `1930 ≤ i ≤ 1936`. -/
-def attrRecords1930To1936 (i : ℕ) : Attrs :=
+def attrRecords1930To1936 (i : Nat) : Attrs :=
   bif i.blt 1933 then
     bif i.blt 1931 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 679, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -7025,7 +7025,7 @@ def attrRecords1930To1936 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 12, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 682, outline := 682, supportShape := 682, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1937 to 1943, for `1937 ≤ i ≤ 1943`. -/
-def attrRecords1937To1943 (i : ℕ) : Attrs :=
+def attrRecords1937To1943 (i : Nat) : Attrs :=
   bif i.blt 1940 then
     bif i.blt 1938 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 682, outline := 682, supportShape := 682, lightDampening := 0, lightOcclusion := 0 }
@@ -7047,7 +7047,7 @@ def attrRecords1937To1943 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3f800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 684, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 1944 to 1951, for `1944 ≤ i ≤ 1951`. -/
-def attrRecords1944To1951 (i : ℕ) : Attrs :=
+def attrRecords1944To1951 (i : Nat) : Attrs :=
   bif i.blt 1948 then
     bif i.blt 1946 then
       bif i.blt 1945 then
@@ -7072,7 +7072,7 @@ def attrRecords1944To1951 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 22, sturdyCenter := 22, sturdyRigid := 22, fluid := "minecraft:water[level=0]", collision := 43, outline := 43, supportShape := 43, lightDampening := 1, lightOcclusion := 43 }
 
 /-- The attribute records 1895 to 1951, for `1895 ≤ i ≤ 1951`. -/
-def attrRecords1895To1951 (i : ℕ) : Attrs :=
+def attrRecords1895To1951 (i : Nat) : Attrs :=
   bif i.blt 1923 then
     bif i.blt 1909 then
       bif i.blt 1902 then
@@ -7097,7 +7097,7 @@ def attrRecords1895To1951 (i : ℕ) : Attrs :=
         attrRecords1944To1951 i
 
 /-- The attribute records 1952 to 1958, for `1952 ≤ i ≤ 1958`. -/
-def attrRecords1952To1958 (i : ℕ) : Attrs :=
+def attrRecords1952To1958 (i : Nat) : Attrs :=
   bif i.blt 1955 then
     bif i.blt 1953 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 22, sturdyCenter := 22, sturdyRigid := 22, fluid := "", collision := 43, outline := 43, supportShape := 43, lightDampening := 0, lightOcclusion := 43 }
@@ -7119,7 +7119,7 @@ def attrRecords1952To1958 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 46, outline := 46, supportShape := 46, lightDampening := 0, lightOcclusion := 46 }
 
 /-- The attribute records 1959 to 1965, for `1959 ≤ i ≤ 1965`. -/
-def attrRecords1959To1965 (i : ℕ) : Attrs :=
+def attrRecords1959To1965 (i : Nat) : Attrs :=
   bif i.blt 1962 then
     bif i.blt 1960 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 5, sturdyCenter := 5, sturdyRigid := 5, fluid := "minecraft:water[level=0]", collision := 47, outline := 47, supportShape := 47, lightDampening := 1, lightOcclusion := 47 }
@@ -7141,7 +7141,7 @@ def attrRecords1959To1965 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 50, outline := 50, supportShape := 50, lightDampening := 1, lightOcclusion := 50 }
 
 /-- The attribute records 1966 to 1972, for `1966 ≤ i ≤ 1972`. -/
-def attrRecords1966To1972 (i : ℕ) : Attrs :=
+def attrRecords1966To1972 (i : Nat) : Attrs :=
   bif i.blt 1969 then
     bif i.blt 1967 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 50, outline := 50, supportShape := 50, lightDampening := 0, lightOcclusion := 50 }
@@ -7163,7 +7163,7 @@ def attrRecords1966To1972 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 42, sturdyCenter := 42, sturdyRigid := 42, fluid := "", collision := 53, outline := 53, supportShape := 53, lightDampening := 0, lightOcclusion := 53 }
 
 /-- The attribute records 1973 to 1979, for `1973 ≤ i ≤ 1979`. -/
-def attrRecords1973To1979 (i : ℕ) : Attrs :=
+def attrRecords1973To1979 (i : Nat) : Attrs :=
   bif i.blt 1976 then
     bif i.blt 1974 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 26, sturdyCenter := 26, sturdyRigid := 26, fluid := "minecraft:water[level=0]", collision := 54, outline := 54, supportShape := 54, lightDampening := 1, lightOcclusion := 54 }
@@ -7185,7 +7185,7 @@ def attrRecords1973To1979 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 9, sturdyCenter := 9, sturdyRigid := 9, fluid := "minecraft:water[level=0]", collision := 57, outline := 57, supportShape := 57, lightDampening := 1, lightOcclusion := 57 }
 
 /-- The attribute records 1980 to 1986, for `1980 ≤ i ≤ 1986`. -/
-def attrRecords1980To1986 (i : ℕ) : Attrs :=
+def attrRecords1980To1986 (i : Nat) : Attrs :=
   bif i.blt 1983 then
     bif i.blt 1981 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 9, sturdyCenter := 9, sturdyRigid := 9, fluid := "", collision := 57, outline := 57, supportShape := 57, lightDampening := 0, lightOcclusion := 57 }
@@ -7207,7 +7207,7 @@ def attrRecords1980To1986 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 60, outline := 60, supportShape := 60, lightDampening := 0, lightOcclusion := 60 }
 
 /-- The attribute records 1987 to 1993, for `1987 ≤ i ≤ 1993`. -/
-def attrRecords1987To1993 (i : ℕ) : Attrs :=
+def attrRecords1987To1993 (i : Nat) : Attrs :=
   bif i.blt 1990 then
     bif i.blt 1988 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 61, outline := 61, supportShape := 61, lightDampening := 1, lightOcclusion := 61 }
@@ -7229,7 +7229,7 @@ def attrRecords1987To1993 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 34, sturdyCenter := 34, sturdyRigid := 34, fluid := "minecraft:water[level=0]", collision := 64, outline := 64, supportShape := 64, lightDampening := 1, lightOcclusion := 64 }
 
 /-- The attribute records 1994 to 2000, for `1994 ≤ i ≤ 2000`. -/
-def attrRecords1994To2000 (i : ℕ) : Attrs :=
+def attrRecords1994To2000 (i : Nat) : Attrs :=
   bif i.blt 1997 then
     bif i.blt 1995 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 34, sturdyCenter := 34, sturdyRigid := 34, fluid := "", collision := 64, outline := 64, supportShape := 64, lightDampening := 0, lightOcclusion := 64 }
@@ -7251,7 +7251,7 @@ def attrRecords1994To2000 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 18, outline := 18, supportShape := 18, lightDampening := 0, lightOcclusion := 18 }
 
 /-- The attribute records 2001 to 2008, for `2001 ≤ i ≤ 2008`. -/
-def attrRecords2001To2008 (i : ℕ) : Attrs :=
+def attrRecords2001To2008 (i : Nat) : Attrs :=
   bif i.blt 2005 then
     bif i.blt 2003 then
       bif i.blt 2002 then
@@ -7276,7 +7276,7 @@ def attrRecords2001To2008 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 1952 to 2008, for `1952 ≤ i ≤ 2008`. -/
-def attrRecords1952To2008 (i : ℕ) : Attrs :=
+def attrRecords1952To2008 (i : Nat) : Attrs :=
   bif i.blt 1980 then
     bif i.blt 1966 then
       bif i.blt 1959 then
@@ -7301,7 +7301,7 @@ def attrRecords1952To2008 (i : ℕ) : Attrs :=
         attrRecords2001To2008 i
 
 /-- The attribute records 2009 to 2015, for `2009 ≤ i ≤ 2015`. -/
-def attrRecords2009To2015 (i : ℕ) : Attrs :=
+def attrRecords2009To2015 (i : Nat) : Attrs :=
   bif i.blt 2012 then
     bif i.blt 2010 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 355, outline := 356, supportShape := 355, lightDampening := 1, lightOcclusion := 0 }
@@ -7323,7 +7323,7 @@ def attrRecords2009To2015 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 361, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2016 to 2022, for `2016 ≤ i ≤ 2022`. -/
-def attrRecords2016To2022 (i : ℕ) : Attrs :=
+def attrRecords2016To2022 (i : Nat) : Attrs :=
   bif i.blt 2019 then
     bif i.blt 2017 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 362, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
@@ -7345,7 +7345,7 @@ def attrRecords2016To2022 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 367, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2023 to 2029, for `2023 ≤ i ≤ 2029`. -/
-def attrRecords2023To2029 (i : ℕ) : Attrs :=
+def attrRecords2023To2029 (i : Nat) : Attrs :=
   bif i.blt 2026 then
     bif i.blt 2024 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 363, outline := 364, supportShape := 363, lightDampening := 0, lightOcclusion := 0 }
@@ -7367,7 +7367,7 @@ def attrRecords2023To2029 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 358, outline := 368, supportShape := 358, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2030 to 2037, for `2030 ≤ i ≤ 2037`. -/
-def attrRecords2030To2037 (i : ℕ) : Attrs :=
+def attrRecords2030To2037 (i : Nat) : Attrs :=
   bif i.blt 2034 then
     bif i.blt 2032 then
       bif i.blt 2031 then
@@ -7392,7 +7392,7 @@ def attrRecords2030To2037 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 365, outline := 373, supportShape := 365, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2038 to 2044, for `2038 ≤ i ≤ 2044`. -/
-def attrRecords2038To2044 (i : ℕ) : Attrs :=
+def attrRecords2038To2044 (i : Nat) : Attrs :=
   bif i.blt 2041 then
     bif i.blt 2039 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 374, outline := 375, supportShape := 374, lightDampening := 1, lightOcclusion := 0 }
@@ -7414,7 +7414,7 @@ def attrRecords2038To2044 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 379, outline := 380, supportShape := 379, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2045 to 2051, for `2045 ≤ i ≤ 2051`. -/
-def attrRecords2045To2051 (i : ℕ) : Attrs :=
+def attrRecords2045To2051 (i : Nat) : Attrs :=
   bif i.blt 2048 then
     bif i.blt 2046 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 381, outline := 382, supportShape := 381, lightDampening := 1, lightOcclusion := 0 }
@@ -7436,7 +7436,7 @@ def attrRecords2045To2051 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 387, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2052 to 2058, for `2052 ≤ i ≤ 2058`. -/
-def attrRecords2052To2058 (i : ℕ) : Attrs :=
+def attrRecords2052To2058 (i : Nat) : Attrs :=
   bif i.blt 2055 then
     bif i.blt 2053 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 388, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -7458,7 +7458,7 @@ def attrRecords2052To2058 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 393, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2059 to 2066, for `2059 ≤ i ≤ 2066`. -/
-def attrRecords2059To2066 (i : ℕ) : Attrs :=
+def attrRecords2059To2066 (i : Nat) : Attrs :=
   bif i.blt 2063 then
     bif i.blt 2061 then
       bif i.blt 2060 then
@@ -7483,7 +7483,7 @@ def attrRecords2059To2066 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 395, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2009 to 2066, for `2009 ≤ i ≤ 2066`. -/
-def attrRecords2009To2066 (i : ℕ) : Attrs :=
+def attrRecords2009To2066 (i : Nat) : Attrs :=
   bif i.blt 2038 then
     bif i.blt 2023 then
       bif i.blt 2016 then
@@ -7508,7 +7508,7 @@ def attrRecords2009To2066 (i : ℕ) : Attrs :=
         attrRecords2059To2066 i
 
 /-- The attribute records 2067 to 2073, for `2067 ≤ i ≤ 2073`. -/
-def attrRecords2067To2073 (i : ℕ) : Attrs :=
+def attrRecords2067To2073 (i : Nat) : Attrs :=
   bif i.blt 2070 then
     bif i.blt 2068 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 396, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
@@ -7530,7 +7530,7 @@ def attrRecords2067To2073 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 399, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2074 to 2080, for `2074 ≤ i ≤ 2080`. -/
-def attrRecords2074To2080 (i : ℕ) : Attrs :=
+def attrRecords2074To2080 (i : Nat) : Attrs :=
   bif i.blt 2077 then
     bif i.blt 2075 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 374, outline := 400, supportShape := 374, lightDampening := 1, lightOcclusion := 0 }
@@ -7552,7 +7552,7 @@ def attrRecords2074To2080 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 379, outline := 403, supportShape := 379, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2081 to 2087, for `2081 ≤ i ≤ 2087`. -/
-def attrRecords2081To2087 (i : ℕ) : Attrs :=
+def attrRecords2081To2087 (i : Nat) : Attrs :=
   bif i.blt 2084 then
     bif i.blt 2082 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 381, outline := 404, supportShape := 381, lightDampening := 1, lightOcclusion := 0 }
@@ -7574,7 +7574,7 @@ def attrRecords2081To2087 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 407, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2088 to 2094, for `2088 ≤ i ≤ 2094`. -/
-def attrRecords2088To2094 (i : ℕ) : Attrs :=
+def attrRecords2088To2094 (i : Nat) : Attrs :=
   bif i.blt 2091 then
     bif i.blt 2089 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 408, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -7596,7 +7596,7 @@ def attrRecords2088To2094 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 411, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2095 to 2101, for `2095 ≤ i ≤ 2101`. -/
-def attrRecords2095To2101 (i : ℕ) : Attrs :=
+def attrRecords2095To2101 (i : Nat) : Attrs :=
   bif i.blt 2098 then
     bif i.blt 2096 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 409, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
@@ -7618,7 +7618,7 @@ def attrRecords2095To2101 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 384, outline := 412, supportShape := 384, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2102 to 2108, for `2102 ≤ i ≤ 2108`. -/
-def attrRecords2102To2108 (i : ℕ) : Attrs :=
+def attrRecords2102To2108 (i : Nat) : Attrs :=
   bif i.blt 2105 then
     bif i.blt 2103 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 413, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
@@ -7640,7 +7640,7 @@ def attrRecords2102To2108 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 416, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2109 to 2115, for `2109 ≤ i ≤ 2115`. -/
-def attrRecords2109To2115 (i : ℕ) : Attrs :=
+def attrRecords2109To2115 (i : Nat) : Attrs :=
   bif i.blt 2112 then
     bif i.blt 2110 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 417, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
@@ -7662,7 +7662,7 @@ def attrRecords2109To2115 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 422, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2116 to 2123, for `2116 ≤ i ≤ 2123`. -/
-def attrRecords2116To2123 (i : ℕ) : Attrs :=
+def attrRecords2116To2123 (i : Nat) : Attrs :=
   bif i.blt 2120 then
     bif i.blt 2118 then
       bif i.blt 2117 then
@@ -7687,7 +7687,7 @@ def attrRecords2116To2123 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 431, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2067 to 2123, for `2067 ≤ i ≤ 2123`. -/
-def attrRecords2067To2123 (i : ℕ) : Attrs :=
+def attrRecords2067To2123 (i : Nat) : Attrs :=
   bif i.blt 2095 then
     bif i.blt 2081 then
       bif i.blt 2074 then
@@ -7712,7 +7712,7 @@ def attrRecords2067To2123 (i : ℕ) : Attrs :=
         attrRecords2116To2123 i
 
 /-- The attribute records 2124 to 2130, for `2124 ≤ i ≤ 2130`. -/
-def attrRecords2124To2130 (i : ℕ) : Attrs :=
+def attrRecords2124To2130 (i : Nat) : Attrs :=
   bif i.blt 2127 then
     bif i.blt 2125 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 432, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -7734,7 +7734,7 @@ def attrRecords2124To2130 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 437, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2131 to 2137, for `2131 ≤ i ≤ 2137`. -/
-def attrRecords2131To2137 (i : ℕ) : Attrs :=
+def attrRecords2131To2137 (i : Nat) : Attrs :=
   bif i.blt 2134 then
     bif i.blt 2132 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 433, outline := 434, supportShape := 433, lightDampening := 0, lightOcclusion := 0 }
@@ -7756,7 +7756,7 @@ def attrRecords2131To2137 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 428, outline := 438, supportShape := 428, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2138 to 2144, for `2138 ≤ i ≤ 2144`. -/
-def attrRecords2138To2144 (i : ℕ) : Attrs :=
+def attrRecords2138To2144 (i : Nat) : Attrs :=
   bif i.blt 2141 then
     bif i.blt 2139 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 430, outline := 439, supportShape := 430, lightDampening := 0, lightOcclusion := 0 }
@@ -7778,7 +7778,7 @@ def attrRecords2138To2144 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 442, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2145 to 2152, for `2145 ≤ i ≤ 2152`. -/
-def attrRecords2145To2152 (i : ℕ) : Attrs :=
+def attrRecords2145To2152 (i : Nat) : Attrs :=
   bif i.blt 2149 then
     bif i.blt 2147 then
       bif i.blt 2146 then
@@ -7803,7 +7803,7 @@ def attrRecords2145To2152 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 450, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2153 to 2159, for `2153 ≤ i ≤ 2159`. -/
-def attrRecords2153To2159 (i : ℕ) : Attrs :=
+def attrRecords2153To2159 (i : Nat) : Attrs :=
   bif i.blt 2156 then
     bif i.blt 2154 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 451, outline := 452, supportShape := 451, lightDampening := 1, lightOcclusion := 0 }
@@ -7825,7 +7825,7 @@ def attrRecords2153To2159 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 457, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2160 to 2166, for `2160 ≤ i ≤ 2166`. -/
-def attrRecords2160To2166 (i : ℕ) : Attrs :=
+def attrRecords2160To2166 (i : Nat) : Attrs :=
   bif i.blt 2163 then
     bif i.blt 2161 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 458, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -7847,7 +7847,7 @@ def attrRecords2160To2166 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 463, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2167 to 2173, for `2167 ≤ i ≤ 2173`. -/
-def attrRecords2167To2173 (i : ℕ) : Attrs :=
+def attrRecords2167To2173 (i : Nat) : Attrs :=
   bif i.blt 2170 then
     bif i.blt 2168 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 460, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -7869,7 +7869,7 @@ def attrRecords2167To2173 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 464, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2174 to 2181, for `2174 ≤ i ≤ 2181`. -/
-def attrRecords2174To2181 (i : ℕ) : Attrs :=
+def attrRecords2174To2181 (i : Nat) : Attrs :=
   bif i.blt 2178 then
     bif i.blt 2176 then
       bif i.blt 2175 then
@@ -7894,7 +7894,7 @@ def attrRecords2174To2181 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 469, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2124 to 2181, for `2124 ≤ i ≤ 2181`. -/
-def attrRecords2124To2181 (i : ℕ) : Attrs :=
+def attrRecords2124To2181 (i : Nat) : Attrs :=
   bif i.blt 2153 then
     bif i.blt 2138 then
       bif i.blt 2131 then
@@ -7919,7 +7919,7 @@ def attrRecords2124To2181 (i : ℕ) : Attrs :=
         attrRecords2174To2181 i
 
 /-- The attribute records 2182 to 2188, for `2182 ≤ i ≤ 2188`. -/
-def attrRecords2182To2188 (i : ℕ) : Attrs :=
+def attrRecords2182To2188 (i : Nat) : Attrs :=
   bif i.blt 2185 then
     bif i.blt 2183 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 444, outline := 470, supportShape := 444, lightDampening := 1, lightOcclusion := 0 }
@@ -7941,7 +7941,7 @@ def attrRecords2182To2188 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 473, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2189 to 2195, for `2189 ≤ i ≤ 2195`. -/
-def attrRecords2189To2195 (i : ℕ) : Attrs :=
+def attrRecords2189To2195 (i : Nat) : Attrs :=
   bif i.blt 2192 then
     bif i.blt 2190 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 451, outline := 474, supportShape := 451, lightDampening := 1, lightOcclusion := 0 }
@@ -7963,7 +7963,7 @@ def attrRecords2189To2195 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 477, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2196 to 2202, for `2196 ≤ i ≤ 2202`. -/
-def attrRecords2196To2202 (i : ℕ) : Attrs :=
+def attrRecords2196To2202 (i : Nat) : Attrs :=
   bif i.blt 2199 then
     bif i.blt 2197 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 478, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -7985,7 +7985,7 @@ def attrRecords2196To2202 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 481, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2203 to 2209, for `2203 ≤ i ≤ 2209`. -/
-def attrRecords2203To2209 (i : ℕ) : Attrs :=
+def attrRecords2203To2209 (i : Nat) : Attrs :=
   bif i.blt 2206 then
     bif i.blt 2204 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 479, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -8007,7 +8007,7 @@ def attrRecords2203To2209 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 482, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2210 to 2216, for `2210 ≤ i ≤ 2216`. -/
-def attrRecords2210To2216 (i : ℕ) : Attrs :=
+def attrRecords2210To2216 (i : Nat) : Attrs :=
   bif i.blt 2213 then
     bif i.blt 2211 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 483, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -8029,7 +8029,7 @@ def attrRecords2210To2216 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 486, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2217 to 2223, for `2217 ≤ i ≤ 2223`. -/
-def attrRecords2217To2223 (i : ℕ) : Attrs :=
+def attrRecords2217To2223 (i : Nat) : Attrs :=
   bif i.blt 2220 then
     bif i.blt 2218 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 487, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -8051,7 +8051,7 @@ def attrRecords2217To2223 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 490, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2224 to 2230, for `2224 ≤ i ≤ 2230`. -/
-def attrRecords2224To2230 (i : ℕ) : Attrs :=
+def attrRecords2224To2230 (i : Nat) : Attrs :=
   bif i.blt 2227 then
     bif i.blt 2225 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 423, outline := 491, supportShape := 423, lightDampening := 1, lightOcclusion := 0 }
@@ -8073,7 +8073,7 @@ def attrRecords2224To2230 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 494, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2231 to 2238, for `2231 ≤ i ≤ 2238`. -/
-def attrRecords2231To2238 (i : ℕ) : Attrs :=
+def attrRecords2231To2238 (i : Nat) : Attrs :=
   bif i.blt 2235 then
     bif i.blt 2233 then
       bif i.blt 2232 then
@@ -8098,7 +8098,7 @@ def attrRecords2231To2238 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 499, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2182 to 2238, for `2182 ≤ i ≤ 2238`. -/
-def attrRecords2182To2238 (i : ℕ) : Attrs :=
+def attrRecords2182To2238 (i : Nat) : Attrs :=
   bif i.blt 2210 then
     bif i.blt 2196 then
       bif i.blt 2189 then
@@ -8123,7 +8123,7 @@ def attrRecords2182To2238 (i : ℕ) : Attrs :=
         attrRecords2231To2238 i
 
 /-- The attribute records 2239 to 2245, for `2239 ≤ i ≤ 2245`. -/
-def attrRecords2239To2245 (i : ℕ) : Attrs :=
+def attrRecords2239To2245 (i : Nat) : Attrs :=
   bif i.blt 2242 then
     bif i.blt 2240 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 433, outline := 497, supportShape := 433, lightDampening := 0, lightOcclusion := 0 }
@@ -8145,7 +8145,7 @@ def attrRecords2239To2245 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 428, outline := 500, supportShape := 428, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2246 to 2252, for `2246 ≤ i ≤ 2252`. -/
-def attrRecords2246To2252 (i : ℕ) : Attrs :=
+def attrRecords2246To2252 (i : Nat) : Attrs :=
   bif i.blt 2249 then
     bif i.blt 2247 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 430, outline := 501, supportShape := 430, lightDampening := 0, lightOcclusion := 0 }
@@ -8167,7 +8167,7 @@ def attrRecords2246To2252 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 504, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2253 to 2259, for `2253 ≤ i ≤ 2259`. -/
-def attrRecords2253To2259 (i : ℕ) : Attrs :=
+def attrRecords2253To2259 (i : Nat) : Attrs :=
   bif i.blt 2256 then
     bif i.blt 2254 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 505, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
@@ -8189,7 +8189,7 @@ def attrRecords2253To2259 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 508, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2260 to 2267, for `2260 ≤ i ≤ 2267`. -/
-def attrRecords2260To2267 (i : ℕ) : Attrs :=
+def attrRecords2260To2267 (i : Nat) : Attrs :=
   bif i.blt 2264 then
     bif i.blt 2262 then
       bif i.blt 2261 then
@@ -8214,7 +8214,7 @@ def attrRecords2260To2267 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 513, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2268 to 2274, for `2268 ≤ i ≤ 2274`. -/
-def attrRecords2268To2274 (i : ℕ) : Attrs :=
+def attrRecords2268To2274 (i : Nat) : Attrs :=
   bif i.blt 2271 then
     bif i.blt 2269 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 514, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -8236,7 +8236,7 @@ def attrRecords2268To2274 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 517, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2275 to 2281, for `2275 ≤ i ≤ 2281`. -/
-def attrRecords2275To2281 (i : ℕ) : Attrs :=
+def attrRecords2275To2281 (i : Nat) : Attrs :=
   bif i.blt 2278 then
     bif i.blt 2276 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 515, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -8258,7 +8258,7 @@ def attrRecords2275To2281 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 518, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2282 to 2288, for `2282 ≤ i ≤ 2288`. -/
-def attrRecords2282To2288 (i : ℕ) : Attrs :=
+def attrRecords2282To2288 (i : Nat) : Attrs :=
   bif i.blt 2285 then
     bif i.blt 2283 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 519, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -8280,7 +8280,7 @@ def attrRecords2282To2288 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 522, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2289 to 2296, for `2289 ≤ i ≤ 2296`. -/
-def attrRecords2289To2296 (i : ℕ) : Attrs :=
+def attrRecords2289To2296 (i : Nat) : Attrs :=
   bif i.blt 2293 then
     bif i.blt 2291 then
       bif i.blt 2290 then
@@ -8305,7 +8305,7 @@ def attrRecords2289To2296 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 527, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2239 to 2296, for `2239 ≤ i ≤ 2296`. -/
-def attrRecords2239To2296 (i : ℕ) : Attrs :=
+def attrRecords2239To2296 (i : Nat) : Attrs :=
   bif i.blt 2268 then
     bif i.blt 2253 then
       bif i.blt 2246 then
@@ -8330,7 +8330,7 @@ def attrRecords2239To2296 (i : ℕ) : Attrs :=
         attrRecords2289To2296 i
 
 /-- The attribute records 1838 to 2296, for `1838 ≤ i ≤ 2296`. -/
-def attrRecords1838To2296 (i : ℕ) : Attrs :=
+def attrRecords1838To2296 (i : Nat) : Attrs :=
   bif i.blt 2067 then
     bif i.blt 1952 then
       bif i.blt 1895 then
@@ -8355,7 +8355,7 @@ def attrRecords1838To2296 (i : ℕ) : Attrs :=
         attrRecords2239To2296 i
 
 /-- The attribute records 2297 to 2303, for `2297 ≤ i ≤ 2303`. -/
-def attrRecords2297To2303 (i : ℕ) : Attrs :=
+def attrRecords2297To2303 (i : Nat) : Attrs :=
   bif i.blt 2300 then
     bif i.blt 2298 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 451, outline := 528, supportShape := 451, lightDampening := 1, lightOcclusion := 0 }
@@ -8377,7 +8377,7 @@ def attrRecords2297To2303 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 531, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2304 to 2310, for `2304 ≤ i ≤ 2310`. -/
-def attrRecords2304To2310 (i : ℕ) : Attrs :=
+def attrRecords2304To2310 (i : Nat) : Attrs :=
   bif i.blt 2307 then
     bif i.blt 2305 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 532, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -8399,7 +8399,7 @@ def attrRecords2304To2310 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 535, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2311 to 2317, for `2311 ≤ i ≤ 2317`. -/
-def attrRecords2311To2317 (i : ℕ) : Attrs :=
+def attrRecords2311To2317 (i : Nat) : Attrs :=
   bif i.blt 2314 then
     bif i.blt 2312 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 533, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -8421,7 +8421,7 @@ def attrRecords2311To2317 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 536, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2318 to 2324, for `2318 ≤ i ≤ 2324`. -/
-def attrRecords2318To2324 (i : ℕ) : Attrs :=
+def attrRecords2318To2324 (i : Nat) : Attrs :=
   bif i.blt 2321 then
     bif i.blt 2319 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 537, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -8443,7 +8443,7 @@ def attrRecords2318To2324 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 540, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2325 to 2331, for `2325 ≤ i ≤ 2331`. -/
-def attrRecords2325To2331 (i : ℕ) : Attrs :=
+def attrRecords2325To2331 (i : Nat) : Attrs :=
   bif i.blt 2328 then
     bif i.blt 2326 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 541, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -8465,7 +8465,7 @@ def attrRecords2325To2331 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 352, outline := 354, supportShape := 352, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2332 to 2338, for `2332 ≤ i ≤ 2338`. -/
-def attrRecords2332To2338 (i : ℕ) : Attrs :=
+def attrRecords2332To2338 (i : Nat) : Attrs :=
   bif i.blt 2335 then
     bif i.blt 2333 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 0, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -8487,7 +8487,7 @@ def attrRecords2332To2338 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 358, outline := 359, supportShape := 358, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2339 to 2345, for `2339 ≤ i ≤ 2345`. -/
-def attrRecords2339To2345 (i : ℕ) : Attrs :=
+def attrRecords2339To2345 (i : Nat) : Attrs :=
   bif i.blt 2342 then
     bif i.blt 2340 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 361, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
@@ -8509,7 +8509,7 @@ def attrRecords2339To2345 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 366, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2346 to 2353, for `2346 ≤ i ≤ 2353`. -/
-def attrRecords2346To2353 (i : ℕ) : Attrs :=
+def attrRecords2346To2353 (i : Nat) : Attrs :=
   bif i.blt 2350 then
     bif i.blt 2348 then
       bif i.blt 2347 then
@@ -8534,7 +8534,7 @@ def attrRecords2346To2353 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "", collision := 358, outline := 368, supportShape := 358, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2297 to 2353, for `2297 ≤ i ≤ 2353`. -/
-def attrRecords2297To2353 (i : ℕ) : Attrs :=
+def attrRecords2297To2353 (i : Nat) : Attrs :=
   bif i.blt 2325 then
     bif i.blt 2311 then
       bif i.blt 2304 then
@@ -8559,7 +8559,7 @@ def attrRecords2297To2353 (i : ℕ) : Attrs :=
         attrRecords2346To2353 i
 
 /-- The attribute records 2354 to 2360, for `2354 ≤ i ≤ 2360`. -/
-def attrRecords2354To2360 (i : ℕ) : Attrs :=
+def attrRecords2354To2360 (i : Nat) : Attrs :=
   bif i.blt 2357 then
     bif i.blt 2355 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 360, outline := 369, supportShape := 360, lightDampening := 0, lightOcclusion := 0 }
@@ -8581,7 +8581,7 @@ def attrRecords2354To2360 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 365, outline := 372, supportShape := 365, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2361 to 2367, for `2361 ≤ i ≤ 2367`. -/
-def attrRecords2361To2367 (i : ℕ) : Attrs :=
+def attrRecords2361To2367 (i : Nat) : Attrs :=
   bif i.blt 2364 then
     bif i.blt 2362 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 365, outline := 373, supportShape := 365, lightDampening := 0, lightOcclusion := 0 }
@@ -8603,7 +8603,7 @@ def attrRecords2361To2367 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 378, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2368 to 2374, for `2368 ≤ i ≤ 2374`. -/
-def attrRecords2368To2374 (i : ℕ) : Attrs :=
+def attrRecords2368To2374 (i : Nat) : Attrs :=
   bif i.blt 2371 then
     bif i.blt 2369 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 379, outline := 380, supportShape := 379, lightDampening := 1, lightOcclusion := 0 }
@@ -8625,7 +8625,7 @@ def attrRecords2368To2374 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 384, outline := 385, supportShape := 384, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2375 to 2382, for `2375 ≤ i ≤ 2382`. -/
-def attrRecords2375To2382 (i : ℕ) : Attrs :=
+def attrRecords2375To2382 (i : Nat) : Attrs :=
   bif i.blt 2379 then
     bif i.blt 2377 then
       bif i.blt 2376 then
@@ -8650,7 +8650,7 @@ def attrRecords2375To2382 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 393, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2383 to 2389, for `2383 ≤ i ≤ 2389`. -/
-def attrRecords2383To2389 (i : ℕ) : Attrs :=
+def attrRecords2383To2389 (i : Nat) : Attrs :=
   bif i.blt 2386 then
     bif i.blt 2384 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 390, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
@@ -8672,7 +8672,7 @@ def attrRecords2383To2389 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 384, outline := 394, supportShape := 384, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2390 to 2396, for `2390 ≤ i ≤ 2396`. -/
-def attrRecords2390To2396 (i : ℕ) : Attrs :=
+def attrRecords2390To2396 (i : Nat) : Attrs :=
   bif i.blt 2393 then
     bif i.blt 2391 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 395, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
@@ -8694,7 +8694,7 @@ def attrRecords2390To2396 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 398, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2397 to 2403, for `2397 ≤ i ≤ 2403`. -/
-def attrRecords2397To2403 (i : ℕ) : Attrs :=
+def attrRecords2397To2403 (i : Nat) : Attrs :=
   bif i.blt 2400 then
     bif i.blt 2398 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 399, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
@@ -8716,7 +8716,7 @@ def attrRecords2397To2403 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 402, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2404 to 2411, for `2404 ≤ i ≤ 2411`. -/
-def attrRecords2404To2411 (i : ℕ) : Attrs :=
+def attrRecords2404To2411 (i : Nat) : Attrs :=
   bif i.blt 2408 then
     bif i.blt 2406 then
       bif i.blt 2405 then
@@ -8741,7 +8741,7 @@ def attrRecords2404To2411 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 407, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2354 to 2411, for `2354 ≤ i ≤ 2411`. -/
-def attrRecords2354To2411 (i : ℕ) : Attrs :=
+def attrRecords2354To2411 (i : Nat) : Attrs :=
   bif i.blt 2383 then
     bif i.blt 2368 then
       bif i.blt 2361 then
@@ -8766,7 +8766,7 @@ def attrRecords2354To2411 (i : ℕ) : Attrs :=
         attrRecords2404To2411 i
 
 /-- The attribute records 2412 to 2418, for `2412 ≤ i ≤ 2418`. -/
-def attrRecords2412To2418 (i : ℕ) : Attrs :=
+def attrRecords2412To2418 (i : Nat) : Attrs :=
   bif i.blt 2415 then
     bif i.blt 2413 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 408, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -8788,7 +8788,7 @@ def attrRecords2412To2418 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 411, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2419 to 2425, for `2419 ≤ i ≤ 2425`. -/
-def attrRecords2419To2425 (i : ℕ) : Attrs :=
+def attrRecords2419To2425 (i : Nat) : Attrs :=
   bif i.blt 2422 then
     bif i.blt 2420 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 389, outline := 409, supportShape := 389, lightDampening := 0, lightOcclusion := 0 }
@@ -8810,7 +8810,7 @@ def attrRecords2419To2425 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 384, outline := 412, supportShape := 384, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2426 to 2432, for `2426 ≤ i ≤ 2432`. -/
-def attrRecords2426To2432 (i : ℕ) : Attrs :=
+def attrRecords2426To2432 (i : Nat) : Attrs :=
   bif i.blt 2429 then
     bif i.blt 2427 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 413, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
@@ -8832,7 +8832,7 @@ def attrRecords2426To2432 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 416, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2433 to 2439, for `2433 ≤ i ≤ 2439`. -/
-def attrRecords2433To2439 (i : ℕ) : Attrs :=
+def attrRecords2433To2439 (i : Nat) : Attrs :=
   bif i.blt 2436 then
     bif i.blt 2434 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 391, outline := 417, supportShape := 391, lightDampening := 0, lightOcclusion := 0 }
@@ -8854,7 +8854,7 @@ def attrRecords2433To2439 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 422, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2440 to 2446, for `2440 ≤ i ≤ 2446`. -/
-def attrRecords2440To2446 (i : ℕ) : Attrs :=
+def attrRecords2440To2446 (i : Nat) : Attrs :=
   bif i.blt 2443 then
     bif i.blt 2441 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 423, outline := 424, supportShape := 423, lightDampening := 1, lightOcclusion := 0 }
@@ -8876,7 +8876,7 @@ def attrRecords2440To2446 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 429, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2447 to 2453, for `2447 ≤ i ≤ 2453`. -/
-def attrRecords2447To2453 (i : ℕ) : Attrs :=
+def attrRecords2447To2453 (i : Nat) : Attrs :=
   bif i.blt 2450 then
     bif i.blt 2448 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 431, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -8898,7 +8898,7 @@ def attrRecords2447To2453 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 436, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2454 to 2460, for `2454 ≤ i ≤ 2460`. -/
-def attrRecords2454To2460 (i : ℕ) : Attrs :=
+def attrRecords2454To2460 (i : Nat) : Attrs :=
   bif i.blt 2457 then
     bif i.blt 2455 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 437, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -8920,7 +8920,7 @@ def attrRecords2454To2460 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 440, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2461 to 2468, for `2461 ≤ i ≤ 2468`. -/
-def attrRecords2461To2468 (i : ℕ) : Attrs :=
+def attrRecords2461To2468 (i : Nat) : Attrs :=
   bif i.blt 2465 then
     bif i.blt 2463 then
       bif i.blt 2462 then
@@ -8945,7 +8945,7 @@ def attrRecords2461To2468 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 442, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2412 to 2468, for `2412 ≤ i ≤ 2468`. -/
-def attrRecords2412To2468 (i : ℕ) : Attrs :=
+def attrRecords2412To2468 (i : Nat) : Attrs :=
   bif i.blt 2440 then
     bif i.blt 2426 then
       bif i.blt 2419 then
@@ -8970,7 +8970,7 @@ def attrRecords2412To2468 (i : ℕ) : Attrs :=
         attrRecords2461To2468 i
 
 /-- The attribute records 2469 to 2475, for `2469 ≤ i ≤ 2475`. -/
-def attrRecords2469To2475 (i : ℕ) : Attrs :=
+def attrRecords2469To2475 (i : Nat) : Attrs :=
   bif i.blt 2472 then
     bif i.blt 2470 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 435, outline := 443, supportShape := 435, lightDampening := 0, lightOcclusion := 0 }
@@ -8992,7 +8992,7 @@ def attrRecords2469To2475 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 448, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2476 to 2482, for `2476 ≤ i ≤ 2482`. -/
-def attrRecords2476To2482 (i : ℕ) : Attrs :=
+def attrRecords2476To2482 (i : Nat) : Attrs :=
   bif i.blt 2479 then
     bif i.blt 2477 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 450, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
@@ -9014,7 +9014,7 @@ def attrRecords2476To2482 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 455, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2483 to 2489, for `2483 ≤ i ≤ 2489`. -/
-def attrRecords2483To2489 (i : ℕ) : Attrs :=
+def attrRecords2483To2489 (i : Nat) : Attrs :=
   bif i.blt 2486 then
     bif i.blt 2484 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 457, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -9036,7 +9036,7 @@ def attrRecords2483To2489 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 462, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2490 to 2497, for `2490 ≤ i ≤ 2497`. -/
-def attrRecords2490To2497 (i : ℕ) : Attrs :=
+def attrRecords2490To2497 (i : Nat) : Attrs :=
   bif i.blt 2494 then
     bif i.blt 2492 then
       bif i.blt 2491 then
@@ -9061,7 +9061,7 @@ def attrRecords2490To2497 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 464, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2498 to 2504, for `2498 ≤ i ≤ 2504`. -/
-def attrRecords2498To2504 (i : ℕ) : Attrs :=
+def attrRecords2498To2504 (i : Nat) : Attrs :=
   bif i.blt 2501 then
     bif i.blt 2499 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 465, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -9083,7 +9083,7 @@ def attrRecords2498To2504 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 468, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2505 to 2511, for `2505 ≤ i ≤ 2511`. -/
-def attrRecords2505To2511 (i : ℕ) : Attrs :=
+def attrRecords2505To2511 (i : Nat) : Attrs :=
   bif i.blt 2508 then
     bif i.blt 2506 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 469, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -9105,7 +9105,7 @@ def attrRecords2505To2511 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 472, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2512 to 2518, for `2512 ≤ i ≤ 2518`. -/
-def attrRecords2512To2518 (i : ℕ) : Attrs :=
+def attrRecords2512To2518 (i : Nat) : Attrs :=
   bif i.blt 2515 then
     bif i.blt 2513 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 473, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
@@ -9127,7 +9127,7 @@ def attrRecords2512To2518 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 476, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2519 to 2526, for `2519 ≤ i ≤ 2526`. -/
-def attrRecords2519To2526 (i : ℕ) : Attrs :=
+def attrRecords2519To2526 (i : Nat) : Attrs :=
   bif i.blt 2523 then
     bif i.blt 2521 then
       bif i.blt 2520 then
@@ -9152,7 +9152,7 @@ def attrRecords2519To2526 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 481, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2469 to 2526, for `2469 ≤ i ≤ 2526`. -/
-def attrRecords2469To2526 (i : ℕ) : Attrs :=
+def attrRecords2469To2526 (i : Nat) : Attrs :=
   bif i.blt 2498 then
     bif i.blt 2483 then
       bif i.blt 2476 then
@@ -9177,7 +9177,7 @@ def attrRecords2469To2526 (i : ℕ) : Attrs :=
         attrRecords2519To2526 i
 
 /-- The attribute records 2527 to 2533, for `2527 ≤ i ≤ 2533`. -/
-def attrRecords2527To2533 (i : ℕ) : Attrs :=
+def attrRecords2527To2533 (i : Nat) : Attrs :=
   bif i.blt 2530 then
     bif i.blt 2528 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 459, outline := 479, supportShape := 459, lightDampening := 0, lightOcclusion := 0 }
@@ -9199,7 +9199,7 @@ def attrRecords2527To2533 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 482, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2534 to 2540, for `2534 ≤ i ≤ 2540`. -/
-def attrRecords2534To2540 (i : ℕ) : Attrs :=
+def attrRecords2534To2540 (i : Nat) : Attrs :=
   bif i.blt 2537 then
     bif i.blt 2535 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 483, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -9221,7 +9221,7 @@ def attrRecords2534To2540 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 486, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2541 to 2547, for `2541 ≤ i ≤ 2547`. -/
-def attrRecords2541To2547 (i : ℕ) : Attrs :=
+def attrRecords2541To2547 (i : Nat) : Attrs :=
   bif i.blt 2544 then
     bif i.blt 2542 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 487, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -9243,7 +9243,7 @@ def attrRecords2541To2547 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 420, outline := 490, supportShape := 420, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2548 to 2554, for `2548 ≤ i ≤ 2554`. -/
-def attrRecords2548To2554 (i : ℕ) : Attrs :=
+def attrRecords2548To2554 (i : Nat) : Attrs :=
   bif i.blt 2551 then
     bif i.blt 2549 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 423, outline := 491, supportShape := 423, lightDampening := 1, lightOcclusion := 0 }
@@ -9265,7 +9265,7 @@ def attrRecords2548To2554 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 494, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2555 to 2561, for `2555 ≤ i ≤ 2561`. -/
-def attrRecords2555To2561 (i : ℕ) : Attrs :=
+def attrRecords2555To2561 (i : Nat) : Attrs :=
   bif i.blt 2558 then
     bif i.blt 2556 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 495, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -9287,7 +9287,7 @@ def attrRecords2555To2561 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 498, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2562 to 2568, for `2562 ≤ i ≤ 2568`. -/
-def attrRecords2562To2568 (i : ℕ) : Attrs :=
+def attrRecords2562To2568 (i : Nat) : Attrs :=
   bif i.blt 2565 then
     bif i.blt 2563 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 499, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -9309,7 +9309,7 @@ def attrRecords2562To2568 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 502, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2569 to 2575, for `2569 ≤ i ≤ 2575`. -/
-def attrRecords2569To2575 (i : ℕ) : Attrs :=
+def attrRecords2569To2575 (i : Nat) : Attrs :=
   bif i.blt 2572 then
     bif i.blt 2570 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 428, outline := 500, supportShape := 428, lightDampening := 0, lightOcclusion := 0 }
@@ -9331,7 +9331,7 @@ def attrRecords2569To2575 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "", collision := 433, outline := 503, supportShape := 433, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2576 to 2583, for `2576 ≤ i ≤ 2583`. -/
-def attrRecords2576To2583 (i : ℕ) : Attrs :=
+def attrRecords2576To2583 (i : Nat) : Attrs :=
   bif i.blt 2580 then
     bif i.blt 2578 then
       bif i.blt 2577 then
@@ -9356,7 +9356,7 @@ def attrRecords2576To2583 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 508, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2527 to 2583, for `2527 ≤ i ≤ 2583`. -/
-def attrRecords2527To2583 (i : ℕ) : Attrs :=
+def attrRecords2527To2583 (i : Nat) : Attrs :=
   bif i.blt 2555 then
     bif i.blt 2541 then
       bif i.blt 2534 then
@@ -9381,7 +9381,7 @@ def attrRecords2527To2583 (i : ℕ) : Attrs :=
         attrRecords2576To2583 i
 
 /-- The attribute records 2584 to 2590, for `2584 ≤ i ≤ 2590`. -/
-def attrRecords2584To2590 (i : ℕ) : Attrs :=
+def attrRecords2584To2590 (i : Nat) : Attrs :=
   bif i.blt 2587 then
     bif i.blt 2585 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 509, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
@@ -9403,7 +9403,7 @@ def attrRecords2584To2590 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 512, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2591 to 2597, for `2591 ≤ i ≤ 2597`. -/
-def attrRecords2591To2597 (i : ℕ) : Attrs :=
+def attrRecords2591To2597 (i : Nat) : Attrs :=
   bif i.blt 2594 then
     bif i.blt 2592 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 513, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -9425,7 +9425,7 @@ def attrRecords2591To2597 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 516, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2598 to 2604, for `2598 ≤ i ≤ 2604`. -/
-def attrRecords2598To2604 (i : ℕ) : Attrs :=
+def attrRecords2598To2604 (i : Nat) : Attrs :=
   bif i.blt 2601 then
     bif i.blt 2599 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 517, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -9447,7 +9447,7 @@ def attrRecords2598To2604 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 520, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2605 to 2612, for `2605 ≤ i ≤ 2612`. -/
-def attrRecords2605To2612 (i : ℕ) : Attrs :=
+def attrRecords2605To2612 (i : Nat) : Attrs :=
   bif i.blt 2609 then
     bif i.blt 2607 then
       bif i.blt 2606 then
@@ -9472,7 +9472,7 @@ def attrRecords2605To2612 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 522, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2613 to 2619, for `2613 ≤ i ≤ 2619`. -/
-def attrRecords2613To2619 (i : ℕ) : Attrs :=
+def attrRecords2613To2619 (i : Nat) : Attrs :=
   bif i.blt 2616 then
     bif i.blt 2614 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 523, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -9494,7 +9494,7 @@ def attrRecords2613To2619 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 446, outline := 526, supportShape := 446, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2620 to 2626, for `2620 ≤ i ≤ 2626`. -/
-def attrRecords2620To2626 (i : ℕ) : Attrs :=
+def attrRecords2620To2626 (i : Nat) : Attrs :=
   bif i.blt 2623 then
     bif i.blt 2621 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 449, outline := 527, supportShape := 449, lightDampening := 1, lightOcclusion := 0 }
@@ -9516,7 +9516,7 @@ def attrRecords2620To2626 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 530, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2627 to 2633, for `2627 ≤ i ≤ 2633`. -/
-def attrRecords2627To2633 (i : ℕ) : Attrs :=
+def attrRecords2627To2633 (i : Nat) : Attrs :=
   bif i.blt 2630 then
     bif i.blt 2628 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 531, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -9538,7 +9538,7 @@ def attrRecords2627To2633 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 534, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2634 to 2641, for `2634 ≤ i ≤ 2641`. -/
-def attrRecords2634To2641 (i : ℕ) : Attrs :=
+def attrRecords2634To2641 (i : Nat) : Attrs :=
   bif i.blt 2638 then
     bif i.blt 2636 then
       bif i.blt 2635 then
@@ -9563,7 +9563,7 @@ def attrRecords2634To2641 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "", collision := 454, outline := 536, supportShape := 454, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2584 to 2641, for `2584 ≤ i ≤ 2641`. -/
-def attrRecords2584To2641 (i : ℕ) : Attrs :=
+def attrRecords2584To2641 (i : Nat) : Attrs :=
   bif i.blt 2613 then
     bif i.blt 2598 then
       bif i.blt 2591 then
@@ -9588,7 +9588,7 @@ def attrRecords2584To2641 (i : ℕ) : Attrs :=
         attrRecords2634To2641 i
 
 /-- The attribute records 2642 to 2648, for `2642 ≤ i ≤ 2648`. -/
-def attrRecords2642To2648 (i : ℕ) : Attrs :=
+def attrRecords2642To2648 (i : Nat) : Attrs :=
   bif i.blt 2645 then
     bif i.blt 2643 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 537, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -9610,7 +9610,7 @@ def attrRecords2642To2648 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 540, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2649 to 2655, for `2649 ≤ i ≤ 2655`. -/
-def attrRecords2649To2655 (i : ℕ) : Attrs :=
+def attrRecords2649To2655 (i : Nat) : Attrs :=
   bif i.blt 2652 then
     bif i.blt 2650 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 541, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
@@ -9632,7 +9632,7 @@ def attrRecords2649To2655 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 690, outline := 690, supportShape := 690, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2656 to 2662, for `2656 ≤ i ≤ 2662`. -/
-def attrRecords2656To2662 (i : ℕ) : Attrs :=
+def attrRecords2656To2662 (i : Nat) : Attrs :=
   bif i.blt 2659 then
     bif i.blt 2657 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 691, outline := 691, supportShape := 691, lightDampening := 0, lightOcclusion := 0 }
@@ -9654,7 +9654,7 @@ def attrRecords2656To2662 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x40000000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 697, outline := 697, supportShape := 697, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2663 to 2669, for `2663 ≤ i ≤ 2669`. -/
-def attrRecords2663To2669 (i : ℕ) : Attrs :=
+def attrRecords2663To2669 (i : Nat) : Attrs :=
   bif i.blt 2666 then
     bif i.blt 2664 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40200000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 698, outline := 699, supportShape := 698, lightDampening := 0, lightOcclusion := 698 }
@@ -9676,7 +9676,7 @@ def attrRecords2663To2669 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "", collision := 704, outline := 704, supportShape := 704, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2670 to 2676, for `2670 ≤ i ≤ 2676`. -/
-def attrRecords2670To2676 (i : ℕ) : Attrs :=
+def attrRecords2670To2676 (i : Nat) : Attrs :=
   bif i.blt 2673 then
     bif i.blt 2671 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 705, outline := 705, supportShape := 705, lightDampening := 0, lightOcclusion := 0 }
@@ -9698,7 +9698,7 @@ def attrRecords2670To2676 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x40a00000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 711, outline := 711, supportShape := 711, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2677 to 2683, for `2677 ≤ i ≤ 2683`. -/
-def attrRecords2677To2683 (i : ℕ) : Attrs :=
+def attrRecords2677To2683 (i : Nat) : Attrs :=
   bif i.blt 2680 then
     bif i.blt 2678 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x40600000, light := 15, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 712, outline := 712, supportShape := 712, lightDampening := 1, lightOcclusion := 0 }
@@ -9720,7 +9720,7 @@ def attrRecords2677To2683 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x40600000, light := 10, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 713, outline := 713, supportShape := 713, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2684 to 2690, for `2684 ≤ i ≤ 2690`. -/
-def attrRecords2684To2690 (i : ℕ) : Attrs :=
+def attrRecords2684To2690 (i : Nat) : Attrs :=
   bif i.blt 2687 then
     bif i.blt 2685 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x40600000, light := 10, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 713, outline := 713, supportShape := 713, lightDampening := 0, lightOcclusion := 0 }
@@ -9742,7 +9742,7 @@ def attrRecords2684To2690 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40000000, light := 15, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 573, outline := 573, supportShape := 573, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2691 to 2698, for `2691 ≤ i ≤ 2698`. -/
-def attrRecords2691To2698 (i : ℕ) : Attrs :=
+def attrRecords2691To2698 (i : Nat) : Attrs :=
   bif i.blt 2695 then
     bif i.blt 2693 then
       bif i.blt 2692 then
@@ -9767,7 +9767,7 @@ def attrRecords2691To2698 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 714, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2642 to 2698, for `2642 ≤ i ≤ 2698`. -/
-def attrRecords2642To2698 (i : ℕ) : Attrs :=
+def attrRecords2642To2698 (i : Nat) : Attrs :=
   bif i.blt 2670 then
     bif i.blt 2656 then
       bif i.blt 2649 then
@@ -9792,7 +9792,7 @@ def attrRecords2642To2698 (i : ℕ) : Attrs :=
         attrRecords2691To2698 i
 
 /-- The attribute records 2699 to 2705, for `2699 ≤ i ≤ 2705`. -/
-def attrRecords2699To2705 (i : ℕ) : Attrs :=
+def attrRecords2699To2705 (i : Nat) : Attrs :=
   bif i.blt 2702 then
     bif i.blt 2700 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 715, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -9814,7 +9814,7 @@ def attrRecords2699To2705 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 717, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2706 to 2712, for `2706 ≤ i ≤ 2712`. -/
-def attrRecords2706To2712 (i : ℕ) : Attrs :=
+def attrRecords2706To2712 (i : Nat) : Attrs :=
   bif i.blt 2709 then
     bif i.blt 2707 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 200, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -9836,7 +9836,7 @@ def attrRecords2706To2712 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f19999a, light := 0, sturdyFull := 61, sturdyCenter := 61, sturdyRigid := 63, fluid := "", collision := 718, outline := 721, supportShape := 718, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2713 to 2719, for `2713 ≤ i ≤ 2719`. -/
-def attrRecords2713To2719 (i : ℕ) : Attrs :=
+def attrRecords2713To2719 (i : Nat) : Attrs :=
   bif i.blt 2716 then
     bif i.blt 2714 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3f19999a, light := 0, sturdyFull := 61, sturdyCenter := 61, sturdyRigid := 63, fluid := "", collision := 718, outline := 722, supportShape := 718, lightDampening := 0, lightOcclusion := 0 }
@@ -9858,7 +9858,7 @@ def attrRecords2713To2719 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x3f19999a, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 2720 to 2727, for `2720 ≤ i ≤ 2727`. -/
-def attrRecords2720To2727 (i : ℕ) : Attrs :=
+def attrRecords2720To2727 (i : Nat) : Attrs :=
   bif i.blt 2724 then
     bif i.blt 2722 then
       bif i.blt 2721 then
@@ -9883,7 +9883,7 @@ def attrRecords2720To2727 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x42480000, light := 11, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 2728 to 2734, for `2728 ≤ i ≤ 2734`. -/
-def attrRecords2728To2734 (i : ℕ) : Attrs :=
+def attrRecords2728To2734 (i : Nat) : Attrs :=
   bif i.blt 2731 then
     bif i.blt 2729 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .immoveable, destroySpeedBits := 0x42480000, light := 15, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -9905,7 +9905,7 @@ def attrRecords2728To2734 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 6, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 726, outline := 726, supportShape := 726, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2735 to 2741, for `2735 ≤ i ≤ 2741`. -/
-def attrRecords2735To2741 (i : ℕ) : Attrs :=
+def attrRecords2735To2741 (i : Nat) : Attrs :=
   bif i.blt 2738 then
     bif i.blt 2736 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 6, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 726, outline := 726, supportShape := 726, lightDampening := 0, lightOcclusion := 0 }
@@ -9927,7 +9927,7 @@ def attrRecords2735To2741 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 727, outline := 727, supportShape := 727, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2742 to 2748, for `2742 ≤ i ≤ 2748`. -/
-def attrRecords2742To2748 (i : ℕ) : Attrs :=
+def attrRecords2742To2748 (i : Nat) : Attrs :=
   bif i.blt 2745 then
     bif i.blt 2743 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 12, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 728, outline := 728, supportShape := 728, lightDampening := 1, lightOcclusion := 0 }
@@ -9949,7 +9949,7 @@ def attrRecords2742To2748 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 2749 to 2756, for `2749 ≤ i ≤ 2756`. -/
-def attrRecords2749To2756 (i : ℕ) : Attrs :=
+def attrRecords2749To2756 (i : Nat) : Attrs :=
   bif i.blt 2753 then
     bif i.blt 2751 then
       bif i.blt 2750 then
@@ -9974,7 +9974,7 @@ def attrRecords2749To2756 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 5, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 733, outline := 733, supportShape := 733, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2699 to 2756, for `2699 ≤ i ≤ 2756`. -/
-def attrRecords2699To2756 (i : ℕ) : Attrs :=
+def attrRecords2699To2756 (i : Nat) : Attrs :=
   bif i.blt 2728 then
     bif i.blt 2713 then
       bif i.blt 2706 then
@@ -9999,7 +9999,7 @@ def attrRecords2699To2756 (i : ℕ) : Attrs :=
         attrRecords2749To2756 i
 
 /-- The attribute records 2297 to 2756, for `2297 ≤ i ≤ 2756`. -/
-def attrRecords2297To2756 (i : ℕ) : Attrs :=
+def attrRecords2297To2756 (i : Nat) : Attrs :=
   bif i.blt 2527 then
     bif i.blt 2412 then
       bif i.blt 2354 then
@@ -10024,7 +10024,7 @@ def attrRecords2297To2756 (i : ℕ) : Attrs :=
         attrRecords2699To2756 i
 
 /-- The attribute records 2757 to 2763, for `2757 ≤ i ≤ 2763`. -/
-def attrRecords2757To2763 (i : ℕ) : Attrs :=
+def attrRecords2757To2763 (i : Nat) : Attrs :=
   bif i.blt 2760 then
     bif i.blt 2758 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 5, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 734, outline := 734, supportShape := 734, lightDampening := 1, lightOcclusion := 0 }
@@ -10046,7 +10046,7 @@ def attrRecords2757To2763 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 4, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 737, outline := 737, supportShape := 737, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2764 to 2770, for `2764 ≤ i ≤ 2770`. -/
-def attrRecords2764To2770 (i : ℕ) : Attrs :=
+def attrRecords2764To2770 (i : Nat) : Attrs :=
   bif i.blt 2767 then
     bif i.blt 2765 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 4, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 737, outline := 737, supportShape := 737, lightDampening := 0, lightOcclusion := 0 }
@@ -10068,7 +10068,7 @@ def attrRecords2764To2770 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 4, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 740, outline := 740, supportShape := 740, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2771 to 2777, for `2771 ≤ i ≤ 2777`. -/
-def attrRecords2771To2777 (i : ℕ) : Attrs :=
+def attrRecords2771To2777 (i : Nat) : Attrs :=
   bif i.blt 2774 then
     bif i.blt 2772 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 4, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 741, outline := 741, supportShape := 741, lightDampening := 1, lightOcclusion := 0 }
@@ -10090,7 +10090,7 @@ def attrRecords2771To2777 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 2, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 744, outline := 744, supportShape := 744, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2778 to 2784, for `2778 ≤ i ≤ 2784`. -/
-def attrRecords2778To2784 (i : ℕ) : Attrs :=
+def attrRecords2778To2784 (i : Nat) : Attrs :=
   bif i.blt 2781 then
     bif i.blt 2779 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 2, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 744, outline := 744, supportShape := 744, lightDampening := 0, lightOcclusion := 0 }
@@ -10112,7 +10112,7 @@ def attrRecords2778To2784 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 2, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 747, outline := 747, supportShape := 747, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2785 to 2791, for `2785 ≤ i ≤ 2791`. -/
-def attrRecords2785To2791 (i : ℕ) : Attrs :=
+def attrRecords2785To2791 (i : Nat) : Attrs :=
   bif i.blt 2788 then
     bif i.blt 2786 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 1, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 748, outline := 748, supportShape := 748, lightDampening := 1, lightOcclusion := 0 }
@@ -10134,7 +10134,7 @@ def attrRecords2785To2791 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 1, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 751, outline := 751, supportShape := 751, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2792 to 2798, for `2792 ≤ i ≤ 2798`. -/
-def attrRecords2792To2798 (i : ℕ) : Attrs :=
+def attrRecords2792To2798 (i : Nat) : Attrs :=
   bif i.blt 2795 then
     bif i.blt 2793 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 1, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 751, outline := 751, supportShape := 751, lightDampening := 0, lightOcclusion := 0 }
@@ -10156,7 +10156,7 @@ def attrRecords2792To2798 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e99999a, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 2799 to 2805, for `2799 ≤ i ≤ 2805`. -/
-def attrRecords2799To2805 (i : ℕ) : Attrs :=
+def attrRecords2799To2805 (i : Nat) : Attrs :=
   bif i.blt 2802 then
     bif i.blt 2800 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x3e800000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 1, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10178,7 +10178,7 @@ def attrRecords2799To2805 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 316, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2806 to 2813, for `2806 ≤ i ≤ 2813`. -/
-def attrRecords2806To2813 (i : ℕ) : Attrs :=
+def attrRecords2806To2813 (i : Nat) : Attrs :=
   bif i.blt 2810 then
     bif i.blt 2808 then
       bif i.blt 2807 then
@@ -10203,7 +10203,7 @@ def attrRecords2806To2813 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 320, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2757 to 2813, for `2757 ≤ i ≤ 2813`. -/
-def attrRecords2757To2813 (i : ℕ) : Attrs :=
+def attrRecords2757To2813 (i : Nat) : Attrs :=
   bif i.blt 2785 then
     bif i.blt 2771 then
       bif i.blt 2764 then
@@ -10228,7 +10228,7 @@ def attrRecords2757To2813 (i : ℕ) : Attrs :=
         attrRecords2806To2813 i
 
 /-- The attribute records 2814 to 2820, for `2814 ≤ i ≤ 2820`. -/
-def attrRecords2814To2820 (i : ℕ) : Attrs :=
+def attrRecords2814To2820 (i : Nat) : Attrs :=
   bif i.blt 2817 then
     bif i.blt 2815 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 321, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10250,7 +10250,7 @@ def attrRecords2814To2820 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 323, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2821 to 2827, for `2821 ≤ i ≤ 2827`. -/
-def attrRecords2821To2827 (i : ℕ) : Attrs :=
+def attrRecords2821To2827 (i : Nat) : Attrs :=
   bif i.blt 2824 then
     bif i.blt 2822 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 324, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10272,7 +10272,7 @@ def attrRecords2821To2827 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 328, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2828 to 2834, for `2828 ≤ i ≤ 2834`. -/
-def attrRecords2828To2834 (i : ℕ) : Attrs :=
+def attrRecords2828To2834 (i : Nat) : Attrs :=
   bif i.blt 2831 then
     bif i.blt 2829 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 327, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10294,7 +10294,7 @@ def attrRecords2828To2834 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 331, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2835 to 2842, for `2835 ≤ i ≤ 2842`. -/
-def attrRecords2835To2842 (i : ℕ) : Attrs :=
+def attrRecords2835To2842 (i : Nat) : Attrs :=
   bif i.blt 2839 then
     bif i.blt 2837 then
       bif i.blt 2836 then
@@ -10319,7 +10319,7 @@ def attrRecords2835To2842 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 335, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2843 to 2849, for `2843 ≤ i ≤ 2849`. -/
-def attrRecords2843To2849 (i : ℕ) : Attrs :=
+def attrRecords2843To2849 (i : Nat) : Attrs :=
   bif i.blt 2846 then
     bif i.blt 2844 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 336, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10341,7 +10341,7 @@ def attrRecords2843To2849 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 338, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2850 to 2856, for `2850 ≤ i ≤ 2856`. -/
-def attrRecords2850To2856 (i : ℕ) : Attrs :=
+def attrRecords2850To2856 (i : Nat) : Attrs :=
   bif i.blt 2853 then
     bif i.blt 2851 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 339, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10363,7 +10363,7 @@ def attrRecords2850To2856 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 341, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2857 to 2863, for `2857 ≤ i ≤ 2863`. -/
-def attrRecords2857To2863 (i : ℕ) : Attrs :=
+def attrRecords2857To2863 (i : Nat) : Attrs :=
   bif i.blt 2860 then
     bif i.blt 2858 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 342, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10385,7 +10385,7 @@ def attrRecords2857To2863 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 109, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2864 to 2871, for `2864 ≤ i ≤ 2871`. -/
-def attrRecords2864To2871 (i : ℕ) : Attrs :=
+def attrRecords2864To2871 (i : Nat) : Attrs :=
   bif i.blt 2868 then
     bif i.blt 2866 then
       bif i.blt 2865 then
@@ -10410,7 +10410,7 @@ def attrRecords2864To2871 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 81, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2814 to 2871, for `2814 ≤ i ≤ 2871`. -/
-def attrRecords2814To2871 (i : ℕ) : Attrs :=
+def attrRecords2814To2871 (i : Nat) : Attrs :=
   bif i.blt 2843 then
     bif i.blt 2828 then
       bif i.blt 2821 then
@@ -10435,7 +10435,7 @@ def attrRecords2814To2871 (i : ℕ) : Attrs :=
         attrRecords2864To2871 i
 
 /-- The attribute records 2872 to 2878, for `2872 ≤ i ≤ 2878`. -/
-def attrRecords2872To2878 (i : ℕ) : Attrs :=
+def attrRecords2872To2878 (i : Nat) : Attrs :=
   bif i.blt 2875 then
     bif i.blt 2873 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 80, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10457,7 +10457,7 @@ def attrRecords2872To2878 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 84, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2879 to 2885, for `2879 ≤ i ≤ 2885`. -/
-def attrRecords2879To2885 (i : ℕ) : Attrs :=
+def attrRecords2879To2885 (i : Nat) : Attrs :=
   bif i.blt 2882 then
     bif i.blt 2880 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 85, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10479,7 +10479,7 @@ def attrRecords2879To2885 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 87, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2886 to 2892, for `2886 ≤ i ≤ 2892`. -/
-def attrRecords2886To2892 (i : ℕ) : Attrs :=
+def attrRecords2886To2892 (i : Nat) : Attrs :=
   bif i.blt 2889 then
     bif i.blt 2887 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 88, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10501,7 +10501,7 @@ def attrRecords2886To2892 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 90, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2893 to 2899, for `2893 ≤ i ≤ 2899`. -/
-def attrRecords2893To2899 (i : ℕ) : Attrs :=
+def attrRecords2893To2899 (i : Nat) : Attrs :=
   bif i.blt 2896 then
     bif i.blt 2894 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 91, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10523,7 +10523,7 @@ def attrRecords2893To2899 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 95, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2900 to 2906, for `2900 ≤ i ≤ 2906`. -/
-def attrRecords2900To2906 (i : ℕ) : Attrs :=
+def attrRecords2900To2906 (i : Nat) : Attrs :=
   bif i.blt 2903 then
     bif i.blt 2901 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 94, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -10545,7 +10545,7 @@ def attrRecords2900To2906 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 98, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2907 to 2913, for `2907 ≤ i ≤ 2913`. -/
-def attrRecords2907To2913 (i : ℕ) : Attrs :=
+def attrRecords2907To2913 (i : Nat) : Attrs :=
   bif i.blt 2910 then
     bif i.blt 2908 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 99, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10567,7 +10567,7 @@ def attrRecords2907To2913 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 101, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2914 to 2920, for `2914 ≤ i ≤ 2920`. -/
-def attrRecords2914To2920 (i : ℕ) : Attrs :=
+def attrRecords2914To2920 (i : Nat) : Attrs :=
   bif i.blt 2917 then
     bif i.blt 2915 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 102, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10589,7 +10589,7 @@ def attrRecords2914To2920 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 104, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2921 to 2928, for `2921 ≤ i ≤ 2928`. -/
-def attrRecords2921To2928 (i : ℕ) : Attrs :=
+def attrRecords2921To2928 (i : Nat) : Attrs :=
   bif i.blt 2925 then
     bif i.blt 2923 then
       bif i.blt 2922 then
@@ -10614,7 +10614,7 @@ def attrRecords2921To2928 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 108, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2872 to 2928, for `2872 ≤ i ≤ 2928`. -/
-def attrRecords2872To2928 (i : ℕ) : Attrs :=
+def attrRecords2872To2928 (i : Nat) : Attrs :=
   bif i.blt 2900 then
     bif i.blt 2886 then
       bif i.blt 2879 then
@@ -10639,7 +10639,7 @@ def attrRecords2872To2928 (i : ℕ) : Attrs :=
         attrRecords2921To2928 i
 
 /-- The attribute records 2929 to 2935, for `2929 ≤ i ≤ 2935`. -/
-def attrRecords2929To2935 (i : ℕ) : Attrs :=
+def attrRecords2929To2935 (i : Nat) : Attrs :=
   bif i.blt 2932 then
     bif i.blt 2930 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3e4ccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 1, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -10661,7 +10661,7 @@ def attrRecords2929To2935 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 6, sturdyCenter := 6, sturdyRigid := 6, fluid := "", collision := 42, outline := 42, supportShape := 42, lightDampening := 0, lightOcclusion := 42 }
 
 /-- The attribute records 2936 to 2942, for `2936 ≤ i ≤ 2942`. -/
-def attrRecords2936To2942 (i : ℕ) : Attrs :=
+def attrRecords2936To2942 (i : Nat) : Attrs :=
   bif i.blt 2939 then
     bif i.blt 2937 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 22, sturdyCenter := 22, sturdyRigid := 22, fluid := "minecraft:water[level=0]", collision := 43, outline := 43, supportShape := 43, lightDampening := 1, lightOcclusion := 43 }
@@ -10683,7 +10683,7 @@ def attrRecords2936To2942 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 46, outline := 46, supportShape := 46, lightDampening := 1, lightOcclusion := 46 }
 
 /-- The attribute records 2943 to 2949, for `2943 ≤ i ≤ 2949`. -/
-def attrRecords2943To2949 (i : ℕ) : Attrs :=
+def attrRecords2943To2949 (i : Nat) : Attrs :=
   bif i.blt 2946 then
     bif i.blt 2944 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 46, outline := 46, supportShape := 46, lightDampening := 0, lightOcclusion := 46 }
@@ -10705,7 +10705,7 @@ def attrRecords2943To2949 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 37, sturdyCenter := 37, sturdyRigid := 37, fluid := "", collision := 49, outline := 49, supportShape := 49, lightDampening := 0, lightOcclusion := 49 }
 
 /-- The attribute records 2950 to 2957, for `2950 ≤ i ≤ 2957`. -/
-def attrRecords2950To2957 (i : ℕ) : Attrs :=
+def attrRecords2950To2957 (i : Nat) : Attrs :=
   bif i.blt 2954 then
     bif i.blt 2952 then
       bif i.blt 2951 then
@@ -10730,7 +10730,7 @@ def attrRecords2950To2957 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 42, sturdyCenter := 42, sturdyRigid := 42, fluid := "", collision := 53, outline := 53, supportShape := 53, lightDampening := 0, lightOcclusion := 53 }
 
 /-- The attribute records 2958 to 2964, for `2958 ≤ i ≤ 2964`. -/
-def attrRecords2958To2964 (i : ℕ) : Attrs :=
+def attrRecords2958To2964 (i : Nat) : Attrs :=
   bif i.blt 2961 then
     bif i.blt 2959 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 26, sturdyCenter := 26, sturdyRigid := 26, fluid := "minecraft:water[level=0]", collision := 54, outline := 54, supportShape := 54, lightDampening := 1, lightOcclusion := 54 }
@@ -10752,7 +10752,7 @@ def attrRecords2958To2964 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 9, sturdyCenter := 9, sturdyRigid := 9, fluid := "minecraft:water[level=0]", collision := 57, outline := 57, supportShape := 57, lightDampening := 1, lightOcclusion := 57 }
 
 /-- The attribute records 2965 to 2971, for `2965 ≤ i ≤ 2971`. -/
-def attrRecords2965To2971 (i : ℕ) : Attrs :=
+def attrRecords2965To2971 (i : Nat) : Attrs :=
   bif i.blt 2968 then
     bif i.blt 2966 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 9, sturdyCenter := 9, sturdyRigid := 9, fluid := "", collision := 57, outline := 57, supportShape := 57, lightDampening := 0, lightOcclusion := 57 }
@@ -10774,7 +10774,7 @@ def attrRecords2965To2971 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 60, outline := 60, supportShape := 60, lightDampening := 0, lightOcclusion := 60 }
 
 /-- The attribute records 2972 to 2978, for `2972 ≤ i ≤ 2978`. -/
-def attrRecords2972To2978 (i : ℕ) : Attrs :=
+def attrRecords2972To2978 (i : Nat) : Attrs :=
   bif i.blt 2975 then
     bif i.blt 2973 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "minecraft:water[level=0]", collision := 61, outline := 61, supportShape := 61, lightDampening := 1, lightOcclusion := 61 }
@@ -10796,7 +10796,7 @@ def attrRecords2972To2978 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 34, sturdyCenter := 34, sturdyRigid := 34, fluid := "minecraft:water[level=0]", collision := 64, outline := 64, supportShape := 64, lightDampening := 1, lightOcclusion := 64 }
 
 /-- The attribute records 2979 to 2986, for `2979 ≤ i ≤ 2986`. -/
-def attrRecords2979To2986 (i : ℕ) : Attrs :=
+def attrRecords2979To2986 (i : Nat) : Attrs :=
   bif i.blt 2983 then
     bif i.blt 2981 then
       bif i.blt 2980 then
@@ -10821,7 +10821,7 @@ def attrRecords2979To2986 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "minecraft:water[level=0]", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 2929 to 2986, for `2929 ≤ i ≤ 2986`. -/
-def attrRecords2929To2986 (i : ℕ) : Attrs :=
+def attrRecords2929To2986 (i : Nat) : Attrs :=
   bif i.blt 2958 then
     bif i.blt 2943 then
       bif i.blt 2936 then
@@ -10846,7 +10846,7 @@ def attrRecords2929To2986 (i : ℕ) : Attrs :=
         attrRecords2979To2986 i
 
 /-- The attribute records 2987 to 2993, for `2987 ≤ i ≤ 2993`. -/
-def attrRecords2987To2993 (i : ℕ) : Attrs :=
+def attrRecords2987To2993 (i : Nat) : Attrs :=
   bif i.blt 2990 then
     bif i.blt 2988 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 16, sturdyCenter := 16, sturdyRigid := 16, fluid := "", collision := 201, outline := 201, supportShape := 201, lightDampening := 0, lightOcclusion := 0 }
@@ -10868,7 +10868,7 @@ def attrRecords2987To2993 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 283, outline := 283, supportShape := 283, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 2994 to 3000, for `2994 ≤ i ≤ 3000`. -/
-def attrRecords2994To3000 (i : ℕ) : Attrs :=
+def attrRecords2994To3000 (i : Nat) : Attrs :=
   bif i.blt 2997 then
     bif i.blt 2995 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 283, outline := 283, supportShape := 283, lightDampening := 0, lightOcclusion := 0 }
@@ -10890,7 +10890,7 @@ def attrRecords2994To3000 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 32, sturdyCenter := 32, sturdyRigid := 32, fluid := "", collision := 203, outline := 203, supportShape := 203, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3001 to 3007, for `3001 ≤ i ≤ 3007`. -/
-def attrRecords3001To3007 (i : ℕ) : Attrs :=
+def attrRecords3001To3007 (i : Nat) : Attrs :=
   bif i.blt 3004 then
     bif i.blt 3002 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 16, sturdyCenter := 16, sturdyRigid := 16, fluid := "minecraft:water[level=0]", collision := 201, outline := 201, supportShape := 201, lightDampening := 1, lightOcclusion := 0 }
@@ -10912,7 +10912,7 @@ def attrRecords3001To3007 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 15, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 3008 to 3014, for `3008 ≤ i ≤ 3014`. -/
-def attrRecords3008To3014 (i : ℕ) : Attrs :=
+def attrRecords3008To3014 (i : Nat) : Attrs :=
   bif i.blt 3011 then
     bif i.blt 3009 then
       { air := false, conductor := false, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -10934,7 +10934,7 @@ def attrRecords3008To3014 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 12, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 3015 to 3021, for `3015 ≤ i ≤ 3021`. -/
-def attrRecords3015To3021 (i : ℕ) : Attrs :=
+def attrRecords3015To3021 (i : Nat) : Attrs :=
   bif i.blt 3018 then
     bif i.blt 3016 then
       { air := false, conductor := false, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 8, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -10956,7 +10956,7 @@ def attrRecords3015To3021 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := true, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 17, sturdyRigid := 0, fluid := "", collision := 112, outline := 112, supportShape := 112, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3022 to 3028, for `3022 ≤ i ≤ 3028`. -/
-def attrRecords3022To3028 (i : ℕ) : Attrs :=
+def attrRecords3022To3028 (i : Nat) : Attrs :=
   bif i.blt 3025 then
     bif i.blt 3023 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := true, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 5, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 113, outline := 113, supportShape := 113, lightDampening := 1, lightOcclusion := 0 }
@@ -10978,7 +10978,7 @@ def attrRecords3022To3028 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 33, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 111, outline := 111, supportShape := 111, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3029 to 3035, for `3029 ≤ i ≤ 3035`. -/
-def attrRecords3029To3035 (i : ℕ) : Attrs :=
+def attrRecords3029To3035 (i : Nat) : Attrs :=
   bif i.blt 3032 then
     bif i.blt 3030 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 33, sturdyRigid := 0, fluid := "", collision := 111, outline := 111, supportShape := 111, lightDampening := 0, lightOcclusion := 0 }
@@ -11000,7 +11000,7 @@ def attrRecords3029To3035 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 9, sturdyRigid := 0, fluid := "", collision := 114, outline := 114, supportShape := 114, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3036 to 3043, for `3036 ≤ i ≤ 3043`. -/
-def attrRecords3036To3043 (i : ℕ) : Attrs :=
+def attrRecords3036To3043 (i : Nat) : Attrs :=
   bif i.blt 3040 then
     bif i.blt 3038 then
       bif i.blt 3037 then
@@ -11025,7 +11025,7 @@ def attrRecords3036To3043 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 598, outline := 598, supportShape := 598, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 2987 to 3043, for `2987 ≤ i ≤ 3043`. -/
-def attrRecords2987To3043 (i : ℕ) : Attrs :=
+def attrRecords2987To3043 (i : Nat) : Attrs :=
   bif i.blt 3015 then
     bif i.blt 3001 then
       bif i.blt 2994 then
@@ -11050,7 +11050,7 @@ def attrRecords2987To3043 (i : ℕ) : Attrs :=
         attrRecords3036To3043 i
 
 /-- The attribute records 3044 to 3050, for `3044 ≤ i ≤ 3050`. -/
-def attrRecords3044To3050 (i : ℕ) : Attrs :=
+def attrRecords3044To3050 (i : Nat) : Attrs :=
   bif i.blt 3047 then
     bif i.blt 3045 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 275, outline := 275, supportShape := 275, lightDampening := 1, lightOcclusion := 0 }
@@ -11072,7 +11072,7 @@ def attrRecords3044To3050 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 275, outline := 275, supportShape := 275, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3051 to 3057, for `3051 ≤ i ≤ 3057`. -/
-def attrRecords3051To3057 (i : ℕ) : Attrs :=
+def attrRecords3051To3057 (i : Nat) : Attrs :=
   bif i.blt 3054 then
     bif i.blt 3052 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := true, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40400000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 275, outline := 275, supportShape := 275, lightDampening := 0, lightOcclusion := 0 }
@@ -11094,7 +11094,7 @@ def attrRecords3051To3057 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 2, sturdyRigid := 0, fluid := "", collision := 757, outline := 757, supportShape := 757, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3058 to 3064, for `3058 ≤ i ≤ 3064`. -/
-def attrRecords3058To3064 (i : ℕ) : Attrs :=
+def attrRecords3058To3064 (i : Nat) : Attrs :=
   bif i.blt 3061 then
     bif i.blt 3059 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3fc00000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 758, outline := 758, supportShape := 758, lightDampening := 1, lightOcclusion := 0 }
@@ -11116,7 +11116,7 @@ def attrRecords3058To3064 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := true, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 14, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 28, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3065 to 3072, for `3065 ≤ i ≤ 3072`. -/
-def attrRecords3065To3072 (i : ℕ) : Attrs :=
+def attrRecords3065To3072 (i : Nat) : Attrs :=
   bif i.blt 3069 then
     bif i.blt 3067 then
       bif i.blt 3066 then
@@ -11141,7 +11141,7 @@ def attrRecords3065To3072 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 765, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3073 to 3079, for `3073 ≤ i ≤ 3079`. -/
-def attrRecords3073To3079 (i : ℕ) : Attrs :=
+def attrRecords3073To3079 (i : Nat) : Attrs :=
   bif i.blt 3076 then
     bif i.blt 3074 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 766, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -11163,7 +11163,7 @@ def attrRecords3073To3079 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 772, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3080 to 3086, for `3080 ≤ i ≤ 3086`. -/
-def attrRecords3080To3086 (i : ℕ) : Attrs :=
+def attrRecords3080To3086 (i : Nat) : Attrs :=
   bif i.blt 3083 then
     bif i.blt 3081 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 773, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -11185,7 +11185,7 @@ def attrRecords3080To3086 (i : ℕ) : Attrs :=
         { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
 
 /-- The attribute records 3087 to 3093, for `3087 ≤ i ≤ 3093`. -/
-def attrRecords3087To3093 (i : ℕ) : Attrs :=
+def attrRecords3087To3093 (i : Nat) : Attrs :=
   bif i.blt 3090 then
     bif i.blt 3088 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 779, outline := 780, supportShape := 779, lightDampening := 1, lightOcclusion := 0 }
@@ -11207,7 +11207,7 @@ def attrRecords3087To3093 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 779, outline := 784, supportShape := 779, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3094 to 3101, for `3094 ≤ i ≤ 3101`. -/
-def attrRecords3094To3101 (i : ℕ) : Attrs :=
+def attrRecords3094To3101 (i : Nat) : Attrs :=
   bif i.blt 3098 then
     bif i.blt 3096 then
       bif i.blt 3095 then
@@ -11232,7 +11232,7 @@ def attrRecords3094To3101 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 781, outline := 788, supportShape := 781, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3044 to 3101, for `3044 ≤ i ≤ 3101`. -/
-def attrRecords3044To3101 (i : ℕ) : Attrs :=
+def attrRecords3044To3101 (i : Nat) : Attrs :=
   bif i.blt 3073 then
     bif i.blt 3058 then
       bif i.blt 3051 then
@@ -11257,7 +11257,7 @@ def attrRecords3044To3101 (i : ℕ) : Attrs :=
         attrRecords3094To3101 i
 
 /-- The attribute records 3102 to 3108, for `3102 ≤ i ≤ 3108`. -/
-def attrRecords3102To3108 (i : ℕ) : Attrs :=
+def attrRecords3102To3108 (i : Nat) : Attrs :=
   bif i.blt 3105 then
     bif i.blt 3103 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 781, outline := 788, supportShape := 781, lightDampening := 0, lightOcclusion := 0 }
@@ -11279,7 +11279,7 @@ def attrRecords3102To3108 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 781, outline := 791, supportShape := 781, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3109 to 3115, for `3109 ≤ i ≤ 3115`. -/
-def attrRecords3109To3115 (i : ℕ) : Attrs :=
+def attrRecords3109To3115 (i : Nat) : Attrs :=
   bif i.blt 3112 then
     bif i.blt 3110 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 792, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
@@ -11301,7 +11301,7 @@ def attrRecords3109To3115 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 0, outline := 795, supportShape := 0, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3116 to 3122, for `3116 ≤ i ≤ 3122`. -/
-def attrRecords3116To3122 (i : ℕ) : Attrs :=
+def attrRecords3116To3122 (i : Nat) : Attrs :=
   bif i.blt 3119 then
     bif i.blt 3117 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 795, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -11323,7 +11323,7 @@ def attrRecords3116To3122 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := true, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 797, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3123 to 3129, for `3123 ≤ i ≤ 3129`. -/
-def attrRecords3123To3129 (i : ℕ) : Attrs :=
+def attrRecords3123To3129 (i : Nat) : Attrs :=
   bif i.blt 3126 then
     bif i.blt 3124 then
       { air := false, conductor := true, solid := true, solidRender := true, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 63, sturdyCenter := 63, sturdyRigid := 63, fluid := "", collision := 1, outline := 1, supportShape := 1, lightDampening := 15, lightOcclusion := 0 }
@@ -11345,7 +11345,7 @@ def attrRecords3123To3129 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 38, sturdyCenter := 38, sturdyRigid := 38, fluid := "", collision := 44, outline := 44, supportShape := 44, lightDampening := 0, lightOcclusion := 44 }
 
 /-- The attribute records 3130 to 3136, for `3130 ≤ i ≤ 3136`. -/
-def attrRecords3130To3136 (i : ℕ) : Attrs :=
+def attrRecords3130To3136 (i : Nat) : Attrs :=
   bif i.blt 3133 then
     bif i.blt 3131 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 45, outline := 45, supportShape := 45, lightDampening := 1, lightOcclusion := 45 }
@@ -11367,7 +11367,7 @@ def attrRecords3130To3136 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "minecraft:water[level=0]", collision := 48, outline := 48, supportShape := 48, lightDampening := 1, lightOcclusion := 48 }
 
 /-- The attribute records 3137 to 3143, for `3137 ≤ i ≤ 3143`. -/
-def attrRecords3137To3143 (i : ℕ) : Attrs :=
+def attrRecords3137To3143 (i : Nat) : Attrs :=
   bif i.blt 3140 then
     bif i.blt 3138 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 21, sturdyCenter := 21, sturdyRigid := 21, fluid := "", collision := 48, outline := 48, supportShape := 48, lightDampening := 0, lightOcclusion := 48 }
@@ -11389,7 +11389,7 @@ def attrRecords3137To3143 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 51, outline := 51, supportShape := 51, lightDampening := 0, lightOcclusion := 51 }
 
 /-- The attribute records 3144 to 3150, for `3144 ≤ i ≤ 3150`. -/
-def attrRecords3144To3150 (i : ℕ) : Attrs :=
+def attrRecords3144To3150 (i : Nat) : Attrs :=
   bif i.blt 3147 then
     bif i.blt 3145 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 10, sturdyCenter := 10, sturdyRigid := 10, fluid := "minecraft:water[level=0]", collision := 52, outline := 52, supportShape := 52, lightDampening := 1, lightOcclusion := 52 }
@@ -11411,7 +11411,7 @@ def attrRecords3144To3150 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 55, outline := 55, supportShape := 55, lightDampening := 1, lightOcclusion := 55 }
 
 /-- The attribute records 3151 to 3158, for `3151 ≤ i ≤ 3158`. -/
-def attrRecords3151To3158 (i : ℕ) : Attrs :=
+def attrRecords3151To3158 (i : Nat) : Attrs :=
   bif i.blt 3155 then
     bif i.blt 3153 then
       bif i.blt 3152 then
@@ -11436,7 +11436,7 @@ def attrRecords3151To3158 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 25, sturdyCenter := 25, sturdyRigid := 25, fluid := "minecraft:water[level=0]", collision := 59, outline := 59, supportShape := 59, lightDampening := 1, lightOcclusion := 59 }
 
 /-- The attribute records 3102 to 3158, for `3102 ≤ i ≤ 3158`. -/
-def attrRecords3102To3158 (i : ℕ) : Attrs :=
+def attrRecords3102To3158 (i : Nat) : Attrs :=
   bif i.blt 3130 then
     bif i.blt 3116 then
       bif i.blt 3109 then
@@ -11461,7 +11461,7 @@ def attrRecords3102To3158 (i : ℕ) : Attrs :=
         attrRecords3151To3158 i
 
 /-- The attribute records 3159 to 3165, for `3159 ≤ i ≤ 3165`. -/
-def attrRecords3159To3165 (i : ℕ) : Attrs :=
+def attrRecords3159To3165 (i : Nat) : Attrs :=
   bif i.blt 3162 then
     bif i.blt 3160 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 25, sturdyCenter := 25, sturdyRigid := 25, fluid := "", collision := 59, outline := 59, supportShape := 59, lightDampening := 0, lightOcclusion := 59 }
@@ -11483,7 +11483,7 @@ def attrRecords3159To3165 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 18, sturdyCenter := 18, sturdyRigid := 18, fluid := "", collision := 62, outline := 62, supportShape := 62, lightDampening := 0, lightOcclusion := 62 }
 
 /-- The attribute records 3166 to 3172, for `3166 ≤ i ≤ 3172`. -/
-def attrRecords3166To3172 (i : ℕ) : Attrs :=
+def attrRecords3166To3172 (i : Nat) : Attrs :=
   bif i.blt 3169 then
     bif i.blt 3167 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 17, sturdyCenter := 17, sturdyRigid := 17, fluid := "minecraft:water[level=0]", collision := 63, outline := 63, supportShape := 63, lightDampening := 1, lightOcclusion := 63 }
@@ -11505,7 +11505,7 @@ def attrRecords3166To3172 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "minecraft:water[level=0]", collision := 66, outline := 66, supportShape := 66, lightDampening := 1, lightOcclusion := 66 }
 
 /-- The attribute records 3173 to 3179, for `3173 ≤ i ≤ 3179`. -/
-def attrRecords3173To3179 (i : ℕ) : Attrs :=
+def attrRecords3173To3179 (i : Nat) : Attrs :=
   bif i.blt 3176 then
     bif i.blt 3174 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 2, sturdyCenter := 2, sturdyRigid := 2, fluid := "", collision := 66, outline := 66, supportShape := 66, lightDampening := 0, lightOcclusion := 66 }
@@ -11527,7 +11527,7 @@ def attrRecords3173To3179 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 352, outline := 354, supportShape := 352, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3180 to 3187, for `3180 ≤ i ≤ 3187`. -/
-def attrRecords3180To3187 (i : ℕ) : Attrs :=
+def attrRecords3180To3187 (i : Nat) : Attrs :=
   bif i.blt 3184 then
     bif i.blt 3182 then
       bif i.blt 3181 then
@@ -11552,7 +11552,7 @@ def attrRecords3180To3187 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 355, outline := 356, supportShape := 355, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3188 to 3194, for `3188 ≤ i ≤ 3194`. -/
-def attrRecords3188To3194 (i : ℕ) : Attrs :=
+def attrRecords3188To3194 (i : Nat) : Attrs :=
   bif i.blt 3191 then
     bif i.blt 3189 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 19, sturdyRigid := 0, fluid := "", collision := 355, outline := 357, supportShape := 355, lightDampening := 0, lightOcclusion := 0 }
@@ -11574,7 +11574,7 @@ def attrRecords3188To3194 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "", collision := 360, outline := 362, supportShape := 360, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3195 to 3201, for `3195 ≤ i ≤ 3201`. -/
-def attrRecords3195To3201 (i : ℕ) : Attrs :=
+def attrRecords3195To3201 (i : Nat) : Attrs :=
   bif i.blt 3198 then
     bif i.blt 3196 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 363, outline := 364, supportShape := 363, lightDampening := 1, lightOcclusion := 0 }
@@ -11596,7 +11596,7 @@ def attrRecords3195To3201 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 11, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 358, outline := 368, supportShape := 358, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3202 to 3208, for `3202 ≤ i ≤ 3208`. -/
-def attrRecords3202To3208 (i : ℕ) : Attrs :=
+def attrRecords3202To3208 (i : Nat) : Attrs :=
   bif i.blt 3205 then
     bif i.blt 3203 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 360, outline := 369, supportShape := 360, lightDampening := 1, lightOcclusion := 0 }
@@ -11618,7 +11618,7 @@ def attrRecords3202To3208 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 27, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 365, outline := 372, supportShape := 365, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3209 to 3216, for `3209 ≤ i ≤ 3216`. -/
-def attrRecords3209To3216 (i : ℕ) : Attrs :=
+def attrRecords3209To3216 (i : Nat) : Attrs :=
   bif i.blt 3213 then
     bif i.blt 3211 then
       bif i.blt 3210 then
@@ -11643,7 +11643,7 @@ def attrRecords3209To3216 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "", collision := 374, outline := 375, supportShape := 374, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3159 to 3216, for `3159 ≤ i ≤ 3216`. -/
-def attrRecords3159To3216 (i : ℕ) : Attrs :=
+def attrRecords3159To3216 (i : Nat) : Attrs :=
   bif i.blt 3188 then
     bif i.blt 3173 then
       bif i.blt 3166 then
@@ -11668,7 +11668,7 @@ def attrRecords3159To3216 (i : ℕ) : Attrs :=
         attrRecords3209To3216 i
 
 /-- The attribute records 2757 to 3216, for `2757 ≤ i ≤ 3216`. -/
-def attrRecords2757To3216 (i : ℕ) : Attrs :=
+def attrRecords2757To3216 (i : Nat) : Attrs :=
   bif i.blt 2987 then
     bif i.blt 2872 then
       bif i.blt 2814 then
@@ -11693,7 +11693,7 @@ def attrRecords2757To3216 (i : ℕ) : Attrs :=
         attrRecords3159To3216 i
 
 /-- The attribute records 3217 to 3223, for `3217 ≤ i ≤ 3223`. -/
-def attrRecords3217To3223 (i : ℕ) : Attrs :=
+def attrRecords3217To3223 (i : Nat) : Attrs :=
   bif i.blt 3220 then
     bif i.blt 3218 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 376, outline := 377, supportShape := 376, lightDampening := 0, lightOcclusion := 0 }
@@ -11715,7 +11715,7 @@ def attrRecords3217To3223 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 382, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3224 to 3230, for `3224 ≤ i ≤ 3230`. -/
-def attrRecords3224To3230 (i : ℕ) : Attrs :=
+def attrRecords3224To3230 (i : Nat) : Attrs :=
   bif i.blt 3227 then
     bif i.blt 3225 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 383, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
@@ -11737,7 +11737,7 @@ def attrRecords3224To3230 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 388, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3231 to 3237, for `3231 ≤ i ≤ 3237`. -/
-def attrRecords3231To3237 (i : ℕ) : Attrs :=
+def attrRecords3231To3237 (i : Nat) : Attrs :=
   bif i.blt 3234 then
     bif i.blt 3232 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 389, outline := 390, supportShape := 389, lightDampening := 1, lightOcclusion := 0 }
@@ -11759,7 +11759,7 @@ def attrRecords3231To3237 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 384, outline := 394, supportShape := 384, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3238 to 3244, for `3238 ≤ i ≤ 3244`. -/
-def attrRecords3238To3244 (i : ℕ) : Attrs :=
+def attrRecords3238To3244 (i : Nat) : Attrs :=
   bif i.blt 3241 then
     bif i.blt 3239 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 395, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -11781,7 +11781,7 @@ def attrRecords3238To3244 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 398, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3245 to 3251, for `3245 ≤ i ≤ 3251`. -/
-def attrRecords3245To3251 (i : ℕ) : Attrs :=
+def attrRecords3245To3251 (i : Nat) : Attrs :=
   bif i.blt 3248 then
     bif i.blt 3246 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 399, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -11803,7 +11803,7 @@ def attrRecords3245To3251 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 376, outline := 402, supportShape := 376, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3252 to 3258, for `3252 ≤ i ≤ 3258`. -/
-def attrRecords3252To3258 (i : ℕ) : Attrs :=
+def attrRecords3252To3258 (i : Nat) : Attrs :=
   bif i.blt 3255 then
     bif i.blt 3253 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "", collision := 374, outline := 400, supportShape := 374, lightDampening := 0, lightOcclusion := 0 }
@@ -11825,7 +11825,7 @@ def attrRecords3252To3258 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 7, sturdyRigid := 0, fluid := "", collision := 379, outline := 403, supportShape := 379, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3259 to 3265, for `3259 ≤ i ≤ 3265`. -/
-def attrRecords3259To3265 (i : ℕ) : Attrs :=
+def attrRecords3259To3265 (i : Nat) : Attrs :=
   bif i.blt 3262 then
     bif i.blt 3260 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 23, sturdyRigid := 0, fluid := "", collision := 381, outline := 404, supportShape := 381, lightDampening := 0, lightOcclusion := 0 }
@@ -11847,7 +11847,7 @@ def attrRecords3259To3265 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "", collision := 386, outline := 407, supportShape := 386, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3266 to 3273, for `3266 ≤ i ≤ 3273`. -/
-def attrRecords3266To3273 (i : ℕ) : Attrs :=
+def attrRecords3266To3273 (i : Nat) : Attrs :=
   bif i.blt 3270 then
     bif i.blt 3268 then
       bif i.blt 3267 then
@@ -11872,7 +11872,7 @@ def attrRecords3266To3273 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 15, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 384, outline := 412, supportShape := 384, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3217 to 3273, for `3217 ≤ i ≤ 3273`. -/
-def attrRecords3217To3273 (i : ℕ) : Attrs :=
+def attrRecords3217To3273 (i : Nat) : Attrs :=
   bif i.blt 3245 then
     bif i.blt 3231 then
       bif i.blt 3224 then
@@ -11897,7 +11897,7 @@ def attrRecords3217To3273 (i : ℕ) : Attrs :=
         attrRecords3266To3273 i
 
 /-- The attribute records 3274 to 3280, for `3274 ≤ i ≤ 3280`. -/
-def attrRecords3274To3280 (i : ℕ) : Attrs :=
+def attrRecords3274To3280 (i : Nat) : Attrs :=
   bif i.blt 3277 then
     bif i.blt 3275 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 386, outline := 413, supportShape := 386, lightDampening := 1, lightOcclusion := 0 }
@@ -11919,7 +11919,7 @@ def attrRecords3274To3280 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 416, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3281 to 3287, for `3281 ≤ i ≤ 3287`. -/
-def attrRecords3281To3287 (i : ℕ) : Attrs :=
+def attrRecords3281To3287 (i : Nat) : Attrs :=
   bif i.blt 3284 then
     bif i.blt 3282 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 31, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 391, outline := 417, supportShape := 391, lightDampening := 1, lightOcclusion := 0 }
@@ -11941,7 +11941,7 @@ def attrRecords3281To3287 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 420, outline := 422, supportShape := 420, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3288 to 3294, for `3288 ≤ i ≤ 3294`. -/
-def attrRecords3288To3294 (i : ℕ) : Attrs :=
+def attrRecords3288To3294 (i : Nat) : Attrs :=
   bif i.blt 3291 then
     bif i.blt 3289 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 418, outline := 419, supportShape := 418, lightDampening := 0, lightOcclusion := 0 }
@@ -11963,7 +11963,7 @@ def attrRecords3288To3294 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 423, outline := 424, supportShape := 423, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3295 to 3302, for `3295 ≤ i ≤ 3302`. -/
-def attrRecords3295To3302 (i : ℕ) : Attrs :=
+def attrRecords3295To3302 (i : Nat) : Attrs :=
   bif i.blt 3299 then
     bif i.blt 3297 then
       bif i.blt 3296 then
@@ -11988,7 +11988,7 @@ def attrRecords3295To3302 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 430, outline := 432, supportShape := 430, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3303 to 3309, for `3303 ≤ i ≤ 3309`. -/
-def attrRecords3303To3309 (i : ℕ) : Attrs :=
+def attrRecords3303To3309 (i : Nat) : Attrs :=
   bif i.blt 3306 then
     bif i.blt 3304 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 433, outline := 434, supportShape := 433, lightDampening := 1, lightOcclusion := 0 }
@@ -12010,7 +12010,7 @@ def attrRecords3303To3309 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 438, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3310 to 3316, for `3310 ≤ i ≤ 3316`. -/
-def attrRecords3310To3316 (i : ℕ) : Attrs :=
+def attrRecords3310To3316 (i : Nat) : Attrs :=
   bif i.blt 3313 then
     bif i.blt 3311 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 439, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -12032,7 +12032,7 @@ def attrRecords3310To3316 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 442, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3317 to 3323, for `3317 ≤ i ≤ 3323`. -/
-def attrRecords3317To3323 (i : ℕ) : Attrs :=
+def attrRecords3317To3323 (i : Nat) : Attrs :=
   bif i.blt 3320 then
     bif i.blt 3318 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 443, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -12054,7 +12054,7 @@ def attrRecords3317To3323 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 446, outline := 448, supportShape := 446, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3324 to 3331, for `3324 ≤ i ≤ 3331`. -/
-def attrRecords3324To3331 (i : ℕ) : Attrs :=
+def attrRecords3324To3331 (i : Nat) : Attrs :=
   bif i.blt 3328 then
     bif i.blt 3326 then
       bif i.blt 3325 then
@@ -12079,7 +12079,7 @@ def attrRecords3324To3331 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 452, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3274 to 3331, for `3274 ≤ i ≤ 3331`. -/
-def attrRecords3274To3331 (i : ℕ) : Attrs :=
+def attrRecords3274To3331 (i : Nat) : Attrs :=
   bif i.blt 3303 then
     bif i.blt 3288 then
       bif i.blt 3281 then
@@ -12104,7 +12104,7 @@ def attrRecords3274To3331 (i : ℕ) : Attrs :=
         attrRecords3324To3331 i
 
 /-- The attribute records 3332 to 3338, for `3332 ≤ i ≤ 3338`. -/
-def attrRecords3332To3338 (i : ℕ) : Attrs :=
+def attrRecords3332To3338 (i : Nat) : Attrs :=
   bif i.blt 3335 then
     bif i.blt 3333 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 453, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
@@ -12126,7 +12126,7 @@ def attrRecords3332To3338 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 458, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3339 to 3345, for `3339 ≤ i ≤ 3345`. -/
-def attrRecords3339To3345 (i : ℕ) : Attrs :=
+def attrRecords3339To3345 (i : Nat) : Attrs :=
   bif i.blt 3342 then
     bif i.blt 3340 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 460, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
@@ -12148,7 +12148,7 @@ def attrRecords3339To3345 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 464, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3346 to 3352, for `3346 ≤ i ≤ 3352`. -/
-def attrRecords3346To3352 (i : ℕ) : Attrs :=
+def attrRecords3346To3352 (i : Nat) : Attrs :=
   bif i.blt 3349 then
     bif i.blt 3347 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 465, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -12170,7 +12170,7 @@ def attrRecords3346To3352 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 468, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3353 to 3359, for `3353 ≤ i ≤ 3359`. -/
-def attrRecords3353To3359 (i : ℕ) : Attrs :=
+def attrRecords3353To3359 (i : Nat) : Attrs :=
   bif i.blt 3356 then
     bif i.blt 3354 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 469, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -12192,7 +12192,7 @@ def attrRecords3353To3359 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 446, outline := 472, supportShape := 446, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3360 to 3366, for `3360 ≤ i ≤ 3366`. -/
-def attrRecords3360To3366 (i : ℕ) : Attrs :=
+def attrRecords3360To3366 (i : Nat) : Attrs :=
   bif i.blt 3363 then
     bif i.blt 3361 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 470, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
@@ -12214,7 +12214,7 @@ def attrRecords3360To3366 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 449, outline := 473, supportShape := 449, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3367 to 3373, for `3367 ≤ i ≤ 3373`. -/
-def attrRecords3367To3373 (i : ℕ) : Attrs :=
+def attrRecords3367To3373 (i : Nat) : Attrs :=
   bif i.blt 3370 then
     bif i.blt 3368 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 474, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
@@ -12236,7 +12236,7 @@ def attrRecords3367To3373 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 477, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3374 to 3380, for `3374 ≤ i ≤ 3380`. -/
-def attrRecords3374To3380 (i : ℕ) : Attrs :=
+def attrRecords3374To3380 (i : Nat) : Attrs :=
   bif i.blt 3377 then
     bif i.blt 3375 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 478, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -12258,7 +12258,7 @@ def attrRecords3374To3380 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 481, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3381 to 3388, for `3381 ≤ i ≤ 3388`. -/
-def attrRecords3381To3388 (i : ℕ) : Attrs :=
+def attrRecords3381To3388 (i : Nat) : Attrs :=
   bif i.blt 3385 then
     bif i.blt 3383 then
       bif i.blt 3382 then
@@ -12283,7 +12283,7 @@ def attrRecords3381To3388 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 486, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3332 to 3388, for `3332 ≤ i ≤ 3388`. -/
-def attrRecords3332To3388 (i : ℕ) : Attrs :=
+def attrRecords3332To3388 (i : Nat) : Attrs :=
   bif i.blt 3360 then
     bif i.blt 3346 then
       bif i.blt 3339 then
@@ -12308,7 +12308,7 @@ def attrRecords3332To3388 (i : ℕ) : Attrs :=
         attrRecords3381To3388 i
 
 /-- The attribute records 3389 to 3395, for `3389 ≤ i ≤ 3395`. -/
-def attrRecords3389To3395 (i : ℕ) : Attrs :=
+def attrRecords3389To3395 (i : Nat) : Attrs :=
   bif i.blt 3392 then
     bif i.blt 3390 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 487, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -12330,7 +12330,7 @@ def attrRecords3389To3395 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 420, outline := 490, supportShape := 420, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3396 to 3402, for `3396 ≤ i ≤ 3402`. -/
-def attrRecords3396To3402 (i : ℕ) : Attrs :=
+def attrRecords3396To3402 (i : Nat) : Attrs :=
   bif i.blt 3399 then
     bif i.blt 3397 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 418, outline := 488, supportShape := 418, lightDampening := 0, lightOcclusion := 0 }
@@ -12352,7 +12352,7 @@ def attrRecords3396To3402 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 35, sturdyRigid := 0, fluid := "", collision := 423, outline := 491, supportShape := 423, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3403 to 3409, for `3403 ≤ i ≤ 3409`. -/
-def attrRecords3403To3409 (i : ℕ) : Attrs :=
+def attrRecords3403To3409 (i : Nat) : Attrs :=
   bif i.blt 3406 then
     bif i.blt 3404 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 51, sturdyRigid := 0, fluid := "", collision := 425, outline := 492, supportShape := 425, lightDampening := 0, lightOcclusion := 0 }
@@ -12374,7 +12374,7 @@ def attrRecords3403To3409 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "", collision := 430, outline := 495, supportShape := 430, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3410 to 3417, for `3410 ≤ i ≤ 3417`. -/
-def attrRecords3410To3417 (i : ℕ) : Attrs :=
+def attrRecords3410To3417 (i : Nat) : Attrs :=
   bif i.blt 3414 then
     bif i.blt 3412 then
       bif i.blt 3411 then
@@ -12399,7 +12399,7 @@ def attrRecords3410To3417 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 43, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 428, outline := 500, supportShape := 428, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3418 to 3424, for `3418 ≤ i ≤ 3424`. -/
-def attrRecords3418To3424 (i : ℕ) : Attrs :=
+def attrRecords3418To3424 (i : Nat) : Attrs :=
   bif i.blt 3421 then
     bif i.blt 3419 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 430, outline := 501, supportShape := 430, lightDampening := 1, lightOcclusion := 0 }
@@ -12421,7 +12421,7 @@ def attrRecords3418To3424 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 504, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3425 to 3431, for `3425 ≤ i ≤ 3431`. -/
-def attrRecords3425To3431 (i : ℕ) : Attrs :=
+def attrRecords3425To3431 (i : Nat) : Attrs :=
   bif i.blt 3428 then
     bif i.blt 3426 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 59, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 435, outline := 505, supportShape := 435, lightDampening := 1, lightOcclusion := 0 }
@@ -12443,7 +12443,7 @@ def attrRecords3425To3431 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 446, outline := 508, supportShape := 446, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3432 to 3438, for `3432 ≤ i ≤ 3438`. -/
-def attrRecords3432To3438 (i : ℕ) : Attrs :=
+def attrRecords3432To3438 (i : Nat) : Attrs :=
   bif i.blt 3435 then
     bif i.blt 3433 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 506, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
@@ -12465,7 +12465,7 @@ def attrRecords3432To3438 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 449, outline := 509, supportShape := 449, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3439 to 3446, for `3439 ≤ i ≤ 3446`. -/
-def attrRecords3439To3446 (i : ℕ) : Attrs :=
+def attrRecords3439To3446 (i : Nat) : Attrs :=
   bif i.blt 3443 then
     bif i.blt 3441 then
       bif i.blt 3440 then
@@ -12490,7 +12490,7 @@ def attrRecords3439To3446 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 514, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3389 to 3446, for `3389 ≤ i ≤ 3446`. -/
-def attrRecords3389To3446 (i : ℕ) : Attrs :=
+def attrRecords3389To3446 (i : Nat) : Attrs :=
   bif i.blt 3418 then
     bif i.blt 3403 then
       bif i.blt 3396 then
@@ -12515,7 +12515,7 @@ def attrRecords3389To3446 (i : ℕ) : Attrs :=
         attrRecords3439To3446 i
 
 /-- The attribute records 3447 to 3453, for `3447 ≤ i ≤ 3453`. -/
-def attrRecords3447To3453 (i : ℕ) : Attrs :=
+def attrRecords3447To3453 (i : Nat) : Attrs :=
   bif i.blt 3450 then
     bif i.blt 3448 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 515, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
@@ -12537,7 +12537,7 @@ def attrRecords3447To3453 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 518, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3454 to 3460, for `3454 ≤ i ≤ 3460`. -/
-def attrRecords3454To3460 (i : ℕ) : Attrs :=
+def attrRecords3454To3460 (i : Nat) : Attrs :=
   bif i.blt 3457 then
     bif i.blt 3455 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 456, outline := 519, supportShape := 456, lightDampening := 1, lightOcclusion := 0 }
@@ -12559,7 +12559,7 @@ def attrRecords3454To3460 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 522, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3461 to 3467, for `3461 ≤ i ≤ 3467`. -/
-def attrRecords3461To3467 (i : ℕ) : Attrs :=
+def attrRecords3461To3467 (i : Nat) : Attrs :=
   bif i.blt 3464 then
     bif i.blt 3462 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 461, outline := 523, supportShape := 461, lightDampening := 1, lightOcclusion := 0 }
@@ -12581,7 +12581,7 @@ def attrRecords3461To3467 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 446, outline := 526, supportShape := 446, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3468 to 3474, for `3468 ≤ i ≤ 3474`. -/
-def attrRecords3468To3474 (i : ℕ) : Attrs :=
+def attrRecords3468To3474 (i : Nat) : Attrs :=
   bif i.blt 3471 then
     bif i.blt 3469 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 444, outline := 524, supportShape := 444, lightDampening := 0, lightOcclusion := 0 }
@@ -12603,7 +12603,7 @@ def attrRecords3468To3474 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 39, sturdyRigid := 0, fluid := "", collision := 449, outline := 527, supportShape := 449, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3475 to 3481, for `3475 ≤ i ≤ 3481`. -/
-def attrRecords3475To3481 (i : ℕ) : Attrs :=
+def attrRecords3475To3481 (i : Nat) : Attrs :=
   bif i.blt 3478 then
     bif i.blt 3476 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 55, sturdyRigid := 0, fluid := "", collision := 451, outline := 528, supportShape := 451, lightDampening := 0, lightOcclusion := 0 }
@@ -12625,7 +12625,7 @@ def attrRecords3475To3481 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 531, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3482 to 3488, for `3482 ≤ i ≤ 3488`. -/
-def attrRecords3482To3488 (i : ℕ) : Attrs :=
+def attrRecords3482To3488 (i : Nat) : Attrs :=
   bif i.blt 3485 then
     bif i.blt 3483 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 456, outline := 532, supportShape := 456, lightDampening := 0, lightOcclusion := 0 }
@@ -12647,7 +12647,7 @@ def attrRecords3482To3488 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 63, sturdyRigid := 0, fluid := "", collision := 461, outline := 535, supportShape := 461, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3489 to 3495, for `3489 ≤ i ≤ 3495`. -/
-def attrRecords3489To3495 (i : ℕ) : Attrs :=
+def attrRecords3489To3495 (i : Nat) : Attrs :=
   bif i.blt 3492 then
     bif i.blt 3490 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 454, outline := 536, supportShape := 454, lightDampening := 1, lightOcclusion := 0 }
@@ -12669,7 +12669,7 @@ def attrRecords3489To3495 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x40600000, light := 0, sturdyFull := 0, sturdyCenter := 47, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 459, outline := 539, supportShape := 459, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3496 to 3503, for `3496 ≤ i ≤ 3503`. -/
-def attrRecords3496To3503 (i : ℕ) : Attrs :=
+def attrRecords3496To3503 (i : Nat) : Attrs :=
   bif i.blt 3500 then
     bif i.blt 3498 then
       bif i.blt 3497 then
@@ -12694,7 +12694,7 @@ def attrRecords3496To3503 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 28, outline := 28, supportShape := 28, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3447 to 3503, for `3447 ≤ i ≤ 3503`. -/
-def attrRecords3447To3503 (i : ℕ) : Attrs :=
+def attrRecords3447To3503 (i : Nat) : Attrs :=
   bif i.blt 3475 then
     bif i.blt 3461 then
       bif i.blt 3454 then
@@ -12719,7 +12719,7 @@ def attrRecords3447To3503 (i : ℕ) : Attrs :=
         attrRecords3496To3503 i
 
 /-- The attribute records 3504 to 3510, for `3504 ≤ i ≤ 3510`. -/
-def attrRecords3504To3510 (i : ℕ) : Attrs :=
+def attrRecords3504To3510 (i : Nat) : Attrs :=
   bif i.blt 3507 then
     bif i.blt 3505 then
       { air := false, conductor := false, solid := true, solidRender := false, replaceable := false, signalSource := false, analog := true, randomlyTicks := false, hasBlockEntity := true, push := .popped, destroySpeedBits := 0x00000000, light := 0, sturdyFull := 0, sturdyCenter := 3, sturdyRigid := 0, fluid := "", collision := 28, outline := 28, supportShape := 28, lightDampening := 0, lightOcclusion := 0 }
@@ -12741,7 +12741,7 @@ def attrRecords3504To3510 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x41200000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "minecraft:water[level=0]", collision := 575, outline := 575, supportShape := 575, lightDampening := 1, lightOcclusion := 0 }
 
 /-- The attribute records 3511 to 3517, for `3511 ≤ i ≤ 3517`. -/
-def attrRecords3511To3517 (i : ℕ) : Attrs :=
+def attrRecords3511To3517 (i : Nat) : Attrs :=
   bif i.blt 3514 then
     bif i.blt 3512 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .push_pull, destroySpeedBits := 0x41200000, light := 0, sturdyFull := 0, sturdyCenter := 1, sturdyRigid := 0, fluid := "", collision := 575, outline := 575, supportShape := 575, lightDampening := 0, lightOcclusion := 0 }
@@ -12763,7 +12763,7 @@ def attrRecords3511To3517 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 342, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3518 to 3524, for `3518 ≤ i ≤ 3524`. -/
-def attrRecords3518To3524 (i : ℕ) : Attrs :=
+def attrRecords3518To3524 (i : Nat) : Attrs :=
   bif i.blt 3521 then
     bif i.blt 3519 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 803, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12785,7 +12785,7 @@ def attrRecords3518To3524 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 808, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3525 to 3532, for `3525 ≤ i ≤ 3532`. -/
-def attrRecords3525To3532 (i : ℕ) : Attrs :=
+def attrRecords3525To3532 (i : Nat) : Attrs :=
   bif i.blt 3529 then
     bif i.blt 3527 then
       bif i.blt 3526 then
@@ -12810,7 +12810,7 @@ def attrRecords3525To3532 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 814, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3533 to 3539, for `3533 ≤ i ≤ 3539`. -/
-def attrRecords3533To3539 (i : ℕ) : Attrs :=
+def attrRecords3533To3539 (i : Nat) : Attrs :=
   bif i.blt 3536 then
     bif i.blt 3534 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 815, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12832,7 +12832,7 @@ def attrRecords3533To3539 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 819, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3540 to 3546, for `3540 ≤ i ≤ 3546`. -/
-def attrRecords3540To3546 (i : ℕ) : Attrs :=
+def attrRecords3540To3546 (i : Nat) : Attrs :=
   bif i.blt 3543 then
     bif i.blt 3541 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 820, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12854,7 +12854,7 @@ def attrRecords3540To3546 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 826, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3547 to 3553, for `3547 ≤ i ≤ 3553`. -/
-def attrRecords3547To3553 (i : ℕ) : Attrs :=
+def attrRecords3547To3553 (i : Nat) : Attrs :=
   bif i.blt 3550 then
     bif i.blt 3548 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 827, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12876,7 +12876,7 @@ def attrRecords3547To3553 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 833, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3554 to 3561, for `3554 ≤ i ≤ 3561`. -/
-def attrRecords3554To3561 (i : ℕ) : Attrs :=
+def attrRecords3554To3561 (i : Nat) : Attrs :=
   bif i.blt 3558 then
     bif i.blt 3556 then
       bif i.blt 3555 then
@@ -12901,7 +12901,7 @@ def attrRecords3554To3561 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 841, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3504 to 3561, for `3504 ≤ i ≤ 3561`. -/
-def attrRecords3504To3561 (i : ℕ) : Attrs :=
+def attrRecords3504To3561 (i : Nat) : Attrs :=
   bif i.blt 3533 then
     bif i.blt 3518 then
       bif i.blt 3511 then
@@ -12926,7 +12926,7 @@ def attrRecords3504To3561 (i : ℕ) : Attrs :=
         attrRecords3554To3561 i
 
 /-- The attribute records 3562 to 3568, for `3562 ≤ i ≤ 3568`. -/
-def attrRecords3562To3568 (i : ℕ) : Attrs :=
+def attrRecords3562To3568 (i : Nat) : Attrs :=
   bif i.blt 3565 then
     bif i.blt 3563 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 842, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12948,7 +12948,7 @@ def attrRecords3562To3568 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 846, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3569 to 3575, for `3569 ≤ i ≤ 3575`. -/
-def attrRecords3569To3575 (i : ℕ) : Attrs :=
+def attrRecords3569To3575 (i : Nat) : Attrs :=
   bif i.blt 3572 then
     bif i.blt 3570 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 847, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12970,7 +12970,7 @@ def attrRecords3569To3575 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 851, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3576 to 3582, for `3576 ≤ i ≤ 3582`. -/
-def attrRecords3576To3582 (i : ℕ) : Attrs :=
+def attrRecords3576To3582 (i : Nat) : Attrs :=
   bif i.blt 3579 then
     bif i.blt 3577 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 852, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -12992,7 +12992,7 @@ def attrRecords3576To3582 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 858, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3583 to 3589, for `3583 ≤ i ≤ 3589`. -/
-def attrRecords3583To3589 (i : ℕ) : Attrs :=
+def attrRecords3583To3589 (i : Nat) : Attrs :=
   bif i.blt 3586 then
     bif i.blt 3584 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 322, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -13014,7 +13014,7 @@ def attrRecords3583To3589 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 318, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3590 to 3596, for `3590 ≤ i ≤ 3596`. -/
-def attrRecords3590To3596 (i : ℕ) : Attrs :=
+def attrRecords3590To3596 (i : Nat) : Attrs :=
   bif i.blt 3593 then
     bif i.blt 3591 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 1, sturdyCenter := 1, sturdyRigid := 1, fluid := "", collision := 109, outline := 863, supportShape := 109, lightDampening := 0, lightOcclusion := 0 }
@@ -13036,7 +13036,7 @@ def attrRecords3590To3596 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 866, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3597 to 3603, for `3597 ≤ i ≤ 3603`. -/
-def attrRecords3597To3603 (i : ℕ) : Attrs :=
+def attrRecords3597To3603 (i : Nat) : Attrs :=
   bif i.blt 3600 then
     bif i.blt 3598 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 867, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13058,7 +13058,7 @@ def attrRecords3597To3603 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 871, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3604 to 3610, for `3604 ≤ i ≤ 3610`. -/
-def attrRecords3604To3610 (i : ℕ) : Attrs :=
+def attrRecords3604To3610 (i : Nat) : Attrs :=
   bif i.blt 3607 then
     bif i.blt 3605 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 872, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13080,7 +13080,7 @@ def attrRecords3604To3610 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 101, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3611 to 3618, for `3611 ≤ i ≤ 3618`. -/
-def attrRecords3611To3618 (i : ℕ) : Attrs :=
+def attrRecords3611To3618 (i : Nat) : Attrs :=
   bif i.blt 3615 then
     bif i.blt 3613 then
       bif i.blt 3612 then
@@ -13105,7 +13105,7 @@ def attrRecords3611To3618 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 96, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3562 to 3618, for `3562 ≤ i ≤ 3618`. -/
-def attrRecords3562To3618 (i : ℕ) : Attrs :=
+def attrRecords3562To3618 (i : Nat) : Attrs :=
   bif i.blt 3590 then
     bif i.blt 3576 then
       bif i.blt 3569 then
@@ -13130,7 +13130,7 @@ def attrRecords3562To3618 (i : ℕ) : Attrs :=
         attrRecords3611To3618 i
 
 /-- The attribute records 3619 to 3625, for `3619 ≤ i ≤ 3625`. -/
-def attrRecords3619To3625 (i : ℕ) : Attrs :=
+def attrRecords3619To3625 (i : Nat) : Attrs :=
   bif i.blt 3622 then
     bif i.blt 3620 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 883, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13152,7 +13152,7 @@ def attrRecords3619To3625 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 889, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3626 to 3632, for `3626 ≤ i ≤ 3632`. -/
-def attrRecords3626To3632 (i : ℕ) : Attrs :=
+def attrRecords3626To3632 (i : Nat) : Attrs :=
   bif i.blt 3629 then
     bif i.blt 3627 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 890, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13174,7 +13174,7 @@ def attrRecords3626To3632 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 896, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3633 to 3639, for `3633 ≤ i ≤ 3639`. -/
-def attrRecords3633To3639 (i : ℕ) : Attrs :=
+def attrRecords3633To3639 (i : Nat) : Attrs :=
   bif i.blt 3636 then
     bif i.blt 3634 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 897, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13196,7 +13196,7 @@ def attrRecords3633To3639 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 903, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3640 to 3647, for `3640 ≤ i ≤ 3647`. -/
-def attrRecords3640To3647 (i : ℕ) : Attrs :=
+def attrRecords3640To3647 (i : Nat) : Attrs :=
   bif i.blt 3644 then
     bif i.blt 3642 then
       bif i.blt 3641 then
@@ -13221,7 +13221,7 @@ def attrRecords3640To3647 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 910, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3648 to 3654, for `3648 ≤ i ≤ 3654`. -/
-def attrRecords3648To3654 (i : ℕ) : Attrs :=
+def attrRecords3648To3654 (i : Nat) : Attrs :=
   bif i.blt 3651 then
     bif i.blt 3649 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 92, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13243,7 +13243,7 @@ def attrRecords3648To3654 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 88, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3655 to 3661, for `3655 ≤ i ≤ 3661`. -/
-def attrRecords3655To3661 (i : ℕ) : Attrs :=
+def attrRecords3655To3661 (i : Nat) : Attrs :=
   bif i.blt 3658 then
     bif i.blt 3656 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 915, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13265,7 +13265,7 @@ def attrRecords3655To3661 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 921, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3662 to 3668, for `3662 ≤ i ≤ 3668`. -/
-def attrRecords3662To3668 (i : ℕ) : Attrs :=
+def attrRecords3662To3668 (i : Nat) : Attrs :=
   bif i.blt 3665 then
     bif i.blt 3663 then
       { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 922, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
@@ -13287,7 +13287,7 @@ def attrRecords3662To3668 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x3dcccccd, light := 0, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 926, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3669 to 3676, for `3669 ≤ i ≤ 3676`. -/
-def attrRecords3669To3676 (i : ℕ) : Attrs :=
+def attrRecords3669To3676 (i : Nat) : Attrs :=
   bif i.blt 3673 then
     bif i.blt 3671 then
       bif i.blt 3670 then
@@ -13312,7 +13312,7 @@ def attrRecords3669To3676 (i : ℕ) : Attrs :=
         { air := false, conductor := false, solid := false, solidRender := false, replaceable := false, signalSource := false, analog := false, randomlyTicks := false, hasBlockEntity := false, push := .popped, destroySpeedBits := 0x00000000, light := 2, sturdyFull := 0, sturdyCenter := 0, sturdyRigid := 0, fluid := "", collision := 0, outline := 1, supportShape := 0, lightDampening := 0, lightOcclusion := 0 }
 
 /-- The attribute records 3619 to 3676, for `3619 ≤ i ≤ 3676`. -/
-def attrRecords3619To3676 (i : ℕ) : Attrs :=
+def attrRecords3619To3676 (i : Nat) : Attrs :=
   bif i.blt 3648 then
     bif i.blt 3633 then
       bif i.blt 3626 then
@@ -13337,7 +13337,7 @@ def attrRecords3619To3676 (i : ℕ) : Attrs :=
         attrRecords3669To3676 i
 
 /-- The attribute records 3217 to 3676, for `3217 ≤ i ≤ 3676`. -/
-def attrRecords3217To3676 (i : ℕ) : Attrs :=
+def attrRecords3217To3676 (i : Nat) : Attrs :=
   bif i.blt 3447 then
     bif i.blt 3332 then
       bif i.blt 3274 then
@@ -13362,7 +13362,7 @@ def attrRecords3217To3676 (i : ℕ) : Attrs :=
         attrRecords3619To3676 i
 
 /-- The distinct attribute records of the game's block states, found by binary search. -/
-def attrRecord (i : ℕ) : Attrs :=
+def attrRecord (i : Nat) : Attrs :=
   bif i.blt 1838 then
     bif i.blt 919 then
       bif i.blt 459 then
@@ -13386,174 +13386,174 @@ def attrRecord (i : ℕ) : Attrs :=
       else
         attrRecords3217To3676 i
 
-def attrTable0 : ℕ := 0x900800900800900800900800900800900800f00e00f00e00900800900800d00c00d00c00900800900800b00a00b00a009008009008007006007006
-def attrTable1 : ℕ := 0x19019019019019019019019018017016015014013012011
-def attrTable2 : ℕ := 0x2202202202202202202202202102001f01e01d01c01b01a
-def attrTable3 : ℕ := 0x28027
-def attrTable4 : ℕ := 0x2d02c02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a
-def attrTable5 : ℕ := 0x33034033034034033034033031032031032032031032031
-def attrTable6 : ℕ := 0x36039036039036038036038036037036037036035036035
-def attrTable7 : ℕ := 0x3d03c03d03c03d03c03d03c03b03a03b03a03d03c03d03c03d03c03d03c03b03a03b03a
-def attrTable8 : ℕ := 0x4104004104004104004104003f03e03f03e04104004104004104004104003f03e03f03e
-def attrTable9 : ℕ := 0x48048048048048048047046045044043042
-def attrTable10 : ℕ := 0x5b05b05a05a059059058058057057056056055055054054053053052052051051050050
-def attrTable11 : ℕ := 0x8108006f06e07d07c06b06a08b08a07707606506407307206106008908806d06c08308206906807f07e08708606306207907805f05e07507408508408308208108007f07e07d07c07b07a07907807707607507407307207107006f06e06d06c06b06a06906806706606506406306206106005f05e05d05c
-def attrTable12 : ℕ := 0x3009008f08e08d08c
-def attrTable13 : ℕ := 0x9f09e09f09e09f09e09f09e09f09e09f09e09f09e09f09e09d09c09d09c09d09c09d09c09d09c09d09c09d09c09d09c09b09a09b09a09b09a09b09a09b09a09b09a09b09a09b09a099098099098099098099098099098099098099098099098
-def attrTable14 : ℕ := 0xa50a40a30a2
-def attrTable15 : ℕ := 0xc50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a6
-def attrTable16 : ℕ := 0xee0ed0dc0db0ea0e90d80d70f80f70e40e30d20d10e00df0ce0cd0f60f50da0d90f00ef0d60d50ec0eb0f40f30d00cf0e60e50cc0cb0e20e10f20f10f00ef0ee0ed0ec0eb0ea0e90e80e70e60e50e40e30e20e10e00df0de0dd0dc0db0da0d90d80d70d60d50d40d30d20d10d00cf0ce0cd0cc0cb0ca0c9
-def attrTable17 : ℕ := 0x1000ff1021010fa0f91021011000ff0fa0f90fc0fb0fe0fd0fa0f90fe0fd0fc0fb0fa0f9
-def attrTable18 : ℕ := 0x15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b14a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13913813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113012f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e11d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c10b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a109108107106105104103
-def attrTable19 : ℕ := 0x15c15b15a159158157156155
-def attrTable20 : ℕ := 0x2f15e02f15e02f15e02f15e
-def attrTable21 : ℕ := 0x16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f
-def attrTable22 : ℕ := 0x161161162162161161164164161161162162161161164164163163164164163163162162163163164164163163162162164164161161164164163163164164161161164164163163162162163163162162161161162162163163162162161161
-def attrTable23 : ℕ := 0x16c16b16a169168167166165
-def attrTable24 : ℕ := 0x3b03a03b03a03b03a03b03a03d03c03d03c03d03c03d03c03b03a03b03a
-def attrTable25 : ℕ := 0x17417317217117016f16e16d
-def attrTable26 : ℕ := 0x17817717817717817717a17917817717817717817717617517817717817717817717a17917817717817717817717617517817717817717817717a17917817717817717817717617517817717817717817717a179178177178177178177176175
-def attrTable27 : ℕ := 0x17e17d17e17d17c17b17c17b
-def attrTable28 : ℕ := 0x18618618618618518518518518418418318318218218118118018018018017f17f17f17f
-def attrTable29 : ℕ := 0x188187
-def attrTable30 : ℕ := 0x18918918a18a18918918c18c18918918a18a18918918c18c18b18b18c18c18b18b18a18a18b18b18c18c18b18b18a18a18c18c18918918c18c18b18b18c18c18918918c18c18b18b18a18a18b18b18a18a18918918a18a18b18b18a18a189189
-def attrTable31 : ℕ := 0x2518d
-def attrTable32 : ℕ := 0x2618e
-def attrTable33 : ℕ := 0x19018f
-def attrTable34 : ℕ := 0x198197196195194193192191
-def attrTable35 : ℕ := 0x1a81a71a81a71a61a51a61a51a41a31a21a11a019f19e19d19c19b19c19b19a19919a199
-def attrTable36 : ℕ := 0x1b01af1ae1ad1ac1ab1aa1a9
-def attrTable37 : ℕ := 0x1d61d51d41d31d21d11d01cf1ce1cd1cc1cb1ca1c91c81c71c61c51c41c31c21c11c01bf1be1bd1bc1bb1ba1b91b81b7
-def attrTable38 : ℕ := 0x1de1dd1dc1db
-def attrTable39 : ℕ := 0x1e11e0
-def attrTable40 : ℕ := 0x1ea1e91e81e71e61e51e4
-def attrTable41 : ℕ := 0x1f11f01f11f01f71f61f71f61ef1ee1ef1ee1f71f61f71f61f11f01f11f01f51f41f51f41ef1ee1ef1ee1f51f41f51f41f11f01f11f01f31f21f31f21ef1ee1ef1ee1f31f21f31f21f11f01f11f01ed1ec1ed1ec1ef1ee1ef1ee1ed1ec1ed1ec
-def attrTable42 : ℕ := 0x21921821721621521421321221121020f20e20d20c20b20a2092082072062052042032022012001ff1fe1fd1fc1fb1fa
-def attrTable43 : ℕ := 0x23923823723623523423323223123022f22e22d22c22b22a22922822722622522422322222122021f21e21d21c21b21a
-def attrTable44 : ℕ := 0x23f23e23d23c23b23a
-def attrTable45 : ℕ := 0x245244243242241240
-def attrTable46 : ℕ := 0x26526426326226126025f25e25d25c25b25a25925825725625525425325225125024f24e24d24c24b24a249248247246
-def attrTable47 : ℕ := 0x269268267266
-def attrTable48 : ℕ := 0x27127026f26e26d26c26b26a
-def attrTable49 : ℕ := 0x29129028f28e28d28c28b28a28928828728628528428328228128027f27e27d27c27b27a279278277276275274273272
-def attrTable50 : ℕ := 0x31131030f30e30d30c30b30a3093083073063053043033023013002ff2fe2fd2fc2fb2fa2f92f82f72f62f52f42f32f22f12f02ef2ee2ed2ec2eb2ea2e92e82e72e62e52e42e32e22e12e02df2de2dd2dc2db2da2d92d82d72d62d52d42d32d22d12d02cf2ce2cd2cc2cb2ca2c92c82c72c62c52c42c32c22c12c02bf2be2bd2bc2bb2ba2b92b82b72b62b52b42b32b22b12b02af2ae2ad2ac2ab2aa2a92a82a72a62a52a42a32a22a12a029f29e29d29c29b29a299298297296295294293292
-def attrTable51 : ℕ := 0x39139038f38e38d38c38b38a38938838738638538438338238138037f37e37d37c37b37a37937837737637537437337237137036f36e36d36c36b36a36936836736636536436336236136035f35e35d35c35b35a35935835735635535435335235135034f34e34d34c34b34a34934834734634534434334234134033f33e33d33c33b33a33933833733633533433333233133032f32e32d32c32b32a32932832732632532432332232132031f31e31d31c31b31a319318317316315314313312
-def attrTable52 : ℕ := 0x399399398398397397396396399399398398397397396396395395394394393393392392395395394394393393392392
-def attrTable53 : ℕ := 0x3bf3be3ad3ac3bb3ba3a93a83c93c83b53b43a33a23b13b039f39e3c73c63ab3aa3c13c03a73a63bd3bc3c53c43a13a03b73b639d39c3b33b23c33c23c13c03bf3be3bd3bc3bb3ba3b93b83b73b63b53b43b33b23b13b03af3ae3ad3ac3ab3aa3a93a83a73a63a53a43a33a23a13a039f39e39d39c39b39a
-def attrTable54 : ℕ := 0x13d03cf3ce3cd3cc
-def attrTable55 : ℕ := 0x51451351251151050f50e50d50c50b50a5095085075065055045035025015004ff4fe4fd4fc4fb4fa4f94f84f74f64f54f44f34f24f14f04ef4ee4ed4ec4eb4ea4e94e84e74e64e54e44e34e24e14e04df4de4dd4dc4db4da4d94d84d74d64d54d44d34d24d14d04cf4ce4cd4cc4cb4ca4c94c84c74c64c54c44c34c24c14c04bf4be4bd4bc4bb4ba4b94b84b74b64b54b44b34b24b14b04af4ae4ad4ac4ab4aa4a94a84a74a64a54a44a34a24a14a049f49e49d49c49b49a49949849749649549449349249149048f48e48d48c48b48a48948848748648548448348248148047f47e47d47c47b47a47947847747647547447347247147046f46e46d46c46b46a46946846746646546446346246146045f45e45d45c45b45a45945845745645545445345245145044f44e44d44c44b44a44944844744644544444344244144043f43e43d43c43b43a43943843743643543443343243143042f42e42d42c42b42a42942842742642542442342242142041f41e41d41c41b41a41941841741641541441341241141040f40e40d40c40b40a4094084074064054044034024014003ff3fe3fd3fc3fb3fa3f93f83f73f63f53f43f33f23f13f03ef3ee3ed3ec3eb3ea3e93e83e73e63e53e43e33e23e13e03df3de3dd3dc3db3da3d93d83d73d63d53d43d33d23d1
-def attrTable56 : ℕ := 0x517516158515
-def attrTable57 : ℕ := 0x51e51e51e51e51d51d51d51d
-def attrTable58 : ℕ := 0x521520
-def attrTable59 : ℕ := 0x52d52c52b52a529528527526525524523522
-def attrTable60 : ℕ := 0x53553453353253153052f52e
-def attrTable61 : ℕ := 0x537536537536537536537536
-def attrTable62 : ℕ := 0x53b53b53a53a53953953853853b53b53a53a539539538538
-def attrTable63 : ℕ := 0x53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c
-def attrTable64 : ℕ := 0x68368268168067f67e67d67c67b67a67967867767667567467367267167066f66e66d66c66b66a66966866766666566466366266166065f65e65d65c65b65a65965865765665565465365265165064f64e64d64c64b64a64964864764664564464364264164063f63e63d63c63b63a63963863763663563463363263163062f62e62d62c62b62a62962862762662562462362262162061f61e61d61c61b61a61961861761661561461361261161060f60e60d60c60b60a6096086076066056046036026016005ff5fe5fd5fc5fb5fa5f95f85f75f65f55f45f35f25f15f05ef5ee5ed5ec5eb5ea5e95e85e75e65e55e45e35e25e15e05df5de5dd5dc5db5da5d95d85d75d65d55d45d35d25d15d05cf5ce5cd5cc5cb5ca5c95c85c75c65c55c45c35c25c15c05bf5be5bd5bc5bb5ba5b95b85b75b65b55b45b35b25b15b05af5ae5ad5ac5ab5aa5a95a85a75a65a55a45a35a25a15a059f59e59d59c59b59a59959859759659559459359259159058f58e58d58c58b58a58958858758658558458358258158057f57e57d57c57b57a57957857757657557457357257157056f56e56d56c56b56a56956856756656556456356256156055f55e55d55c55b55a55955855755655555455355255155054f54e54d54c54b54a549548547546545544543542541540
-def attrTable65 : ℕ := 0x687158686157515156685155
-def attrTable66 : ℕ := 0x68c68c68b68b68a68a689689
-def attrTable67 : ℕ := 0x69269269169169069068f68f
-def attrTable68 : ℕ := 0x694694693693
-def attrTable69 : ℕ := 0x69c69b69e69d69669569e69d69c69b69669569869769a69969669569a699698697696695
-def attrTable70 : ℕ := 0x187187187187187187187187187187187187187187187188
-def attrTable71 : ℕ := 0x6a66a56a46a36a26a66a56a46a36a2
-def attrTable72 : ℕ := 0x6a96a8
-def attrTable73 : ℕ := 0x6c96c86c76c66c56c46c36c26c16c06bf6be6bd6bc6bb6ba6b96b86b76b66b56b46b36b26b16b06af6ae6ad6ac6ab6aa
-def attrTable74 : ℕ := 0x6cf6ce6cf6ce6d56d46d56d46cd6cc6cd6cc6d56d46d56d46cf6ce6cf6ce6d36d26d36d26cd6cc6cd6cc6d36d26d36d26cf6ce6cf6ce6d16d06d16d06cd6cc6cd6cc6d16d06d16d06cf6ce6cf6ce6cb6ca6cb6ca6cd6cc6cd6cc6cb6ca6cb6ca
-def attrTable75 : ℕ := 0x6db6da6d96d8
-def attrTable76 : ℕ := 0x46e06df6de6dd6dc
-def attrTable77 : ℕ := 0x6e36e36e26e16e26e1
-def attrTable78 : ℕ := 0x72372272172071f71e71d71c71b71a71971871771671571471371271171070f70e70d70c70b70a7097087077067057047037027017006ff6fe6fd6fc6fb6fa6f96f86f76f66f56f46f36f26f16f06ef6ee6ed6ec6eb6ea6e96e86e76e66e56e4
-def attrTable79 : ℕ := 0x725724724724724724
-def attrTable80 : ℕ := 0x726094
-def attrTable81 : ℕ := 0x72d72c72a72b72a727729727728727
-def attrTable82 : ℕ := 0x53d157156155
-def attrTable83 : ℕ := 0x75c75b74a74975875774674576676575275174073f74e74d73c73b76476374874775e75d74474375a75976276173e73d75475373a73975074f76075f75e75d75c75b75a75975875775675575475375275175074f74e74d74c74b74a74974874774674574474374274174073f73e73d73c73b73a739738737
-def attrTable84 : ℕ := 0x73676b76a769768767
-def attrTable85 : ℕ := 0x76d76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c
-def attrTable86 : ℕ := 0x77077077077077077077077077076f76f76f
-def attrTable87 : ℕ := 0x773772773772773772773772773772773772773772773772773772773772773772773772773772773772773772773772
-def attrTable88 : ℕ := 0x775774
-def attrTable89 : ℕ := 0x777776
-def attrTable90 : ℕ := 0x779778
-def attrTable91 : ℕ := 0x77b77a
-def attrTable92 : ℕ := 0x78378278178077f77e77d77c
-def attrTable93 : ℕ := 0x78b78a789788787786785784
-def attrTable94 : ℕ := 0x79379279179078f78e78d78c
-def attrTable95 : ℕ := 0x796795
-def attrTable96 : ℕ := 0x79b79a79979879979879b79a799798799798
-def attrTable97 : ℕ := 0x7c27c17b07af7be7bd7ac7ab7cc7cb7b87b77a67a57b47b37a27a17ca7c97ae7ad7c47c37aa7a97c07bf7c87c77a47a37ba7b97a079f7b67b57c67c57c47c37c27c17c07bf7be7bd7bc7bb7ba7b97b87b77b67b57b47b37b27b17b07af7ae7ad7ac7ab7aa7a97a87a77a67a57a47a37a27a17a079f79e79d
-def attrTable98 : ℕ := 0x257d17d07cf7ce7cd
-def attrTable99 : ℕ := 0x91591491391291191090f90e90d90c90b90a9099089079069059049039029019008ff8fe8fd8fc8fb8fa8f98f88f78f68f58f48f38f28f18f08ef8ee8ed8ec8eb8ea8e98e88e78e68e58e48e38e28e18e08df8de8dd8dc8db8da8d98d88d78d68d58d48d38d28d18d08cf8ce8cd8cc8cb8ca8c98c88c78c68c58c48c38c28c18c08bf8be8bd8bc8bb8ba8b98b88b78b68b58b48b38b28b18b08af8ae8ad8ac8ab8aa8a98a88a78a68a58a48a38a28a18a089f89e89d89c89b89a89989889789689589489389289189088f88e88d88c88b88a88988888788688588488388288188087f87e87d87c87b87a87987887787687587487387287187086f86e86d86c86b86a86986886786686586486386286186085f85e85d85c85b85a85985885785685585485385285185084f84e84d84c84b84a84984884784684584484384284184083f83e83d83c83b83a83983883783683583483383283183082f82e82d82c82b82a82982882782682582482382282182081f81e81d81c81b81a81981881781681581481381281181080f80e80d80c80b80a8098088078068058048038028018007ff7fe7fd7fc7fb7fa7f97f87f77f67f57f47f37f27f17f07ef7ee7ed7ec7eb7ea7e97e87e77e67e57e47e37e27e17e07df7de7dd7dc7db7da7d97d87d77d67d57d47d37d2
-def attrTable100 : ℕ := 0xa59a58a57a56a55a54a53a52a51a50a4fa4ea4da4ca4ba4aa49a48a47a46a45a44a43a42a41a40a3fa3ea3da3ca3ba3aa39a38a37a36a35a34a33a32a31a30a2fa2ea2da2ca2ba2aa29a28a27a26a25a24a23a22a21a20a1fa1ea1da1ca1ba1aa19a18a17a16a15a14a13a12a11a10a0fa0ea0da0ca0ba0aa09a08a07a06a05a04a03a02a01a009ff9fe9fd9fc9fb9fa9f99f89f79f69f59f49f39f29f19f09ef9ee9ed9ec9eb9ea9e99e89e79e69e59e49e39e29e19e09df9de9dd9dc9db9da9d99d89d79d69d59d49d39d29d19d09cf9ce9cd9cc9cb9ca9c99c89c79c69c59c49c39c29c19c09bf9be9bd9bc9bb9ba9b99b89b79b69b59b49b39b29b19b09af9ae9ad9ac9ab9aa9a99a89a79a69a59a49a39a29a19a099f99e99d99c99b99a99999899799699599499399299199098f98e98d98c98b98a98998898798698598498398298198097f97e97d97c97b97a97997897797697597497397297197096f96e96d96c96b96a96996896796696596496396296196095f95e95d95c95b95a95995895795695595495395295195094f94e94d94c94b94a94994894794694594494394294194093f93e93d93c93b93a93993893793693593493393293193092f92e92d92c92b92a92992892792692592492392292192091f91e91d91c91b91a919918917916
-def attrTable101 : ℕ := 0xa5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5a
-def attrTable102 : ℕ := 0xa66a66a65a65a64a63a62a61a60a60a5fa5f
-def attrTable103 : ℕ := 0xa6aa6aa6aa6aa69a69a69a69a68a68a68a68a67a67a67a67
-def attrTable104 : ℕ := 0xa74a74a74a74a73a73a73a73a72a72a71a71a70a70a6fa6fa6ea6ea6ea6ea6ea6ea6ea6ea6da6da6da6da6ca6ca6ca6c
-def attrTable105 : ℕ := 0xa78a77a76a75
-def attrTable106 : ℕ := 0xa7ca7ba7aa79
-def attrTable107 : ℕ := 0xa80a7fa7ea7d
-def attrTable108 : ℕ := 0xa84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81
-def attrTable109 : ℕ := 0xa84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85
-def attrTable110 : ℕ := 0x15ca88a88a87
-def attrTable111 : ℕ := 0xa8ea8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8d
-def attrTable112 : ℕ := 0xa91a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90
-def attrTable113 : ℕ := 0xa9ca9ca9ba9aa99a98a97a96a95
-def attrTable114 : ℕ := 0xaa8aa7aa6aa5aa4
-def attrTable115 : ℕ := 0xab9ab8ab7ab6ab5ab4ab3ab2ab1ab0aafaaeaadaacaabaaa
-def attrTable116 : ℕ := 0xabbaba
-def attrTable117 : ℕ := 0xac8ac7ac6ac5ac4ac3ac2ac1ac0abfabeabd
-def attrTable118 : ℕ := 0xad4ad3ad2ad1ad0acfaceacdaccacbacaac9
-def attrTable119 : ℕ := 0xae0adfadeaddadcadbadaad9ad8ad7ad6ad5
-def attrTable120 : ℕ := 0xaecaebaeaae9ae8ae7ae6ae5ae4ae3ae2ae1
-def attrTable121 : ℕ := 0xaf1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0
-def attrTable122 : ℕ := 0xaf1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0
-def attrTable123 : ℕ := 0xb71b70b6fb6eb6db6cb6bb6ab69b68b67b66b65b64b63b62b61b60b5fb5eb5db5cb5bb5ab59b58b57b56b55b54b53b52b51b50b4fb4eb4db4cb4bb4ab49b48b47b46b45b44b43b42b41b40b3fb3eb3db3cb3bb3ab39b38b37b36b35b34b33b32b31b30b2fb2eb2db2cb2bb2ab29b28b27b26b25b24b23b22b21b20b1fb1eb1db1cb1bb1ab19b18b17b16b15b14b13b12b11b10b0fb0eb0db0cb0bb0ab09b08b07b06b05b04b03b02b01b00affafeafdafcafbafaaf9af8af7af6af5af4af3af2
-def attrTable124 : ℕ := 0xb74b73b74b73b74b73b74b73
-def attrTable125 : ℕ := 0xb9bb9ab89b88b97b96b85b84ba5ba4b91b90b7fb7eb8db8cb7bb7aba3ba2b87b86b9db9cb83b82b99b98ba1ba0b7db7cb93b92b79b78b8fb8eb9fb9eb9db9cb9bb9ab99b98b97b96b95b94b93b92b91b90b8fb8eb8db8cb8bb8ab89b88b87b86b85b84b83b82b81b80b7fb7eb7db7cb7bb7ab79b78b77b76
-def attrTable126 : ℕ := 0xb75baaba9ba8ba7ba6
-def attrTable127 : ℕ := 0xbabbabbacbacbabbabbaebaebabbabbacbacbabbabbaebaebadbadbaebaebadbadbacbacbadbadbaebaebadbadbacbacbaebaebabbabbaebaebadbadbaebaebabbabbaebaebadbadbacbacbadbadbacbacbabbabbacbacbadbadbacbacbabbab
-def attrTable128 : ℕ := 0xbb4bb3bb4bb3bbabb9bbabb9bb2bb1bb2bb1bbabb9bbabb9bb4bb3bb4bb3bb8bb7bb8bb7bb2bb1bb2bb1bb8bb7bb8bb7bb4bb3bb4bb3bb6bb5bb6bb5bb2bb1bb2bb1bb6bb5bb6bb5bb4bb3bb4bb3bb0bafbb0bafbb2bb1bb2bb1bb0bafbb0baf
-def attrTable129 : ℕ := 0xbbcbbb
-def attrTable130 : ℕ := 0xbbebbd
-def attrTable131 : ℕ := 0xbc0bc0bbfbbf
-def attrTable132 : ℕ := 0xbc0bc0bc1bc1
-def attrTable133 : ℕ := 0xbc0bc0bc2bc2
-def attrTable134 : ℕ := 0xbc4bc4bc3bc3
-def attrTable135 : ℕ := 0xbc4bc4bc5bc5
-def attrTable136 : ℕ := 0xbc4bc4bc6bc6
-def attrTable137 : ℕ := 0xbc4bc4bc7bc7
-def attrTable138 : ℕ := 0xbcfbcebd1bd0bc9bc8bd1bd0bcfbcebc9bc8bcbbcabcdbccbc9bc8bcdbccbcbbcabc9bc8
-def attrTable139 : ℕ := 0xbd9bd8bdbbdabd3bd2bdbbdabd9bd8bd3bd2bd5bd4bd7bd6bd3bd2bd7bd6bd5bd4bd3bd2
-def attrTable140 : ℕ := 0xbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdc
-def attrTable141 : ℕ := 0xbdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbde
-def attrTable142 : ℕ := 0xbe5be4be5be4be5be4be5be4be3be2be3be2be1be0be1be0be3be2be3be2be1be0be1be0
-def attrTable143 : ℕ := 0xbebbeabebbeabebbeabebbeabe9be8be9be8be7be6be7be6be9be8be9be8be7be6be7be6
-def attrTable144 : ℕ := 0xbf7bf6bf7bf6bf5bf4bf5bf4bf3bf2bf3bf2bf1bf0befbeebedbecbedbec
-def attrTable145 : ℕ := 0xa8fbf9a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8
-def attrTable146 : ℕ := 0xa8fbf9
-def attrTable147 : ℕ := 0xbffbffc05c04bffbffc03c02bffbffc01c00bffbffbfebfd
-def attrTable148 : ℕ := 0x351351c0dc0c351351c0bc0a351351c09c08351351c07c06
-def attrTable149 : ℕ := 0xc26c25c24c23c22c21c22c21c20c1fc1ec1dc1cc1bc1cc1bc1ac19c18c17c16c15c16c15c14c13c12c11c10c0fc10c0f
-def attrTable150 : ℕ := 0xc2ec2dc2cc2bc2ac29c28c27
-def attrTable151 : ℕ := 0xc30c2fc30c2fc30c2fc30c2fc30c2fc30c2fc30c2fc30c2f
-def attrTable152 : ℕ := 0xc32c31
-def attrTable153 : ℕ := 0xc59c58c47c46c55c54c43c42c63c62c4fc4ec3dc3cc4bc4ac39c38c61c60c45c44c5bc5ac41c40c57c56c5fc5ec3bc3ac51c50c37c36c4dc4cc5dc5cc5bc5ac59c58c57c56c55c54c53c52c51c50c4fc4ec4dc4cc4bc4ac49c48c47c46c45c44c43c42c41c40c3fc3ec3dc3cc3bc3ac39c38c37c36c35c34
-def attrTable154 : ℕ := 0xc33c68c67c66c65c64
-def attrTable155 : ℕ := 0xdacdabdaada9da8da7da6da5da4da3da2da1da0d9fd9ed9dd9cd9bd9ad99d98d97d96d95d94d93d92d91d90d8fd8ed8dd8cd8bd8ad89d88d87d86d85d84d83d82d81d80d7fd7ed7dd7cd7bd7ad79d78d77d76d75d74d73d72d71d70d6fd6ed6dd6cd6bd6ad69d68d67d66d65d64d63d62d61d60d5fd5ed5dd5cd5bd5ad59d58d57d56d55d54d53d52d51d50d4fd4ed4dd4cd4bd4ad49d48d47d46d45d44d43d42d41d40d3fd3ed3dd3cd3bd3ad39d38d37d36d35d34d33d32d31d30d2fd2ed2dd2cd2bd2ad29d28d27d26d25d24d23d22d21d20d1fd1ed1dd1cd1bd1ad19d18d17d16d15d14d13d12d11d10d0fd0ed0dd0cd0bd0ad09d08d07d06d05d04d03d02d01d00cffcfecfdcfccfbcfacf9cf8cf7cf6cf5cf4cf3cf2cf1cf0cefceecedceccebceace9ce8ce7ce6ce5ce4ce3ce2ce1ce0cdfcdecddcdccdbcdacd9cd8cd7cd6cd5cd4cd3cd2cd1cd0ccfcceccdcccccbccacc9cc8cc7cc6cc5cc4cc3cc2cc1cc0cbfcbecbdcbccbbcbacb9cb8cb7cb6cb5cb4cb3cb2cb1cb0cafcaecadcaccabcaaca9ca8ca7ca6ca5ca4ca3ca2ca1ca0c9fc9ec9dc9cc9bc9ac99c98c97c96c95c94c93c92c91c90c8fc8ec8dc8cc8bc8ac89c88c87c86c85c84c83c82c81c80c7fc7ec7dc7cc7bc7ac79c78c77c76c75c74c73c72c71c70c6fc6ec6dc6cc6bc6ac69
-def attrTable156 : ℕ := 0xdb0dafdb0dafdb0dafdb0dafdb0dafdb0dafdb0dafdb0daf
-def attrTable157 : ℕ := 0xdb1db3db3db3db2db1db1db3db3db3db2db1
-def attrTable158 : ℕ := 0xdb5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4
-def attrTable159 : ℕ := 0xdb7db6
-def attrTable160 : ℕ := 0xe58e57e56e55e54e53e52e51e50e4fe4ee4de4ce4be4ae49e48e47e46e45e44e43e42e41e40e3fe3ee3de3ce3be3ae39e38e37e36e35e34e33e32e31e30e2fe2ee2de2ce2be2ae29e28e27e26e25e24e23e22e21e20e1fe1ee1de1ce1be1ae19e18e17e16e15e14e13e12e11e10e0fe0ee0de0ce0be0ae09e08e07e06e05e04e03e02e01e00dffdfedfddfcdfbdfadf9df8df7df6df5df4df3df2df1df0defdeededdecdebdeade9de8de7de6de5de4de3de2de1de0ddfddedddddcddbddadd9dd8dd7dd6dd5dd4dd3dd2dd1dd0dcfdcedcddccdcbdcadc9dc8dc7dc6dc5dc4dc3dc2dc1dc0dbfdbedbddbcdbbdbadb9db8bfc
-def attrTable161 : ℕ := 0xa8fe59
+def attrTable0 : Nat := 0x900800900800900800900800900800900800f00e00f00e00900800900800d00c00d00c00900800900800b00a00b00a009008009008007006007006
+def attrTable1 : Nat := 0x19019019019019019019019018017016015014013012011
+def attrTable2 : Nat := 0x2202202202202202202202202102001f01e01d01c01b01a
+def attrTable3 : Nat := 0x28027
+def attrTable4 : Nat := 0x2d02c02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a02b02a
+def attrTable5 : Nat := 0x33034033034034033034033031032031032032031032031
+def attrTable6 : Nat := 0x36039036039036038036038036037036037036035036035
+def attrTable7 : Nat := 0x3d03c03d03c03d03c03d03c03b03a03b03a03d03c03d03c03d03c03d03c03b03a03b03a
+def attrTable8 : Nat := 0x4104004104004104004104003f03e03f03e04104004104004104004104003f03e03f03e
+def attrTable9 : Nat := 0x48048048048048048047046045044043042
+def attrTable10 : Nat := 0x5b05b05a05a059059058058057057056056055055054054053053052052051051050050
+def attrTable11 : Nat := 0x8108006f06e07d07c06b06a08b08a07707606506407307206106008908806d06c08308206906807f07e08708606306207907805f05e07507408508408308208108007f07e07d07c07b07a07907807707607507407307207107006f06e06d06c06b06a06906806706606506406306206106005f05e05d05c
+def attrTable12 : Nat := 0x3009008f08e08d08c
+def attrTable13 : Nat := 0x9f09e09f09e09f09e09f09e09f09e09f09e09f09e09f09e09d09c09d09c09d09c09d09c09d09c09d09c09d09c09d09c09b09a09b09a09b09a09b09a09b09a09b09a09b09a09b09a099098099098099098099098099098099098099098099098
+def attrTable14 : Nat := 0xa50a40a30a2
+def attrTable15 : Nat := 0xc50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a60c50c40c30c20c10c00bf0be0bd0bc0bb0ba0b90b80b70b60b50b40b30b20b10b00af0ae0ad0ac0ab0aa0a90a80a70a6
+def attrTable16 : Nat := 0xee0ed0dc0db0ea0e90d80d70f80f70e40e30d20d10e00df0ce0cd0f60f50da0d90f00ef0d60d50ec0eb0f40f30d00cf0e60e50cc0cb0e20e10f20f10f00ef0ee0ed0ec0eb0ea0e90e80e70e60e50e40e30e20e10e00df0de0dd0dc0db0da0d90d80d70d60d50d40d30d20d10d00cf0ce0cd0cc0cb0ca0c9
+def attrTable17 : Nat := 0x1000ff1021010fa0f91021011000ff0fa0f90fc0fb0fe0fd0fa0f90fe0fd0fc0fb0fa0f9
+def attrTable18 : Nat := 0x15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b15315215115014f14e14d14c14b14a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214a14914814714614514414314214114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13914114013f13e13d13c13b13a13913813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113013813713613513413313213113012f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712f12e12d12c12b12a12912812712612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e12612512412312212112011f11e11d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511d11c11b11a11911811711611511411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c11411311211111010f10e10d10c10b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a10910810710610510410310b10a109108107106105104103
+def attrTable19 : Nat := 0x15c15b15a159158157156155
+def attrTable20 : Nat := 0x2f15e02f15e02f15e02f15e
+def attrTable21 : Nat := 0x16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f16015f
+def attrTable22 : Nat := 0x161161162162161161164164161161162162161161164164163163164164163163162162163163164164163163162162164164161161164164163163164164161161164164163163162162163163162162161161162162163163162162161161
+def attrTable23 : Nat := 0x16c16b16a169168167166165
+def attrTable24 : Nat := 0x3b03a03b03a03b03a03b03a03d03c03d03c03d03c03d03c03b03a03b03a
+def attrTable25 : Nat := 0x17417317217117016f16e16d
+def attrTable26 : Nat := 0x17817717817717817717a17917817717817717817717617517817717817717817717a17917817717817717817717617517817717817717817717a17917817717817717817717617517817717817717817717a179178177178177178177176175
+def attrTable27 : Nat := 0x17e17d17e17d17c17b17c17b
+def attrTable28 : Nat := 0x18618618618618518518518518418418318318218218118118018018018017f17f17f17f
+def attrTable29 : Nat := 0x188187
+def attrTable30 : Nat := 0x18918918a18a18918918c18c18918918a18a18918918c18c18b18b18c18c18b18b18a18a18b18b18c18c18b18b18a18a18c18c18918918c18c18b18b18c18c18918918c18c18b18b18a18a18b18b18a18a18918918a18a18b18b18a18a189189
+def attrTable31 : Nat := 0x2518d
+def attrTable32 : Nat := 0x2618e
+def attrTable33 : Nat := 0x19018f
+def attrTable34 : Nat := 0x198197196195194193192191
+def attrTable35 : Nat := 0x1a81a71a81a71a61a51a61a51a41a31a21a11a019f19e19d19c19b19c19b19a19919a199
+def attrTable36 : Nat := 0x1b01af1ae1ad1ac1ab1aa1a9
+def attrTable37 : Nat := 0x1d61d51d41d31d21d11d01cf1ce1cd1cc1cb1ca1c91c81c71c61c51c41c31c21c11c01bf1be1bd1bc1bb1ba1b91b81b7
+def attrTable38 : Nat := 0x1de1dd1dc1db
+def attrTable39 : Nat := 0x1e11e0
+def attrTable40 : Nat := 0x1ea1e91e81e71e61e51e4
+def attrTable41 : Nat := 0x1f11f01f11f01f71f61f71f61ef1ee1ef1ee1f71f61f71f61f11f01f11f01f51f41f51f41ef1ee1ef1ee1f51f41f51f41f11f01f11f01f31f21f31f21ef1ee1ef1ee1f31f21f31f21f11f01f11f01ed1ec1ed1ec1ef1ee1ef1ee1ed1ec1ed1ec
+def attrTable42 : Nat := 0x21921821721621521421321221121020f20e20d20c20b20a2092082072062052042032022012001ff1fe1fd1fc1fb1fa
+def attrTable43 : Nat := 0x23923823723623523423323223123022f22e22d22c22b22a22922822722622522422322222122021f21e21d21c21b21a
+def attrTable44 : Nat := 0x23f23e23d23c23b23a
+def attrTable45 : Nat := 0x245244243242241240
+def attrTable46 : Nat := 0x26526426326226126025f25e25d25c25b25a25925825725625525425325225125024f24e24d24c24b24a249248247246
+def attrTable47 : Nat := 0x269268267266
+def attrTable48 : Nat := 0x27127026f26e26d26c26b26a
+def attrTable49 : Nat := 0x29129028f28e28d28c28b28a28928828728628528428328228128027f27e27d27c27b27a279278277276275274273272
+def attrTable50 : Nat := 0x31131030f30e30d30c30b30a3093083073063053043033023013002ff2fe2fd2fc2fb2fa2f92f82f72f62f52f42f32f22f12f02ef2ee2ed2ec2eb2ea2e92e82e72e62e52e42e32e22e12e02df2de2dd2dc2db2da2d92d82d72d62d52d42d32d22d12d02cf2ce2cd2cc2cb2ca2c92c82c72c62c52c42c32c22c12c02bf2be2bd2bc2bb2ba2b92b82b72b62b52b42b32b22b12b02af2ae2ad2ac2ab2aa2a92a82a72a62a52a42a32a22a12a029f29e29d29c29b29a299298297296295294293292
+def attrTable51 : Nat := 0x39139038f38e38d38c38b38a38938838738638538438338238138037f37e37d37c37b37a37937837737637537437337237137036f36e36d36c36b36a36936836736636536436336236136035f35e35d35c35b35a35935835735635535435335235135034f34e34d34c34b34a34934834734634534434334234134033f33e33d33c33b33a33933833733633533433333233133032f32e32d32c32b32a32932832732632532432332232132031f31e31d31c31b31a319318317316315314313312
+def attrTable52 : Nat := 0x399399398398397397396396399399398398397397396396395395394394393393392392395395394394393393392392
+def attrTable53 : Nat := 0x3bf3be3ad3ac3bb3ba3a93a83c93c83b53b43a33a23b13b039f39e3c73c63ab3aa3c13c03a73a63bd3bc3c53c43a13a03b73b639d39c3b33b23c33c23c13c03bf3be3bd3bc3bb3ba3b93b83b73b63b53b43b33b23b13b03af3ae3ad3ac3ab3aa3a93a83a73a63a53a43a33a23a13a039f39e39d39c39b39a
+def attrTable54 : Nat := 0x13d03cf3ce3cd3cc
+def attrTable55 : Nat := 0x51451351251151050f50e50d50c50b50a5095085075065055045035025015004ff4fe4fd4fc4fb4fa4f94f84f74f64f54f44f34f24f14f04ef4ee4ed4ec4eb4ea4e94e84e74e64e54e44e34e24e14e04df4de4dd4dc4db4da4d94d84d74d64d54d44d34d24d14d04cf4ce4cd4cc4cb4ca4c94c84c74c64c54c44c34c24c14c04bf4be4bd4bc4bb4ba4b94b84b74b64b54b44b34b24b14b04af4ae4ad4ac4ab4aa4a94a84a74a64a54a44a34a24a14a049f49e49d49c49b49a49949849749649549449349249149048f48e48d48c48b48a48948848748648548448348248148047f47e47d47c47b47a47947847747647547447347247147046f46e46d46c46b46a46946846746646546446346246146045f45e45d45c45b45a45945845745645545445345245145044f44e44d44c44b44a44944844744644544444344244144043f43e43d43c43b43a43943843743643543443343243143042f42e42d42c42b42a42942842742642542442342242142041f41e41d41c41b41a41941841741641541441341241141040f40e40d40c40b40a4094084074064054044034024014003ff3fe3fd3fc3fb3fa3f93f83f73f63f53f43f33f23f13f03ef3ee3ed3ec3eb3ea3e93e83e73e63e53e43e33e23e13e03df3de3dd3dc3db3da3d93d83d73d63d53d43d33d23d1
+def attrTable56 : Nat := 0x517516158515
+def attrTable57 : Nat := 0x51e51e51e51e51d51d51d51d
+def attrTable58 : Nat := 0x521520
+def attrTable59 : Nat := 0x52d52c52b52a529528527526525524523522
+def attrTable60 : Nat := 0x53553453353253153052f52e
+def attrTable61 : Nat := 0x537536537536537536537536
+def attrTable62 : Nat := 0x53b53b53a53a53953953853853b53b53a53a539539538538
+def attrTable63 : Nat := 0x53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53d53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c53c
+def attrTable64 : Nat := 0x68368268168067f67e67d67c67b67a67967867767667567467367267167066f66e66d66c66b66a66966866766666566466366266166065f65e65d65c65b65a65965865765665565465365265165064f64e64d64c64b64a64964864764664564464364264164063f63e63d63c63b63a63963863763663563463363263163062f62e62d62c62b62a62962862762662562462362262162061f61e61d61c61b61a61961861761661561461361261161060f60e60d60c60b60a6096086076066056046036026016005ff5fe5fd5fc5fb5fa5f95f85f75f65f55f45f35f25f15f05ef5ee5ed5ec5eb5ea5e95e85e75e65e55e45e35e25e15e05df5de5dd5dc5db5da5d95d85d75d65d55d45d35d25d15d05cf5ce5cd5cc5cb5ca5c95c85c75c65c55c45c35c25c15c05bf5be5bd5bc5bb5ba5b95b85b75b65b55b45b35b25b15b05af5ae5ad5ac5ab5aa5a95a85a75a65a55a45a35a25a15a059f59e59d59c59b59a59959859759659559459359259159058f58e58d58c58b58a58958858758658558458358258158057f57e57d57c57b57a57957857757657557457357257157056f56e56d56c56b56a56956856756656556456356256156055f55e55d55c55b55a55955855755655555455355255155054f54e54d54c54b54a549548547546545544543542541540
+def attrTable65 : Nat := 0x687158686157515156685155
+def attrTable66 : Nat := 0x68c68c68b68b68a68a689689
+def attrTable67 : Nat := 0x69269269169169069068f68f
+def attrTable68 : Nat := 0x694694693693
+def attrTable69 : Nat := 0x69c69b69e69d69669569e69d69c69b69669569869769a69969669569a699698697696695
+def attrTable70 : Nat := 0x187187187187187187187187187187187187187187187188
+def attrTable71 : Nat := 0x6a66a56a46a36a26a66a56a46a36a2
+def attrTable72 : Nat := 0x6a96a8
+def attrTable73 : Nat := 0x6c96c86c76c66c56c46c36c26c16c06bf6be6bd6bc6bb6ba6b96b86b76b66b56b46b36b26b16b06af6ae6ad6ac6ab6aa
+def attrTable74 : Nat := 0x6cf6ce6cf6ce6d56d46d56d46cd6cc6cd6cc6d56d46d56d46cf6ce6cf6ce6d36d26d36d26cd6cc6cd6cc6d36d26d36d26cf6ce6cf6ce6d16d06d16d06cd6cc6cd6cc6d16d06d16d06cf6ce6cf6ce6cb6ca6cb6ca6cd6cc6cd6cc6cb6ca6cb6ca
+def attrTable75 : Nat := 0x6db6da6d96d8
+def attrTable76 : Nat := 0x46e06df6de6dd6dc
+def attrTable77 : Nat := 0x6e36e36e26e16e26e1
+def attrTable78 : Nat := 0x72372272172071f71e71d71c71b71a71971871771671571471371271171070f70e70d70c70b70a7097087077067057047037027017006ff6fe6fd6fc6fb6fa6f96f86f76f66f56f46f36f26f16f06ef6ee6ed6ec6eb6ea6e96e86e76e66e56e4
+def attrTable79 : Nat := 0x725724724724724724
+def attrTable80 : Nat := 0x726094
+def attrTable81 : Nat := 0x72d72c72a72b72a727729727728727
+def attrTable82 : Nat := 0x53d157156155
+def attrTable83 : Nat := 0x75c75b74a74975875774674576676575275174073f74e74d73c73b76476374874775e75d74474375a75976276173e73d75475373a73975074f76075f75e75d75c75b75a75975875775675575475375275175074f74e74d74c74b74a74974874774674574474374274174073f73e73d73c73b73a739738737
+def attrTable84 : Nat := 0x73676b76a769768767
+def attrTable85 : Nat := 0x76d76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c76c
+def attrTable86 : Nat := 0x77077077077077077077077077076f76f76f
+def attrTable87 : Nat := 0x773772773772773772773772773772773772773772773772773772773772773772773772773772773772773772773772
+def attrTable88 : Nat := 0x775774
+def attrTable89 : Nat := 0x777776
+def attrTable90 : Nat := 0x779778
+def attrTable91 : Nat := 0x77b77a
+def attrTable92 : Nat := 0x78378278178077f77e77d77c
+def attrTable93 : Nat := 0x78b78a789788787786785784
+def attrTable94 : Nat := 0x79379279179078f78e78d78c
+def attrTable95 : Nat := 0x796795
+def attrTable96 : Nat := 0x79b79a79979879979879b79a799798799798
+def attrTable97 : Nat := 0x7c27c17b07af7be7bd7ac7ab7cc7cb7b87b77a67a57b47b37a27a17ca7c97ae7ad7c47c37aa7a97c07bf7c87c77a47a37ba7b97a079f7b67b57c67c57c47c37c27c17c07bf7be7bd7bc7bb7ba7b97b87b77b67b57b47b37b27b17b07af7ae7ad7ac7ab7aa7a97a87a77a67a57a47a37a27a17a079f79e79d
+def attrTable98 : Nat := 0x257d17d07cf7ce7cd
+def attrTable99 : Nat := 0x91591491391291191090f90e90d90c90b90a9099089079069059049039029019008ff8fe8fd8fc8fb8fa8f98f88f78f68f58f48f38f28f18f08ef8ee8ed8ec8eb8ea8e98e88e78e68e58e48e38e28e18e08df8de8dd8dc8db8da8d98d88d78d68d58d48d38d28d18d08cf8ce8cd8cc8cb8ca8c98c88c78c68c58c48c38c28c18c08bf8be8bd8bc8bb8ba8b98b88b78b68b58b48b38b28b18b08af8ae8ad8ac8ab8aa8a98a88a78a68a58a48a38a28a18a089f89e89d89c89b89a89989889789689589489389289189088f88e88d88c88b88a88988888788688588488388288188087f87e87d87c87b87a87987887787687587487387287187086f86e86d86c86b86a86986886786686586486386286186085f85e85d85c85b85a85985885785685585485385285185084f84e84d84c84b84a84984884784684584484384284184083f83e83d83c83b83a83983883783683583483383283183082f82e82d82c82b82a82982882782682582482382282182081f81e81d81c81b81a81981881781681581481381281181080f80e80d80c80b80a8098088078068058048038028018007ff7fe7fd7fc7fb7fa7f97f87f77f67f57f47f37f27f17f07ef7ee7ed7ec7eb7ea7e97e87e77e67e57e47e37e27e17e07df7de7dd7dc7db7da7d97d87d77d67d57d47d37d2
+def attrTable100 : Nat := 0xa59a58a57a56a55a54a53a52a51a50a4fa4ea4da4ca4ba4aa49a48a47a46a45a44a43a42a41a40a3fa3ea3da3ca3ba3aa39a38a37a36a35a34a33a32a31a30a2fa2ea2da2ca2ba2aa29a28a27a26a25a24a23a22a21a20a1fa1ea1da1ca1ba1aa19a18a17a16a15a14a13a12a11a10a0fa0ea0da0ca0ba0aa09a08a07a06a05a04a03a02a01a009ff9fe9fd9fc9fb9fa9f99f89f79f69f59f49f39f29f19f09ef9ee9ed9ec9eb9ea9e99e89e79e69e59e49e39e29e19e09df9de9dd9dc9db9da9d99d89d79d69d59d49d39d29d19d09cf9ce9cd9cc9cb9ca9c99c89c79c69c59c49c39c29c19c09bf9be9bd9bc9bb9ba9b99b89b79b69b59b49b39b29b19b09af9ae9ad9ac9ab9aa9a99a89a79a69a59a49a39a29a19a099f99e99d99c99b99a99999899799699599499399299199098f98e98d98c98b98a98998898798698598498398298198097f97e97d97c97b97a97997897797697597497397297197096f96e96d96c96b96a96996896796696596496396296196095f95e95d95c95b95a95995895795695595495395295195094f94e94d94c94b94a94994894794694594494394294194093f93e93d93c93b93a93993893793693593493393293193092f92e92d92c92b92a92992892792692592492392292192091f91e91d91c91b91a919918917916
+def attrTable101 : Nat := 0xa5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5da5ca5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5aa5ba5a
+def attrTable102 : Nat := 0xa66a66a65a65a64a63a62a61a60a60a5fa5f
+def attrTable103 : Nat := 0xa6aa6aa6aa6aa69a69a69a69a68a68a68a68a67a67a67a67
+def attrTable104 : Nat := 0xa74a74a74a74a73a73a73a73a72a72a71a71a70a70a6fa6fa6ea6ea6ea6ea6ea6ea6ea6ea6da6da6da6da6ca6ca6ca6c
+def attrTable105 : Nat := 0xa78a77a76a75
+def attrTable106 : Nat := 0xa7ca7ba7aa79
+def attrTable107 : Nat := 0xa80a7fa7ea7d
+def attrTable108 : Nat := 0xa84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81a84a83a84a83a82a81a82a81
+def attrTable109 : Nat := 0xa84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85a84a83a84a83a86a85a86a85
+def attrTable110 : Nat := 0x15ca88a88a87
+def attrTable111 : Nat := 0xa8ea8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8da8d
+def attrTable112 : Nat := 0xa91a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90a90
+def attrTable113 : Nat := 0xa9ca9ca9ba9aa99a98a97a96a95
+def attrTable114 : Nat := 0xaa8aa7aa6aa5aa4
+def attrTable115 : Nat := 0xab9ab8ab7ab6ab5ab4ab3ab2ab1ab0aafaaeaadaacaabaaa
+def attrTable116 : Nat := 0xabbaba
+def attrTable117 : Nat := 0xac8ac7ac6ac5ac4ac3ac2ac1ac0abfabeabd
+def attrTable118 : Nat := 0xad4ad3ad2ad1ad0acfaceacdaccacbacaac9
+def attrTable119 : Nat := 0xae0adfadeaddadcadbadaad9ad8ad7ad6ad5
+def attrTable120 : Nat := 0xaecaebaeaae9ae8ae7ae6ae5ae4ae3ae2ae1
+def attrTable121 : Nat := 0xaf1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0
+def attrTable122 : Nat := 0xaf1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0af1af0
+def attrTable123 : Nat := 0xb71b70b6fb6eb6db6cb6bb6ab69b68b67b66b65b64b63b62b61b60b5fb5eb5db5cb5bb5ab59b58b57b56b55b54b53b52b51b50b4fb4eb4db4cb4bb4ab49b48b47b46b45b44b43b42b41b40b3fb3eb3db3cb3bb3ab39b38b37b36b35b34b33b32b31b30b2fb2eb2db2cb2bb2ab29b28b27b26b25b24b23b22b21b20b1fb1eb1db1cb1bb1ab19b18b17b16b15b14b13b12b11b10b0fb0eb0db0cb0bb0ab09b08b07b06b05b04b03b02b01b00affafeafdafcafbafaaf9af8af7af6af5af4af3af2
+def attrTable124 : Nat := 0xb74b73b74b73b74b73b74b73
+def attrTable125 : Nat := 0xb9bb9ab89b88b97b96b85b84ba5ba4b91b90b7fb7eb8db8cb7bb7aba3ba2b87b86b9db9cb83b82b99b98ba1ba0b7db7cb93b92b79b78b8fb8eb9fb9eb9db9cb9bb9ab99b98b97b96b95b94b93b92b91b90b8fb8eb8db8cb8bb8ab89b88b87b86b85b84b83b82b81b80b7fb7eb7db7cb7bb7ab79b78b77b76
+def attrTable126 : Nat := 0xb75baaba9ba8ba7ba6
+def attrTable127 : Nat := 0xbabbabbacbacbabbabbaebaebabbabbacbacbabbabbaebaebadbadbaebaebadbadbacbacbadbadbaebaebadbadbacbacbaebaebabbabbaebaebadbadbaebaebabbabbaebaebadbadbacbacbadbadbacbacbabbabbacbacbadbadbacbacbabbab
+def attrTable128 : Nat := 0xbb4bb3bb4bb3bbabb9bbabb9bb2bb1bb2bb1bbabb9bbabb9bb4bb3bb4bb3bb8bb7bb8bb7bb2bb1bb2bb1bb8bb7bb8bb7bb4bb3bb4bb3bb6bb5bb6bb5bb2bb1bb2bb1bb6bb5bb6bb5bb4bb3bb4bb3bb0bafbb0bafbb2bb1bb2bb1bb0bafbb0baf
+def attrTable129 : Nat := 0xbbcbbb
+def attrTable130 : Nat := 0xbbebbd
+def attrTable131 : Nat := 0xbc0bc0bbfbbf
+def attrTable132 : Nat := 0xbc0bc0bc1bc1
+def attrTable133 : Nat := 0xbc0bc0bc2bc2
+def attrTable134 : Nat := 0xbc4bc4bc3bc3
+def attrTable135 : Nat := 0xbc4bc4bc5bc5
+def attrTable136 : Nat := 0xbc4bc4bc6bc6
+def attrTable137 : Nat := 0xbc4bc4bc7bc7
+def attrTable138 : Nat := 0xbcfbcebd1bd0bc9bc8bd1bd0bcfbcebc9bc8bcbbcabcdbccbc9bc8bcdbccbcbbcabc9bc8
+def attrTable139 : Nat := 0xbd9bd8bdbbdabd3bd2bdbbdabd9bd8bd3bd2bd5bd4bd7bd6bd3bd2bd7bd6bd5bd4bd3bd2
+def attrTable140 : Nat := 0xbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdcbddbdc
+def attrTable141 : Nat := 0xbdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbdebdfbde
+def attrTable142 : Nat := 0xbe5be4be5be4be5be4be5be4be3be2be3be2be1be0be1be0be3be2be3be2be1be0be1be0
+def attrTable143 : Nat := 0xbebbeabebbeabebbeabebbeabe9be8be9be8be7be6be7be6be9be8be9be8be7be6be7be6
+def attrTable144 : Nat := 0xbf7bf6bf7bf6bf5bf4bf5bf4bf3bf2bf3bf2bf1bf0befbeebedbecbedbec
+def attrTable145 : Nat := 0xa8fbf9a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8a88bf8
+def attrTable146 : Nat := 0xa8fbf9
+def attrTable147 : Nat := 0xbffbffc05c04bffbffc03c02bffbffc01c00bffbffbfebfd
+def attrTable148 : Nat := 0x351351c0dc0c351351c0bc0a351351c09c08351351c07c06
+def attrTable149 : Nat := 0xc26c25c24c23c22c21c22c21c20c1fc1ec1dc1cc1bc1cc1bc1ac19c18c17c16c15c16c15c14c13c12c11c10c0fc10c0f
+def attrTable150 : Nat := 0xc2ec2dc2cc2bc2ac29c28c27
+def attrTable151 : Nat := 0xc30c2fc30c2fc30c2fc30c2fc30c2fc30c2fc30c2fc30c2f
+def attrTable152 : Nat := 0xc32c31
+def attrTable153 : Nat := 0xc59c58c47c46c55c54c43c42c63c62c4fc4ec3dc3cc4bc4ac39c38c61c60c45c44c5bc5ac41c40c57c56c5fc5ec3bc3ac51c50c37c36c4dc4cc5dc5cc5bc5ac59c58c57c56c55c54c53c52c51c50c4fc4ec4dc4cc4bc4ac49c48c47c46c45c44c43c42c41c40c3fc3ec3dc3cc3bc3ac39c38c37c36c35c34
+def attrTable154 : Nat := 0xc33c68c67c66c65c64
+def attrTable155 : Nat := 0xdacdabdaada9da8da7da6da5da4da3da2da1da0d9fd9ed9dd9cd9bd9ad99d98d97d96d95d94d93d92d91d90d8fd8ed8dd8cd8bd8ad89d88d87d86d85d84d83d82d81d80d7fd7ed7dd7cd7bd7ad79d78d77d76d75d74d73d72d71d70d6fd6ed6dd6cd6bd6ad69d68d67d66d65d64d63d62d61d60d5fd5ed5dd5cd5bd5ad59d58d57d56d55d54d53d52d51d50d4fd4ed4dd4cd4bd4ad49d48d47d46d45d44d43d42d41d40d3fd3ed3dd3cd3bd3ad39d38d37d36d35d34d33d32d31d30d2fd2ed2dd2cd2bd2ad29d28d27d26d25d24d23d22d21d20d1fd1ed1dd1cd1bd1ad19d18d17d16d15d14d13d12d11d10d0fd0ed0dd0cd0bd0ad09d08d07d06d05d04d03d02d01d00cffcfecfdcfccfbcfacf9cf8cf7cf6cf5cf4cf3cf2cf1cf0cefceecedceccebceace9ce8ce7ce6ce5ce4ce3ce2ce1ce0cdfcdecddcdccdbcdacd9cd8cd7cd6cd5cd4cd3cd2cd1cd0ccfcceccdcccccbccacc9cc8cc7cc6cc5cc4cc3cc2cc1cc0cbfcbecbdcbccbbcbacb9cb8cb7cb6cb5cb4cb3cb2cb1cb0cafcaecadcaccabcaaca9ca8ca7ca6ca5ca4ca3ca2ca1ca0c9fc9ec9dc9cc9bc9ac99c98c97c96c95c94c93c92c91c90c8fc8ec8dc8cc8bc8ac89c88c87c86c85c84c83c82c81c80c7fc7ec7dc7cc7bc7ac79c78c77c76c75c74c73c72c71c70c6fc6ec6dc6cc6bc6ac69
+def attrTable156 : Nat := 0xdb0dafdb0dafdb0dafdb0dafdb0dafdb0dafdb0dafdb0daf
+def attrTable157 : Nat := 0xdb1db3db3db3db2db1db1db3db3db3db2db1
+def attrTable158 : Nat := 0xdb5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4db5db5db5db4
+def attrTable159 : Nat := 0xdb7db6
+def attrTable160 : Nat := 0xe58e57e56e55e54e53e52e51e50e4fe4ee4de4ce4be4ae49e48e47e46e45e44e43e42e41e40e3fe3ee3de3ce3be3ae39e38e37e36e35e34e33e32e31e30e2fe2ee2de2ce2be2ae29e28e27e26e25e24e23e22e21e20e1fe1ee1de1ce1be1ae19e18e17e16e15e14e13e12e11e10e0fe0ee0de0ce0be0ae09e08e07e06e05e04e03e02e01e00dffdfedfddfcdfbdfadf9df8df7df6df5df4df3df2df1df0defdeededdecdebdeade9de8de7de6de5de4de3de2de1de0ddfddedddddcddbddadd9dd8dd7dd6dd5dd4dd3dd2dd1dd0dcfdcedcddccdcbdcadc9dc8dc7dc6dc5dc4dc3dc2dc1dc0dbfdbedbddbcdbbdbadb9db8bfc
+def attrTable161 : Nat := 0xa8fe59
 
 /-- Entry `i` of a packed table. -/
-def attrLookup (table i : ℕ) : ℕ := (table >>> (12 * i)) &&& 4095
+def attrLookup (table i : Nat) : Nat := (table >>> (12 * i)) &&& 4095
 
 /-- Which attribute record a state has. -/
-def attrIndex : Block → ℕ
+def attrIndex : Block → Nat
   | .plain i =>
     match i with
     | .air | .void_air | .cave_air => 0

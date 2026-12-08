@@ -40,7 +40,7 @@ namespace Redstone.Entity.Tnt
 def wide (bits : UInt32) : Float := (Float32.ofBits bits).toFloat
 
 /-- `Mth.floor`: the largest integer not above `x`. -/
-def floorInt (x : Float) : ℤ := x.floor.toInt64.toInt
+def floorInt (x : Float) : Int := x.floor.toInt64.toInt
 
 /-- `Mth.frac`: the fractional part of `x`. -/
 def frac (x : Float) : Float := x - x.floor
@@ -60,7 +60,7 @@ def jmax (a b : Float) : Float :=
 def maxDouble : Float := Float.ofBits 0x7fefffffffffffff
 
 /-- The integers from `lo` up to, but not including, `hi`. -/
-def intRange (lo hi : ℤ) : List ℤ := (List.range (hi - lo).toNat).map (lo + ·)
+def intRange (lo hi : Int) : List Int := (List.range (hi - lo).toNat).map fun (i : Nat) => lo + i
 
 /-! ### Vectors -/
 
@@ -121,7 +121,7 @@ def otherAxes : Axis → Axis × Axis
 
 /-- The cell `(x, y, z)` whose index along `a` is `i` and whose indices along the two other
 axes are `j` and `k`. -/
-def cellOf (a : Axis) (i j k : ℤ) : ℤ × ℤ × ℤ :=
+def cellOf (a : Axis) (i j k : Int) : Int × Int × Int :=
   match a with
   | .x => (i, j, k)
   | .y => (k, i, j)
@@ -136,32 +136,32 @@ def coords (g : VoxelGrid) : Axis → Array Float
   | .z => g.zs
 
 /-- `shape.getSize(axis)`: the number of cells along the axis. -/
-def size (g : VoxelGrid) (a : Axis) : ℕ := (g.coords a).size - 1
+def size (g : VoxelGrid) (a : Axis) : Nat := (g.coords a).size - 1
 
 /-- `VoxelShape.isEmpty`: no cell is full. -/
 def isEmpty (g : VoxelGrid) : Bool := g.full == 0
 
 /-- `DiscreteVoxelShape.isFullWide`: the cell exists and is full. -/
-def isFullWide (g : VoxelGrid) (x y z : ℤ) : Bool :=
+def isFullWide (g : VoxelGrid) (x y z : Int) : Bool :=
   0 ≤ x && 0 ≤ y && 0 ≤ z && x < g.size .x && y < g.size .y && z < g.size .z &&
     g.full.testBit ((x.toNat * g.size .y + y.toNat) * g.size .z + z.toNat)
 
 /-- The cell with index `i` along `a` and `j`, `k` along the two other axes is full. -/
-def isFullAt (g : VoxelGrid) (a : Axis) (i j k : ℤ) : Bool :=
+def isFullAt (g : VoxelGrid) (a : Axis) (i j k : Int) : Bool :=
   let (x, y, z) := cellOf a i j k
   g.isFullWide x y z
 
 /-- Some cell with index `i` along `a` is full. -/
-def anyFullAt (g : VoxelGrid) (a : Axis) (i : ℤ) : Bool :=
+def anyFullAt (g : VoxelGrid) (a : Axis) (i : Int) : Bool :=
   let (b, c) := otherAxes a
   (intRange 0 (g.size b)).any fun j => (intRange 0 (g.size c)).any fun k => g.isFullAt a i j k
 
 /-- `shape.firstFull(axis)`: the least index along the axis of a full cell. -/
-def firstFull (g : VoxelGrid) (a : Axis) : ℕ :=
+def firstFull (g : VoxelGrid) (a : Axis) : Nat :=
   (((intRange 0 (g.size a)).find? (g.anyFullAt a)).getD (g.size a)).toNat
 
 /-- `shape.lastFull(axis)`: one more than the greatest index along the axis of a full cell. -/
-def lastFull (g : VoxelGrid) (a : Axis) : ℕ :=
+def lastFull (g : VoxelGrid) (a : Axis) : Nat :=
   ((((intRange 0 (g.size a)).reverse.find? (g.anyFullAt a)).map (· + 1)).getD 0).toNat
 
 /-- `hasLargeCollisionShape` for a block without dynamic shape: the shape reaches outside the
@@ -181,11 +181,11 @@ of the boxes. -/
 def ofShape (s : Redstone.Shape) : VoxelGrid :=
   let ny := s.ys.size - 1
   let nz := s.zs.size - 1
-  let cell (acc i j k : ℕ) : ℕ :=
+  let cell (acc i j k : Nat) : Nat :=
     if s.isFullWide (Int.ofNat i) (Int.ofNat j) (Int.ofNat k) then
       acc ||| (1 <<< ((i * ny + j) * nz + k))
     else acc
-  let full : ℕ := (List.range (s.xs.size - 1)).foldl (init := 0) fun acc i =>
+  let full : Nat := (List.range (s.xs.size - 1)).foldl (init := 0) fun acc i =>
     (List.range ny).foldl (init := acc) fun acc j =>
       (List.range nz).foldl (init := acc) fun acc k => cell acc i j k
   ⟨s.isBlock, s.xs, s.ys, s.zs, full,
@@ -213,14 +213,14 @@ def off (s : Shape) : Axis → Float
   | .z => Float.ofInt s.pos.z
 
 /-- `get(axis, i)`: the `i`-th coordinate along the axis. -/
-def get (s : Shape) (a : Axis) (i : ℕ) : Float := ((s.grid.coords a).getD i 0.0) + s.off a
+def get (s : Shape) (a : Axis) (i : Nat) : Float := ((s.grid.coords a).getD i 0.0) + s.off a
 
 /-- `getCoords(axis)` of the moved shape. -/
 def coords (s : Shape) (a : Axis) : Array Float := (s.grid.coords a).map (· + s.off a)
 
 /-- `findIndex(axis, coord)`: the index of the cell that contains `coord`; `-1` below the
 shape and the number of cells above it. -/
-def findIndex (s : Shape) (a : Axis) (coord : Float) : ℤ :=
+def findIndex (s : Shape) (a : Axis) (coord : Float) : Int :=
   ((s.coords a).toList.takeWhile fun c => !(coord < c)).length - 1
 
 /-- `min(axis)`. -/
@@ -241,10 +241,10 @@ def collide (s : Shape) (a : Axis) (moving : AABB) (distance : Float) : Float :=
     let aMin := s.findIndex a (minA + 1.0e-7)
     let aMax := s.findIndex a (maxA - 1.0e-7)
     let bMin := Max.max 0 (s.findIndex b (moving.min b + 1.0e-7))
-    let bMax := Min.min (s.grid.size b : ℤ) (s.findIndex b (moving.max b - 1.0e-7) + 1)
+    let bMax := Min.min (s.grid.size b : Int) (s.findIndex b (moving.max b - 1.0e-7) + 1)
     let cMin := Max.max 0 (s.findIndex c (moving.min c + 1.0e-7))
-    let cMax := Min.min (s.grid.size c : ℤ) (s.findIndex c (moving.max c - 1.0e-7) + 1)
-    let fullAt (i : ℤ) : Bool :=
+    let cMax := Min.min (s.grid.size c : Int) (s.findIndex c (moving.max c - 1.0e-7) + 1)
+    let fullAt (i : Int) : Bool :=
       (intRange bMin bMax).any fun j => (intRange cMin cMax).any fun k => s.grid.isFullAt a i j k
     if distance > 0.0 then
       match (intRange (aMax + 1) (s.grid.size a)).find? fullAt with
@@ -290,7 +290,7 @@ game uses for it. The shape of a box is a single cell between its two corners. -
 /-- `IndirectMerger` with neither side mattering alone: the pairs of cell indices of the
 merged cells. Coordinates closer than `1e-7` to the previous one do not start a new cell. -/
 def indirectMergeLoop (first second : Array Float) :
-    ℕ → ℕ → ℕ → Array (ℤ × ℤ) → Float → Array (ℤ × ℤ)
+    Nat → Nat → Nat → Array (Int × Int) → Float → Array (Int × Int)
   | 0, _, _, result, _ => result
   | fuel + 1, fi, si, result, last =>
     let ranOutOfFirst := fi ≥ first.size
@@ -304,7 +304,7 @@ def indirectMergeLoop (first second : Array Float) :
       let skip := if choseFirst then si == 0 || ranOutOfSecond else fi == 0 || ranOutOfFirst
       if skip then indirectMergeLoop first second fuel fi' si' result last
       else
-        let cur : ℤ × ℤ := ((fi' : ℤ) - 1, (si' : ℤ) - 1)
+        let cur : Int × Int := ((fi' : Int) - 1, (si' : Int) - 1)
         let next := if choseFirst then first.getD (fi' - 1) 0.0 else second.getD (si' - 1) 0.0
         if !(last ≥ next - 1.0e-7) then
           indirectMergeLoop first second fuel fi' si' (result.push cur) next
@@ -313,15 +313,15 @@ def indirectMergeLoop (first second : Array Float) :
 
 /-- `Shapes.createIndexMerger(first, second)` followed by `forMergedIndexes`: the pairs of cell
 indices, in `first` and in `second`, of the cells of the merged coordinate list. -/
-def mergedIndexes (first second : Array Float) : List (ℤ × ℤ) :=
+def mergedIndexes (first second : Array Float) : List (Int × Int) :=
   let firstSize := first.size - 1
   let secondSize := second.size - 1
   if first.getD firstSize 0.0 < second.getD 0 0.0 - 1.0e-7 then
     -- `NonOverlappingMerger(first, second, false)`
-    (intRange 0 first.size).map (·, -1) ++ (intRange 0 secondSize).map ((firstSize : ℤ), ·)
+    (intRange 0 first.size).map (·, -1) ++ (intRange 0 secondSize).map ((firstSize : Int), ·)
   else if second.getD secondSize 0.0 < first.getD 0 0.0 - 1.0e-7 then
     -- `NonOverlappingMerger(second, first, true)`
-    (intRange 0 second.size).map (-1, ·) ++ (intRange 0 firstSize).map (·, (secondSize : ℤ))
+    (intRange 0 second.size).map (-1, ·) ++ (intRange 0 firstSize).map (·, (secondSize : Int))
   else if firstSize == secondSize && first.map Float.toBits == second.map Float.toBits then
     -- `IdenticalMerger`
     (intRange 0 firstSize).map fun i => (i, i)
@@ -470,8 +470,8 @@ def clipHits (grid : VoxelGrid) (p : Pos) (a b : Vec3) : Bool :=
 
 /-- The loop of `BlockGetter.traverseBlocks`, bounded by `fuel` steps: walks from cell to cell
 along the segment and returns whether `visit` holds at one of them. -/
-def traverseLoop (visit : Pos → Bool) (signX signY signZ : ℤ) (tDeltaX tDeltaY tDeltaZ : Float) :
-    ℕ → Pos → Float → Float → Float → Bool
+def traverseLoop (visit : Pos → Bool) (signX signY signZ : Int) (tDeltaX tDeltaY tDeltaZ : Float) :
+    Nat → Pos → Float → Float → Float → Bool
   | 0, _, _, _, _ => false
   | fuel + 1, cur, tX, tY, tZ =>
     if tX ≤ 1.0 || tY ≤ 1.0 || tZ ≤ 1.0 then
@@ -485,7 +485,7 @@ def traverseLoop (visit : Pos → Bool) (signX signY signZ : ℤ) (tDeltaX tDelt
     else false
 
 /-- `Mth.sign`. -/
-def sign (x : Float) : ℤ := if x == 0.0 then 0 else if x > 0.0 then 1 else -1
+def sign (x : Float) : Int := if x == 0.0 then 0 else if x > 0.0 then 1 else -1
 
 /-- `BlockGetter.traverseBlocks(from, to, ...)` returns a hit: `visit` holds at one of the cells
 the segment from `a` to `b` goes through. -/

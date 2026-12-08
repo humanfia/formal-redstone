@@ -30,14 +30,14 @@ namespace Redstone.Entity.Tnt
 
 /-- `HashMap.hash(Vec3i.hashCode())`: the hash of a position, spread as `java.util.HashMap`
 does, as an unsigned 32-bit number. -/
-def posHash (p : Pos) : ℕ :=
+def posHash (p : Pos) : Nat :=
   let h := (((p.y + p.z * 31) * 31 + p.x) % 4294967296).toNat
   h ^^^ (h >>> 16)
 
 /-- `posHash` as the signed `int` that `HashMap.TreeNode` compares. -/
-def posHashInt (p : Pos) : ℤ :=
+def posHashInt (p : Pos) : Int :=
   let h := posHash p
-  if h ≥ 2147483648 then (h : ℤ) - 4294967296 else h
+  if h ≥ 2147483648 then (h : Int) - 4294967296 else h
 
 /-! ### Red-black trees -/
 
@@ -45,14 +45,14 @@ def posHashInt (p : Pos) : ℤ :=
 creation. -/
 structure RBTree where
   /-- The hash of each node. -/
-  hash : Array ℤ
-  left : Array (Option ℕ)
-  right : Array (Option ℕ)
-  parent : Array (Option ℕ)
+  hash : Array Int
+  left : Array (Option Nat)
+  right : Array (Option Nat)
+  parent : Array (Option Nat)
   red : Array Bool
-  root : Option ℕ
+  root : Option Nat
   /-- The nodes along the `next` pointers, which is the order of iteration. -/
-  next : List ℕ
+  next : List Nat
   /-- Two nodes had the same hash, so that Java orders them by identity hash code. -/
   tie : Bool
 
@@ -62,34 +62,34 @@ namespace RBTree
 def empty : RBTree := ⟨#[], #[], #[], #[], #[], none, [], false⟩
 
 /-- `p.left`. -/
-def l (t : RBTree) (p : ℕ) : Option ℕ := t.left.getD p none
+def l (t : RBTree) (p : Nat) : Option Nat := t.left.getD p none
 
 /-- `p.right`. -/
-def r (t : RBTree) (p : ℕ) : Option ℕ := t.right.getD p none
+def r (t : RBTree) (p : Nat) : Option Nat := t.right.getD p none
 
 /-- `p.parent`. -/
-def up (t : RBTree) (p : ℕ) : Option ℕ := t.parent.getD p none
+def up (t : RBTree) (p : Nat) : Option Nat := t.parent.getD p none
 
 /-- `p.red`. -/
-def isRed (t : RBTree) (p : ℕ) : Bool := t.red.getD p false
+def isRed (t : RBTree) (p : Nat) : Bool := t.red.getD p false
 
 /-- `p.left = v`. -/
-def setL (t : RBTree) (p : ℕ) (v : Option ℕ) : RBTree :=
+def setL (t : RBTree) (p : Nat) (v : Option Nat) : RBTree :=
   { t with left := t.left.setIfInBounds p v }
 
 /-- `p.right = v`. -/
-def setR (t : RBTree) (p : ℕ) (v : Option ℕ) : RBTree :=
+def setR (t : RBTree) (p : Nat) (v : Option Nat) : RBTree :=
   { t with right := t.right.setIfInBounds p v }
 
 /-- `p.parent = v`. -/
-def setUp (t : RBTree) (p : ℕ) (v : Option ℕ) : RBTree :=
+def setUp (t : RBTree) (p : Nat) (v : Option Nat) : RBTree :=
   { t with parent := t.parent.setIfInBounds p v }
 
 /-- `p.red = v`. -/
-def setRed (t : RBTree) (p : ℕ) (v : Bool) : RBTree := { t with red := t.red.setIfInBounds p v }
+def setRed (t : RBTree) (p : Nat) (v : Bool) : RBTree := { t with red := t.red.setIfInBounds p v }
 
 /-- `TreeNode.rotateLeft(root, p)`. -/
-def rotateLeft (t : RBTree) (p : ℕ) : RBTree :=
+def rotateLeft (t : RBTree) (p : Nat) : RBTree :=
   match t.r p with
   | none => t
   | some r =>
@@ -106,7 +106,7 @@ def rotateLeft (t : RBTree) (p : ℕ) : RBTree :=
     (t.setL r (some p)).setUp p (some r)
 
 /-- `TreeNode.rotateRight(root, p)`. -/
-def rotateRight (t : RBTree) (p : ℕ) : RBTree :=
+def rotateRight (t : RBTree) (p : Nat) : RBTree :=
   match t.l p with
   | none => t
   | some l =>
@@ -124,7 +124,7 @@ def rotateRight (t : RBTree) (p : ℕ) : RBTree :=
 
 /-- The loop of `TreeNode.balanceInsertion(root, x)`, bounded by `fuel` rounds: restores the
 red-black properties after the red node `x` was attached. -/
-def balanceLoop : ℕ → RBTree → ℕ → RBTree
+def balanceLoop : Nat → RBTree → Nat → RBTree
   | 0, t, _ => t
   | fuel + 1, t, x =>
     match t.up x with
@@ -167,13 +167,13 @@ def balanceLoop : ℕ → RBTree → ℕ → RBTree
               balanceLoop fuel t x
 
 /-- `TreeNode.balanceInsertion(root, x)`. -/
-def balanceInsertion (t : RBTree) (x : ℕ) : RBTree :=
+def balanceInsertion (t : RBTree) (x : Nat) : RBTree :=
   balanceLoop (2 * t.hash.size + 2) (t.setRed x true) x
 
 /-- The descent of `treeify` and `putTreeVal`, bounded by `fuel` steps: from the node `p` down
 to the place of a new node with hash `h`. Returns the parent of that place, whether the place
 is its left child, and whether a node with the same hash was passed. -/
-def descend (t : RBTree) (h : ℤ) : ℕ → ℕ → Bool → ℕ × Bool × Bool
+def descend (t : RBTree) (h : Int) : Nat → Nat → Bool → Nat × Bool × Bool
   | 0, p, tie => (p, true, tie)
   | fuel + 1, p, tie =>
     let ph := t.hash.getD p 0
@@ -185,13 +185,13 @@ def descend (t : RBTree) (h : ℤ) : ℕ → ℕ → Bool → ℕ × Bool × Boo
     | none => (p, goLeft, tie)
 
 /-- Adds a node with hash `h` to the arrays, not yet attached. Returns its number. -/
-def newNode (t : RBTree) (h : ℤ) : RBTree × ℕ :=
+def newNode (t : RBTree) (h : Int) : RBTree × Nat :=
   ({ t with
       hash := t.hash.push h, left := t.left.push none, right := t.right.push none,
       parent := t.parent.push none, red := t.red.push false }, t.hash.size)
 
 /-- Attaches the new node `x` below the place found by `descend` and rebalances. -/
-def attach (t : RBTree) (x : ℕ) : RBTree × ℕ :=
+def attach (t : RBTree) (x : Nat) : RBTree × Nat :=
   match t.root with
   | none => ({ t with root := some x }, x)
   | some root =>
@@ -208,7 +208,7 @@ def moveRootToFront (t : RBTree) : RBTree :=
 
 /-- `TreeNode.treeify`: the tree of a bucket whose nodes have the given hashes, in the order of
 the bucket. -/
-def treeify (hashes : List ℤ) : RBTree :=
+def treeify (hashes : List Int) : RBTree :=
   let t := hashes.foldl
     (fun t h =>
       let (t, x) := t.newNode h
@@ -218,7 +218,7 @@ def treeify (hashes : List ℤ) : RBTree :=
 
 /-- `TreeNode.putTreeVal` for a key that is not in the tree: the new node is put after its
 parent in the list of `next` pointers. -/
-def putTreeVal (t : RBTree) (h : ℤ) : RBTree :=
+def putTreeVal (t : RBTree) (h : Int) : RBTree :=
   let (t, x) := t.newNode h
   let (t, xp) := t.attach x
   let next := t.next.flatMap fun i => if i == xp then [i, x] else [i]
@@ -266,7 +266,7 @@ structure JHashSet where
   /-- The buckets of the table, whose size is a power of two. -/
   buckets : Array JBin
   /-- The number of positions. -/
-  size : ℕ
+  size : Nat
 
 namespace JHashSet
 
@@ -289,7 +289,7 @@ def resize (s : JHashSet) : JHashSet :=
   { s with buckets := halves.map (·.1) ++ halves.map (·.2) }
 
 /-- Replaces the bucket with index `i`. -/
-def set (s : JHashSet) (i : ℕ) (bin : JBin) : JHashSet :=
+def set (s : JHashSet) (i : Nat) (bin : JBin) : JHashSet :=
   { s with buckets := s.buckets.setIfInBounds i bin }
 
 /-- `HashSet.add`. -/

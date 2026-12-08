@@ -50,7 +50,7 @@ open Entity
 
 /-- `entity.move(MoverType.SHULKER_BOX, delta)` for the entity with index `i`, which is in the
 way of a lid. -/
-def moveEntity (i : ℕ) (delta : Vec3) : M Unit := do
+def moveEntity (i : Nat) (delta : Vec3) : M Unit := do
   let some e ← Level.getEntity i | return
   let l ← get
   match e.data with
@@ -92,7 +92,7 @@ def moveEntity (i : ℕ) (delta : Vec3) : M Unit := do
 /-- `ShulkerBoxBlockEntity.moveCollidedEntities(level, pos, state)` for the box `self` at `p`
 whose lid moved from `progressOld` to `progress`: the entities in the space the lid swept are
 pushed out of it along its facing. Nothing is looked at in a level without entities. -/
-def moveCollidedEntities (self : Block) (p : Pos) (progressOld progress : ℚ) : M Unit := do
+def moveCollidedEntities (self : Block) (p : Pos) (progressOld progress : Rat) : M Unit := do
   let some direction := ShulkerBox.facing? self | return
   let l ← get
   if l.entities.isEmpty then return

@@ -900,7 +900,7 @@ theorem steps_of_quiescentBE {l : Level} (h : l.QuiescentBE) (n : ℕ) :
   | succ n ih =>
     have h' := ih h.tickLocked
     rw [← step_of_quiescentBE h] at h'
-    rw [Rules.steps, Function.iterate_succ_apply, Function.iterate_succ_apply,
+    rw [Rules.steps, iterate_succ_apply, Function.iterate_succ_apply,
       ← step_of_quiescentBE h]
     exact h'
 
@@ -910,7 +910,7 @@ theorem world_steps_of_quiescentBE {l : Level} (h : l.QuiescentBE) (n : ℕ) :
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_quiescentBE h]
+    rw [Rules.steps, iterate_succ_apply, step_of_quiescentBE h]
     exact (ih h.tickLocked).trans (Level.world_tickLocked l)
 
 /-- The block at a position of a level whose hoppers have nothing to do never changes. -/
@@ -926,7 +926,7 @@ theorem containerItems_steps_of_quiescentBE {l : Level} (h : l.QuiescentBE) (n :
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_quiescentBE h]
+    rw [Rules.steps, iterate_succ_apply, step_of_quiescentBE h]
     exact (ih h.tickLocked).trans (Level.containerItems_tickLocked l p)
 
 /-- **The number of items in a hopper with nothing to do never changes.** -/
@@ -935,7 +935,7 @@ theorem itemCount_steps_of_quiescentBE {l : Level} (h : l.QuiescentBE) (n : ℕ)
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_quiescentBE h]
+    rw [Rules.steps, iterate_succ_apply, step_of_quiescentBE h]
     exact (ih h.tickLocked).trans (Level.itemCount_tickLocked l p)
 
 /-- A level whose hoppers have nothing to do never reaches a bound of the model. -/
@@ -944,7 +944,7 @@ theorem overflow_steps_of_quiescentBE {l : Level} (h : l.QuiescentBE) (n : ℕ) 
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_quiescentBE h]
+    rw [Rules.steps, iterate_succ_apply, step_of_quiescentBE h]
     exact (ih h.tickLocked).trans (Level.overflow_tickLocked l)
 
 end Rules

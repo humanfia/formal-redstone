@@ -73,8 +73,6 @@ def pairs(xs, fmt, indent='    '):
 
 text = '''module
 
-public import Mathlib.Tactic
-
 /-!
 # Item data used by the blocks a comparator reads
 
@@ -91,22 +89,22 @@ namespace Redstone.Component.AnalogSource
 /-- The items with a `compostable` component, each with the chance in percent that it adds a
 layer to a composter that is not empty (`context_int_provider/compostable/*`: `low` 30,
 `low_medium` 50, `medium` 65, `medium_high` 85, `always_add_one` 100). -/
-def compostables : List (String × ℕ) :=
+def compostables : List (String × Nat) :=
   [
 %s]
 
 /-- The chance in percent that the item adds a layer to a composter, if it is compostable. -/
-def compostChance (item : String) : Option ℕ := (compostables.find? (·.1 == item)).map (·.2)
+def compostChance (item : String) : Option Nat := (compostables.find? (·.1 == item)).map (·.2)
 
 /-- The items with a `jukebox_playable` component, each with the `comparator_output` of its
 song and `JukeboxSong.lengthInTicks`. -/
-def musicDiscs : List (String × ℕ × ℕ) :=
+def musicDiscs : List (String × Nat × Nat) :=
   [
 %s]
 
 /-- `JukeboxSong.fromStack`: the comparator output and the length in ticks of the song of an
 item, if it has one. -/
-def jukeboxSong (item : String) : Option (ℕ × ℕ) := (musicDiscs.find? (·.1 == item)).map (·.2)
+def jukeboxSong (item : String) : Option (Nat × Nat) := (musicDiscs.find? (·.1 == item)).map (·.2)
 
 end Redstone.Component.AnalogSource
 ''' % (pairs(compost, lambda x: '("%s", %d)' % x),

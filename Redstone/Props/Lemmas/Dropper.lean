@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Dispenser
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the dropper and the dispenser

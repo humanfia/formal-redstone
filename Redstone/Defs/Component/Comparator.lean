@@ -82,26 +82,26 @@ def diodeFacing? : Block → Option Direction
 
 /-- `ComparatorBlockEntity.getOutputSignal` of the block entity at `p`, or 0 if there is no
 comparator block entity there (`ComparatorBlock.getOutputSignal`). -/
-def outputSignal (l : Level) (p : Pos) : ℕ :=
+def outputSignal (l : Level) (p : Pos) : Nat :=
   match l.blockEntities p with
   | some (.comparator d) => d.output
   | _ => 0
 
 /-- How far the output stored in the block entity at `p` is below zero
 (`BlockEntities.Comparator.below`). -/
-def outputBelow (l : Level) (p : Pos) : ℕ :=
+def outputBelow (l : Level) (p : Pos) : Nat :=
   match l.blockEntities p with
   | some (.comparator d) => d.below
   | _ => 0
 
 /-- `DiodeBlock.ownSignal`: the stored output while the comparator is powered. A stored output
 below zero counts as none (see the module docstring). -/
-def ownSignal (s : Blocks.Comparator) (l : Level) (p : Pos) : ℕ :=
+def ownSignal (s : Blocks.Comparator) (l : Level) (p : Pos) : Nat :=
   if s.powered then outputSignal l p else 0
 
 /-- `DiodeBlock.getSignal`: the comparator gives its signal only to the block in front of it,
 which asks in the direction `FACING`. `getDirectSignal` is the same. -/
-def signal (s : Blocks.Comparator) (l : Level) (p : Pos) (d : Direction) : ℕ :=
+def signal (s : Blocks.Comparator) (l : Level) (p : Pos) (d : Direction) : Nat :=
   if facing s = d then ownSignal s l p else 0
 
 /-- `DiodeBlock.canSurviveOn`: the top face of the block `below`, which is at `q`, is sturdy
@@ -117,13 +117,13 @@ def canSurvive (l : Level) (p : Pos) : Bool :=
   canSurviveOn l (p.step .down) (l.blockAt (p.step .down))
 
 /-- The value of `RedstoneWireBlock.POWER` if the block is redstone wire, else 0. -/
-def wirePower : Block → ℕ
+def wirePower : Block → Nat
   | .redstoneWire w => w.power.val
   | _ => 0
 
 /-- `DiodeBlock.getInputSignal`: the signal the block behind gives, or the level of redstone
 wire there if that is more. -/
-def diodeInputSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
+def diodeInputSignal (s : Blocks.Comparator) (p : Pos) : M Nat := do
   let d := facing s
   let target := p.step d
   let input ← Level.getSignal target d
@@ -160,7 +160,7 @@ def hasUnreadItemFrame (l : Level) : Bool :=
 block behind if it has one, or else, if that block is a conductor and the input is below 15, by
 the measure of the block behind it or of an item frame in that block that faces away from the
 comparator, whichever is more, if there is one of them. -/
-def inputSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
+def inputSignal (s : Blocks.Comparator) (p : Pos) : M Nat := do
   let result ← diodeInputSignal s p
   let d := facing s
   let targetPos := p.step d
@@ -186,7 +186,7 @@ def inputSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
 /-- `SignalGetter.getControlInputSignal(pos, direction, false)`: what the block at `p` gives to
 the side of a diode: 15 for a block of redstone, the level of redstone wire, the direct signal
 of any other signal source, and nothing otherwise. -/
-def controlInputSignal (p : Pos) (d : Direction) : M ℕ := do
+def controlInputSignal (p : Pos) (d : Direction) : M Nat := do
   let b ← Level.getBlock p
   if b.is .redstone_block then return 15
   else if b.is .redstone_wire then return wirePower b
@@ -194,7 +194,7 @@ def controlInputSignal (p : Pos) (d : Direction) : M ℕ := do
   else return 0
 
 /-- `DiodeBlock.getAlternateSignal`: the stronger of the two side inputs. -/
-def alternateSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
+def alternateSignal (s : Blocks.Comparator) (p : Pos) : M Nat := do
   let cw := clockWise (facing s)
   let ccw := counterClockWise (facing s)
   return max (← controlInputSignal (p.step cw) cw) (← controlInputSignal (p.step ccw) ccw)
@@ -202,7 +202,7 @@ def alternateSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
 /-- How far below zero the signal is that the block at `p` gives to the side of a diode, asked
 in the direction `d`: the amount by which the stored output of a powered comparator that points
 its output at the diode is below zero, and 0 for anything else. -/
-def controlInputBelow (p : Pos) (d : Direction) : M ℕ := do
+def controlInputBelow (p : Pos) (d : Direction) : M Nat := do
   let block ← Level.getBlock p
   let l ← get
   return match block with
@@ -211,7 +211,7 @@ def controlInputBelow (p : Pos) (d : Direction) : M ℕ := do
 
 /-- How far `DiodeBlock.getAlternateSignal` is below zero: the larger of two side inputs is
 negative only if both are. Then `alternateSignal` is 0. -/
-def alternateBelow (s : Blocks.Comparator) (p : Pos) : M ℕ := do
+def alternateBelow (s : Blocks.Comparator) (p : Pos) : M Nat := do
   let cw := clockWise (facing s)
   let ccw := counterClockWise (facing s)
   return min (← controlInputBelow (p.step cw) cw) (← controlInputBelow (p.step ccw) ccw)
@@ -219,7 +219,7 @@ def alternateBelow (s : Blocks.Comparator) (p : Pos) : M ℕ := do
 /-- `ComparatorBlock.calculateOutputSignal`: nothing if there is no input or the side input is
 stronger; otherwise the input, less the side input in subtract mode. A side input below zero is
 never stronger than the input, and subtracting it adds to the input. -/
-def calculateOutputSignal (s : Blocks.Comparator) (p : Pos) : M ℕ := do
+def calculateOutputSignal (s : Blocks.Comparator) (p : Pos) : M Nat := do
   let input ← inputSignal s p
   if input = 0 then return 0
   let alternate ← alternateSignal s p

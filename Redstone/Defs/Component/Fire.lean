@@ -64,7 +64,7 @@ namespace Redstone.Component.Fire
 /-- `FireBlock.bootStrap`: the ignite odds and the burn odds of a block (`setFlammable`). The
 first number says how easily a fire is lit next to the block, the second how easily the block
 itself burns away; both are zero for a block that does not burn. -/
-def flammability : BlockId → ℕ × ℕ
+def flammability : BlockId → Nat × Nat
   | .oak_log | .spruce_log | .birch_log | .jungle_log | .acacia_log | .cherry_log | .pale_oak_log |
     .poplar_log | .dark_oak_log | .mangrove_log | .bamboo_block | .stripped_oak_log |
     .stripped_spruce_log | .stripped_birch_log | .stripped_jungle_log | .stripped_acacia_log |
@@ -132,11 +132,11 @@ def flammability : BlockId → ℕ × ℕ
   | _ => (0, 0)
 
 /-- `FireBlock.getIgniteOdds(state)`: a waterlogged block does not burn. -/
-def igniteOdds (b : Block) : ℕ :=
+def igniteOdds (b : Block) : Nat :=
   if b.waterlogged? = some true then 0 else (flammability b.id).1
 
 /-- `FireBlock.getBurnOdds(state)`. -/
-def burnOdds (b : Block) : ℕ :=
+def burnOdds (b : Block) : Nat :=
   if b.waterlogged? = some true then 0 else (flammability b.id).2
 
 /-- `FireBlock.canBurn(state)`. -/
@@ -210,7 +210,7 @@ def stateCanSurvive (l : Level) (p : Pos) : Bool :=
 namespace PortalShape
 
 /-- `pos.relative(direction, n)`. -/
-def relative (p : Pos) (d : Direction) (n : ℤ) : Pos :=
+def relative (p : Pos) (d : Direction) (n : Int) : Pos :=
   match d with
   | .west => { p with x := p.x - n }
   | .east => { p with x := p.x + n }
@@ -226,7 +226,7 @@ def isEmpty (b : Block) : Bool := b.isAir || isFire b || b.is .nether_portal
 def isFrame (b : Block) : Bool := b.is .obsidian
 
 /-- The loop of `getDistanceUntilEdgeAboveFrame`, from `width` on, for at most `fuel` steps. -/
-def edgeLoop (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
+def edgeLoop (l : Level) (p : Pos) (d : Direction) : Nat → Nat → Nat
   | _, 0 => 0
   | width, fuel + 1 =>
     let q := relative p d width
@@ -238,10 +238,10 @@ def edgeLoop (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
 /-- `PortalShape.getDistanceUntilEdgeAboveFrame(level, pos, direction)`: how far the row of
 empty cells standing on frame blocks reaches from `p` before it ends in a frame block, at most
 21; zero if it ends in anything else. -/
-def distanceUntilEdgeAboveFrame (l : Level) (p : Pos) (d : Direction) : ℕ := edgeLoop l p d 0 22
+def distanceUntilEdgeAboveFrame (l : Level) (p : Pos) (d : Direction) : Nat := edgeLoop l p d 0 22
 
 /-- The descent of `calculateBottomLeft`: down through empty cells, not below `minY`. -/
-def descend (l : Level) (minY : ℤ) : ℕ → Pos → Pos
+def descend (l : Level) (minY : Int) : Nat → Pos → Pos
   | 0, p => p
   | fuel + 1, p =>
     if p.y > minY && isEmpty (l.blockAt (p.step .down)) then descend l minY fuel (p.step .down)
@@ -256,15 +256,15 @@ def calculateBottomLeft (l : Level) (rightDir : Direction) (p : Pos) : Option Po
   | edge + 1 => some (relative p leftDir edge)
 
 /-- The loop of `getDistanceUntilTop`: the height reached and the portal blocks counted. -/
-def topLoop (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width : ℕ) :
-    ℕ → ℕ → ℕ → ℕ × ℕ
+def topLoop (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width : Nat) :
+    Nat → Nat → Nat → Nat × Nat
   | height, portals, 0 => (height, portals)
   | height, portals, fuel + 1 =>
     let row := relative bottomLeft .up height
     if !isFrame (l.blockAt (relative row rightDir (-1))) then (height, portals)
     else if !isFrame (l.blockAt (relative row rightDir width)) then (height, portals)
     else
-      let cells := (List.range width).map fun i => l.blockAt (relative row rightDir i)
+      let cells := (List.range width).map fun (i : Nat) => l.blockAt (relative row rightDir i)
       -- the cells are counted up to the first one that is not empty
       let before := cells.takeWhile isEmpty
       let portals := portals + before.countP (·.is .nether_portal)
@@ -281,9 +281,9 @@ structure Shape where
   /-- The lowest empty cell, furthest against `rightDir`. -/
   bottomLeft : Pos
   /-- The number of empty cells in a row. -/
-  width : ℕ
+  width : Nat
   /-- The number of rows. -/
-  height : ℕ
+  height : Nat
 
 /-- `PortalShape.findAnyShape(level, pos, axis)`, filtered as `findEmptyPortalShape` does: the
 frame around `p` along the given axis, if it is 2 to 21 wide and 3 to 21 high, closed at the
@@ -298,7 +298,7 @@ def findEmptyShape (l : Level) (p : Pos) (axis : AxisXZ) : Option Shape :=
     else
       let (height, portals) := topLoop l bottomLeft rightDir width 0 0 21
       let top := relative bottomLeft .up height
-      let hasTopFrame := (List.range width).all fun i =>
+      let hasTopFrame := (List.range width).all fun (i : Nat) =>
         isFrame (l.blockAt (relative top rightDir i))
       if height ≥ 3 && height ≤ 21 && hasTopFrame && portals == 0 then
         some ⟨axis, rightDir, bottomLeft, width, height⟩
@@ -313,7 +313,7 @@ neighbour or shape updates (flags `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE`), in the
 `BlockPos.betweenClosed`: x fastest, then y, then z. -/
 def createPortalBlocks (s : Shape) : M Unit := do
   let portal : Block := .netherPortal { axis := s.axis }
-  let cell (h i : ℕ) : Pos := relative (relative s.bottomLeft .up h) s.rightDir i
+  let cell (h i : Nat) : Pos := relative (relative s.bottomLeft .up h) s.rightDir i
   let cells : List Pos :=
     match s.axis with
     | .x => (List.range s.height).flatMap fun h => (List.range s.width).reverse.map (cell h)
@@ -325,13 +325,13 @@ end PortalShape
 /-! ### Reactions -/
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
 
 /-- `Math.min(15, age)` as an age. -/
-def toAge (age : ℕ) : Fin 16 := ⟨min 15 age, by omega⟩
+def toAge (age : Nat) : Fin 16 := ⟨min 15 age, by omega⟩
 
 /-- `BaseFireBlock.onPlace`: a fire lit in an obsidian frame makes a portal; otherwise a fire
 that cannot stay goes out at once. `survives` is `canSurvive` of the fire. -/
@@ -352,7 +352,7 @@ def scheduleFireTick (p : Pos) : M Unit := do
 /-- `FireBlock.checkBurnOut(level, pos, chance, random, age)`: the block at `q`, next to a fire
 of age `age`, burns away with its burn odds out of `chance`. A younger fire more often leaves a
 fire in its place. A TNT block that burns is primed. -/
-def checkBurnOut (q : Pos) (chance age : ℕ) : M Unit := do
+def checkBurnOut (q : Pos) (chance age : Nat) : M Unit := do
   let odds := burnOdds (← Level.getBlock q)
   if (← nextInt chance) < odds then
     let old ← Level.getBlock q
@@ -364,23 +364,23 @@ def checkBurnOut (q : Pos) (chance age : ℕ) : M Unit := do
 
 /-- `FireBlock.getIgniteOdds(level, pos)`: how easily a fire is lit in the cell `q`. Only an
 air cell can be lit, as easily as the most flammable of its six neighbours allows. -/
-def igniteOddsAt (l : Level) (q : Pos) : ℕ :=
+def igniteOddsAt (l : Level) (q : Pos) : Nat :=
   if !(l.blockAt q).isAir then 0
   else Direction.values.foldl (fun odds d => max (igniteOdds (l.blockAt (q.step d))) odds) 0
 
 /-- The cells a fire can spread to, as offsets (x, y, z), in the order of the loops of
 `FireBlock.tick`: x, then z, then y from one below to four above. -/
-def spreadOffsets : List (ℤ × ℤ × ℤ) :=
-  ([-1, 0, 1] : List ℤ).flatMap fun xx => ([-1, 0, 1] : List ℤ).flatMap fun zz =>
-    (([-1, 0, 1, 2, 3, 4] : List ℤ).filter fun yy => xx != 0 || yy != 0 || zz != 0).map fun yy =>
+def spreadOffsets : List (Int × Int × Int) :=
+  ([-1, 0, 1] : List Int).flatMap fun xx => ([-1, 0, 1] : List Int).flatMap fun zz =>
+    (([-1, 0, 1, 2, 3, 4] : List Int).filter fun yy => xx != 0 || yy != 0 || zz != 0).map fun yy =>
       (xx, yy, zz)
 
 /-- One step of the spreading loop of `FireBlock.tick`: the cell at the given offset from the
 fire at `p` catches fire with a chance that falls with the age of the fire and with the height
 of the cell above it. The 7 is the difficulty (easy) times 7. -/
-def trySpread (p : Pos) (age : ℕ) (offset : ℤ × ℤ × ℤ) : M Unit := do
+def trySpread (p : Pos) (age : Nat) (offset : Int × Int × Int) : M Unit := do
   let (xx, yy, zz) := offset
-  let rate : ℕ := if yy > 1 then 100 + (yy - 1).toNat * 100 else 100
+  let rate : Nat := if yy > 1 then 100 + (yy - 1).toNat * 100 else 100
   let q : Pos := ⟨p.x + xx, p.y + yy, p.z + zz⟩
   let igniteOdds := igniteOddsAt (← get) q
   if igniteOdds > 0 then
@@ -394,7 +394,7 @@ def trySpread (p : Pos) (age : ℕ) (offset : ℤ × ℤ × ℤ) : M Unit := do
 neighbours. A fire with nothing to burn next to it goes out, at once if it is older than 3 or
 stands on nothing sturdy; a fire of age 15 goes out one time in four unless the block under it
 burns. On netherrack and magma (`infiniBurn`) it never goes out. -/
-def burnsOn (p : Pos) (age : ℕ) (infiniBurn : Bool) : M Bool := do
+def burnsOn (p : Pos) (age : Nat) (infiniBurn : Bool) : M Bool := do
   if infiniBurn then return true
   if !isValidFireLocation (← get) p then
     if !sturdyBelow (← get) p || age > 3 then discard <| Level.removeBlock p false
@@ -432,7 +432,7 @@ the effects that an entity collects on its way and applies at the end
 done there (`Entity.Touch.Collector.blockInside`): items, falling blocks, experience orbs,
 minecarts and projectiles (`Redstone.Entity.Projectile.fluidEffects`). Primed TNT is immune to
 fire; what happens to any other entity is not modelled. -/
-def entityInside (index : ℕ) : M Unit := do
+def entityInside (index : Nat) : M Unit := do
   match ((← get).entity? index).map (·.data) with
   | some (EntityData.tnt _) | some (EntityData.item _) | some (EntityData.fallingBlock _)
   | some (EntityData.experienceOrb _) | some (EntityData.minecart _ _)

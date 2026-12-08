@@ -51,7 +51,7 @@ def sensitivity : Blocks.PressurePlate.Id → Sensitivity
 
 /-- The `maxWeight` of the weighted plates: 15 for the light (gold) one, 150 for the heavy
 (iron) one. -/
-def maxWeight : Blocks.WeightedPressurePlate.Id → ℕ
+def maxWeight : Blocks.WeightedPressurePlate.Id → Nat
   | .light_weighted_pressure_plate => 15
   | .heavy_weighted_pressure_plate => 150
 
@@ -61,17 +61,17 @@ def touchBox (p : Pos) : AABB := (⟨0.0625, 0.0, 0.0625, 0.9375, 0.25, 0.9375�
 
 /-- `getEntityCount(level, box, entityClass)`: the number of entities of the class in the box
 that are not spectators and do not ignore block triggers. -/
-def getEntityCount (l : Level) (box : AABB) (livingOnly : Bool) : ℕ :=
+def getEntityCount (l : Level) (box : AABB) (livingOnly : Bool) : Nat :=
   (Entity.Still.getTriggeringEntities l box livingOnly).length
 
 /-- `PressurePlateBlock.getSignalStrength`: 15 if an entity of the kind the plate detects is in
 the box, and 0 otherwise. -/
-def plateSignalStrength (id : Blocks.PressurePlate.Id) (l : Level) (p : Pos) : ℕ :=
+def plateSignalStrength (id : Blocks.PressurePlate.Id) (l : Level) (p : Pos) : Nat :=
   if getEntityCount l (touchBox p) (sensitivity id == .mobs) > 0 then 15 else 0
 
 /-- The signal of a weighted plate with `count` entities on it: with `float` arithmetic as in
 `WeightedPressurePlateBlock.getSignalStrength`, `ceil(min(maxWeight, count) / maxWeight * 15)`. -/
-def weightedSignal (maxWeight count : ℕ) : ℕ :=
+def weightedSignal (maxWeight count : Nat) : Nat :=
   let count := min count maxWeight
   if count > 0 then
     let percent : Float32 := Float32.ofNat (min maxWeight count) / Float32.ofNat maxWeight
@@ -87,7 +87,7 @@ obtained from the Java expression. -/
   weightedSignal 15 n == min n 15 && weightedSignal 150 n == min 15 ((min n 150 + 9) / 10)
 
 /-- `WeightedPressurePlateBlock.getSignalStrength`: all entities in the box are counted. -/
-def weightedSignalStrength (id : Blocks.WeightedPressurePlate.Id) (l : Level) (p : Pos) : ℕ :=
+def weightedSignalStrength (id : Blocks.WeightedPressurePlate.Id) (l : Level) (p : Pos) : Nat :=
   weightedSignal (maxWeight id) (getEntityCount l (touchBox p) false)
 
 /-- What distinguishes the two classes of plates: the abstract methods of
@@ -96,13 +96,13 @@ structure Kind where
   /-- The block. -/
   block : BlockId
   /-- `getSignalForState(state)`: the signal the state stands for. -/
-  signalForState : ℕ
+  signalForState : Nat
   /-- `setSignalForState(state, signal)`: the state that stands for a signal. -/
-  setSignalForState : ℕ → Block
+  setSignalForState : Nat → Block
   /-- `getSignalStrength(level, pos)`: the signal the entities on the plate call for. -/
-  signalStrength : Level → Pos → ℕ
+  signalStrength : Level → Pos → Nat
   /-- `getPressedTime()`: the number of ticks between two counts while the plate is on. -/
-  pressedTime : ℕ
+  pressedTime : Nat
 
 /-- `PressurePlateBlock`: the state is on or off, the signal 15 or 0. -/
 def plateKind (id : Blocks.PressurePlate.Id) (s : Blocks.PressurePlate) : Kind where
@@ -135,7 +135,7 @@ def updateNeighbours (k : Kind) (p : Pos) : M Unit := do
 /-- `checkPressed(sourceEntity, level, pos, state, oldSignal)`: counts the entities and takes
 the state that goes with them. A plate that is on afterwards asks to be ticked again. The game
 event of the click names the entity that touched the plate, which `context` holds. -/
-def checkPressedBy (context : GameEventContext) (k : Kind) (p : Pos) (oldSignal : ℕ) :
+def checkPressedBy (context : GameEventContext) (k : Kind) (p : Pos) (oldSignal : Nat) :
     M Unit := do
   let signal := k.signalStrength (← get) p
   let wasPressed := oldSignal > 0
@@ -149,7 +149,7 @@ def checkPressedBy (context : GameEventContext) (k : Kind) (p : Pos) (oldSignal 
 
 /-- `checkPressed(null, level, pos, state, oldSignal)`, as the scheduled tick of a plate calls
 it: no entity is named. -/
-def checkPressed (k : Kind) (p : Pos) (oldSignal : ℕ) : M Unit := checkPressedBy {} k p oldSignal
+def checkPressed (k : Kind) (p : Pos) (oldSignal : Nat) : M Unit := checkPressedBy {} k p oldSignal
 
 /-- The behaviour of `BasePressurePlateBlock`, for a state `self` of the kind `k`. -/
 def base (k : Kind) (self : Block) : Behaviour :=

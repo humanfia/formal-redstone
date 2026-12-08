@@ -239,7 +239,7 @@ def groundUpdateShape (self : Block) (canSurvive : Level → Pos → Bool) (p : 
 /-- `FarmlandBlock.isNearWater(level, pos)`: there is water within four blocks horizontally, at
 the height of the farmland or one above. -/
 def isNearWater (l : Level) (p : Pos) : Bool :=
-  (List.range 9).any fun dx => (List.range 2).any fun dy => (List.range 9).any fun dz =>
+  (List.range 9).any fun (dx : Nat) => (List.range 2).any fun (dy : Nat) => (List.range 9).any fun (dz : Nat) =>
     (l.blockAt ⟨p.x + dx - 4, p.y + dy, p.z + dz - 4⟩).fluidState.fluid.isWater
 
 /-- `FarmlandBlock.randomTick`: farmland near water becomes wet at once; otherwise it dries by
@@ -296,7 +296,7 @@ def setDistance (b : Block) (distance : IntRange 1 7) : Block :=
 /-- `LeavesBlock.getDistanceAt(state)`: 0 for a log, the distance of leaves, and 7 for
 anything else. (Only leaves have the property `DISTANCE`; the `distance` of scaffolding is
 another property.) -/
-def getDistanceAt (b : Block) : ℕ :=
+def getDistanceAt (b : Block) : Nat :=
   if BlockTag.prevents_nearby_leaf_decay b.id then 0
   else
     match leaves? b with
@@ -305,7 +305,7 @@ def getDistanceAt (b : Block) : ℕ :=
 
 /-- The distance `LeavesBlock.updateDistance(state, level, pos)` gives: one more than the least
 distance among the six neighbours, at most 7. -/
-def newDistance (l : Level) (p : Pos) : ℕ :=
+def newDistance (l : Level) (p : Pos) : Nat :=
   Direction.values.foldl (fun n d => min n (getDistanceAt (l.blockAt (p.step d)) + 1)) 7
 
 /-- `LeavesBlock.updateDistance(state, level, pos)`. -/
@@ -315,7 +315,7 @@ def updateDistance (self : Block) (l : Level) (p : Pos) : Block :=
   | none => self
 
 /-- `Fluids.WATER.getTickDelay(level)`. -/
-def waterTickDelay : ℕ := 5
+def waterTickDelay : Nat := 5
 
 /-- The behaviour of leaves with the given properties. -/
 def leaves (self : Block) (distance : IntRange 1 7) (persistent waterlogged : Bool) :
@@ -347,7 +347,7 @@ def snowy (self : Block) (setSnowy : Bool → Block) : Behaviour :=
 /-- `LightEngine.getLightDampeningInto(state, aboveState, Direction.UP,
 aboveState.getLightDampening())`: 16 where the face between the block and the block above it is
 closed to light, and what the block above takes from light otherwise. -/
-def lightDampeningIntoAbove (self above : Block) : ℕ :=
+def lightDampeningIntoAbove (self above : Block) : Nat :=
   if Light.shapeOccludes self above .up then 16 else Light.lightDampening above
 
 /-- `SpreadingSnowyBlock.canStayAlive(state, level, pos)`: under a single layer of snow always;
@@ -563,7 +563,7 @@ def growCrop (self : Block) (p : Pos) : M Bool := do
     -- blocks around
     let l ← get
     if (l.blockAt (p.step .up)).attrs.lightDampening != 0 then return false
-    let offsets : List ℤ := [-1, 0, 1]
+    let offsets : List Int := [-1, 0, 1]
     let around := offsets.flatMap fun dx => offsets.flatMap fun dy => offsets.map fun dz =>
       (l.blockAt ⟨p.x + dx, p.y + dy, p.z + dz⟩).id
     let foundBlue := around.contains .warped_nylium

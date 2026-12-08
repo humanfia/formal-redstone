@@ -156,7 +156,7 @@ theorem steps_of_quiescent {l : Level} (h : l.Quiescent) (n : ℕ) : r.steps n l
   induction n with
   | zero => simp [steps]
   | succ n ih =>
-    rw [steps_add, ih, steps, Function.iterate_one, step_of_quiescent r (h.advance n),
+    rw [steps_add, ih, steps, iterate_one_apply, step_of_quiescent r (h.advance n),
       Level.advance_advance]
 
 /-- Any number of game ticks without input leaves a quiescent level as it is, up to its
@@ -261,7 +261,7 @@ theorem steps_shift_of_shiftInvariant {l : Level} {m dt dc : ℕ}
   induction i with
   | zero => rfl
   | succ i ih =>
-    rw [steps_add, ih (Nat.le_of_succ_le hi), steps, Function.iterate_one, hinv i hi, steps_add]
+    rw [steps_add, ih (Nat.le_of_succ_le hi), steps, iterate_one_apply, hinv i hi, steps_add]
     rfl
 
 /-- From a cycle certificate to periodicity for ever, **if** a game tick commutes with the
@@ -448,7 +448,7 @@ namespace Rules
 variable (r : Rules)
 
 theorem steps_succ (n : ℕ) (l : Level) : r.steps (n + 1) l = r.step (r.steps n l) := by
-  rw [steps_add, steps, Function.iterate_one]
+  rw [steps_add, steps, iterate_one_apply]
 
 /-- A relation between two levels that a game tick keeps, along the first `m` levels of the run
 from the first of them, holds between the two runs: after `i` game ticks, for `i` up to `m`.
@@ -479,7 +479,7 @@ theorem periodic_of_commute (σ : Level → Level) {l : Level} {period : ℕ}
     (k : ℕ) : r.steps (k * period) l = σ^[k] l := by
   induction k with
   | zero =>
-    rw [Nat.zero_mul, steps, Function.iterate_zero, Function.iterate_zero]
+    rw [Nat.zero_mul, steps, iterate_zero_apply, Function.iterate_zero_apply]
   | succ k ih =>
     rw [Nat.succ_mul, steps_add, ih, steps_commute r (σ^[k]) (hinv k) period le_rfl, hc,
       ← Function.iterate_succ_apply]

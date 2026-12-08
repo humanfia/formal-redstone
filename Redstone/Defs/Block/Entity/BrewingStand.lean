@@ -20,15 +20,15 @@ structure BrewingStand where
   /-- `items`: the bottles (slots 0 to 2), the ingredient (slot 3), the fuel (slot 4). -/
   items : Inventory := Inventory.empty 5
   /-- `brewTime` (`BrewTime`). -/
-  brewTime : ℤ := 0
+  brewTime : Int := 0
   /-- `totalBrewTime` (`total_brew_time`). -/
-  totalBrewTime : ℤ := 0
+  totalBrewTime : Int := 0
   /-- `fuel` (`Fuel`): how many brews the fuel that was used up still pays for. -/
-  fuel : ℤ := 0
+  fuel : Int := 0
   /-- `totalFuel` (`total_fuel`). -/
-  totalFuel : ℤ := 0
+  totalFuel : Int := 0
   /-- `speedMultiplier` (`speed_multiplier`), a `float` in the game; it is 1 or 2. -/
-  speedMultiplier : ℕ := 1
+  speedMultiplier : Nat := 1
   /-- `lastPotionCount`: which bottle slots were occupied when the stand last updated its block
   state; `none` before the first tick. Not saved. -/
   lastPotionCount : Option (Bool × Bool × Bool) := none

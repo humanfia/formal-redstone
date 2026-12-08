@@ -46,19 +46,19 @@ namespace Redstone.Component.Growth
 /-! ### Random numbers -/
 
 /-- `random.nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun (l : Level) =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
 
 /-- `random.nextFloat()`, as the numerator of a fraction with denominator `2 ^ 24`. -/
-def nextFloat : M ℕ :=
+def nextFloat : M Nat :=
   modifyGet fun (l : Level) =>
     let (v, r) := l.random.nextFloat24
     (v, { l with random := r })
 
 /-- `random.nextDouble()`, as the numerator of a fraction with denominator `2 ^ 53`. -/
-def nextDouble : M ℕ :=
+def nextDouble : M Nat :=
   modifyGet fun (l : Level) =>
     let (v, r) := l.random.nextDouble53
     (v, { l with random := r })
@@ -70,7 +70,7 @@ def nextBoolean : M Bool :=
     (v, { l with random := r })
 
 /-- `Mth.nextInt(random, min, max)` for `min < max`. -/
-def nextIntBetween (min max : ℕ) : M ℕ := do return min + (← nextInt (max - min + 1))
+def nextIntBetween (min max : Nat) : M Nat := do return min + (← nextInt (max - min + 1))
 
 /-- `Direction.Plane.HORIZONTAL.getRandomDirection(random)`: the plane lists north, east, south,
 west. -/
@@ -92,7 +92,7 @@ def randomDirection : M Direction := do
   | _ => return .east
 
 /-- The value `n` of a property with `k` values, or `d` when there is no such value. -/
-def finOr {k : ℕ} (n : ℕ) (d : Fin k) : Fin k := if h : n < k then ⟨n, h⟩ else d
+def finOr {k : Nat} (n : Nat) (d : Fin k) : Fin k := if h : n < k then ⟨n, h⟩ else d
 
 /-- `level.isInsideBuildHeight(y)` in the overworld. -/
 def isInsideBuildHeight (p : Pos) : Bool := -64 ≤ p.y && p.y ≤ 319

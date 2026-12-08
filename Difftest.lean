@@ -26,7 +26,7 @@ open Redstone
 
 namespace Difftest
 
-abbrev Key := ℤ × ℤ × ℤ
+abbrev Key := Int × Int × Int
 
 def Pos.key (p : Pos) : Key := (p.x, p.y, p.z)
 
@@ -61,7 +61,7 @@ def parseBlockId (s : String) : Except String BlockId :=
   | some b => return b
   | none => throw s!"not a block: {s}"
 
-def hexToNat (s : String) : Except String ℕ :=
+def hexToNat (s : String) : Except String Nat :=
   s.foldl (init := pure 0) fun acc c => do
     let n ← acc
     if c.isDigit then return 16 * n + (c.toNat - '0'.toNat)
@@ -82,7 +82,7 @@ def objEntries (j : Json) : Except String (List (String × Json)) :=
   | .obj kvs => return kvs.toList
   | _ => throw s!"not an object: {j.compress}"
 
-def parseIntStr (j : Json) : Except String ℤ := do
+def parseIntStr (j : Json) : Except String Int := do
   match (← j.getStr?).toInt? with
   | some n => return n
   | none => throw s!"not an integer: {j.compress}"
@@ -226,26 +226,26 @@ abbrev Action := Redstone.Input
 
 structure Scenario where
   name : String
-  ticks : ℕ
+  ticks : Nat
   lo : Pos
   hi : Pos
-  actions : List (ℕ × Action)
+  actions : List (Nat × Action)
   /-- The entities of the setup (`entities`), in order: the type of each, and whether it
   discards itself as it is loaded (an item whose stack is empty), so that it takes an entity id
   and is in no frame. -/
   setup : List (String × Bool)
-  dayTime : ℕ
+  dayTime : Nat
   advanceTime : Bool
   weather : Weather
-  randomTickSpeed : ℕ
+  randomTickSpeed : Nat
   blockDrops : Bool
-  fireSpreadRadiusAroundPlayer : ℤ
+  fireSpreadRadiusAroundPlayer : Int
 
 /-- A coordinate of an entity in a scenario: a JSON number. -/
 def parseCoordinate (j : Json) : Except String Float := do
   return (← j.getNum?).toFloat
 
-def parseAction (j : Json) : Except String (ℕ × Action) := do
+def parseAction (j : Json) : Except String (Nat × Action) := do
   let tick ← (← j.getObjVal? "tick").getNat?
   let type ← (← j.getObjVal? "type").getStr?
   let pos := j.getObjVal? "pos" >>= parsePos
@@ -254,7 +254,7 @@ def parseAction (j : Json) : Except String (ℕ × Action) := do
   | "use" => return (tick, .use (← pos) (← face))
   | "use_item" => return (tick, .useItem (← pos) (← face) (← (← j.getObjVal? "item").getStr?))
   | "set" =>
-    let flags := (j.getObjValAs? ℕ "flags").toOption.getD 3
+    let flags := (j.getObjValAs? Nat "flags").toOption.getD 3
     return (tick, .set (← pos) (← parseBlock (← (← j.getObjVal? "state").getStr?)) flags)
   | "destroy" => return (tick, .destroy (← pos) ((j.getObjValAs? Bool "drop").toOption.getD false))
   | "kill" => return (tick, .kill (← (← j.getObjVal? "entity").getNat?))
@@ -283,7 +283,7 @@ def parseScenario (j : Json) : Except String Scenario := do
     | "rain" => pure Weather.rain
     | "thunder" => pure Weather.thunder
     | w => throw s!"not a weather: {w}"
-  let fireSpreadRadiusAroundPlayer ← setting ℤ "fireSpreadRadiusAroundPlayer" 128
+  let fireSpreadRadiusAroundPlayer ← setting Int "fireSpreadRadiusAroundPlayer" 128
   if fireSpreadRadiusAroundPlayer < -1 then
     throw s!"settings.fireSpreadRadiusAroundPlayer must be >= -1: {fireSpreadRadiusAroundPlayer}"
   return {
@@ -304,20 +304,20 @@ def parseScenario (j : Json) : Except String Scenario := do
           | some d => d.count == 0 || d.item == "minecraft:air"
           | none => false
         return (type, emptyItem)
-    dayTime := ← setting ℕ "dayTime" 6000
+    dayTime := ← setting Nat "dayTime" 6000
     advanceTime := ← setting Bool "advanceTime" false
     weather
-    randomTickSpeed := ← setting ℕ "randomTickSpeed" 0
+    randomTickSpeed := ← setting Nat "randomTickSpeed" 0
     blockDrops := ← setting Bool "blockDrops" false
     fireSpreadRadiusAroundPlayer }
 
 structure Frame where
-  gameTime : ℕ
+  gameTime : Nat
   blocks : List (Pos × Block)
   blockEntities : List (Pos × Option BlockEntity)
   tickers : List Pos
-  scheduled : List (Pos × BlockId × ℤ × ℤ)
-  fluidTicks : List (Pos × Fluid × ℤ × ℤ)
+  scheduled : List (Pos × BlockId × Int × Int)
+  fluidTicks : List (Pos × Fluid × Int × Int)
   blockEvents : List BlockEvent
   entities : List Entity
 
@@ -407,14 +407,14 @@ drift apart when an entity lives for less than a tick, and the runner keeps the 
 /-- The translation between the numbers of a trace and those of the model. -/
 structure Numbering where
   /-- Each number of the trace with the index of the entity in the model, last first. -/
-  pairs : List (ℕ × ℕ) := []
+  pairs : List (Nat × Nat) := []
   /-- The next number of the trace. -/
-  next : ℕ := 0
+  next : Nat := 0
 
 namespace Numbering
 
 /-- The index in the model of the entity with the given number in the trace. -/
-def modelIndex (n : Numbering) (traceIndex : ℕ) : Option ℕ :=
+def modelIndex (n : Numbering) (traceIndex : Nat) : Option Nat :=
   (n.pairs.find? (·.1 == traceIndex)).map (·.2)
 
 /-- The entities of the level that have no number yet get the next ones, in the order of their
@@ -430,7 +430,7 @@ setup are created in order, and one that discards itself as it is loaded (an ite
 created all the same. `none` when the frame does not go with the setup that way (a mob that
 brings its passengers, say): then the entities are taken to have been created one after the
 other. -/
-def alignSetup (setup : List (String × Bool)) (found : List Entity) : Option (List ℕ) :=
+def alignSetup (setup : List (String × Bool)) (found : List Entity) : Option (List Nat) :=
   let kept := setup.zipIdx.filter fun ((_, discarded), _) => !discarded
   if kept.length == found.length &&
       (kept.zip found).all (fun (((type, _), _), e) => type == e.data.typeName) then
@@ -497,17 +497,17 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) (numbering : N
   let inBox (p : Pos) : Bool :=
     s.lo.x ≤ p.x && p.x ≤ s.hi.x && s.lo.y ≤ p.y && p.y ≤ s.hi.y && s.lo.z ≤ p.z && p.z ≤ s.hi.z
   let scheduled := (ScheduledTickOf.sortTicks (l.ticks.filter (inBox ·.pos))).map fun t =>
-    (t.pos, t.block, (t.trigger : ℤ) - l.gameTime, t.priority.value)
+    (t.pos, t.block, (t.trigger : Int) - l.gameTime, t.priority.value)
   if scheduled ≠ f.scheduled then
-    let show' (ts : List (Pos × BlockId × ℤ × ℤ)) :=
+    let show' (ts : List (Pos × BlockId × Int × Int)) :=
       ts.map fun (p, b, d, pr) => s!"{b.name}@{showPos p} in {d} priority {pr}"
     out := s!"scheduled ticks: expected {show' f.scheduled}, got {show' scheduled}" :: out
   if compareFluidTicks then
     -- The trace lists the fluid ticks inside the box only.
     let fluidTicks := (ScheduledTickOf.sortTicks (l.fluidTicks.filter (inBox ·.pos))).map fun t =>
-      (t.pos, t.fluid, (t.trigger : ℤ) - l.gameTime, t.priority.value)
+      (t.pos, t.fluid, (t.trigger : Int) - l.gameTime, t.priority.value)
     if fluidTicks ≠ f.fluidTicks then
-      let show' (ts : List (Pos × Fluid × ℤ × ℤ)) :=
+      let show' (ts : List (Pos × Fluid × Int × Int)) :=
         ts.map fun (p, b, d, pr) => s!"{b.name}@{showPos p} in {d} priority {pr}"
       out := s!"fluid ticks: expected {show' f.fluidTicks}, got {show' fluidTicks}" :: out
   if l.blockEvents ≠ f.blockEvents then
@@ -526,7 +526,7 @@ def compare (s : Scenario) (l : Level) (e : Expected) (f : Frame) (numbering : N
 /-- Runs a scenario against its trace. Returns the first tick at which the model differs from
 the server, with the differences. -/
 def runScenario (s : Scenario) (frames : List Frame) :
-    Except String (Option (ℕ × List String)) := do
+    Except String (Option (Nat × List String)) := do
   let f0 :: rest := frames | throw "the trace has no frames"
   if rest.length ≠ s.ticks then throw s!"the trace has {rest.length} ticks, the scenario {s.ticks}"
   let mut e := ({} : Expected).apply f0
@@ -569,7 +569,7 @@ def runFile (path : System.FilePath) : IO Bool := do
     IO.println s!"FAIL {path}: no trace at {trace}; record it with tools/record.sh"
     return false
   let traceText ← IO.FS.readFile trace
-  let outcome : Except String (Option (ℕ × List String)) := do
+  let outcome : Except String (Option (Nat × List String)) := do
     let scenario ← parseScenario (← Json.parse scenarioText)
     let frames ← (← Json.parse traceText).getObjVal? "frames"
     let frames ← (← frames.getArr?).toList.mapM parseFrame
@@ -596,7 +596,7 @@ kernel can evaluate it. The check below compares it with the same computation do
 
 /-- `AbstractContainerMenu.getRedstoneSignalFromContainer` computed in `Float32`, as the model
 did before it was made exact. Only the self-check uses it. -/
-def redstoneSignalF32 (items : Inventory) (limit : ℕ := 99) : ℕ :=
+def redstoneSignalF32 (items : Inventory) (limit : Nat := 99) : Nat :=
   let total : Float32 := items.foldl (init := 0) fun acc s =>
     if s.isEmpty then acc
     else acc + s.count.toFloat32 / (s.containerMaxStackSize limit).toFloat32
@@ -605,15 +605,15 @@ def redstoneSignalF32 (items : Inventory) (limit : ℕ := 99) : ℕ :=
   (total * 14).floor.toUInt32.toNat + (if total > 0 then 1 else 0)
 
 /-- The numbers of slots the containers of the game have. -/
-def containerSizes : List ℕ := [1, 3, 5, 9, 27, 54]
+def containerSizes : List Nat := [1, 3, 5, 9, 27, 54]
 
 /-- A stack of `count` items that stacks up to `max`. -/
-def stackOf (count max : ℕ) : ItemStack :=
+def stackOf (count max : Nat) : ItemStack :=
   { id := "minecraft:redstone", count
     components := [("minecraft:max_stack_size", toString max)] }
 
 /-- Every container with one stack in its first slot: `count ≤ max ≤ 99`, in each size. -/
-def singleSlotCases : List (Inventory × ℕ) := Id.run do
+def singleSlotCases : List (Inventory × Nat) := Id.run do
   let mut out := []
   for slots in containerSizes do
     for max in List.range 100 do
@@ -626,12 +626,12 @@ def singleSlotCases : List (Inventory × ℕ) := Id.run do
 def nextSeed (seed : UInt64) : UInt64 := seed * 6364136223846793005 + 1442695040888963407
 
 /-- A number below `bound` from the high bits of the seed. -/
-def below (seed : UInt64) (bound : ℕ) : ℕ := (seed >>> 33).toNat % bound
+def below (seed : UInt64) (bound : Nat) : Nat := (seed >>> 33).toNat % bound
 
 /-- Inventories filled by a fixed generator: each slot is empty or holds a stack whose greatest
 size is 1, 16, 64 or any number up to 99, with any count up to that size; the container's own
 limit is 99, 64 or 1. The same inventories every run. -/
-def randomCases (n : ℕ) : List (Inventory × ℕ) := Id.run do
+def randomCases (n : Nat) : List (Inventory × Nat) := Id.run do
   let mut seed : UInt64 := 20261128
   let mut out := []
   for _ in List.range n do
@@ -664,7 +664,7 @@ def randomCases (n : ℕ) : List (Inventory × ℕ) := Id.run do
 
 /-- Compares the two computations of the container signal. Returns the number of cases and
 the ones on which they differ. -/
-def signalSelfCheck (_ : Unit) : ℕ × List String :=
+def signalSelfCheck (_ : Unit) : Nat × List String :=
   let cases := singleSlotCases ++ randomCases 20000
   let bad := cases.filterMap fun (items, limit) =>
     let exact := Component.Container.redstoneSignal items limit
@@ -679,7 +679,7 @@ end Difftest
 
 def main (args : List String) : IO UInt32 := do
   let roots := if args.isEmpty then ["tests/scenarios"] else args
-  let files := (← roots.mapM fun r => Difftest.collect r).flatten
+  let files := (← roots.mapM fun (r : String) => Difftest.collect r).flatten
   if files.isEmpty then
     IO.println "no scenarios found"
     return 1

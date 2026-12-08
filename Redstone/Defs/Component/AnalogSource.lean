@@ -109,7 +109,7 @@ namespace Redstone.Component.AnalogSource
 def unmodelled : M Unit := Level.setOverflow
 
 /-- `RandomSource.nextInt(bound)` on the level's generator. -/
-def nextInt (bound : ℕ) : M ℕ :=
+def nextInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
@@ -204,7 +204,7 @@ def cake (s : Blocks.Cake) : Behaviour :=
       else eat s p }
 
 /-- `Entity.isOnFire()` for the projectile with the given index. -/
-def projectileOnFire (l : Level) (index : ℕ) : Bool :=
+def projectileOnFire (l : Level) (index : Nat) : Bool :=
   (l.entity? index).any fun e =>
     match e.data with
     | .projectile _ d => d.fire > 0
@@ -213,7 +213,7 @@ def projectileOnFire (l : Level) (index : ℕ) : Bool :=
 /-- `Projectile.mayBreak(level, pos)` for the projectile with the given index, which has no
 owner: it is in the entity tag `impact_projectiles`. The game rule
 `projectiles_can_break_blocks` is taken to be on, as it is by default. -/
-def projectileBreaksBlocks (l : Level) (index : ℕ) : Bool :=
+def projectileBreaksBlocks (l : Level) (index : Nat) : Bool :=
   (l.entity? index).any fun e =>
     match e.data with
     | .projectile type _ =>
@@ -329,7 +329,7 @@ def cauldron (self : Block) : Behaviour :=
 /-- `ComposterBlock.addLayer`: the item adds a layer, always to an empty composter and
 otherwise with its chance (`chance` in percent, drawn as `nextInt(100)` from a weighted list of
 total weight 100). A composter that reaches level 7 is ready one second later. -/
-def composterAddLayer (s : Blocks.Composter) (p : Pos) (chance : ℕ) : M Unit := do
+def composterAddLayer (s : Blocks.Composter) (p : Pos) (chance : Nat) : M Unit := do
   let adds ←
     if s.level.val = 0 || chance ≥ 100 then pure true
     else do
@@ -430,10 +430,10 @@ def bookshelfBooks : List String :=
 
 /-- The slot of a chiseled bookshelf that a click at the centre of its front face hits
 (`SelectableSlotContainer.getHitSlot` with two rows of three): the middle of the lower row. -/
-def bookshelfHitSlot : ℕ := 4
+def bookshelfHitSlot : Nat := 4
 
 /-- The property `slot_i_occupied`. -/
-def slotOccupied (s : Blocks.ChiseledBookShelf) : ℕ → Bool
+def slotOccupied (s : Blocks.ChiseledBookShelf) : Nat → Bool
   | 0 => s.slot_0_occupied
   | 1 => s.slot_1_occupied
   | 2 => s.slot_2_occupied
@@ -451,7 +451,7 @@ def getBookshelf (p : Pos) : M (Option BlockEntities.ChiseledBookshelf) := do
 /-- `ChiseledBookShelfBlockEntity.updateState(slot)` after the slots became `items`: the slot is
 remembered and the block shows which slots hold a book. -/
 def bookshelfUpdateState (s : Blocks.ChiseledBookShelf) (p : Pos)
-    (items : Inventory) (interacted : ℕ) : M Unit := do
+    (items : Inventory) (interacted : Nat) : M Unit := do
   Level.setBlockEntity p (.chiseledBookshelf ⟨items, interacted⟩)
   let updated : Blocks.ChiseledBookShelf :=
     { s with
@@ -500,7 +500,7 @@ def chiseledBookShelf (s : Blocks.ChiseledBookShelf) : Behaviour :=
 
 /-- The slot of a shelf that a click at the centre of its front face hits
 (`SelectableSlotContainer.getHitSlot` with one row of three): the middle one. -/
-def shelfHitSlot : ℕ := 1
+def shelfHitSlot : Nat := 1
 
 /-- `SideChainPart.whenConnectedToTheRight`. -/
 def whenConnectedToTheRight : SideChainPart → SideChainPart
@@ -597,7 +597,7 @@ def updateSelfAndNeighborsOnPoweringUp (s : Blocks.Shelf) (p : Pos) (oldState : 
   let rightPart := chainNeighbor l s.facing right
   let leftLength := if leftPart.isSome then (allBlocksConnectedTo l left).length else 0
   let rightLength := if rightPart.isSome then (allBlocksConnectedTo l right).length else 0
-  let canConnect (new current : ℕ) : Bool := new > 0 && current + new ≤ 3
+  let canConnect (new current : Nat) : Bool := new > 0 && current + new ≤ 3
   let mut newPart := SideChainPart.unconnected
   let mut length := 1
   if canConnect leftLength length then
@@ -651,7 +651,7 @@ def shelf (id : Blocks.Shelf.Id) (s : Blocks.Shelf) : Behaviour :=
       else
         match l.blockEntities p with
         | some (.shelf e) =>
-          let bit (i : ℕ) : ℕ := if (e.items.getItem i).isEmpty then 0 else 1
+          let bit (i : Nat) : Nat := if (e.items.getItem i).isEmpty then 0 else 1
           bit 0 + 2 * bit 1 + 4 * bit 2
         | _ => 0
     updateShape := fun p _ _ _ => waterloggedUpdateShape self s.waterlogged p
@@ -703,7 +703,7 @@ def getPot (p : Pos) : M (Option BlockEntities.DecoratedPot) := do
 `Mth.lerpDiscrete(count / maxStackSize, 0, 15)`. The stack sizes of the items are powers of
 two, so the `float` arithmetic of the game is exact for a stack without a `max_stack_size` of
 its own. -/
-def potSignal (d : BlockEntities.DecoratedPot) : ℕ :=
+def potSignal (d : BlockEntities.DecoratedPot) : Nat :=
   if d.item.isEmpty then 0 else d.item.count * 14 / d.item.containerMaxStackSize + 1
 
 /-- The behaviour of a decorated pot. A comparator reads how full its one slot is. -/
@@ -818,7 +818,7 @@ def nextPose : Pose → Pose
   | .star => .standing
 
 /-- The number a comparator reads from a pose: its ordinal plus one. -/
-def poseSignal : Pose → ℕ
+def poseSignal : Pose → Nat
   | .standing => 1
   | .sitting => 2
   | .running => 3
@@ -1000,7 +1000,7 @@ def jukeboxTick (p : Pos) : M Unit := do
 comparator reads a number that depends on the record. -/
 def jukebox (s : Blocks.Jukebox) : Behaviour :=
   let self : Block := .jukebox s
-  let playing (l : Level) (p : Pos) : ℕ :=
+  let playing (l : Level) (p : Pos) : Nat :=
     match l.blockEntities p with
     | some (.jukebox d) => if d.song.isSome then 15 else 0
     | _ => 0
@@ -1042,13 +1042,13 @@ def lecternBooks : List String := ["minecraft:written_book", "minecraft:writable
 
 /-- The `float` nearest to a rational number, rounding ties to even, as the arithmetic of the
 game does (`F32.roundFloat`). -/
-abbrev roundFloat (q : ℚ) : ℚ := F32.roundFloat q
+abbrev roundFloat (q : Rat) : Rat := F32.roundFloat q
 
 /-- `LecternBlockEntity.getRedstoneSignal`: `floor(page / (pageCount - 1.0F) * 14.0F)`, plus one
 if the lectern holds a book with content. The progress is 1 for a book of at most one page. -/
-def lecternSignal (d : BlockEntities.Lectern) : ℕ :=
-  let progress : ℚ :=
-    if d.pageCount > 1 then roundFloat ((d.page : ℚ) / ((d.pageCount : ℚ) - 1)) else 1
+def lecternSignal (d : BlockEntities.Lectern) : Nat :=
+  let progress : Rat :=
+    if d.pageCount > 1 then roundFloat ((d.page : Rat) / ((d.pageCount : Rat) - 1)) else 1
   (roundFloat (progress * 14)).floor.toNat + (if d.hasBook then 1 else 0)
 
 /-- The block entity of the lectern at `p`. -/
@@ -1079,9 +1079,9 @@ def signalPageChange (s : Blocks.Lectern) (p : Pos) : M Unit := do
 
 /-- `LecternBlockEntity.setPage`, which a player calls through the lectern's menu: the book is
 opened at another page, and the lectern gives a pulse. -/
-def setPage (p : Pos) (page : ℤ) : M Unit := do
+def setPage (p : Pos) (page : Int) : M Unit := do
   let some d ← getLectern p | return
-  let newPage := min (max page 0) ((d.pageCount : ℤ) - 1)
+  let newPage := min (max page 0) ((d.pageCount : Int) - 1)
   if newPage ≠ d.page then
     Level.setBlockEntity p (.lectern { d with page := newPage })
     setChanged p .lectern
@@ -1098,7 +1098,7 @@ def takeBook (p : Pos) : M Unit := do
 power to the block below. A comparator reads how far the book is open. -/
 def lectern (s : Blocks.Lectern) : Behaviour :=
   let self : Block := .lectern s
-  let power : ℕ := if s.powered then 15 else 0
+  let power : Nat := if s.powered then 15 else 0
   { Behaviour.inert self with
     signal := fun _ _ _ => power
     ownSignal := fun _ _ => power

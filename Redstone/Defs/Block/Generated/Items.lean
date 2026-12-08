@@ -19,7 +19,7 @@ namespace Redstone
 /-- The items that do not stack up to 64, each with the size of its stacks, in
 ascending order of `itemKey`: shorter names first, names of one length in the order of
 their bytes. -/
-def itemStackSizes : List (String × ℕ) := [
+def itemStackSizes : List (String × Nat) := [
   ("minecraft:bow", 1),
   ("minecraft:egg", 16),
   ("minecraft:cake", 1),
@@ -1096,7 +1096,7 @@ def itemStackSizeTable : ItemTable :=
 /-- `Item.getDefaultMaxStackSize`: how many items of the kind named `id` fit in one stack.
 It is the size `itemStackSizes` lists for the name, and 64 for a name that is not
 listed (`itemMaxStackSize_eq_lookup`). -/
-def itemMaxStackSize (id : String) : ℕ :=
+def itemMaxStackSize (id : String) : Nat :=
   (itemStackSizeTable.find? (itemKey id)).getD 64
 
 end Redstone

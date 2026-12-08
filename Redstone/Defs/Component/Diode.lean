@@ -38,13 +38,13 @@ structure Diode where
   /-- `state.setValue(POWERED, value)`. -/
   setPowered : Bool → Block
   /-- `getDelay(state)`, in game ticks. -/
-  delay : ℕ
+  delay : Nat
   /-- `isLocked(level, pos, state)`. -/
   isLocked : Pos → M Bool
   /-- `shouldTurnOn(level, pos, state)`. -/
   shouldTurnOn : Pos → M Bool
   /-- `getOutputSignal(level, pos, state)`. -/
-  outputSignal : Level → Pos → ℕ
+  outputSignal : Level → Pos → Nat
 
 namespace Diode
 
@@ -91,7 +91,7 @@ def canSurvive (l : Level) (p : Pos) : Bool :=
 
 /-- `DiodeBlock.getInputSignal`: the signal the diode with the given `facing` at `p` receives at
 its input. Redstone wire counts with its power even when it does not point at the diode. -/
-def getInputSignal (facing : Direction) (p : Pos) : M ℕ := do
+def getInputSignal (facing : Direction) (p : Pos) : M Nat := do
   let target := p.step facing
   let input ← Level.getSignal target facing
   if input ≥ 15 then return input
@@ -101,7 +101,7 @@ def getInputSignal (facing : Direction) (p : Pos) : M ℕ := do
 
 /-- `SignalGetter.getControlInputSignal(pos, direction, onlyDiodes)`: the signal that the block
 at `p` gives to the side of a diode. `direction` points from the diode to `p`. -/
-def getControlInputSignal (p : Pos) (direction : Direction) (onlyDiodes : Bool) : M ℕ := do
+def getControlInputSignal (p : Pos) (direction : Direction) (onlyDiodes : Bool) : M Nat := do
   let state ← Level.getBlock p
   if onlyDiodes then
     if isDiode state then Level.getDirectSignal p direction else return 0
@@ -113,7 +113,7 @@ def getControlInputSignal (p : Pos) (direction : Direction) (onlyDiodes : Bool) 
 
 /-- `DiodeBlock.getAlternateSignal`: the stronger of the signals at the two sides of the diode
 with the given `facing` at `p`. -/
-def getAlternateSignal (facing : Direction) (p : Pos) (sideInputDiodesOnly : Bool) : M ℕ := do
+def getAlternateSignal (facing : Direction) (p : Pos) (sideInputDiodesOnly : Bool) : M Nat := do
   let cw := clockWise facing
   let ccw := counterClockWise facing
   return max (← getControlInputSignal (p.step cw) cw sideInputDiodesOnly)
@@ -130,11 +130,11 @@ def shouldPrioritize (facing : Direction) (l : Level) (p : Pos) : Bool :=
 variable (d : Diode)
 
 /-- `DiodeBlock.ownSignal`. -/
-def ownSignal (l : Level) (p : Pos) : ℕ := if d.powered then d.outputSignal l p else 0
+def ownSignal (l : Level) (p : Pos) : Nat := if d.powered then d.outputSignal l p else 0
 
 /-- `DiodeBlock.getSignal`: the diode gives its signal to the block at its output only.
 `getDirectSignal` is the same. -/
-def signal (l : Level) (p : Pos) (direction : Direction) : ℕ :=
+def signal (l : Level) (p : Pos) (direction : Direction) : Nat :=
   if d.facing = direction then d.ownSignal l p else 0
 
 /-- `DiodeBlock.updateNeighborsInFront`: a neighbour update for the block at the output, then

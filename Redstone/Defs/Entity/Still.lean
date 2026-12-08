@@ -68,7 +68,7 @@ structure TypeInfo where
   /-- How many times an entity of the type that does not move calls
   `Entity.applyEffectsFromBlocks` in a game tick: once for a `LivingEntity` (`aiStep`), an end
   crystal and an experience orb, twice for a boat or raft, never for the other types. -/
-  effects : ℕ
+  effects : Nat
 
 /-- The entity types of the game: registry name, the bits of the width and of the height
 (`float`), whether the class is a `LivingEntity`, whether it ignores block triggers, and the
@@ -87,7 +87,7 @@ minecarts, projectiles) and for those that have no such call. It is also
 zero, wrongly, for types that do call it but always move or vanish at once, which the model
 cannot keep still anyway: shulker bullets, fishing bobbers, dragon fireballs, wither skulls and
 breeze wind charges. An experience orb can be at rest (it then calls it once per tick). -/
-def typeTable : List (String × UInt32 × UInt32 × Bool × Bool × ℕ) := [
+def typeTable : List (String × UInt32 × UInt32 × Bool × Bool × Nat) := [
     ("minecraft:acacia_boat", 0x3fb00000, 0x3f100000, false, false, 2),
     ("minecraft:acacia_chest_boat", 0x3fb00000, 0x3f100000, false, false, 2),
     ("minecraft:allay", 0x3eb33333, 0x3f19999a, true, false, 1),
@@ -362,7 +362,7 @@ def boundingBox? (e : Entity) : Option AABB :=
   (info? e).map fun info => makeBoundingBox info e.base.pos
 
 /-- `SectionPos.posToSectionCoord(double)`: the coordinate of the 16-block section of `v`. -/
-def sectionCoord (v : Float) : ℤ := (Phys.floor v).fdiv 16
+def sectionCoord (v : Float) : Int := (Phys.floor v).fdiv 16
 
 /-- `EntitySectionStorage.forEachAccessibleNonEmptySection(box, ...)`: the entity search only
 looks at the sections that the box, grown by 2 blocks horizontally and by 4 blocks downwards,
@@ -422,7 +422,7 @@ def effectPos (l : Level) (e : Entity) (info : TypeInfo) : Option Pos :=
 stands on is stepped on (`Block.stepOn`), and, the way it made being from where it is to where
 it is, every block that its bounding box, shrunk by `1.0E-5F`, reaches is told that the entity
 is inside it (`Redstone.Entity.Touch`). -/
-def applyEffectsFromBlocks (index : ℕ) : M Unit := do
+def applyEffectsFromBlocks (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let some info := info? e | return
   Touch.applyEffectsFromBlocks info.dims index (effectPos (← get) e info)
@@ -432,7 +432,7 @@ def applyEffectsFromBlocks (index : ℕ) : M Unit := do
 and the age of an adult, which is the time until it can breed again, falls to zero. A baby
 whose age reaches zero becomes an adult, with another size (`refreshDimensions`); the model
 does not follow that and sets `Level.overflow`. -/
-def ageStep (index : ℕ) : M Unit := do
+def ageStep (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .other type d := e.data | return
   if !ages type then return

@@ -85,7 +85,7 @@ the part of `movement` the entity can make. The entities in its way come first
 blocks. The flag tells that a block or an entity whose shape the model does not have was met.
 `noClip` is the direction of the piston that moves the entity, if one does
 (`Level.movingPistonShape`). -/
-def collide (l : Level) (index : ℕ) (pos movement : Vec3) (fall : Float)
+def collide (l : Level) (index : Nat) (pos movement : Vec3) (fall : Float)
     (noClip : Option Direction := none) : Vec3 × Bool :=
   if lengthSqr movement == 0.0 then (movement, false)
   else
@@ -156,7 +156,7 @@ fall, and changes the velocity for the collision and for the block below. `delta
 velocity for `MoverType.SELF`; for `MoverType.PISTON` it is what the piston moves the entity by,
 and `noClip` the direction of that piston. Returns the new common state and data, and the
 movement made if the entity moved (`addMovementThisTick`). -/
-def move (index : ℕ) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
+def move (index : Nat) (base : Entities.Base) (d : Entities.Tnt) (delta : Vec3)
     (noClip : Option Direction := none) :
     M (Entities.Base × Entities.Tnt × Option Entities.Movement) := do
   let l ← get
@@ -235,7 +235,7 @@ in the way, followed by the effects of the blocks between the old position and t
 entity's own tick (`removeLatestMovementRecording`); when the piston moved the entity by nothing,
 that takes off the movement recorded before it (`Entities.Tnt.movementThisTick`), as in the
 game. -/
-def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
+def moveByPiston (index : Nat) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
   let some e := (← get).entity? index | return
   let .tnt d := e.data | return
   let (delta, p) := Entity.limitPistonMovement (← get).gameTime
@@ -265,7 +265,7 @@ def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M 
 /-- `Entity.updateFluidInteraction()` for the primed TNT with the given index, at the end of its
 tick. In water the fall distance is reset; then water and lava push the entity. The entity is
 always in its first tick as far as `Entity.firstTick` goes, so it makes no splash. -/
-def updateFluidInteraction (index : ℕ) : M Unit := do
+def updateFluidInteraction (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .tnt d := e.data | return
   let found := Entity.Fluid.update (← get) (entityBox e.base.pos)
@@ -276,7 +276,7 @@ def updateFluidInteraction (index : ℕ) : M Unit := do
     { e with base := { e.base with motion := found.push e.base.motion }, data := .tnt d }
 
 /-- `PrimedTnt.tick()`. -/
-def tick (index : ℕ) : M Unit := do
+def tick (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .tnt d := e.data | return
   -- `applyGravity`

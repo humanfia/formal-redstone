@@ -84,7 +84,7 @@ def updateShape (s : Blocks.Bell) (l : Level) (p : Pos) (d : Direction) (neighbo
   else .bell s
 
 /-- `Direction.get3DDataValue`. -/
-def dataValue (d : Direction) : ℤ := d.bit
+def dataValue (d : Direction) : Int := d.bit
 
 /-- `attemptToRing(ringingEntity, level, pos, direction)`: rings the bell at `p` if it has its
 block entity (`BellBlockEntity.onHit`, which queues the block event). Without a direction the

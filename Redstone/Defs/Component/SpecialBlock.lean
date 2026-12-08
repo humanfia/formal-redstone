@@ -93,7 +93,7 @@ def nextBool : M Bool :=
     (v, { l with random := r })
 
 /-- `Fluids.WATER.getTickDelay(level)`. -/
-def waterTickDelay : ℕ := 5
+def waterTickDelay : Nat := 5
 
 /-! ### Entities -/
 
@@ -120,7 +120,7 @@ def campfireRecipes : List (String × String) :=
     ("minecraft:kelp", "minecraft:dried_kelp")]
 
 /-- The cooking time of every campfire recipe. -/
-def campfireCookingTime : ℤ := 600
+def campfireCookingTime : Int := 600
 
 /-- The item tag `minecraft:douses_campfires`: the shovels. -/
 def dousesCampfires : List String :=
@@ -142,7 +142,7 @@ def setChanged (p : Pos) (block : BlockId) : M Unit := Level.updateNeighbourForO
 its time is up, the result of its recipe (or the item itself if it has none) is thrown out
 (`Containers.dropItemStack`) and the slot is emptied. The progress of the slot stays as it is.
 Returns whether there was an item. -/
-def cookSlot (state : Block) (p : Pos) (slot : ℕ) : M Bool := do
+def cookSlot (state : Block) (p : Pos) (slot : Nat) : M Bool := do
   let some d ← getCampfire p | return false
   let stack := d.items.getItem slot
   if stack.isEmpty then return false
@@ -169,7 +169,7 @@ of every slot goes back by two, between zero and the cooking time of the slot. -
 def cooldownTick (state : Block) (p : Pos) : M Unit := do
   let some d ← getCampfire p | return
   if d.cookingProgress.any (· > 0) then
-    let cool (progress time : ℤ) : ℤ :=
+    let cool (progress time : Int) : Int :=
       -- `Mth.clamp(progress - 2, 0, time)`
       if progress > 0 then (if progress - 2 < 0 then 0 else min (progress - 2) time) else progress
     Level.setBlockEntity p (.campfire { d with
@@ -230,13 +230,13 @@ def campfire (id : Blocks.Campfire.Id) (s : Blocks.Campfire) : Behaviour :=
 
 /-- `WebBlock.entityInside`: the entity is slowed to a quarter of its speed sideways and a
 twentieth of it vertically. The weaving effect of a living entity is not known. -/
-def webEntityInside (i : ℕ) : M Unit :=
+def webEntityInside (i : Nat) : M Unit :=
   Level.makeStuckInBlock i ⟨0.25, Phys.f 0x3d4ccccd, 0.25⟩
 
 /-- `PowderSnowBlock.entityInside`: an entity that is not living, or a living one whose feet are
 in powder snow, is slowed down, and when it moves sideways the level's random number generator
 decides whether a snowflake appears, and where. -/
-def powderSnowEntityInside (i : ℕ) : M Unit := do
+def powderSnowEntityInside (i : Nat) : M Unit := do
   let some e ← Level.getEntity i | return
   -- `entity.getInBlockState().is(this)`
   if !isLiving e || ((← get).blockAt e.base.pos.blockPos).is .powder_snow then
@@ -254,7 +254,7 @@ def powderSnowEntityInside (i : ℕ) : M Unit := do
 /-! ### Nether portal -/
 
 /-- The position `n` blocks from `p` in direction `d` (`BlockPos.relative(direction, n)`). -/
-def relative (p : Pos) (d : Direction) (n : ℤ) : Pos :=
+def relative (p : Pos) (d : Direction) (n : Int) : Pos :=
   match d with
   | .west => { p with x := p.x - n }
   | .east => { p with x := p.x + n }
@@ -274,11 +274,11 @@ def isEmpty (b : Block) : Bool :=
   b.isAir || b.is .fire || b.is .soul_fire || b.is .nether_portal
 
 /-- `MAX_WIDTH` and `MAX_HEIGHT`. -/
-def maxSize : ℕ := 21
+def maxSize : Nat := 21
 
 /-- The loop of `getDistanceUntilEdgeAboveFrame`, from the distance `width` on, for at most
 `fuel` more blocks. -/
-def distanceLoop (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
+def distanceLoop (l : Level) (p : Pos) (d : Direction) : Nat → Nat → Nat
   | 0, _ => 0
   | fuel + 1, width =>
     let q := relative p d width
@@ -290,12 +290,12 @@ def distanceLoop (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
 /-- `getDistanceUntilEdgeAboveFrame(level, pos, direction)`: how many empty blocks with frame
 below them lie between `p` and the frame block that ends the row in direction `d`; zero if the
 row does not end in the frame within 21 blocks. -/
-def getDistanceUntilEdgeAboveFrame (l : Level) (p : Pos) (d : Direction) : ℕ :=
+def getDistanceUntilEdgeAboveFrame (l : Level) (p : Pos) (d : Direction) : Nat :=
   distanceLoop l p d (maxSize + 1) 0
 
 /-- The descent of `calculateBottomLeft`: down for as long as the block below is empty, but not
 below `minY`. -/
-def descend (l : Level) (minY : ℤ) : ℕ → Pos → Pos
+def descend (l : Level) (minY : Int) : Nat → Pos → Pos
   | 0, p => p
   | fuel + 1, p =>
     if p.y > minY && isEmpty (l.blockAt (p.step .down)) then descend l minY fuel (p.step .down)
@@ -309,17 +309,17 @@ def calculateBottomLeft (l : Level) (rightDir : Direction) (p : Pos) : Option Po
   let p := descend l minY maxSize p
   let leftDir := rightDir.opposite
   let edge := getDistanceUntilEdgeAboveFrame l p leftDir
-  if edge = 0 then none else some (relative p leftDir ((edge : ℤ) - 1))
+  if edge = 0 then none else some (relative p leftDir ((edge : Int) - 1))
 
 /-- `calculateWidth(level, bottomLeft, rightDir)`: the width of the inside, or zero if it is
 not between 2 and 21. -/
-def calculateWidth (l : Level) (bottomLeft : Pos) (rightDir : Direction) : ℕ :=
+def calculateWidth (l : Level) (bottomLeft : Pos) (rightDir : Direction) : Nat :=
   let width := getDistanceUntilEdgeAboveFrame l bottomLeft rightDir
   if 2 ≤ width && width ≤ maxSize then width else 0
 
 /-- One row of `getDistanceUntilTop`: the cells of the row from `i` on. Returns whether all of
 them are empty, and the portal blocks counted up to the first that is not. -/
-def scanRow (l : Level) (row : Pos) (rightDir : Direction) : ℕ → ℕ → Bool × ℕ
+def scanRow (l : Level) (row : Pos) (rightDir : Direction) : Nat → Nat → Bool × Nat
   | 0, _ => (true, 0)
   | fuel + 1, i =>
     let state := l.blockAt (relative row rightDir i)
@@ -332,8 +332,8 @@ def scanRow (l : Level) (row : Pos) (rightDir : Direction) : ℕ → ℕ → Boo
 more rows. A row counts when the frame is on both of its sides and all its cells are empty.
 Returns the number of rows that count and the number of portal blocks seen, those of the row
 that did not count included. -/
-def distanceUntilTop (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width : ℕ) :
-    ℕ → ℕ → ℕ × ℕ
+def distanceUntilTop (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width : Nat) :
+    Nat → Nat → Nat × Nat
   | 0, height => (height, 0)
   | fuel + 1, height =>
     let row := relative bottomLeft .up height
@@ -347,8 +347,8 @@ def distanceUntilTop (l : Level) (bottomLeft : Pos) (rightDir : Direction) (widt
         (top, count + more)
 
 /-- `hasTopFrame`: the row above the inside is frame. -/
-def hasTopFrame (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width height : ℕ) : Bool :=
-  (List.range width).all fun i =>
+def hasTopFrame (l : Level) (bottomLeft : Pos) (rightDir : Direction) (width height : Nat) : Bool :=
+  (List.range width).all fun (i : Nat) =>
     isFrame (l.blockAt (relative (relative bottomLeft .up height) rightDir i))
 
 /-- `PortalShape.findAnyShape(level, pos, axis).isComplete()`: the block at `p` lies inside a
@@ -397,7 +397,7 @@ abbrev Pattern := List (List (Block → Bool))
 namespace Pattern
 
 /-- `Direction.getUnitVec3i()`. -/
-def unit : Direction → ℤ × ℤ × ℤ
+def unit : Direction → Int × Int × Int
   | .west => (-1, 0, 0)
   | .east => (1, 0, 0)
   | .down => (0, -1, 0)
@@ -408,13 +408,13 @@ def unit : Direction → ℤ × ℤ × ℤ
 /-- `BlockPattern.translateAndRotate(pos, forwards, up, right, down, 0)`: the cell `right`
 columns to the right and `down` rows below the corner `p` of a pattern that looks along
 `forwards` with its top towards `top`. -/
-def translateAndRotate (p : Pos) (forwards top : Direction) (right down : ℕ) : Pos :=
+def translateAndRotate (p : Pos) (forwards top : Direction) (right down : Nat) : Pos :=
   let (fx, fy, fz) := unit forwards
   let (ux, uy, uz) := unit top
   -- `forwardsVector.cross(upVector)`
-  let (rx, ry, rz) : ℤ × ℤ × ℤ := (fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux)
-  ⟨p.x + ux * -(down : ℤ) + rx * right, p.y + uy * -(down : ℤ) + ry * right,
-    p.z + uz * -(down : ℤ) + rz * right⟩
+  let (rx, ry, rz) : Int × Int × Int := (fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux)
+  ⟨p.x + ux * -(down : Int) + rx * right, p.y + uy * -(down : Int) + ry * right,
+    p.z + uz * -(down : Int) + rz * right⟩
 
 /-- `BlockPattern.matches(testPos, forwards, up, cache)` is not null. -/
 def matchesAt (pattern : Pattern) (l : Level) (p : Pos) (forwards top : Direction) : Bool :=
@@ -472,7 +472,7 @@ def carvedPumpkin (id : Blocks.CarvedPumpkin.Id) (s : Blocks.CarvedPumpkin) : Be
 /-! ### Dried ghast -/
 
 /-- `DriedGhastBlock.HYDRATION_TICK_DELAY`. -/
-def hydrationTickDelay : ℕ := 5000
+def hydrationTickDelay : Nat := 5000
 
 /-- The behaviour of a dried ghast. -/
 def driedGhast (s : Blocks.DriedGhast) : Behaviour :=
@@ -519,7 +519,7 @@ the numerator of the draw (over `2 ^ 24`). The attribute is `0.002F` (the defaul
 dimension; the biome of the test world sets nothing), raised by the timeline of the overworld
 day to 1 from tick 21062 to tick 21905 of the day (`Timelines`, a track with constant
 easing and the modifier `MAXIMUM`). A draw is always below 1. -/
-def hatchBound (dayTime : ℕ) : ℕ :=
+def hatchBound (dayTime : Nat) : Nat :=
   let time := dayTime % 24000
   if 21062 ≤ time && time < 21905 then 2 ^ 24 else 33555
 

@@ -21,11 +21,11 @@ structure Crafter where
   /-- The nine slots, row by row. -/
   items : Inventory := Inventory.empty 9
   /-- `craftingTicksRemaining`. -/
-  craftingTicksRemaining : ℤ := 0
+  craftingTicksRemaining : Int := 0
   /-- `containerData` 0 to 8: for each slot, whether it is disabled. -/
   disabled : List Bool := List.replicate 9 false
   /-- `containerData` 9: 1 while the block is triggered. -/
-  triggered : ℤ := 0
+  triggered : Int := 0
   deriving DecidableEq, Repr
 
 instance : Inhabited Crafter := ⟨{}⟩
@@ -33,10 +33,10 @@ instance : Inhabited Crafter := ⟨{}⟩
 namespace Crafter
 
 /-- `isSlotDisabled`. -/
-def isSlotDisabled (c : Crafter) (slot : ℕ) : Bool := c.disabled.getD slot false
+def isSlotDisabled (c : Crafter) (slot : Nat) : Bool := c.disabled.getD slot false
 
 /-- `slotCanBeDisabled`: the slot exists and is empty. -/
-def slotCanBeDisabled (c : Crafter) (slot : ℤ) : Bool :=
+def slotCanBeDisabled (c : Crafter) (slot : Int) : Bool :=
   0 ≤ slot && slot < 9 && (c.items.getItem slot.toNat).isEmpty
 
 /-- Reads the data from the block entity's saved NBT (`loadAdditional`). Fields the model does

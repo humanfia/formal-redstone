@@ -21,7 +21,7 @@ structure FallingBlock where
   /-- `FallingBlockEntity.blockState`, saved as `BlockState`. -/
   blockState : Block := .default .sand
   /-- `FallingBlockEntity.time`, saved as `Time`. -/
-  time : ℤ := 0
+  time : Int := 0
   /-- `FallingBlockEntity.dropItem`, saved as `DropItem`. -/
   dropItem : Bool := true
   /-- `FallingBlockEntity.cancelDrop`, saved as `CancelDrop`. -/
@@ -30,9 +30,9 @@ structure FallingBlock where
   hurtEntities : Bool := false
   /-- `FallingBlockEntity.fallDamagePerDistance` as the bits of a `float`, saved as
   `FallHurtAmount`. -/
-  fallDamagePerDistance : ℕ := 0
+  fallDamagePerDistance : Nat := 0
   /-- `FallingBlockEntity.fallDamageMax`, saved as `FallHurtMax`. -/
-  fallDamageMax : ℤ := 40
+  fallDamageMax : Int := 40
   /-- `FallingBlockEntity.blockData` is present (saved as `TileEntityData`). -/
   hasBlockData : Bool := false
   /-- The state `Entity.move` works with. -/

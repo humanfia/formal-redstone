@@ -18,7 +18,7 @@ namespace Redstone.Item
 
 /-- The furnace fuels (the items with the component `minecraft:cooking_fuel`), with
 their burn time in a furnace and in a blast furnace or smoker. -/
-def cookingFuels : List (String × ℕ × ℕ) := [
+def cookingFuels : List (String × Nat × Nat) := [
   ("minecraft:oak_planks", 300, 150),
   ("minecraft:spruce_planks", 300, 150),
   ("minecraft:birch_planks", 300, 150),
@@ -370,7 +370,7 @@ def cookingFuels : List (String × ℕ × ℕ) := [
 
 /-- The brewing fuels (the items with the component `minecraft:brewing_fuel`), with
 the number of brews one item pays for. -/
-def brewingFuels : List (String × ℕ) := [
+def brewingFuels : List (String × Nat) := [
   ("minecraft:blaze_powder", 20)
 ]
 
@@ -1255,7 +1255,7 @@ def brewingRecipes : List ((String × String × String) × String × String) := 
 
 /-- The recipes of type `minecraft:smelting`: ingredient, result, number of
 results, cooking time. -/
-def smeltingRecipes : List (String × String × ℕ × ℕ) := [
+def smeltingRecipes : List (String × String × Nat × Nat) := [
   ("minecraft:stone", "minecraft:smooth_stone", 1, 200),
   ("minecraft:cobbled_deepslate", "minecraft:deepslate", 1, 200),
   ("minecraft:cobblestone", "minecraft:stone", 1, 200),
@@ -1424,7 +1424,7 @@ def smeltingRecipes : List (String × String × ℕ × ℕ) := [
 /-- The recipes of type `minecraft:smelting`: ingredient, name of the recipe
 (the key under which a furnace counts it in `RecipesUsed`) and the experience
 one use of it gives, as the bits of a `float`. -/
-def smeltingExperience : List (String × String × ℕ) := [
+def smeltingExperience : List (String × String × Nat) := [
   ("minecraft:stone", "minecraft:smooth_stone", 0x3dcccccd),
   ("minecraft:cobbled_deepslate", "minecraft:deepslate", 0x3dcccccd),
   ("minecraft:cobblestone", "minecraft:stone", 0x3dcccccd),
@@ -1592,7 +1592,7 @@ def smeltingExperience : List (String × String × ℕ) := [
 
 /-- The recipes of type `minecraft:blasting`: ingredient, result, number of
 results, cooking time. -/
-def blastingRecipes : List (String × String × ℕ × ℕ) := [
+def blastingRecipes : List (String × String × Nat × Nat) := [
   ("minecraft:coal_ore", "minecraft:coal", 1, 200),
   ("minecraft:deepslate_coal_ore", "minecraft:coal", 1, 200),
   ("minecraft:iron_ore", "minecraft:iron_ingot", 1, 200),
@@ -1660,7 +1660,7 @@ def blastingRecipes : List (String × String × ℕ × ℕ) := [
 /-- The recipes of type `minecraft:blasting`: ingredient, name of the recipe
 (the key under which a furnace counts it in `RecipesUsed`) and the experience
 one use of it gives, as the bits of a `float`. -/
-def blastingExperience : List (String × String × ℕ) := [
+def blastingExperience : List (String × String × Nat) := [
   ("minecraft:coal_ore", "minecraft:coal_from_blasting_coal_ore", 0x3dcccccd),
   ("minecraft:deepslate_coal_ore", "minecraft:coal_from_blasting_deepslate_coal_ore", 0x3dcccccd),
   ("minecraft:iron_ore", "minecraft:iron_ingot_from_blasting_iron_ore", 0x3f333333),
@@ -1727,7 +1727,7 @@ def blastingExperience : List (String × String × ℕ) := [
 
 /-- The recipes of type `minecraft:smoking`: ingredient, result, number of
 results, cooking time. -/
-def smokingRecipes : List (String × String × ℕ × ℕ) := [
+def smokingRecipes : List (String × String × Nat × Nat) := [
   ("minecraft:kelp", "minecraft:dried_kelp", 1, 200),
   ("minecraft:porkchop", "minecraft:cooked_porkchop", 1, 200),
   ("minecraft:cod", "minecraft:cooked_cod", 1, 200),
@@ -1742,7 +1742,7 @@ def smokingRecipes : List (String × String × ℕ × ℕ) := [
 /-- The recipes of type `minecraft:smoking`: ingredient, name of the recipe
 (the key under which a furnace counts it in `RecipesUsed`) and the experience
 one use of it gives, as the bits of a `float`. -/
-def smokingExperience : List (String × String × ℕ) := [
+def smokingExperience : List (String × String × Nat) := [
   ("minecraft:kelp", "minecraft:dried_kelp_from_smoking", 0x3dcccccd),
   ("minecraft:porkchop", "minecraft:cooked_porkchop_from_smoking", 0x3eb33333),
   ("minecraft:cod", "minecraft:cooked_cod_from_smoking", 0x3eb33333),

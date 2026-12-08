@@ -99,7 +99,7 @@ def getData (p : Pos) : M (Option BlockEntities.ShulkerBox) := do
 .deflate(1.0E-6)` of `ShulkerBoxBlock.canOpen`: the half of the block in front of the lid that
 the open lid fills, a little smaller, in the coordinates of that block. -/
 def lidOpenBox (facing : Direction) : RatBox :=
-  let e : ℚ := 1 / 1000000
+  let e : Rat := 1 / 1000000
   let b : RatBox := ⟨e, e, e, 1 - e, 1 - e, 1 - e⟩
   match facing with
   | .west => { b with minX := 1 / 2 + e }
@@ -110,7 +110,7 @@ def lidOpenBox (facing : Direction) : RatBox :=
   | .south => { b with maxZ := 1 / 2 - e }
 
 /-- `AABB.intersects`: the interior of `a` meets that of `b` moved by `(dx, dy, dz)`. -/
-def meets (a b : RatBox) (dx dy dz : ℤ) : Bool :=
+def meets (a b : RatBox) (dx dy dz : Int) : Bool :=
   a.minX < b.maxX + dx && a.maxX > b.minX + dx && a.minY < b.maxY + dy && a.maxY > b.minY + dy
     && a.minZ < b.maxZ + dz && a.maxZ > b.minZ + dz
 
@@ -270,7 +270,7 @@ def stopOpen (p : Pos) : M Unit := do
 
 /-- `ShulkerBoxBlockEntity.triggerEvent(b0, b1)`, through `BaseEntityBlock.triggerEvent`: the
 event `1` carries the new `openCount` and sets the lid moving. -/
-def triggerEvent (self : Block) (p : Pos) (b0 b1 : ℤ) : M Bool := do
+def triggerEvent (self : Block) (p : Pos) (b0 b1 : Int) : M Bool := do
   let some d ← getData p | return false
   if b0 ≠ 1 then return false
   let animationStatus : ShulkerBoxAnimationStatus :=
@@ -288,8 +288,8 @@ def doNeighborUpdates (self : Block) (p : Pos) : M Unit := do
 whether the box calls `doNeighborUpdates`. It does so when the lid leaves an end (`progressOld`
 is 0 when opening, 1 when closing) and when it arrives at one; the two never fall into the same
 tick, the step being a tenth of the way. -/
-def stepLid (status : ShulkerBoxAnimationStatus) (progressOld : ℚ) :
-    ShulkerBoxAnimationStatus × ℚ × Bool :=
+def stepLid (status : ShulkerBoxAnimationStatus) (progressOld : Rat) :
+    ShulkerBoxAnimationStatus × Rat × Bool :=
   match status with
   | .closed => (.closed, 0, false)
   | .opening =>

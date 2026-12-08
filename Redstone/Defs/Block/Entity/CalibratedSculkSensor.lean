@@ -19,7 +19,7 @@ namespace Redstone.BlockEntities
 structure CalibratedSculkSensor where
   /-- `lastVibrationFrequency`: the frequency of the last vibration that activated the sensor,
   which a comparator reads while the sensor is active. -/
-  lastVibrationFrequency : ℕ
+  lastVibrationFrequency : Nat
   /-- `vibrationData`. -/
   listener : VibrationData
   deriving DecidableEq, Repr, Inhabited

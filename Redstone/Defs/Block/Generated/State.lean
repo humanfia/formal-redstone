@@ -836,7 +836,7 @@ structure Grass where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Grass.index (s : Grass) : ℕ :=
+def Grass.index (s : Grass) : Nat :=
   (0 * 2 + (bif s.snowy then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -854,7 +854,7 @@ structure Snowy where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Snowy.index (s : Snowy) : ℕ :=
+def Snowy.index (s : Snowy) : Nat :=
   (0 * 2 + (bif s.snowy then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -999,7 +999,7 @@ structure RotatedPillar where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RotatedPillar.index (s : RotatedPillar) : ℕ :=
+def RotatedPillar.index (s : RotatedPillar) : Nat :=
   (0 * 3 + (Axis.idx0 s.axis))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1042,7 +1042,7 @@ structure Sapling where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Sapling.index (s : Sapling) : ℕ :=
+def Sapling.index (s : Sapling) : Nat :=
   (0 * 2 + s.stage.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1063,7 +1063,7 @@ structure MangrovePropagule where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def MangrovePropagule.index (s : MangrovePropagule) : ℕ :=
+def MangrovePropagule.index (s : MangrovePropagule) : Nat :=
   ((((0 * 5 + s.age.val) * 2 + (bif s.hanging then 0 else 1)) * 2 + s.stage.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1095,7 +1095,7 @@ structure Liquid where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Liquid.index (s : Liquid) : ℕ :=
+def Liquid.index (s : Liquid) : Nat :=
   (0 * 16 + s.level.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1124,7 +1124,7 @@ structure Brushable where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Brushable.index (s : Brushable) : ℕ :=
+def Brushable.index (s : Brushable) : Nat :=
   (0 * 4 + s.dusted.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1142,7 +1142,7 @@ structure MangroveRoots where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def MangroveRoots.index (s : MangroveRoots) : ℕ :=
+def MangroveRoots.index (s : MangroveRoots) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1179,7 +1179,7 @@ structure TintedParticleLeaves where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TintedParticleLeaves.index (s : TintedParticleLeaves) : ℕ :=
+def TintedParticleLeaves.index (s : TintedParticleLeaves) : Nat :=
   (((0 * 7 + (s.distance.val - 1)) * 2 + (bif s.persistent then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1201,7 +1201,7 @@ structure Leaves where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Leaves.index (s : Leaves) : ℕ :=
+def Leaves.index (s : Leaves) : Nat :=
   (((0 * 7 + (s.distance.val - 1)) * 2 + (bif s.persistent then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1244,7 +1244,7 @@ structure UntintedParticleLeaves where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def UntintedParticleLeaves.index (s : UntintedParticleLeaves) : ℕ :=
+def UntintedParticleLeaves.index (s : UntintedParticleLeaves) : Nat :=
   (((0 * 7 + (s.distance.val - 1)) * 2 + (bif s.persistent then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1266,7 +1266,7 @@ structure MangroveLeaves where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def MangroveLeaves.index (s : MangroveLeaves) : ℕ :=
+def MangroveLeaves.index (s : MangroveLeaves) : Nat :=
   (((0 * 7 + (s.distance.val - 1)) * 2 + (bif s.persistent then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1287,7 +1287,7 @@ structure Dispenser where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Dispenser.index (s : Dispenser) : ℕ :=
+def Dispenser.index (s : Dispenser) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.triggered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1308,7 +1308,7 @@ structure Note where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Note.index (s : Note) : ℕ :=
+def Note.index (s : Note) : Nat :=
   (((0 * 27 + (NoteBlockInstrument.idx0 s.instrument)) * 25 + s.note.val) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1369,7 +1369,7 @@ structure Bed where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Bed.index (s : Bed) : ℕ :=
+def Bed.index (s : Bed) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.occupied then 0 else 1)) * 2 + (BedPart.idx0 s.part))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1391,7 +1391,7 @@ structure StrawBed where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def StrawBed.index (s : StrawBed) : ℕ :=
+def StrawBed.index (s : StrawBed) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.occupied then 0 else 1)) * 2 + (BedPart.idx0 s.part))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1424,7 +1424,7 @@ structure PoweredRail where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PoweredRail.index (s : PoweredRail) : ℕ :=
+def PoweredRail.index (s : PoweredRail) : Nat :=
   (((0 * 2 + (bif s.powered then 0 else 1)) * 6 + (RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth.idx0 s.shape)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1446,7 +1446,7 @@ structure DetectorRail where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def DetectorRail.index (s : DetectorRail) : ℕ :=
+def DetectorRail.index (s : DetectorRail) : Nat :=
   (((0 * 2 + (bif s.powered then 0 else 1)) * 6 + (RailShapeNorthSouthEastWestAscendingEastAscendingWestAscendingNorthAscendingSouth.idx0 s.shape)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1478,7 +1478,7 @@ structure PistonBase where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PistonBase.index (s : PistonBase) : ℕ :=
+def PistonBase.index (s : PistonBase) : Nat :=
   ((0 * 2 + (bif s.extended then 0 else 1)) * 6 + (Direction.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1497,7 +1497,7 @@ structure TallSeagrass where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TallSeagrass.index (s : TallSeagrass) : ℕ :=
+def TallSeagrass.index (s : TallSeagrass) : Nat :=
   (0 * 2 + (DoubleBlockHalf.idx0 s.half))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1517,7 +1517,7 @@ structure PistonHead where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PistonHead.index (s : PistonHead) : ℕ :=
+def PistonHead.index (s : PistonHead) : Nat :=
   (((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.short then 0 else 1)) * 2 + (PistonType.idx0 s.«type»))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1733,7 +1733,7 @@ structure Stair where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Stair.index (s : Stair) : ℕ :=
+def Stair.index (s : Stair) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (Half.idx0 s.half)) * 5 + (StairsShape.idx0 s.shape)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1956,7 +1956,7 @@ structure Slab where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Slab.index (s : Slab) : ℕ :=
+def Slab.index (s : Slab) : Nat :=
   ((0 * 3 + (SlabType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1976,7 +1976,7 @@ structure MovingPiston where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def MovingPiston.index (s : MovingPiston) : ℕ :=
+def MovingPiston.index (s : MovingPiston) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (PistonType.idx0 s.«type»))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -1995,7 +1995,7 @@ structure Tnt where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Tnt.index (s : Tnt) : ℕ :=
+def Tnt.index (s : Tnt) : Nat :=
   (0 * 2 + (bif s.unstable then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2019,7 +2019,7 @@ structure ChiseledBookShelf where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def ChiseledBookShelf.index (s : ChiseledBookShelf) : ℕ :=
+def ChiseledBookShelf.index (s : ChiseledBookShelf) : Nat :=
   (((((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.slot_0_occupied then 0 else 1)) * 2 + (bif s.slot_1_occupied then 0 else 1)) * 2 + (bif s.slot_2_occupied then 0 else 1)) * 2 + (bif s.slot_3_occupied then 0 else 1)) * 2 + (bif s.slot_4_occupied then 0 else 1)) * 2 + (bif s.slot_5_occupied then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2079,7 +2079,7 @@ structure Shelf where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Shelf.index (s : Shelf) : ℕ :=
+def Shelf.index (s : Shelf) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1)) * 4 + (SideChainPart.idx0 s.side_chain)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2113,7 +2113,7 @@ structure WallTorch where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WallTorch.index (s : WallTorch) : ℕ :=
+def WallTorch.index (s : WallTorch) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2136,7 +2136,7 @@ structure Fire where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Fire.index (s : Fire) : ℕ :=
+def Fire.index (s : Fire) : Nat :=
   ((((((0 * 16 + s.age.val) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2161,7 +2161,7 @@ structure CreakingHeart where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CreakingHeart.index (s : CreakingHeart) : ℕ :=
+def CreakingHeart.index (s : CreakingHeart) : Nat :=
   (((0 * 3 + (Axis.idx0 s.axis)) * 3 + (CreakingHeartState.idx0 s.creaking_heart_state)) * 2 + (bif s.natural then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2183,7 +2183,7 @@ structure Chest where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Chest.index (s : Chest) : ℕ :=
+def Chest.index (s : Chest) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 3 + (ChestType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2207,7 +2207,7 @@ structure RedstoneWire where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RedstoneWire.index (s : RedstoneWire) : ℕ :=
+def RedstoneWire.index (s : RedstoneWire) : Nat :=
   (((((0 * 3 + (RedstoneSide.idx0 s.east)) * 3 + (RedstoneSide.idx0 s.north)) * 16 + s.power.val) * 3 + (RedstoneSide.idx0 s.south)) * 3 + (RedstoneSide.idx0 s.west))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2229,7 +2229,7 @@ structure Crop where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Crop.index (s : Crop) : ℕ :=
+def Crop.index (s : Crop) : Nat :=
   (0 * 8 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2247,7 +2247,7 @@ structure Farmland where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Farmland.index (s : Farmland) : ℕ :=
+def Farmland.index (s : Farmland) : Nat :=
   (0 * 8 + s.moisture.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2266,7 +2266,7 @@ structure Furnace where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Furnace.index (s : Furnace) : ℕ :=
+def Furnace.index (s : Furnace) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2319,7 +2319,7 @@ structure StandingSign where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def StandingSign.index (s : StandingSign) : ℕ :=
+def StandingSign.index (s : StandingSign) : Nat :=
   ((0 * 16 + s.rotation.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2385,7 +2385,7 @@ structure Door where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Door.index (s : Door) : ℕ :=
+def Door.index (s : Door) : Nat :=
   (((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (DoubleBlockHalf.idx0 s.half)) * 2 + (DoorHingeSide.idx0 s.hinge)) * 2 + (bif s.«open» then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2408,7 +2408,7 @@ structure Ladder where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Ladder.index (s : Ladder) : ℕ :=
+def Ladder.index (s : Ladder) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2428,7 +2428,7 @@ structure Rail where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Rail.index (s : Rail) : ℕ :=
+def Rail.index (s : Rail) : Nat :=
   ((0 * 10 + (RailShape.idx0 s.shape)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2481,7 +2481,7 @@ structure WallSign where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WallSign.index (s : WallSign) : ℕ :=
+def WallSign.index (s : WallSign) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2535,7 +2535,7 @@ structure CeilingHangingSign where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CeilingHangingSign.index (s : CeilingHangingSign) : ℕ :=
+def CeilingHangingSign.index (s : CeilingHangingSign) : Nat :=
   (((0 * 2 + (bif s.attached then 0 else 1)) * 16 + s.rotation.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2589,7 +2589,7 @@ structure WallHangingSign where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WallHangingSign.index (s : WallHangingSign) : ℕ :=
+def WallHangingSign.index (s : WallHangingSign) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2610,7 +2610,7 @@ structure Lever where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Lever.index (s : Lever) : ℕ :=
+def Lever.index (s : Lever) : Nat :=
   (((0 * 3 + (AttachFace.idx0 s.face)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2667,7 +2667,7 @@ structure PressurePlate where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PressurePlate.index (s : PressurePlate) : ℕ :=
+def PressurePlate.index (s : PressurePlate) : Nat :=
   (0 * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2696,7 +2696,7 @@ structure RedStoneOre where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RedStoneOre.index (s : RedStoneOre) : ℕ :=
+def RedStoneOre.index (s : RedStoneOre) : Nat :=
   (0 * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2714,7 +2714,7 @@ structure RedstoneTorch where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RedstoneTorch.index (s : RedstoneTorch) : ℕ :=
+def RedstoneTorch.index (s : RedstoneTorch) : Nat :=
   (0 * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2733,7 +2733,7 @@ structure RedstoneWallTorch where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RedstoneWallTorch.index (s : RedstoneWallTorch) : ℕ :=
+def RedstoneWallTorch.index (s : RedstoneWallTorch) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2791,7 +2791,7 @@ structure Button where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Button.index (s : Button) : ℕ :=
+def Button.index (s : Button) : Nat :=
   (((0 * 3 + (AttachFace.idx0 s.face)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2811,7 +2811,7 @@ structure SnowLayer where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SnowLayer.index (s : SnowLayer) : ℕ :=
+def SnowLayer.index (s : SnowLayer) : Nat :=
   (0 * 8 + (s.layers.val - 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2829,7 +2829,7 @@ structure Cactus where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Cactus.index (s : Cactus) : ℕ :=
+def Cactus.index (s : Cactus) : Nat :=
   (0 * 16 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2847,7 +2847,7 @@ structure SugarCane where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SugarCane.index (s : SugarCane) : ℕ :=
+def SugarCane.index (s : SugarCane) : Nat :=
   (0 * 16 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2865,7 +2865,7 @@ structure Jukebox where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Jukebox.index (s : Jukebox) : ℕ :=
+def Jukebox.index (s : Jukebox) : Nat :=
   (0 * 2 + (bif s.has_record then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2922,7 +2922,7 @@ structure Fence where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Fence.index (s : Fence) : ℕ :=
+def Fence.index (s : Fence) : Nat :=
   (((((0 * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2944,7 +2944,7 @@ structure NetherPortal where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def NetherPortal.index (s : NetherPortal) : ℕ :=
+def NetherPortal.index (s : NetherPortal) : Nat :=
   (0 * 2 + (AxisXZ.idx0 s.axis))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2973,7 +2973,7 @@ structure CarvedPumpkin where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CarvedPumpkin.index (s : CarvedPumpkin) : ℕ :=
+def CarvedPumpkin.index (s : CarvedPumpkin) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -2991,7 +2991,7 @@ structure Cake where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Cake.index (s : Cake) : ℕ :=
+def Cake.index (s : Cake) : Nat :=
   (0 * 7 + s.bites.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3012,7 +3012,7 @@ structure Repeater where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Repeater.index (s : Repeater) : ℕ :=
+def Repeater.index (s : Repeater) : Nat :=
   ((((0 * 4 + (s.delay.val - 1)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.locked then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3080,7 +3080,7 @@ structure TrapDoor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TrapDoor.index (s : TrapDoor) : ℕ :=
+def TrapDoor.index (s : TrapDoor) : Nat :=
   (((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (Half.idx0 s.half)) * 2 + (bif s.«open» then 0 else 1)) * 2 + (bif s.powered then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3120,7 +3120,7 @@ structure HugeMushroom where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def HugeMushroom.index (s : HugeMushroom) : ℕ :=
+def HugeMushroom.index (s : HugeMushroom) : Nat :=
   ((((((0 * 2 + (bif s.down then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3166,7 +3166,7 @@ structure IronBars where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def IronBars.index (s : IronBars) : ℕ :=
+def IronBars.index (s : IronBars) : Nat :=
   (((((0 * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3207,7 +3207,7 @@ structure WeatheringCopperBars where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperBars.index (s : WeatheringCopperBars) : ℕ :=
+def WeatheringCopperBars.index (s : WeatheringCopperBars) : Nat :=
   (((((0 * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3247,7 +3247,7 @@ structure Chain where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Chain.index (s : Chain) : ℕ :=
+def Chain.index (s : Chain) : Nat :=
   ((0 * 3 + (Axis.idx0 s.axis)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3282,7 +3282,7 @@ structure WeatheringCopperChain where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperChain.index (s : WeatheringCopperChain) : ℕ :=
+def WeatheringCopperChain.index (s : WeatheringCopperChain) : Nat :=
   ((0 * 3 + (Axis.idx0 s.axis)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3312,7 +3312,7 @@ structure AttachedStem where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def AttachedStem.index (s : AttachedStem) : ℕ :=
+def AttachedStem.index (s : AttachedStem) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3341,7 +3341,7 @@ structure Stem where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Stem.index (s : Stem) : ℕ :=
+def Stem.index (s : Stem) : Nat :=
   (0 * 8 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3363,7 +3363,7 @@ structure Vine where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Vine.index (s : Vine) : ℕ :=
+def Vine.index (s : Vine) : Nat :=
   (((((0 * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3391,7 +3391,7 @@ structure GlowLichen where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def GlowLichen.index (s : GlowLichen) : ℕ :=
+def GlowLichen.index (s : GlowLichen) : Nat :=
   (((((((0 * 2 + (bif s.down then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3421,7 +3421,7 @@ structure Multiface where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Multiface.index (s : Multiface) : ℕ :=
+def Multiface.index (s : Multiface) : Nat :=
   (((((((0 * 2 + (bif s.down then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3481,7 +3481,7 @@ structure FenceGate where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def FenceGate.index (s : FenceGate) : ℕ :=
+def FenceGate.index (s : FenceGate) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.in_wall then 0 else 1)) * 2 + (bif s.«open» then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3502,7 +3502,7 @@ structure Mycelium where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Mycelium.index (s : Mycelium) : ℕ :=
+def Mycelium.index (s : Mycelium) : Nat :=
   (0 * 2 + (bif s.snowy then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3596,7 +3596,7 @@ structure Wall where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Wall.index (s : Wall) : ℕ :=
+def Wall.index (s : Wall) : Nat :=
   ((((((0 * 3 + (WallSide.idx0 s.east)) * 3 + (WallSide.idx0 s.north)) * 3 + (WallSide.idx0 s.south)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 3 + (WallSide.idx0 s.west))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3619,7 +3619,7 @@ structure NetherWart where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def NetherWart.index (s : NetherWart) : ℕ :=
+def NetherWart.index (s : NetherWart) : Nat :=
   (0 * 4 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3639,7 +3639,7 @@ structure BrewingStand where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BrewingStand.index (s : BrewingStand) : ℕ :=
+def BrewingStand.index (s : BrewingStand) : Nat :=
   (((0 * 2 + (bif s.has_bottle_0 then 0 else 1)) * 2 + (bif s.has_bottle_1 then 0 else 1)) * 2 + (bif s.has_bottle_2 then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3670,7 +3670,7 @@ structure LayeredCauldron where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def LayeredCauldron.index (s : LayeredCauldron) : ℕ :=
+def LayeredCauldron.index (s : LayeredCauldron) : Nat :=
   (0 * 3 + (s.level.val - 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3689,7 +3689,7 @@ structure EndPortalFrame where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def EndPortalFrame.index (s : EndPortalFrame) : ℕ :=
+def EndPortalFrame.index (s : EndPortalFrame) : Nat :=
   ((0 * 2 + (bif s.eye then 0 else 1)) * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3708,7 +3708,7 @@ structure RedstoneLamp where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RedstoneLamp.index (s : RedstoneLamp) : ℕ :=
+def RedstoneLamp.index (s : RedstoneLamp) : Nat :=
   (0 * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3727,7 +3727,7 @@ structure Cocoa where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Cocoa.index (s : Cocoa) : ℕ :=
+def Cocoa.index (s : Cocoa) : Nat :=
   ((0 * 3 + s.age.val) * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3747,7 +3747,7 @@ structure ShelfMushroom where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def ShelfMushroom.index (s : ShelfMushroom) : ℕ :=
+def ShelfMushroom.index (s : ShelfMushroom) : Nat :=
   ((0 * 2 + s.age.val) * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3767,7 +3767,7 @@ structure EnderChest where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def EnderChest.index (s : EnderChest) : ℕ :=
+def EnderChest.index (s : EnderChest) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3788,7 +3788,7 @@ structure TripWireHook where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TripWireHook.index (s : TripWireHook) : ℕ :=
+def TripWireHook.index (s : TripWireHook) : Nat :=
   (((0 * 2 + (bif s.attached then 0 else 1)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3814,7 +3814,7 @@ structure TripWire where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TripWire.index (s : TripWire) : ℕ :=
+def TripWire.index (s : TripWire) : Nat :=
   (((((((0 * 2 + (bif s.attached then 0 else 1)) * 2 + (bif s.disarmed then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.powered then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3852,7 +3852,7 @@ structure Command where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Command.index (s : Command) : ℕ :=
+def Command.index (s : Command) : Nat :=
   ((0 * 2 + (bif s.conditional then 0 else 1)) * 6 + (Direction.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3871,7 +3871,7 @@ structure Carrot where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Carrot.index (s : Carrot) : ℕ :=
+def Carrot.index (s : Carrot) : Nat :=
   (0 * 8 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3889,7 +3889,7 @@ structure Potato where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Potato.index (s : Potato) : ℕ :=
+def Potato.index (s : Potato) : Nat :=
   (0 * 8 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3925,7 +3925,7 @@ structure Skull where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Skull.index (s : Skull) : ℕ :=
+def Skull.index (s : Skull) : Nat :=
   ((0 * 2 + (bif s.powered then 0 else 1)) * 16 + s.rotation.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3960,7 +3960,7 @@ structure WallSkull where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WallSkull.index (s : WallSkull) : ℕ :=
+def WallSkull.index (s : WallSkull) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -3980,7 +3980,7 @@ structure WitherSkull where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WitherSkull.index (s : WitherSkull) : ℕ :=
+def WitherSkull.index (s : WitherSkull) : Nat :=
   ((0 * 2 + (bif s.powered then 0 else 1)) * 16 + s.rotation.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4000,7 +4000,7 @@ structure WitherWallSkull where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WitherWallSkull.index (s : WitherWallSkull) : ℕ :=
+def WitherWallSkull.index (s : WitherWallSkull) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4020,7 +4020,7 @@ structure PlayerHead where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PlayerHead.index (s : PlayerHead) : ℕ :=
+def PlayerHead.index (s : PlayerHead) : Nat :=
   ((0 * 2 + (bif s.powered then 0 else 1)) * 16 + s.rotation.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4040,7 +4040,7 @@ structure PlayerWallHead where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PlayerWallHead.index (s : PlayerWallHead) : ℕ :=
+def PlayerWallHead.index (s : PlayerWallHead) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4060,7 +4060,7 @@ structure PiglinWallSkull where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PiglinWallSkull.index (s : PiglinWallSkull) : ℕ :=
+def PiglinWallSkull.index (s : PiglinWallSkull) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4092,7 +4092,7 @@ structure Anvil where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Anvil.index (s : Anvil) : ℕ :=
+def Anvil.index (s : Anvil) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4112,7 +4112,7 @@ structure TrappedChest where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TrappedChest.index (s : TrappedChest) : ℕ :=
+def TrappedChest.index (s : TrappedChest) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 3 + (ChestType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4143,7 +4143,7 @@ structure WeightedPressurePlate where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeightedPressurePlate.index (s : WeightedPressurePlate) : ℕ :=
+def WeightedPressurePlate.index (s : WeightedPressurePlate) : Nat :=
   (0 * 16 + s.power.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4163,7 +4163,7 @@ structure Comparator where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Comparator.index (s : Comparator) : ℕ :=
+def Comparator.index (s : Comparator) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (ComparatorMode.idx0 s.mode)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4184,7 +4184,7 @@ structure DaylightDetector where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def DaylightDetector.index (s : DaylightDetector) : ℕ :=
+def DaylightDetector.index (s : DaylightDetector) : Nat :=
   ((0 * 2 + (bif s.inverted then 0 else 1)) * 16 + s.power.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4204,7 +4204,7 @@ structure Hopper where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Hopper.index (s : Hopper) : ℕ :=
+def Hopper.index (s : Hopper) : Nat :=
   ((0 * 2 + (bif s.enabled then 0 else 1)) * 5 + (DirectionDownNorthSouthWestEast.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4224,7 +4224,7 @@ structure Dropper where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Dropper.index (s : Dropper) : ℕ :=
+def Dropper.index (s : Dropper) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.triggered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4286,7 +4286,7 @@ structure StainedGlassPane where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def StainedGlassPane.index (s : StainedGlassPane) : ℕ :=
+def StainedGlassPane.index (s : StainedGlassPane) : Nat :=
   (((((0 * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4308,7 +4308,7 @@ structure Barrier where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Barrier.index (s : Barrier) : ℕ :=
+def Barrier.index (s : Barrier) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4327,7 +4327,7 @@ structure Light where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Light.index (s : Light) : ℕ :=
+def Light.index (s : Light) : Nat :=
   ((0 * 16 + s.level.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4346,7 +4346,7 @@ structure Hay where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Hay.index (s : Hay) : ℕ :=
+def Hay.index (s : Hay) : Nat :=
   (0 * 3 + (Axis.idx0 s.axis))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4379,7 +4379,7 @@ structure TallFlower where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TallFlower.index (s : TallFlower) : ℕ :=
+def TallFlower.index (s : TallFlower) : Nat :=
   (0 * 2 + (DoubleBlockHalf.idx0 s.half))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4410,7 +4410,7 @@ structure DoublePlant where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def DoublePlant.index (s : DoublePlant) : ℕ :=
+def DoublePlant.index (s : DoublePlant) : Nat :=
   (0 * 2 + (DoubleBlockHalf.idx0 s.half))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4467,7 +4467,7 @@ structure Banner where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Banner.index (s : Banner) : ℕ :=
+def Banner.index (s : Banner) : Nat :=
   (0 * 16 + s.rotation.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4524,7 +4524,7 @@ structure WallBanner where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WallBanner.index (s : WallBanner) : ℕ :=
+def WallBanner.index (s : WallBanner) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4542,7 +4542,7 @@ structure EndRod where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def EndRod.index (s : EndRod) : ℕ :=
+def EndRod.index (s : EndRod) : Nat :=
   (0 * 6 + (Direction.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4565,7 +4565,7 @@ structure ChorusPlant where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def ChorusPlant.index (s : ChorusPlant) : ℕ :=
+def ChorusPlant.index (s : ChorusPlant) : Nat :=
   ((((((0 * 2 + (bif s.down then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4588,7 +4588,7 @@ structure ChorusFlower where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def ChorusFlower.index (s : ChorusFlower) : ℕ :=
+def ChorusFlower.index (s : ChorusFlower) : Nat :=
   (0 * 6 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4606,7 +4606,7 @@ structure TorchflowerCrop where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TorchflowerCrop.index (s : TorchflowerCrop) : ℕ :=
+def TorchflowerCrop.index (s : TorchflowerCrop) : Nat :=
   (0 * 2 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4625,7 +4625,7 @@ structure PitcherCrop where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PitcherCrop.index (s : PitcherCrop) : ℕ :=
+def PitcherCrop.index (s : PitcherCrop) : Nat :=
   ((0 * 5 + s.age.val) * 2 + (DoubleBlockHalf.idx0 s.half))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4644,7 +4644,7 @@ structure Beetroot where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Beetroot.index (s : Beetroot) : ℕ :=
+def Beetroot.index (s : Beetroot) : Nat :=
   (0 * 4 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4662,7 +4662,7 @@ structure FrostedIce where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def FrostedIce.index (s : FrostedIce) : ℕ :=
+def FrostedIce.index (s : FrostedIce) : Nat :=
   (0 * 4 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4681,7 +4681,7 @@ structure Observer where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Observer.index (s : Observer) : ℕ :=
+def Observer.index (s : Observer) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4741,7 +4741,7 @@ structure ShulkerBox where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def ShulkerBox.index (s : ShulkerBox) : ℕ :=
+def ShulkerBox.index (s : ShulkerBox) : Nat :=
   (0 * 6 + (Direction.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4798,7 +4798,7 @@ structure GlazedTerracotta where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def GlazedTerracotta.index (s : GlazedTerracotta) : ℕ :=
+def GlazedTerracotta.index (s : GlazedTerracotta) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4816,7 +4816,7 @@ structure Kelp where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Kelp.index (s : Kelp) : ℕ :=
+def Kelp.index (s : Kelp) : Nat :=
   (0 * 26 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4835,7 +4835,7 @@ structure TurtleEgg where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TurtleEgg.index (s : TurtleEgg) : ℕ :=
+def TurtleEgg.index (s : TurtleEgg) : Nat :=
   ((0 * 4 + (s.eggs.val - 1)) * 3 + s.hatch.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4854,7 +4854,7 @@ structure SnifferEgg where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SnifferEgg.index (s : SnifferEgg) : ℕ :=
+def SnifferEgg.index (s : SnifferEgg) : Nat :=
   (0 * 3 + s.hatch.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4874,7 +4874,7 @@ structure DriedGhast where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def DriedGhast.index (s : DriedGhast) : ℕ :=
+def DriedGhast.index (s : DriedGhast) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 4 + s.hydration.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4911,7 +4911,7 @@ structure BaseCoralPlant where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BaseCoralPlant.index (s : BaseCoralPlant) : ℕ :=
+def BaseCoralPlant.index (s : BaseCoralPlant) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4946,7 +4946,7 @@ structure CoralPlant where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CoralPlant.index (s : CoralPlant) : ℕ :=
+def CoralPlant.index (s : CoralPlant) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -4981,7 +4981,7 @@ structure BaseCoralFan where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BaseCoralFan.index (s : BaseCoralFan) : ℕ :=
+def BaseCoralFan.index (s : BaseCoralFan) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5016,7 +5016,7 @@ structure CoralFan where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CoralFan.index (s : CoralFan) : ℕ :=
+def CoralFan.index (s : CoralFan) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5052,7 +5052,7 @@ structure BaseCoralWallFan where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BaseCoralWallFan.index (s : BaseCoralWallFan) : ℕ :=
+def BaseCoralWallFan.index (s : BaseCoralWallFan) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5089,7 +5089,7 @@ structure CoralWallFan where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CoralWallFan.index (s : CoralWallFan) : ℕ :=
+def CoralWallFan.index (s : CoralWallFan) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5109,7 +5109,7 @@ structure SeaPickle where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SeaPickle.index (s : SeaPickle) : ℕ :=
+def SeaPickle.index (s : SeaPickle) : Nat :=
   ((0 * 4 + (s.pickles.val - 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5128,7 +5128,7 @@ structure Conduit where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Conduit.index (s : Conduit) : ℕ :=
+def Conduit.index (s : Conduit) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5148,7 +5148,7 @@ structure BambooStalk where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BambooStalk.index (s : BambooStalk) : ℕ :=
+def BambooStalk.index (s : BambooStalk) : Nat :=
   (((0 * 2 + s.age.val) * 3 + (BambooLeaves.idx0 s.leaves)) * 2 + s.stage.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5168,7 +5168,7 @@ structure BubbleColumn where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BubbleColumn.index (s : BubbleColumn) : ℕ :=
+def BubbleColumn.index (s : BubbleColumn) : Nat :=
   (0 * 2 + (bif s.drag then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5188,7 +5188,7 @@ structure Scaffolding where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Scaffolding.index (s : Scaffolding) : ℕ :=
+def Scaffolding.index (s : Scaffolding) : Nat :=
   (((0 * 2 + (bif s.bottom then 0 else 1)) * 8 + s.distance.val) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5208,7 +5208,7 @@ structure Loom where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Loom.index (s : Loom) : ℕ :=
+def Loom.index (s : Loom) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5227,7 +5227,7 @@ structure Barrel where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Barrel.index (s : Barrel) : ℕ :=
+def Barrel.index (s : Barrel) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.«open» then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5247,7 +5247,7 @@ structure Smoker where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Smoker.index (s : Smoker) : ℕ :=
+def Smoker.index (s : Smoker) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5267,7 +5267,7 @@ structure BlastFurnace where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BlastFurnace.index (s : BlastFurnace) : ℕ :=
+def BlastFurnace.index (s : BlastFurnace) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5287,7 +5287,7 @@ structure Grindstone where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Grindstone.index (s : Grindstone) : ℕ :=
+def Grindstone.index (s : Grindstone) : Nat :=
   ((0 * 3 + (AttachFace.idx0 s.face)) * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5308,7 +5308,7 @@ structure Lectern where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Lectern.index (s : Lectern) : ℕ :=
+def Lectern.index (s : Lectern) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.has_book then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5328,7 +5328,7 @@ structure Stonecutter where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Stonecutter.index (s : Stonecutter) : ℕ :=
+def Stonecutter.index (s : Stonecutter) : Nat :=
   (0 * 4 + (HorizontalDirection.idx0 s.facing))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5348,7 +5348,7 @@ structure Bell where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Bell.index (s : Bell) : ℕ :=
+def Bell.index (s : Bell) : Nat :=
   (((0 * 4 + (BellAttachType.idx0 s.attachment)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5388,7 +5388,7 @@ structure Lantern where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Lantern.index (s : Lantern) : ℕ :=
+def Lantern.index (s : Lantern) : Nat :=
   ((0 * 2 + (bif s.hanging then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5423,7 +5423,7 @@ structure WeatheringLantern where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringLantern.index (s : WeatheringLantern) : ℕ :=
+def WeatheringLantern.index (s : WeatheringLantern) : Nat :=
   ((0 * 2 + (bif s.hanging then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5456,7 +5456,7 @@ structure Campfire where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Campfire.index (s : Campfire) : ℕ :=
+def Campfire.index (s : Campfire) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.lit then 0 else 1)) * 2 + (bif s.signal_fire then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5477,7 +5477,7 @@ structure SweetBerryBush where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SweetBerryBush.index (s : SweetBerryBush) : ℕ :=
+def SweetBerryBush.index (s : SweetBerryBush) : Nat :=
   (0 * 4 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5495,7 +5495,7 @@ structure WeepingVines where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeepingVines.index (s : WeepingVines) : ℕ :=
+def WeepingVines.index (s : WeepingVines) : Nat :=
   (0 * 26 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5513,7 +5513,7 @@ structure TwistingVines where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TwistingVines.index (s : TwistingVines) : ℕ :=
+def TwistingVines.index (s : TwistingVines) : Nat :=
   (0 * 26 + s.age.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5531,7 +5531,7 @@ structure Structure where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Structure.index (s : Structure) : ℕ :=
+def Structure.index (s : Structure) : Nat :=
   (0 * 4 + (StructureMode.idx0 s.mode))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5549,7 +5549,7 @@ structure Jigsaw where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Jigsaw.index (s : Jigsaw) : ℕ :=
+def Jigsaw.index (s : Jigsaw) : Nat :=
   (0 * 12 + (FrontAndTop.idx0 s.orientation))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5567,7 +5567,7 @@ structure Test where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Test.index (s : Test) : ℕ :=
+def Test.index (s : Test) : Nat :=
   (0 * 4 + (TestBlockMode.idx0 s.mode))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5585,7 +5585,7 @@ structure Composter where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Composter.index (s : Composter) : ℕ :=
+def Composter.index (s : Composter) : Nat :=
   (0 * 9 + s.level.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5603,7 +5603,7 @@ structure Target where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Target.index (s : Target) : ℕ :=
+def Target.index (s : Target) : Nat :=
   (0 * 16 + s.power.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5633,7 +5633,7 @@ structure Beehive where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Beehive.index (s : Beehive) : ℕ :=
+def Beehive.index (s : Beehive) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 6 + s.honey_level.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5652,7 +5652,7 @@ structure RespawnAnchor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def RespawnAnchor.index (s : RespawnAnchor) : ℕ :=
+def RespawnAnchor.index (s : RespawnAnchor) : Nat :=
   (0 * 5 + s.charges.val)
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5713,7 +5713,7 @@ structure Candle where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Candle.index (s : Candle) : ℕ :=
+def Candle.index (s : Candle) : Nat :=
   (((0 * 4 + (s.candles.val - 1)) * 2 + (bif s.lit then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5774,7 +5774,7 @@ structure CandleCake where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CandleCake.index (s : CandleCake) : ℕ :=
+def CandleCake.index (s : CandleCake) : Nat :=
   (0 * 2 + (bif s.lit then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5808,7 +5808,7 @@ structure AmethystCluster where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def AmethystCluster.index (s : AmethystCluster) : ℕ :=
+def AmethystCluster.index (s : AmethystCluster) : Nat :=
   ((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5827,7 +5827,7 @@ structure PotentSulfur where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PotentSulfur.index (s : PotentSulfur) : ℕ :=
+def PotentSulfur.index (s : PotentSulfur) : Nat :=
   (0 * 5 + (PotentSulfurState.idx0 s.potent_sulfur_state))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5847,7 +5847,7 @@ structure SculkSensor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SculkSensor.index (s : SculkSensor) : ℕ :=
+def SculkSensor.index (s : SculkSensor) : Nat :=
   (((0 * 16 + s.power.val) * 3 + (SculkSensorPhase.idx0 s.sculk_sensor_phase)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5870,7 +5870,7 @@ structure CalibratedSculkSensor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CalibratedSculkSensor.index (s : CalibratedSculkSensor) : ℕ :=
+def CalibratedSculkSensor.index (s : CalibratedSculkSensor) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 16 + s.power.val) * 3 + (SculkSensorPhase.idx0 s.sculk_sensor_phase)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5897,7 +5897,7 @@ structure SculkVein where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SculkVein.index (s : SculkVein) : ℕ :=
+def SculkVein.index (s : SculkVein) : Nat :=
   (((((((0 * 2 + (bif s.down then 0 else 1)) * 2 + (bif s.east then 0 else 1)) * 2 + (bif s.north then 0 else 1)) * 2 + (bif s.south then 0 else 1)) * 2 + (bif s.up then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1)) * 2 + (bif s.west then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5921,7 +5921,7 @@ structure SculkCatalyst where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SculkCatalyst.index (s : SculkCatalyst) : ℕ :=
+def SculkCatalyst.index (s : SculkCatalyst) : Nat :=
   (0 * 2 + (bif s.bloom then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5941,7 +5941,7 @@ structure SculkShrieker where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SculkShrieker.index (s : SculkShrieker) : ℕ :=
+def SculkShrieker.index (s : SculkShrieker) : Nat :=
   (((0 * 2 + (bif s.can_summon then 0 else 1)) * 2 + (bif s.shrieking then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -5979,7 +5979,7 @@ structure WeatheringCopperStair where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperStair.index (s : WeatheringCopperStair) : ℕ :=
+def WeatheringCopperStair.index (s : WeatheringCopperStair) : Nat :=
   ((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (Half.idx0 s.half)) * 5 + (StairsShape.idx0 s.shape)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6016,7 +6016,7 @@ structure WeatheringCopperSlab where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperSlab.index (s : WeatheringCopperSlab) : ℕ :=
+def WeatheringCopperSlab.index (s : WeatheringCopperSlab) : Nat :=
   ((0 * 3 + (SlabType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6054,7 +6054,7 @@ structure WeatheringCopperDoor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperDoor.index (s : WeatheringCopperDoor) : ℕ :=
+def WeatheringCopperDoor.index (s : WeatheringCopperDoor) : Nat :=
   (((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (DoubleBlockHalf.idx0 s.half)) * 2 + (DoorHingeSide.idx0 s.hinge)) * 2 + (bif s.«open» then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6095,7 +6095,7 @@ structure WeatheringCopperTrapDoor where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperTrapDoor.index (s : WeatheringCopperTrapDoor) : ℕ :=
+def WeatheringCopperTrapDoor.index (s : WeatheringCopperTrapDoor) : Nat :=
   (((((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (Half.idx0 s.half)) * 2 + (bif s.«open» then 0 else 1)) * 2 + (bif s.powered then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6132,7 +6132,7 @@ structure WeatheringCopperGrate where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperGrate.index (s : WeatheringCopperGrate) : ℕ :=
+def WeatheringCopperGrate.index (s : WeatheringCopperGrate) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6165,7 +6165,7 @@ structure WaterloggedTransparent where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WaterloggedTransparent.index (s : WaterloggedTransparent) : ℕ :=
+def WaterloggedTransparent.index (s : WaterloggedTransparent) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6199,7 +6199,7 @@ structure WeatheringCopperBulb where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperBulb.index (s : WeatheringCopperBulb) : ℕ :=
+def WeatheringCopperBulb.index (s : WeatheringCopperBulb) : Nat :=
   ((0 * 2 + (bif s.lit then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6234,7 +6234,7 @@ structure CopperBulb where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CopperBulb.index (s : CopperBulb) : ℕ :=
+def CopperBulb.index (s : CopperBulb) : Nat :=
   ((0 * 2 + (bif s.lit then 0 else 1)) * 2 + (bif s.powered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6270,7 +6270,7 @@ structure WeatheringCopperChest where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperChest.index (s : WeatheringCopperChest) : ℕ :=
+def WeatheringCopperChest.index (s : WeatheringCopperChest) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 3 + (ChestType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6307,7 +6307,7 @@ structure CopperChest where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CopperChest.index (s : CopperChest) : ℕ :=
+def CopperChest.index (s : CopperChest) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 3 + (ChestType.idx0 s.«type»)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6344,7 +6344,7 @@ structure WeatheringCopperGolemStatue where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringCopperGolemStatue.index (s : WeatheringCopperGolemStatue) : ℕ :=
+def WeatheringCopperGolemStatue.index (s : WeatheringCopperGolemStatue) : Nat :=
   (((0 * 4 + (Pose.idx0 s.copper_golem_pose)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6381,7 +6381,7 @@ structure CopperGolemStatue where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CopperGolemStatue.index (s : CopperGolemStatue) : ℕ :=
+def CopperGolemStatue.index (s : CopperGolemStatue) : Nat :=
   (((0 * 4 + (Pose.idx0 s.copper_golem_pose)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6418,7 +6418,7 @@ structure WeatheringLightningRod where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def WeatheringLightningRod.index (s : WeatheringLightningRod) : ℕ :=
+def WeatheringLightningRod.index (s : WeatheringLightningRod) : Nat :=
   (((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6455,7 +6455,7 @@ structure LightningRod where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def LightningRod.index (s : LightningRod) : ℕ :=
+def LightningRod.index (s : LightningRod) : Nat :=
   (((0 * 6 + (Direction.idx0 s.facing)) * 2 + (bif s.powered then 0 else 1)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6477,7 +6477,7 @@ structure PointedDripstone where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def PointedDripstone.index (s : PointedDripstone) : ℕ :=
+def PointedDripstone.index (s : PointedDripstone) : Nat :=
   (((0 * 5 + (SpeleothemThickness.idx0 s.thickness)) * 2 + (DirectionUpDown.idx0 s.vertical_direction)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6499,7 +6499,7 @@ structure SulfurSpike where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SulfurSpike.index (s : SulfurSpike) : ℕ :=
+def SulfurSpike.index (s : SulfurSpike) : Nat :=
   (((0 * 5 + (SpeleothemThickness.idx0 s.thickness)) * 2 + (DirectionUpDown.idx0 s.vertical_direction)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6520,7 +6520,7 @@ structure CaveVines where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CaveVines.index (s : CaveVines) : ℕ :=
+def CaveVines.index (s : CaveVines) : Nat :=
   ((0 * 26 + s.age.val) * 2 + (bif s.berries then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6539,7 +6539,7 @@ structure CaveVinesPlant where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def CaveVinesPlant.index (s : CaveVinesPlant) : ℕ :=
+def CaveVinesPlant.index (s : CaveVinesPlant) : Nat :=
   (0 * 2 + (bif s.berries then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6569,7 +6569,7 @@ structure FlowerBed where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def FlowerBed.index (s : FlowerBed) : ℕ :=
+def FlowerBed.index (s : FlowerBed) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 4 + (s.flower_amount.val - 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6589,7 +6589,7 @@ structure LeafLitter where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def LeafLitter.index (s : LeafLitter) : ℕ :=
+def LeafLitter.index (s : LeafLitter) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 4 + (s.segment_amount.val - 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6610,7 +6610,7 @@ structure BigDripleaf where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BigDripleaf.index (s : BigDripleaf) : ℕ :=
+def BigDripleaf.index (s : BigDripleaf) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 4 + (Tilt.idx0 s.tilt)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6631,7 +6631,7 @@ structure BigDripleafStem where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def BigDripleafStem.index (s : BigDripleafStem) : ℕ :=
+def BigDripleafStem.index (s : BigDripleafStem) : Nat :=
   ((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6652,7 +6652,7 @@ structure SmallDripleaf where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def SmallDripleaf.index (s : SmallDripleaf) : ℕ :=
+def SmallDripleaf.index (s : SmallDripleaf) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (DoubleBlockHalf.idx0 s.half)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6672,7 +6672,7 @@ structure HangingRoots where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def HangingRoots.index (s : HangingRoots) : ℕ :=
+def HangingRoots.index (s : HangingRoots) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6690,7 +6690,7 @@ structure InfestedRotatedPillar where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def InfestedRotatedPillar.index (s : InfestedRotatedPillar) : ℕ :=
+def InfestedRotatedPillar.index (s : InfestedRotatedPillar) : Nat :=
   (0 * 3 + (Axis.idx0 s.axis))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6710,7 +6710,7 @@ structure DecoratedPot where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def DecoratedPot.index (s : DecoratedPot) : ℕ :=
+def DecoratedPot.index (s : DecoratedPot) : Nat :=
   (((0 * 2 + (bif s.cracked then 0 else 1)) * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6732,7 +6732,7 @@ structure Crafter where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Crafter.index (s : Crafter) : ℕ :=
+def Crafter.index (s : Crafter) : Nat :=
   (((0 * 2 + (bif s.crafting then 0 else 1)) * 12 + (FrontAndTop.idx0 s.orientation)) * 2 + (bif s.triggered then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6753,7 +6753,7 @@ structure TrialSpawner where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def TrialSpawner.index (s : TrialSpawner) : ℕ :=
+def TrialSpawner.index (s : TrialSpawner) : Nat :=
   ((0 * 2 + (bif s.ominous then 0 else 1)) * 6 + (TrialSpawnerState.idx0 s.trial_spawner_state))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6774,7 +6774,7 @@ structure Vault where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def Vault.index (s : Vault) : ℕ :=
+def Vault.index (s : Vault) : Nat :=
   (((0 * 4 + (HorizontalDirection.idx0 s.facing)) * 2 + (bif s.ominous then 0 else 1)) * 4 + (VaultState.idx0 s.vault_state))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6794,7 +6794,7 @@ structure HeavyCore where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def HeavyCore.index (s : HeavyCore) : ℕ :=
+def HeavyCore.index (s : HeavyCore) : Nat :=
   (0 * 2 + (bif s.waterlogged then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6816,7 +6816,7 @@ structure MossyCarpet where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def MossyCarpet.index (s : MossyCarpet) : ℕ :=
+def MossyCarpet.index (s : MossyCarpet) : Nat :=
   (((((0 * 2 + (bif s.bottom then 0 else 1)) * 3 + (WallSide.idx0 s.east)) * 3 + (WallSide.idx0 s.north)) * 3 + (WallSide.idx0 s.south)) * 3 + (WallSide.idx0 s.west))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -6838,7 +6838,7 @@ structure HangingMoss where
   deriving DecidableEq, Repr
 
 /-- Index of the state among the states of its block, in registry order. -/
-def HangingMoss.index (s : HangingMoss) : ℕ :=
+def HangingMoss.index (s : HangingMoss) : Nat :=
   (0 * 2 + (bif s.tip then 0 else 1))
 
 /-- The properties as they appear in a block state string, sorted by name. -/
@@ -7448,7 +7448,7 @@ def toProps : Block → List (String × String)
   | .hangingMoss s => s.toProps
 
 /-- Index of the state among the states of its block, in registry order. -/
-def stateIndex : Block → ℕ
+def stateIndex : Block → Nat
   | .plain _ => 0
   | .grass s => s.index
   | .snowy s => s.index

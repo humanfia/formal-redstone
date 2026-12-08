@@ -30,7 +30,7 @@ namespace Redstone.Entity.MinecartContainer
 
 /-- `getContainerSize()` of a minecart: 27 with a chest, five with a hopper; the other kinds are
 no containers. -/
-def size : MinecartKind → Option ℕ
+def size : MinecartKind → Option Nat
   | .chest => some 27
   | .hopper => some 5
   | _ => none
@@ -57,11 +57,11 @@ def isUnmodelledContainer (e : Entity) : Bool :=
   | _ => false
 
 /-- The slots of the minecart with index `i`; none if it is not a container. -/
-def getItems (i : ℕ) : M Inventory :=
+def getItems (i : Nat) : M Inventory :=
   return (((← get).entity? i).bind slots?).getD []
 
 /-- Replaces the slots of the minecart with index `i`. -/
-def setItems (i : ℕ) (inv : Inventory) : M Unit :=
+def setItems (i : Nat) (inv : Inventory) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .minecart kind d =>
@@ -70,25 +70,25 @@ def setItems (i : ℕ) (inv : Inventory) : M Unit :=
 
 /-- `unpackChestVehicleLootTable(null)`: a container that still has a loot table is filled from
 it. Loot tables are not modelled: this sets `Level.overflow`. -/
-def unpackLootTable (i : ℕ) : M Unit := do
+def unpackLootTable (i : Nat) : M Unit := do
   if let some e := (← get).entity? i then
     if let .minecart _ d := e.data then
       if d.hasLootTable then Level.setOverflow
 
 /-- `getContainerSize()` of the minecart with index `i`. -/
-def containerSize (i : ℕ) : M ℕ := return (← getItems i).length
+def containerSize (i : Nat) : M Nat := return (← getItems i).length
 
 /-- `isChestVehicleEmpty()`: every slot is empty. -/
-def isEmpty (i : ℕ) : M Bool := return (← getItems i).isEmpty
+def isEmpty (i : Nat) : M Bool := return (← getItems i).isEmpty
 
 /-- `getChestVehicleItem(slot)`. -/
-def getItem (i slot : ℕ) : M ItemStack := do
+def getItem (i slot : Nat) : M ItemStack := do
   unpackLootTable i
   return (← getItems i).getItem slot
 
 /-- `removeChestVehicleItem(slot, 1)`, which is `ContainerHelper.removeItem`: takes one item out
 of a slot and returns it. -/
-def removeItem (i slot : ℕ) : M ItemStack := do
+def removeItem (i slot : Nat) : M ItemStack := do
   unpackLootTable i
   let inv ← getItems i
   let s := inv.getItem slot
@@ -98,19 +98,19 @@ def removeItem (i slot : ℕ) : M ItemStack := do
 
 /-- `setChestVehicleItem(slot, itemStack)`: the stack is put into the slot, cut down to what a
 slot holds. -/
-def setItem (i slot : ℕ) (s : ItemStack) : M Unit := do
+def setItem (i slot : Nat) (s : ItemStack) : M Unit := do
   unpackLootTable i
   setItems i ((← getItems i).setItem slot (s.limitSize s.containerMaxStackSize))
 
 /-- Writes a stack into a slot as it is: what the game does when it changes the count of the
 stack that is in the slot (`ItemStack.grow`, `setCount`). -/
-def putItem (i slot : ℕ) (s : ItemStack) : M Unit := do
+def putItem (i slot : Nat) (s : ItemStack) : M Unit := do
   setItems i ((← getItems i).setItem slot s)
 
 /-- The place of an entity in the order of the game's entity sections: `Entity.Item.sectionKey`,
 with what a minecart knows about when it entered its section
 (`Entities.Minecart.sectionEntry`). -/
-def sectionKey (e : Entity) : List ℤ :=
+def sectionKey (e : Entity) : List Int :=
   match e.data with
   | .minecart _ d =>
     let p := e.base.pos
@@ -150,7 +150,7 @@ def unmodelledContainerNear (l : Level) (box : AABB) : Bool :=
 by index, chosen with the level's random numbers (`nextInt(entities.size())`, which is drawn
 for a single entity as well) among the entities in the order of their sections. With a boat the
 model has no container to give, which sets `Level.overflow`. -/
-def getEntityContainer (box : AABB) : M (Option ℕ) := do
+def getEntityContainer (box : AABB) : M (Option Nat) := do
   let l ← get
   if unmodelledContainerNear l box then Level.setOverflow
   match containersIn l box with

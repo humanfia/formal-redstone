@@ -226,7 +226,7 @@ def checkIfExtend (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos) 
       Level.blockEvent p id.toBlockId 0 (get3DDataValue direction)
   else if !extend && s.extended then
     let pushedPos := relative p direction 2
-    let mut event : ℤ := 1
+    let mut event : Int := 1
     if let .movingPiston m := ← Level.getBlock pushedPos then
       if m.facing = direction then
         if let some pistonEntity ← movingBlockEntity? pushedPos then
@@ -237,7 +237,7 @@ def checkIfExtend (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos) 
 
 /-- `PistonBaseBlock.triggerEvent(state, level, pos, b0, b1)`: the block event `b0` of a piston:
 0 extends, 1 and 2 retract. Returns whether the event was carried out. -/
-def triggerEvent (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos) (b0 b1 : ℤ) :
+def triggerEvent (id : Blocks.PistonBase.Id) (s : Blocks.PistonBase) (p : Pos) (b0 b1 : Int) :
     M Bool := do
   let direction := s.facing
   let extendedState : Block := .pistonBase id { s with extended := true }

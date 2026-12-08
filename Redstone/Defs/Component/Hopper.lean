@@ -58,7 +58,7 @@ def suckAabb (p : Pos) : AABB :=
 /-- `HopperBlockEntity.getItemsAtAndAbove(level, hopper)`: the item entities whose box meets
 the space the hopper at `p` picks up items from, by index, in the order of the game's entity
 sections (`Entity.Item.sectionKey`). -/
-def getItemsAtAndAbove (l : Level) (p : Pos) : List ℕ :=
+def getItemsAtAndAbove (l : Level) (p : Pos) : List Nat :=
   let found := l.entities.filter fun e =>
     match e.data with
     | .item _ => (Entity.Item.kind.dims.box e.base.pos).intersects (suckAabb p)
@@ -68,7 +68,7 @@ def getItemsAtAndAbove (l : Level) (p : Pos) : List ℕ :=
 /-- `HopperBlockEntity.addItem(container, entity)`: the container `c`, a hopper or a hopper
 minecart, takes in as much of the stack of the item entity with index `i` as it has room for.
 Returns whether it took all of it; the entity is then gone. -/
-def addItemEntityTo (c : ContainerRef) (i : ℕ) : M Bool := do
+def addItemEntityTo (c : ContainerRef) (i : Nat) : M Bool := do
   let some (_, dt) ← Entity.Item.get? i | return false
   if dt.unknownComponents then
     Level.setOverflow
@@ -82,7 +82,7 @@ def addItemEntityTo (c : ContainerRef) (i : ℕ) : M Bool := do
     return false
 
 /-- `addItemEntityTo` for the hopper at `p`. -/
-def addItemEntity (p : Pos) (i : ℕ) : M Bool := addItemEntityTo (.single p) i
+def addItemEntity (p : Pos) (i : Nat) : M Bool := addItemEntityTo (.single p) i
 
 /-- `HopperBlockEntity.ejectItems`: pushes one item, from the first slot that has one the
 container accepts, into the container the hopper faces. -/
@@ -106,7 +106,7 @@ def ejectItems (s : Blocks.Hopper) (p : Pos) : M Bool := do
 
 /-- `HopperBlockEntity.tryTakeInItemFromSlot`: pulls one item out of a slot of the container
 above into the hopper at `p`. -/
-def tryTakeInItemFromSlot (p : Pos) (c : ContainerRef) (slot : ℕ) : M Bool := do
+def tryTakeInItemFromSlot (p : Pos) (c : ContainerRef) (slot : Nat) : M Bool := do
   let stack ← c.getItem slot
   if stack.isEmpty then return false
   let some h ← getHopper p | return false
@@ -169,7 +169,7 @@ def pushItemsTick (s : Blocks.Hopper) (p : Pos) : M Unit := do
 
 /-- `HopperBlockEntity.entityInsideHopper`, called by `HopperBlock.entityInside`: an item entity
 that touches the space the hopper picks up items from is taken in, as far as there is room. -/
-def entityInside (s : Blocks.Hopper) (p : Pos) (i : ℕ) : M Unit := do
+def entityInside (s : Blocks.Hopper) (p : Pos) (i : Nat) : M Unit := do
   if (← getHopper p).isNone then return
   let some (e, dt) ← Entity.Item.get? i | return
   if dt.count == 0 || dt.item == "minecraft:air" then return

@@ -20,7 +20,7 @@ structure Chest where
   items : Inventory := Inventory.empty 27
   /-- `openersCounter.openCount`: how many players the counter believes have the container
   open. It can become negative. Not saved. -/
-  openCount : ℤ := 0
+  openCount : Int := 0
   /-- The player of the `use` actions has a menu of this container open, so closing that menu
   will call `stopOpen` on it. Not saved. -/
   viewed : Bool := false

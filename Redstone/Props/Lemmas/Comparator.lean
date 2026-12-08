@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Comparator
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the comparator

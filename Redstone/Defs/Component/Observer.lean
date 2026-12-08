@@ -48,11 +48,11 @@ def tick (s : Blocks.Observer) (p : Pos) : M Unit := do
   updateNeighborsInFront s p
 
 /-- `ownSignal`: 15 while the observer is powered. -/
-def ownSignal (s : Blocks.Observer) : ℕ := if s.powered then 15 else 0
+def ownSignal (s : Blocks.Observer) : Nat := if s.powered then 15 else 0
 
 /-- `getSignal(state, level, pos, direction)`: the own signal, towards the block behind only.
 `direction` points from the block that asks to the observer. -/
-def signal (s : Blocks.Observer) (d : Direction) : ℕ := if s.facing = d then ownSignal s else 0
+def signal (s : Blocks.Observer) (d : Direction) : Nat := if s.facing = d then ownSignal s else 0
 
 /-- `onPlace`: an observer placed powered, where another block was and with no tick waiting,
 is switched off at once, without shape updates, and tells the blocks behind. -/

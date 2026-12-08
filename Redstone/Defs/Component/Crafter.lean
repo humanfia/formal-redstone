@@ -93,13 +93,13 @@ def getPotentialResults (input : CraftingInput) : Potential :=
     | _ => .unmodelled
 
 /-- `CrafterBlockEntity.getRedstoneSignal`: the number of slots that are filled or disabled. -/
-def redstoneSignal (c : BlockEntities.Crafter) : ℕ :=
+def redstoneSignal (c : BlockEntities.Crafter) : Nat :=
   (List.range 9).countP fun i => !(c.items.getItem i).isEmpty || c.isSlotDisabled i
 
 /-- The first loop of `CrafterBlock.dispenseItem`: pushes the stack into the container `into`
 through the face `face`, one item at a time, until an item does not fit. Returns what is
 left. -/
-def pushOneByOne (into : ContainerRef) (face : Direction) : ℕ → ItemStack → M ItemStack
+def pushOneByOne (into : ContainerRef) (face : Direction) : Nat → ItemStack → M ItemStack
   | 0, s => pure s
   | fuel + 1, s => do
     if s.isEmpty then return s
@@ -109,7 +109,7 @@ def pushOneByOne (into : ContainerRef) (face : Direction) : ℕ → ItemStack �
 /-- The second loop of `CrafterBlock.dispenseItem`: pushes the whole stack into the container
 `into` through the face `face`, again and again until nothing more goes in. Returns what is
 left. -/
-def pushStack (into : ContainerRef) (face : Direction) : ℕ → ItemStack → M ItemStack
+def pushStack (into : ContainerRef) (face : Direction) : Nat → ItemStack → M ItemStack
   | 0, s => pure s
   | fuel + 1, s => do
     if s.isEmpty then return s

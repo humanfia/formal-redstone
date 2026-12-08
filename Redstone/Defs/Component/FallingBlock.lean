@@ -29,7 +29,7 @@ namespace Redstone.Component.FallingBlock
 open Entity.FallingBlock (isFree isAnvil isConcretePowder touchesLiquid concreteOf)
 
 /-- `getDelayAfterPlace`: 2 game ticks, 5 for the dragon egg. -/
-def delayAfterPlace (b : Block) : ℕ := if b.is .dragon_egg then 5 else 2
+def delayAfterPlace (b : Block) : Nat := if b.is .dragon_egg then 5 else 2
 
 /-- `FallingBlockEntity.fall(level, pos, state)` followed by `FallingBlock.falling(entity)`: the
 block at `p` is replaced by a falling block entity. An anvil is set to hurt entities. The game
@@ -56,9 +56,9 @@ one that is air above a block that is not air, inside the build height, receives
 (`setBlock` with the flag 2), and the egg is removed from where it was (`removeBlock`). The level
 event that shows the particles is left out. -/
 def teleport (self : Block) (p : Pos) : M Unit := do
-  let draw (n : ℕ) : M ℤ := modifyGet fun l =>
+  let draw (n : Nat) : M Int := modifyGet fun l =>
     let (k, r) := l.random.nextInt n
-    ((k : ℤ), { l with random := r })
+    ((k : Int), { l with random := r })
   for _ in List.range 1000 do
     let dx := (← draw 16) - (← draw 16)
     let dy := (← draw 8) - (← draw 8)

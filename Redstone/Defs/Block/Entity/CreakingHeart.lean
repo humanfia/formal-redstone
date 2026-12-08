@@ -25,10 +25,10 @@ structure CreakingHeart where
   creaking : Bool
   /-- `ticker`: the ticker of the heart looks at its logs when this is negative, and then sets
   it to 20 to 24. Not saved. -/
-  ticker : ℤ := 0
+  ticker : Int := 0
   /-- `ticksExisted`: the number of times the ticker ran since the block entity was loaded,
   counted while `creaking` holds, which is when the game reads it. Not saved. -/
-  ticksExisted : ℕ := 0
+  ticksExisted : Nat := 0
   deriving DecidableEq, Repr, Inhabited
 
 namespace CreakingHeart

@@ -491,7 +491,7 @@ theorem steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) (n : ℕ) :
   | succ n ih =>
     have h' := ih h.tickLocked
     rw [← step_of_hoppersLocked h] at h'
-    rw [Rules.steps, Function.iterate_succ_apply, Function.iterate_succ_apply,
+    rw [Rules.steps, iterate_succ_apply, Function.iterate_succ_apply,
       ← step_of_hoppersLocked h]
     exact h'
 
@@ -501,7 +501,7 @@ theorem world_steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) (n : ℕ)
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_hoppersLocked h]
+    rw [Rules.steps, iterate_succ_apply, step_of_hoppersLocked h]
     exact (ih h.tickLocked).trans (world_tickLocked l)
 
 /-- The block at a position of a level whose hoppers are locked never changes. -/
@@ -517,7 +517,7 @@ theorem containerItems_steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) 
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_hoppersLocked h]
+    rw [Rules.steps, iterate_succ_apply, step_of_hoppersLocked h]
     exact (ih h.tickLocked).trans (containerItems_tickLocked l p)
 
 /-- A level whose hoppers are locked never reaches a bound of the model. -/
@@ -526,7 +526,7 @@ theorem overflow_steps_of_hoppersLocked {l : Level} (h : l.HoppersLocked) (n : �
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
-    rw [Rules.steps, Function.iterate_succ_apply, step_of_hoppersLocked h]
+    rw [Rules.steps, iterate_succ_apply, step_of_hoppersLocked h]
     exact (ih h.tickLocked).trans (overflow_tickLocked l)
 
 end Redstone.Level

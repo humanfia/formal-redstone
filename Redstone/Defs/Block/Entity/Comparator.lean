@@ -24,10 +24,10 @@ namespace Redstone.BlockEntities
 structure Comparator where
   /-- `ComparatorBlockEntity.output` (saved as `OutputSignal`) if it is not negative, and 0 if it
   is: the signal of the comparator while it is powered. A fresh block entity holds 0. -/
-  output : ℕ := 0
+  output : Nat := 0
   /-- How far `ComparatorBlockEntity.output` is below zero: 0 unless the saved data held a
   negative value, which stays until the comparator next stores its output. -/
-  below : ℕ := 0
+  below : Nat := 0
   deriving DecidableEq, Repr, Inhabited
 
 namespace Comparator
