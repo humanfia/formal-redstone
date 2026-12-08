@@ -125,7 +125,7 @@ def rule(b):
 
 o = ["""module
 
-public import Redstone.Defs.Block.Fluid
+public import Redstone.Block.Fluid
 
 /-!
 # The fluid state of every block state

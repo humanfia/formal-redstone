@@ -51,8 +51,8 @@ from gen_blocks import ident  # noqa: E402
 
 HEADER = """module
 
-public import Redstone.Defs.Block.Basic
-public import Redstone.Defs.Basic.Loot
+public import Redstone.Block.Basic
+public import Redstone.Basic.Loot
 
 /-!
 # Block tables for TNT

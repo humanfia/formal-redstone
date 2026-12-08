@@ -1,0 +1,82 @@
+# The modules of formal/RedstoneProps that are not theorem modules, for Export.lean,
+# export.sh and check_coverage.py. Every other module of formal/RedstoneProps is a theorem
+# module: export.sh imports it, and every run its theorems state becomes a scenario.
+#
+#   lemmas      generic lemmas (a run from an arbitrary level) and the proof foundation: not
+#               exported, but a statement written with one of their definitions is read
+#               through it (Export.lean, `unfoldProofDef`)
+#   specs       specifications, observations and open problems: neither exported nor unfolded
+#   exhaustive  the entry and all its parts: not imported at all (hours of kernel time)
+#
+# A line of the first two kinds names one module.
+RedstoneProps.ButtonPowersNeighboursWhilePressed	lemmas
+RedstoneProps.ComparatorOutputIsClosedForm	lemmas
+RedstoneProps.ComparatorReadsAnalogSourcesInClosedForm	lemmas
+RedstoneProps.ContainerSignalMatchesClosedForm	lemmas
+RedstoneProps.CopperBulbTogglesOnRisingEdge	lemmas
+RedstoneProps.CrafterSignalCountsFilledSlots	lemmas
+RedstoneProps.DiodeTickFollowsInput	lemmas
+RedstoneProps.DispenserTriggersOnRisingEdge	lemmas
+RedstoneProps.DustLineSettlesFifteenMinusDistance	lemmas
+RedstoneProps.DustNetworkSettlesToShortestPath	lemmas
+RedstoneProps.DustPowersOnlyWhereConnected	lemmas
+RedstoneProps.EveryBlockLiteralReadsBack	lemmas
+RedstoneProps.FastestSemiSeamless3x3DoorExists	specs
+RedstoneProps.FastestSemiSeamless3x3DoorExists.SemiSeamless3x3Speed	specs
+RedstoneProps.FastestSemiSeamless3x3DoorExists.SemiSeamless3x3SpeedLemmas	lemmas
+RedstoneProps.FrameRuleFailsAtDistanceTwo	lemmas
+RedstoneProps.HopperOnCooldownOnlyCountsDown	lemmas
+RedstoneProps.IdleTickPhasesChangeNothing	lemmas
+RedstoneProps.ItemStackSizeTableMatchesList	lemmas
+RedstoneProps.KernelRunsSmokeCircuits	lemmas
+RedstoneProps.LampLightsAtOnceDarkensAfterFour	lemmas
+RedstoneProps.LeverTogglesAndPowersFully	lemmas
+RedstoneProps.LightOfSmallWorldsEvaluates	lemmas
+RedstoneProps.LitTorchPowersAllButAttachment	lemmas
+RedstoneProps.NoteBlockCyclesTwentyFiveNotes	lemmas
+RedstoneProps.ObserverPowersOnlyBehind	lemmas
+RedstoneProps.OpenablesFollowSignal	lemmas
+RedstoneProps.PistonPowerIncludesPositionAbove	lemmas
+RedstoneProps.PistonResolverAvoidsContainers	lemmas
+RedstoneProps.PlatesStayOffWithoutEntities	lemmas
+RedstoneProps.QuiescentLevelStaysForever	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Axioms	specs
+RedstoneProps.QuiescentLevelStaysForever.Base	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Build	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Checkpoint	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Circuit	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Commands	specs
+RedstoneProps.QuiescentLevelStaysForever.Mathlib	specs
+RedstoneProps.QuiescentLevelStaysForever.Observations	specs
+RedstoneProps.QuiescentLevelStaysForever.Tactic	lemmas
+RedstoneProps.QuiescentLevelStaysForever.Translate	lemmas
+RedstoneProps.RailShapesConnectTwoPositions	lemmas
+RedstoneProps.RandomTickFastPathAgrees	lemmas
+RedstoneProps.RepeaterChainOfAnyLengthDelays	lemmas
+RedstoneProps.RepeaterDelayIsTwiceSetting	lemmas
+RedstoneProps.RepeaterLockedBySidePower	lemmas
+RedstoneProps.RestingHoppersStayForever	lemmas
+RedstoneProps.SemiSeamless3x3MinimumCriterion.SemiSeamless3x3	specs
+RedstoneProps.SemiSeamless3x3MinimumCriterion.SemiSeamless3x3Lemmas	lemmas
+RedstoneProps.ShiftInvariance	lemmas
+RedstoneProps.ShiftInvariance.Basic	lemmas
+RedstoneProps.ShiftInvariance.Diode	lemmas
+RedstoneProps.ShiftInvariance.Dust	lemmas
+RedstoneProps.ShiftInvariance.Piston	lemmas
+RedstoneProps.ShiftInvariance.Rules	lemmas
+RedstoneProps.ShiftInvariance.Simple	lemmas
+RedstoneProps.ShiftInvariance.Torch	lemmas
+RedstoneProps.ShiftInvarianceHoppersBesideRedstone	lemmas
+RedstoneProps.ShiftInvarianceHoppersBesideRedstone.JointContainer	lemmas
+RedstoneProps.ShiftInvarianceWithHoppers	lemmas
+RedstoneProps.ShiftInvarianceWithHoppers.Container	lemmas
+RedstoneProps.SignalIsMaxOverNeighbours	lemmas
+RedstoneProps.Simple2x2DoorIsPistonDoor.PistonDoor	specs
+RedstoneProps.Simple2x2DoorIsPistonDoor.PistonDoorLemmas	lemmas
+RedstoneProps.SlimeSticksToAllButHoney	lemmas
+RedstoneProps.SmallestSemiSeamless3x3DoorVolumes	specs
+RedstoneProps.TorchBurnsOutWhenToggledTooOften	lemmas
+RedstoneProps.DropperTFlipFlopToggles2048Pulses	exhaustive
+RedstoneProps.FourBitAdderAddsAllInputs	exhaustive
+RedstoneProps.HopperClockKeepsPeriodTenThousandTicks	exhaustive
+RedstoneProps.ItemSorterSortsUntilChestFull	exhaustive

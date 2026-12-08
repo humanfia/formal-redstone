@@ -264,7 +264,7 @@ class Gen:
                              + ("\n" if imports else ""))
 
     def gen_props(self):
-        o = [self.header("Block state property types", ["Redstone.Defs.Block.Support"])]
+        o = [self.header("Block state property types", ["Redstone.Block.Support"])]
         for name, vals in self.enum_defs.items():
             o.append(f"/-- The values `{'`, `'.join(vals)}`. -/")
             o.append(f"inductive {name}")
@@ -294,7 +294,7 @@ class Gen:
         return "\n".join(o) + FOOTER
 
     def gen_id(self):
-        o = [self.header("Block identifiers", ["Redstone.Defs.Block.Support"])]
+        o = [self.header("Block identifiers", ["Redstone.Block.Support"])]
         o.append("/-- Every block of the game, named as in the registry without the `minecraft:` prefix. -/")
         o.append("inductive BlockId")
         o += [f"  | {ident(b['short'])}" for b in self.blocks]
@@ -313,7 +313,7 @@ class Gen:
 
     def gen_state(self):
         o = [self.header("Blocks and their states",
-                         ["Redstone.Defs.Block.Generated.Props", "Redstone.Defs.Block.Generated.Id"])]
+                         ["Redstone.Block.Generated.Props", "Redstone.Block.Generated.Id"])]
         o.append("namespace Blocks\n")
         for fam in self.families:
             ids = ", ".join(b["short"] for b in fam["blocks"][:4]) + (", ..." if len(fam["blocks"]) > 4 else "")
@@ -419,7 +419,7 @@ class Gen:
         return "{ " + ", ".join(fields) + " }"
 
     def gen_attrs(self):
-        o = [self.header("Block attributes", ["Redstone.Defs.Block.Generated.State"])]
+        o = [self.header("Block attributes", ["Redstone.Block.Generated.State"])]
         o.append("namespace Block\n")
         recs = [self.attr_lit(json.loads(key)) for key in self.attr_records]
 
@@ -497,8 +497,8 @@ class Gen:
 
 BE_STUB = """module
 
-public import Redstone.Defs.Basic.Nbt
-public import Redstone.Defs.Block.Generated.State
+public import Redstone.Basic.Nbt
+public import Redstone.Block.Generated.State
 
 /-!
 # Block entity `{id}`
@@ -539,7 +539,7 @@ def gen_block_entities(g, out, stub_dir):
         if not os.path.exists(path):
             with open(path, "w") as f:
                 f.write(BE_STUB.format(id=t["id"], cls=t.get("class", ""), name=t["name"]))
-    o = [g.header("Block entities", [f"Redstone.Defs.Block.Entity.{t['name']}" for t in types])]
+    o = [g.header("Block entities", [f"Redstone.Block.Entity.{t['name']}" for t in types])]
     o.append("/-- A block entity: the extra data some blocks keep besides their block state. -/")
     o.append("inductive BlockEntity")
     o += [f"  | {ident(lower_first(t['name']))} (d : BlockEntities.{t['name']})" for t in types]
@@ -616,7 +616,7 @@ def gen_items(g):
     `Redstone/Defs/Basic/ItemKey.lean`). `Redstone/Props/Lemmas/ItemStackSize.lean` proves that the tree
     finds exactly what a scan of the list finds, so the two cannot drift apart.
     """
-    o = [g.header("Items", ["Redstone.Defs.Basic.ItemKey"])]
+    o = [g.header("Items", ["Redstone.Basic.ItemKey"])]
     sizes = {item["id"]: item["maxStackSize"] for item in g.dump["items"]}
     assert len(sizes) == len(g.dump["items"]), "an item is listed twice"
     counts = defaultdict(int)

@@ -27,12 +27,12 @@ def module_of(classes):
 
 
 o = ["module\n"]
-o += [f"public import Redstone.Defs.Component.{c['module']}" for c in components]
-o += ["public import Redstone.Defs.Entity.Item", "public import Redstone.Defs.Entity.FallingBlock",
-      "public import Redstone.Defs.Entity.PrimedTnt", "public import Redstone.Defs.Entity.Minecart",
-      "public import Redstone.Defs.Entity.Projectile", "public import Redstone.Defs.Entity.Lightning",
-      "public import Redstone.Defs.Entity.Hanging", "public import Redstone.Defs.Entity.ExperienceOrb",
-      "public import Redstone.Defs.Entity.Still"]
+o += [f"public import Redstone.Component.{c['module']}" for c in components]
+o += ["public import Redstone.Entity.Item", "public import Redstone.Entity.FallingBlock",
+      "public import Redstone.Entity.PrimedTnt", "public import Redstone.Entity.Minecart",
+      "public import Redstone.Entity.Projectile", "public import Redstone.Entity.Lightning",
+      "public import Redstone.Entity.Hanging", "public import Redstone.Entity.ExperienceOrb",
+      "public import Redstone.Entity.Still"]
 o.append("""
 /-!
 # The rules of the game

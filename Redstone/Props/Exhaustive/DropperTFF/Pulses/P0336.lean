@@ -1,5 +1,0 @@
-import Redstone.Props.Exhaustive.DropperTFF.Basic
-
-/-! The dropper T flip-flop: the pulses from `canon j` for `336 ≤ j < 360` (`pulses_336`). -/
-
-tff_pulses 336 360

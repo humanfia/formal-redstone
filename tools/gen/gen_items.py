@@ -243,7 +243,7 @@ def gen_cooking_table(dump, src):
     order = [i["id"] for i in dump["items"]]
     # The table needs nothing of the import; those who read the brewing recipes
     # (`Redstone.Component.Container`) need it to read the potion of a bottle.
-    out = HEADER.format(imp="Redstone.Defs.Block.Entity.Components",
+    out = HEADER.format(imp="Redstone.Block.Entity.Components",
                         title="Fuels, cooking recipes and brewing recipes")
     out += ("/-- The furnace fuels (the items with the component `minecraft:cooking_fuel`), with\n"
             "their burn time in a furnace and in a blast furnace or smoker. -/\n"

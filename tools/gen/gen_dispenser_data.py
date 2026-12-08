@@ -571,7 +571,7 @@ def gen_recipes(ids, comps):
     body += ("\n/-- The data that the special recipes read. -/\n"
              "def tables : Tables := ⟨tags, dyes, maxDamage, curses, defaults⟩\n")
 
-    out = HEADER.format(imports="public import Redstone.Defs.Component.Crafter.Recipe\n\n",
+    out = HEADER.format(imports="public import Redstone.Component.Crafter.Recipe\n\n",
                         title="Crafting recipes and item tags",
                         namespace="Redstone.Component.Crafter.Data")
     out += "\n/-- The item tags that recipes refer to, with their items. -/\n"

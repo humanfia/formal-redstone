@@ -83,7 +83,7 @@ version = os.path.basename(jar_path)[len("server-"):-len(".jar")]
 
 o = [f"""module
 
-public import Redstone.Defs.Block.Generated.Id
+public import Redstone.Block.Generated.Id
 
 /-!
 # Lava and fire
