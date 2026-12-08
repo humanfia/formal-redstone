@@ -55,7 +55,7 @@ What is proved, about the real rules of the model:
   `a, b ≤ 15`, from the closed form of the comparator (`Comparator.output`,
   `Redstone/Props/Lemmas/Comparator.lean`), apart from the level.
 
-Checked on its own (`tools/theorem_times.py measure`), the file takes 116 s of processor time,
+Checked on its own, the file takes 116 s of processor time,
 90 s of it in the kernel (1562 game ticks), and 2.0 GB.
 
 ## Not proved here

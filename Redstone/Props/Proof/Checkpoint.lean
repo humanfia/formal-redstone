@@ -5,9 +5,9 @@ import Redstone.Props.Proof.Base
 # Checkpoints: comparing levels, and joining the ticks of a run
 
 A theorem about a run of many game ticks is not proved by one evaluation: the kernel keeps
-every intermediate result of a declaration, so time and memory grow with the length of the run
-(`docs/proof-feasibility.md`). It is proved tick by tick, between levels that are written out
-as terms (*checkpoints*). This file has the two things that make that sound and cheap:
+every intermediate result of a declaration, so time and memory grow with the length of the run.
+It is proved tick by tick, between levels that are written out as terms (*checkpoints*). This
+file has the two things that make that sound and cheap:
 
 * `Level.beqBlocks`, a Boolean comparison of two levels that the kernel can evaluate, and
   `Level.eq_of_beqBlocks`: when it answers `true` the levels are equal. `Level` itself has no
@@ -31,8 +31,7 @@ The per-tick equations and the checkpoint literals are produced by the command `
   with the proof `h`, checked once when the constant is defined, that it is the trie of a
   world (`World.treeOk`). The kernel reads such a world as it is written; a world given as
   `World.ofList [...]` is built again, cell by cell, in every lemma that reads it, and that
-  was most of what a game tick cost in a level of a hundred blocks
-  (`docs/theorem-build-times.md`).
+  was most of what a game tick cost in a level of a hundred blocks.
 * `World.beq` compares two worlds node by node (`World.eq_of_beq`).
 
 Left out: levels with entities. A tick that moves an entity computes in `Float`, which the

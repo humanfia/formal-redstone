@@ -8,8 +8,8 @@ import Redstone.Props.Proof.Checkpoint
 
 * `circuit_decide` closes a closed, decidable statement by letting the kernel evaluate it
   (`decide +kernel`). It refuses to run while Lean elaborates the theorems of the file on
-  several threads, because kernel evaluations that run side by side are many times slower
-  (`docs/proof-feasibility.md`): a file that uses it has to say `set_option Elab.async false`.
+  several threads, because kernel evaluations that run side by side are many times slower: a
+  file that uses it has to say `set_option Elab.async false`.
 * `lit% e` evaluates the closed term `e` with compiled code and gives its value back written
   out as a term.
 * `checkpoints name := schedule from level` plays a schedule on a level with compiled code,

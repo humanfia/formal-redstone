@@ -7,8 +7,6 @@ The vertical quartz category of §§2.1, 3 and 4.2 of the community rules. The g
 is fixed *before* quantifying over builds. Its boundary is specified in `Java26_3`: in particular
 a build cannot supply its own physics, survival steps, list of visible parts or piston events.
 The same predicates can be applied to certified vanilla traces and to a proved implementation.
-See `docs/semi-seamless-3x3.md` for the interpretation and the two record statements.
-
 `ExactMinimum g std pol n` is the statement for an arbitrary interpretation `g`. This file is a
 specification: it defines what the records mean. The records themselves, `allowed55` and
 `noEntities56`, are statements about `vanilla`, the interpretation of the real game; they and

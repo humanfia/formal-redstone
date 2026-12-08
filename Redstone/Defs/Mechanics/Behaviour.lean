@@ -256,7 +256,7 @@ stops and sets `Level.overflow`.
 The behaviour of a block is looked up through `Block.pinned`, which changes nothing
 (`Block.pinned_eq`) but lets the kernel look up the behaviour of air, or of stone, once in an
 evaluation and not once for every cell that holds it: the lookup was a quarter of the kernel's
-time in a neighbour update of redstone dust (`docs/proof-feasibility.md`). -/
+time in a neighbour update of redstone dust. -/
 def env (r : Rules) : Nat → Env
   | 0 =>
     { block := fun b => (r.block b).exhausted

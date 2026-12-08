@@ -16,7 +16,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -53,14 +52,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -68,7 +63,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.saveddata.WeatherData;
@@ -129,8 +123,6 @@ final class Recorder {
    // The scenario being run.
    private Job job;
    private Scenario scenario;
-   private final TreeSet<BlockPos> skySensors = new TreeSet<>(XYZ);
-   private final TreeSet<String> doorSetupObservations = new TreeSet<>();
    private int tick;
    private long scenarioStartNanos;
    private StringBuilder out;
@@ -139,7 +131,6 @@ final class Recorder {
    private Map<Entity, Integer> entityIndex;
    private List<Entity> entitiesByIndex;
    private ServerPlayer player;
-   private ServerPlayer visitor;
    private int nextAction;
 
    private Recorder(final List<Job> jobs, final Path dumpPath) {
@@ -357,9 +348,6 @@ final class Recorder {
 
       this.scenario = s;
       this.requireCleanWorld("before scenario " + s.name);
-      if (s.inputProbe != null) {
-         DoorMotion.start();
-      }
 
       // Pin everything a tick could otherwise read from the past of the server.
       server.getWorldData().overworldData().setGameTime(0L);
@@ -395,12 +383,11 @@ final class Recorder {
       this.recentTorchToggles.clear();
       this.entityCounter.set(0);
       SeedHook.pin();
-      this.player = this.makePlayer(GameType.CREATIVE, 1L, "harness");
+      this.player = this.makePlayer(server);
 
       this.prevBlocks = new BlockState[(int)volume];
       java.util.Arrays.fill(this.prevBlocks, Blocks.AIR.defaultBlockState());
       this.prevBlockEntities = new HashMap<>();
-      this.doorSetupObservations.clear();
       this.entityIndex = new IdentityHashMap<>();
       this.entitiesByIndex = new ArrayList<>();
       this.nextAction = 0;
@@ -420,18 +407,9 @@ final class Recorder {
             }
          }
       }
-      BlockPos inputPos = s.inputProbe == null ? null : new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
       for (Scenario.BlockSpec spec : s.blocks) {
          BlockPos pos = new BlockPos(spec.pos()[0], spec.pos()[1], spec.pos()[2]);
-         BlockState state = this.parseState(spec.state());
-         if (pos.equals(inputPos) && !state.is(Blocks.LEVER) && !state.is(Blocks.STONE_BUTTON) && !state.is(BlockTags.WOODEN_BUTTONS)) {
-            throw new IllegalArgumentException("input must be a lever, stone button or wooden button");
-         }
-         if ("normal".equals(s.placement)) {
-            this.level.setBlock(pos, state, Block.UPDATE_ALL);
-         } else {
-            this.placeSilently(pos, state);
-         }
+         this.placeSilently(pos, this.parseState(spec.state()));
          if (spec.nbt() != null) {
             BlockEntity blockEntity = this.level.getBlockEntity(pos);
             if (blockEntity == null) {
@@ -439,15 +417,12 @@ final class Recorder {
             }
             CompoundTag tag = TagParser.parseCompoundFully(spec.nbt());
             blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, this.level.registryAccess(), tag));
-            if (s.inputProbe != null) {
-               DoorContents.load(blockEntity, tag, this.level, pos.toShortString(), this.doorSetupObservations);
-            }
          }
       }
       server.drainTasks();
       this.settle(server);
       int pendingTicks = this.level.getBlockTicks().count() + this.level.getFluidTicks().count();
-      if (!"normal".equals(s.placement) && (pendingTicks != 0 || !this.blockEvents.isEmpty())) {
+      if (pendingTicks != 0 || !this.blockEvents.isEmpty()) {
          throw new IllegalStateException(
             "the silent placement scheduled something: " + pendingTicks + " ticks, " + this.blockEvents.size() + " block events"
          );
@@ -494,9 +469,7 @@ final class Recorder {
 
    /** Empties the world again. Returns the number of non-air blocks found outside the box of the scenario. */
    private int cleanup(final HarnessServer server) {
-      DoorMotion.stop();
       SeedHook.unpin();
-      this.removeVisitor();
       this.player = null;
       for (Entity entity : this.allEntities()) {
          entity.discard();
@@ -578,13 +551,12 @@ final class Recorder {
 
    // ------------------------------------------------------------------ setup helpers
 
-   private ServerPlayer makePlayer(GameType mode, long id, String name) {
-      var server = this.level.getServer();
-      GameProfile profile = new GameProfile(new UUID(0L, id), name);
+   private ServerPlayer makePlayer(final HarnessServer server) {
+      GameProfile profile = new GameProfile(new UUID(0L, 1L), "harness");
       ServerPlayer mock = new ServerPlayer(server, this.level, profile, ClientInformation.createDefault()) {
          @Override
          public GameType gameMode() {
-            return mode;
+            return GameType.CREATIVE;
          }
 
          @Override
@@ -592,7 +564,7 @@ final class Recorder {
             return false;
          }
       };
-      mode.updatePlayerAbilities(mock.getAbilities());
+      GameType.CREATIVE.updatePlayerAbilities(mock.getAbilities());
       Connection connection = new Connection(PacketFlow.SERVERBOUND);
       new EmbeddedChannel(connection);
       new ServerGamePacketListenerImpl(server, connection, mock, CommonListenerCookie.createInitial(profile, false));
@@ -602,7 +574,7 @@ final class Recorder {
    private BlockState parseState(final String text) throws Exception {
       BlockState state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
       String canonical = this.stateName(state);
-      if (this.scenario.placement == null && !canonical.equals(text)) {
+      if (!canonical.equals(text)) {
          throw new IllegalArgumentException("block state \"" + text + "\" must be written \"" + canonical + "\"");
       }
       return state;
@@ -664,11 +636,8 @@ final class Recorder {
       if (entity == null) {
          throw new IllegalArgumentException("could not create entity " + spec.type());
       }
-      if ((spec.nbt() == null || (this.scenario.inputProbe != null && "{}".equals(spec.nbt()))) && entity instanceof Mob mob) {
+      if (spec.nbt() == null && entity instanceof Mob mob) {
          mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
-      }
-      if (this.scenario.inputProbe != null) {
-         DoorContents.load(entity, tag, this.level, spec.type() + " at " + x + "," + y + "," + z, this.doorSetupObservations);
       }
       if (!this.level.tryAddFreshEntityWithPassengers(entity)) {
          throw new IllegalStateException("could not add entity " + spec.type());
@@ -709,14 +678,6 @@ final class Recorder {
                }
                this.player.setItemInHand(hand, ItemStack.EMPTY);
             }
-            case "visit" -> {
-               boolean arriving = this.visitor == null;
-               if (arriving) this.visitor = this.makePlayer(GameType.SURVIVAL, 2L, "visitor");
-               this.visitor.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-               if (arriving) this.level.addNewPlayer(this.visitor);
-               this.level.gameEvent(this.visitor, GameEvent.STEP, pos);
-            }
-            case "leave" -> this.removeVisitor();
             case "set" -> this.level.setBlock(pos, this.parseState(action.state()), action.flags());
             case "destroy" -> this.level.destroyBlock(pos, action.drop());
             case "summon" -> this.summon(action.entity());
@@ -729,13 +690,6 @@ final class Recorder {
             default -> throw new IllegalArgumentException(action.type());
          }
          this.registerNewEntities();
-      }
-   }
-
-   private void removeVisitor() {
-      if (this.visitor != null) {
-         this.level.removePlayerImmediately(this.visitor, Entity.RemovalReason.DISCARDED);
-         this.visitor = null;
       }
    }
 
@@ -783,10 +737,7 @@ final class Recorder {
    /** Entities get their index in order of creation (entity ids increase with creation). */
    private void registerNewEntities() {
       for (Entity entity : this.allEntities()) {
-         if (entity != this.visitor && !this.entityIndex.containsKey(entity)) {
-            if (this.scenario.disableMobAI && entity instanceof Mob mob) {
-               mob.setNoAi(true);
-            }
+         if (!this.entityIndex.containsKey(entity)) {
             this.entityIndex.put(entity, this.entitiesByIndex.size());
             this.entitiesByIndex.add(entity);
          }
@@ -815,7 +766,7 @@ final class Recorder {
 
    private static final Comparator<BlockPos> XYZ = Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
 
-   static void pos(final StringBuilder sb, final BlockPos pos) {
+   private static void pos(final StringBuilder sb, final BlockPos pos) {
       sb.append('[').append(pos.getX()).append(',').append(pos.getY()).append(',').append(pos.getZ()).append(']');
    }
 
@@ -831,23 +782,10 @@ final class Recorder {
       }
       sb.append("{\"tick\":").append(frameTick);
       sb.append(",\"gameTime\":").append(this.level.getGameTime());
-      if (s.inputProbe != null) {
-         BlockPos p = new BlockPos(s.inputProbe[0], s.inputProbe[1], s.inputProbe[2]);
-         BlockState input = this.level.getBlockState(p);
-         sb.append(",\"inputSupported\":").append(!input.isAir() && input.canSurvive(this.level, p));
-         if (frameTick == 0 && !this.doorSetupObservations.isEmpty()) {
-            sb.append(",\"initialObservations\":[").append(String.join(",", this.doorSetupObservations.stream().map(Json::str).toList())).append(']');
-         }
-         DoorMotion.writeFrame(sb);
-      }
 
       // blocks
-      if (frameTick == 0) {
-         this.skySensors.clear();
-      }
       sb.append(",\"blocks\":{");
       boolean first = true;
-      boolean randomlyTicking = false;
       BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
       int index = 0;
       for (int x = s.boxMin[0]; x <= s.boxMax[0]; x++) {
@@ -855,14 +793,6 @@ final class Recorder {
             for (int z = s.boxMin[2]; z <= s.boxMax[2]; z++) {
                BlockState state = this.level.getBlockState(cursor.set(x, y, z));
                if (state != this.prevBlocks[index]) {
-                  if (s.inputProbe != null) {
-                     randomlyTicking |= state.isRandomlyTicking() || state.getFluidState().isRandomlyTicking();
-                     if (state.is(Blocks.DAYLIGHT_DETECTOR) || state.getBlock() instanceof LightningRodBlock) {
-                        this.skySensors.add(cursor.immutable());
-                     } else if (!this.skySensors.isEmpty()) {
-                        this.skySensors.remove(cursor);
-                     }
-                  }
                   this.prevBlocks[index] = state;
                   if (!first) {
                      sb.append(',');
@@ -879,22 +809,6 @@ final class Recorder {
       sb.append('}');
 
       // block entities, block ticks, fluid ticks
-      if (randomlyTicking) sb.append(",\"randomlyTickingBlocks\":true");
-      if (!this.skySensors.isEmpty()) {
-         sb.append(",\"exposedSkySensors\":[");
-         boolean firstSensor = true;
-         for (BlockPos p : this.skySensors) {
-            boolean exposed = this.level.getBlockState(p).is(Blocks.DAYLIGHT_DETECTOR)
-               ? this.level.getBrightness(LightLayer.SKY, p) > 0
-               : this.level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ()) == p.getY() + 1;
-            if (exposed) {
-               if (!firstSensor) sb.append(',');
-               pos(sb, p);
-               firstSensor = false;
-            }
-         }
-         sb.append(']');
-      }
       TreeMap<BlockPos, String> blockEntities = new TreeMap<>(XYZ);
       List<ScheduledTick<Block>> blockTicks = new ArrayList<>();
       List<ScheduledTick<Fluid>> fluidTicks = new ArrayList<>();
@@ -1031,17 +945,6 @@ final class Recorder {
          sb.append(",\"pos\":[\"").append(Json.hex(entity.getX())).append("\",\"").append(Json.hex(entity.getY())).append("\",\"").append(Json.hex(entity.getZ())).append("\"]");
          sb.append(",\"motion\":[\"").append(Json.hex(motion.x)).append("\",\"").append(Json.hex(motion.y)).append("\",\"").append(Json.hex(motion.z)).append("\"]");
          sb.append(",\"onGround\":").append(entity.onGround());
-         if (s.inputProbe != null) {
-            var b = entity.getBoundingBox();
-            if (entity instanceof Mob mob) {
-               sb.append(",\"mobAI\":").append(!mob.isNoAi());
-            }
-            sb.append(",\"collidesWithPlayer\":").append(this.player.canCollideWith(entity));
-            sb.append(",\"blocksBuilding\":").append(entity.blocksBuilding);
-            sb.append(",\"invisible\":").append(entity.isInvisibleTo(this.player));
-            sb.append(",\"bounds\":[").append(b.minX).append(',').append(b.minY).append(',').append(b.minZ)
-               .append(',').append(b.maxX).append(',').append(b.maxY).append(',').append(b.maxZ).append(']');
-         }
          sb.append(",\"nbt\":").append(NbtJson.of(tag)).append('}');
       }
       sb.append("]}");

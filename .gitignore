@@ -12,5 +12,3 @@ __pycache__/
 .mon.sh
 .lake_audit.txt
 
-# Local server evidence from the door verifier.
-/.door-evidence/

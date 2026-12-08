@@ -116,9 +116,8 @@ and not an evaluation. Against a value that is written out the test costs no mor
 evaluation. Between two expressions over two levels, one of which is the result of a
 computation on the other, it did not come to an end: this is a state that is computed a
 second time in the same game tick and compared with the first, which is what a shape update
-of redstone dust and a second choice of a rail junction do (`docs/proof-feasibility.md`,
-"Stored expressions", has the measurements: more than 6 GB for a comparison that takes 0.17 s
-once one side is written out).
+of redstone dust and a second choice of a rail junction do (measured: more than 6 GB for a
+comparison that takes 0.17 s once one side is written out).
 
 So a block state goes through these functions before it is compared or stored: the block of
 `setBlock` and the answer to a shape update. The positions of `setBlock` and of the neighbour
@@ -343,8 +342,7 @@ block at the same position is already waiting.
 The tick is stored as the expressions it is made of, and the counter as `l.subTickCount + 1`.
 Writing them out (`Strict`) was tried, because a game tick in which a repeater asks for its
 tick thirteen times did not finish in the kernel; it made no difference there or in the line
-of 15 pieces of dust (`docs/proof-feasibility.md`, "Stored expressions"), so the function is
-as it was. -/
+of 15 pieces of dust, so the function is as it was. -/
 def scheduleTick (p : Pos) (block : BlockId) (delay : Nat) (priority : TickPriority := .normal) :
     M Unit :=
   modify fun l =>
@@ -865,7 +863,7 @@ them: `{ l with updateStack := _, updatesAdded := _, updateCount := _ }` (`mapUp
 This is for the Lean kernel, which evaluates lazily. A record update `{ l with a := v }` is
 the constructor applied to `v` and to the *projections* of the expression `l`, so after `n`
 updates a field that none of them touched is `n` projections away from its value, and the
-kernel walks that way again from every new level (`docs/proof-feasibility.md`). The updater
+kernel walks that way again from every new level. The updater
 changes the level several times for each update it delivers: in the game tick that switches
 15 pieces of redstone dust off that made 11,054 layers, which the comparison of the level at
 the end of the tick walked through once for each of its fields. Here the level is taken apart

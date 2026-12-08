@@ -33,23 +33,4 @@ import Redstone.Props.Exhaustive.FourBitAdder.Flip.A03B15C1
 
 /-! One lever used on the 4-bit adder at rest: the 288 runs with `a = 3`, joined. -/
 
-set_option Elab.async false
-
-namespace Redstone.Exhaustive.FourBitAdder
-
-theorem flipsA_3 (b : ℕ) (hb : b < 16) (c : Bool) (i : ℕ) (hi : i < 9) (n : ℕ) :
-    Flips 3 b c i n := by
-  interval_cases b <;> cases c
-  exacts [
-    flips_3_0_0 i hi n, flips_3_0_1 i hi n, flips_3_1_0 i hi n, flips_3_1_1 i hi n,
-    flips_3_2_0 i hi n, flips_3_2_1 i hi n, flips_3_3_0 i hi n, flips_3_3_1 i hi n,
-    flips_3_4_0 i hi n, flips_3_4_1 i hi n, flips_3_5_0 i hi n, flips_3_5_1 i hi n,
-    flips_3_6_0 i hi n, flips_3_6_1 i hi n, flips_3_7_0 i hi n, flips_3_7_1 i hi n,
-    flips_3_8_0 i hi n, flips_3_8_1 i hi n, flips_3_9_0 i hi n, flips_3_9_1 i hi n,
-    flips_3_10_0 i hi n, flips_3_10_1 i hi n, flips_3_11_0 i hi n, flips_3_11_1 i hi n,
-    flips_3_12_0 i hi n, flips_3_12_1 i hi n, flips_3_13_0 i hi n, flips_3_13_1 i hi n,
-    flips_3_14_0 i hi n, flips_3_14_1 i hi n, flips_3_15_0 i hi n, flips_3_15_1 i hi n]
-
-assert_standard_axioms flipsA_3
-
-end Redstone.Exhaustive.FourBitAdder
+flip_join 3

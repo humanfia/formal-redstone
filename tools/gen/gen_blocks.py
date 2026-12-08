@@ -426,7 +426,7 @@ class Gen:
         # The binary search is cut into definitions of three levels each. The Lean kernel
         # evaluates `attrRecord i` by substituting `i` in the body of the definition, which
         # copies every `if` of the body: as one definition that is all 3674 of them for each
-        # lookup (2 ms, measured; see docs/proof-feasibility.md), in pieces it is the seven of
+        # lookup (2 ms, measured), in pieces it is the seven of
         # each of the four definitions on the way. The comparisons are `Nat.blt`, one
         # unfolding away from `Nat.ble`, which the kernel computes natively; `i < n` would go
         # through its `Decidable` instance.

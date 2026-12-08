@@ -9,10 +9,6 @@ import Redstone.Defs.Spec.Mathlib
 
 What it means for a contraption to be a working piston door, and how large it is.
 
-The executable verifier for regular semi-seamless 3×3 doors is documented in
-`tools/door/README.md`. It measures the open layout and wiring and tests the claimed
-contained volume with a solid surround, a clear hallway and an external input.
-
 A `PistonDoor` is a level together with what one has to know to use it as a door: the block a
 player uses to operate it (the *input*, a lever in every door of this project), the *doorway*
 (a box of cells one block thick), the axis along which one walks through it, the block the

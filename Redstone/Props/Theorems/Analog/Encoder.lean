@@ -61,7 +61,7 @@ The arithmetic of each stage is the formula of the comparator (`Comparator.outpu
 `Redstone/Props/Lemmas/Comparator.lean`); here it is checked, on the level, for every input the
 circuit can get.
 
-Checked on its own (`tools/theorem_times.py measure`), the file takes 128 s of processor time,
+Checked on its own, the file takes 128 s of processor time,
 107 s of it in the kernel (sixteen runs of thirty game ticks, each starting from a level of its
 own), and 1.8 GB.
 
