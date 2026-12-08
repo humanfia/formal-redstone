@@ -228,6 +228,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-
-# This repository: conformance/env/ holds environment scripts, not a virtualenv
-!conformance/env/

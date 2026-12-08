@@ -100,7 +100,7 @@ conformance/driver/       driver.py: runs the runner over many scenarios and sum
 conformance/export/       turns the theorems into scenarios (Lake package and scripts)
 conformance/recorder/     records traces on the real server
 conformance/extract/      generates the model's tables from the server's data
-conformance/env/          the reference environment of the server
+conformance/minecraft/    the reference environment of the server
 conformance/fuzz/         random scenarios
 ```
 
@@ -234,11 +234,11 @@ The formats and exactly what is compared are in
 [conformance/README.md](conformance/README.md).
 
 To record new scenarios, install the reference environment outside the repository
-(`conformance/env/mc/setup.sh`: a JDK, the server, its reports and decompiled sources for
+(`conformance/minecraft/setup.sh`: a JDK, the server, its reports and decompiled sources for
 reading), then:
 
 ```sh
-source conformance/env/env.sh
+source conformance/minecraft/env.sh
 conformance/fuzz/fuzz.py --palette conformance/data/palettes/lever.json --count 60 --size 5x3x5 \
   --ticks 30 --seed 1 --out conformance/data/scenarios/lever
 conformance/recorder/record.sh conformance/data/scenarios/lever   # runs the real server

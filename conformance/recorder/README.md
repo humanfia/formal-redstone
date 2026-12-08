@@ -2,7 +2,7 @@
 
 Runs the scenarios of [`conformance/data/FORMAT.md`](../data/FORMAT.md) on the official 26.3
 dedicated server and records traces, and writes the block dump. Environment:
-`conformance/env/env.sh` (installed by `conformance/env/setup.sh`).
+`conformance/minecraft/env.sh` (installed by `conformance/minecraft/setup.sh`).
 
 ```
 conformance/recorder/record.sh <scenario.json | dir>... [-o <outdir>]   # through Slurm; this is what to use

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates the item and recipe tables used by the dispenser, dropper and crafter.
 
-    source conformance/env/env.sh && conformance/extract/gen_dispenser_data.py
+    source conformance/minecraft/env.sh && conformance/extract/gen_dispenser_data.py
 
 Reads the block dump ($MC_REPORTS/blockdump.json: items and their stack sizes, block names), the
 vanilla item component report ($MC_REPORTS/minecraft/components/item), the data pack of the
@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REPORTS = os.environ.get("MC_REPORTS")
 SRC = os.environ.get("MC_SRC")
 if not REPORTS or not SRC:
-    sys.exit("source conformance/env/env.sh first")
+    sys.exit("source conformance/minecraft/env.sh first")
 DATA = os.path.join(SRC, "data", "minecraft")
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes formal/Redstone/Redstone/Component/AnalogSource/ItemData.lean from the server's reports.
 
-    source conformance/env/env.sh
+    source conformance/minecraft/env.sh
     conformance/extract/gen_item_data.py formal/Redstone/Redstone/Component/AnalogSource/ItemData.lean
 
 Reads the item component reports under $MC_REPORTS and the data pack under $MC_SRC/data.

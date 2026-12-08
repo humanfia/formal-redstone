@@ -12,7 +12,7 @@
 # log.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$here/../env/env.sh"
+source "$here/../minecraft/env.sh"
 
 mode="${1:-}"
 [ $# -gt 0 ] && shift
