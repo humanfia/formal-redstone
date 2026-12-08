@@ -34,12 +34,22 @@ def hitbox_corners(entity):
     return lo, hi
 
 
-def countable_hitbox(lo, hi, cavity):
-    if cavity is None:
+def outside_passage_corners(door, cells):
+    """Corners bounding the portion of a hitbox outside the 3x3 tunnel."""
+    if not cells:
+        return ()
+    lo, hi = cells
+    if not overlaps_passage(door, lo, hi):
         return lo, hi
-    clipped_lo = tuple(max(x, y) for x, y in zip(lo, cavity.lo))
-    clipped_hi = tuple(min(x, y) for x, y in zip(hi, cavity.hi))
-    return (clipped_lo, clipped_hi) if all(l <= h for l, h in zip(clipped_lo, clipped_hi)) else ()
+    # Subtract the 3x3 tunnel. Each remaining slab has the full depth of the box.
+    corners = []
+    for axis in (1, 2 if door.normal[0] else 0):
+        first = door.origin[axis]
+        if lo[axis] < first:
+            corners.extend((lo, hi[:axis] + (first - 1,) + hi[axis + 1:]))
+        if hi[axis] >= first + 3:
+            corners.extend((lo[:axis] + (first + 3,) + lo[axis + 1:], hi))
+    return corners
 
 
 def overlaps_passage(door, lo, hi, target="open"):
@@ -110,18 +120,26 @@ def evaluate(ex, trace):
     observations = set(frames[0].get("initialObservations", []))
     visit_sources = set()
     entity_extent, swept_entities, open_entities = set(), set(), set()
+    outside_entity = None
     active_ai = set()
     daylight = set()
     loose_at_rest = False
     reuse = Reuse()
 
     def failure(tick, target, issue):
+        if outside_entity:
+            tick, target, eid, bounds = outside_entity
+            required_box = Box.around([cavity.lo, cavity.hi, *swept_entities])
+            issue = {"rule": "entity_hitbox_outside", "type": eid, "bounds": bounds,
+                     "required_box": required_box.report()}
         return {"passed": False, "tick": tick, "target": target, "failure": issue, "phases": phases}
 
     for target, begin, end in ex.phases:
         entered, left = set(), set()
         consecutive = 0
         last_bad = None
+        settled_entities, settled_extent = set(), set()
+        settled_outside = None
         for tick in range(begin, end + 1):
             frame = frames[tick]
             if frame["tick"] != tick or frame["gameTime"] != tick:
@@ -170,9 +188,8 @@ def evaluate(ex, trace):
                 if block_id(motion["state"]) in SLIPPERY:
                     sticky.update((src, dst))
             issue = first_difference(world, required[target])
-            for entity in frame["entities"]:
-                # Include both ends of the actual pose-dependent vanilla hitbox.
-                lo, hi = hitbox_corners(entity)
+            poses = [(entity, hitbox_corners(entity), True) for entity in frame["entities"]]
+            for entity, (lo, hi), _ in poses:
                 eid = entity["type"]
                 if entity.get("mobAI"):
                     active_ai.add(eid)
@@ -180,26 +197,34 @@ def evaluate(ex, trace):
                         reach = Box(lo, hi).padded(2)
                         if not (cavity.contains(reach.lo) and cavity.contains(reach.hi)) or overlaps_passage(door, reach.lo, reach.hi):
                             visit_sources.add(lo)
-                if not ex.world.contains(lo) or not ex.world.contains(hi):
-                    return failure(tick, target, {"rule": "observation_boundary", "bounds": entity["bounds"]})
                 if overlaps_passage(door, lo, hi, target):
                     if not entity["invisible"] or entity["collidesWithPlayer"]:
                         rule = "visible_entity" if not entity["invisible"] else "player_collision"
                         issue = issue or {"rule": rule, "type": eid, "bounds": entity["bounds"]}
-                open_sample = target == "open" and issue is None and tick > end - ex.protocol.hold
-                if door.in_passage(lo) and door.in_passage(hi) and not open_sample:
-                    continue
-                entity_extent.update((lo, hi))
-                if cavity and not (cavity.contains(lo) and cavity.contains(hi)):
-                    # Section 4.2 permits a float overlap and an entity which
-                    # stays within the surrounding layer while the door works.
-                    if not all(cavity.padded(1).contains(p) for p in (lo, hi)):
-                        return failure(tick, target, {"rule": "entity_crossed_surround", "type": entity["type"],
-                                                     "bounds": entity["bounds"]})
-                corners = countable_hitbox(lo, hi, cavity)
+            poses.extend((entity, hitbox_corners(entity), consecutive > 0)
+                         for entity in frame.get("entityMotions", ()))
+            if issue:
+                settled_entities.clear()
+                settled_extent.clear()
+                settled_outside = None
+            for entity, (lo, hi), during_settled in poses:
+                if not ex.world.contains(lo) or not ex.world.contains(hi):
+                    return failure(tick, target, {"rule": "observation_boundary", "bounds": entity["bounds"]})
+                native = entity["hitboxCells"]
+                cells = (tuple(native[:3]), tuple(native[3:])) if native else ()
+                bounds = entity["bounds"]
+                raw = (lo, hi) if all(a < b for a, b in zip(bounds[:3], bounds[3:])) else ()
+                # Measure outside the tunnel on every tick, even if the enclosure still operates.
+                corners = outside_passage_corners(door, cells)
                 swept_entities.update(corners)
-                if open_sample:
-                    open_entities.update(corners)
+                entity_extent.update(outside_passage_corners(door, raw))
+                if cavity and not outside_entity and any(not cavity.contains(p) for p in corners):
+                    outside_entity = (tick, target, entity["type"], entity["bounds"])
+                if target == "open" and issue is None and during_settled:
+                    settled_entities.update(cells)
+                    settled_extent.update(raw)
+                    if cavity and not settled_outside and any(not cavity.contains(p) for p in cells):
+                        settled_outside = (tick, target, entity["type"], entity["bounds"])
             if issue:
                 if ex.idle and consecutive >= ex.protocol.hold:
                     return failure(tick, target, {"rule": "idle_changed", "mismatch": issue})
@@ -221,6 +246,11 @@ def evaluate(ex, trace):
         if consecutive < ex.protocol.hold or elapsed > ex.protocol.deadline:
             return failure(end, target, {"rule": "stable_window", "last_mismatch": last_bad,
                                          "consecutive_ticks": consecutive, "deadline": ex.protocol.deadline})
+        # The final uninterrupted settled-open interval includes the whole hitbox.
+        swept_entities.update(settled_entities)
+        open_entities.update(settled_entities)
+        entity_extent.update(settled_extent)
+        outside_entity = outside_entity or settled_outside
         if begin:
             moved = entered if target == "closed" else left
             if missing := panel - moved:
@@ -243,6 +273,8 @@ def evaluate(ex, trace):
         phases.append({"state": target, "input_tick": begin if begin else None, "settled_tick": first,
                        "elapsed_ticks": elapsed, "held_through": end})
 
+    if outside_entity:
+        return failure(end, target, None)
     reuse_concerns, extend = reuse.assessment(ex.idle)
     observations.update(reuse_concerns)
     details = {"active_mob_ai": sorted(active_ai)} if active_ai else {}
@@ -267,10 +299,12 @@ def evaluate(ex, trace):
     if cavity:
         if outside := sorted(p for p in needed if not cavity.contains(p)):
             return failure(end, target, {"rule": "clearance_or_wiring_outside", "pos": outside[0]})
-    # Try the solid wiring box first. An enclosing wall may demonstrate the
-    # entity exception; also supply the full hitbox enclosure as a second trial.
+    if swept_entities:
+        details["entity_box"] = Box.around(swept_entities).report()
+    if entity_extent != swept_entities and entity_extent:
+        details["raw_entity_box"] = Box.around(entity_extent).report()
     return {"passed": True, "phases": phases, "open_layout": measure_layout(open_pistons, active_pistons),
             "open_wiring": Box.around(wiring | open_entities).report(),
             "swept_wiring": Box.around(swept | swept_entities).report(),
             "with_entity_hitboxes": Box.around(needed | entity_extent).report(),
-            "candidate_box": Box.around(needed).report(), "moving_slime_honey": sorted(sticky), **details}
+            "candidate_box": Box.around(needed | swept_entities).report(), "moving_slime_honey": sorted(sticky), **details}

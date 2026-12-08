@@ -3,6 +3,9 @@ package rsharness;
 import java.lang.classfile.ClassFile;
 import java.lang.classfile.ClassModel;
 import java.lang.classfile.ClassTransform;
+import java.lang.classfile.CodeBuilder;
+import java.lang.classfile.CodeElement;
+import java.lang.classfile.CodeTransform;
 import java.lang.classfile.MethodModel;
 import java.lang.classfile.instruction.ReturnInstruction;
 import java.lang.constant.ClassDesc;
@@ -23,6 +26,7 @@ public final class PatchRandomSupport {
    private static final String MOVING_PISTON = "net/minecraft/world/level/block/piston/PistonMovingBlockEntity";
    static volatile boolean applied;
    static volatile boolean motionProbeReady;
+   static volatile boolean hitboxProbeReady;
 
    public static void premain(final String args, final Instrumentation instrumentation) {
       instrumentation.addTransformer(new ClassFileTransformer() {
@@ -36,6 +40,9 @@ public final class PatchRandomSupport {
                   applied = true;
                   return patched;
                }
+               if ("door".equals(args) && "net/minecraft/world/entity/Entity".equals(className)) {
+                  return observeEntityBounds(bytes);
+               }
                if ("door".equals(args) && MOVING_PISTON.equals(className)) {
                   return observeMotions(bytes);
                }
@@ -46,6 +53,30 @@ public final class PatchRandomSupport {
             }
          }
       });
+   }
+
+   /** Record the current real pose before vanilla changes it or removes the entity. */
+   private static byte[] observeEntityBounds(final byte[] bytes) {
+      ClassFile cf = ClassFile.of();
+      int[] found = {0};
+      byte[] patched = cf.transformClass(cf.parse(bytes), ClassTransform.transformingMethodBodies(
+         m -> (m.methodName().equalsString("setBoundingBox") && m.methodType().equalsString("(Lnet/minecraft/world/phys/AABB;)V"))
+           || (m.methodName().equalsString("setRemoved") && m.methodType().equalsString("(Lnet/minecraft/world/entity/Entity$RemovalReason;)V")),
+         new CodeTransform() {
+            @Override
+            public void atStart(final CodeBuilder code) {
+               code.aload(0).invokestatic(ClassDesc.of("rsharness.DoorHitboxes"), "leaving",
+                  MethodTypeDesc.of(ConstantDescs.CD_void, ConstantDescs.CD_Object));
+               found[0]++;
+            }
+
+            @Override
+            public void accept(final CodeBuilder code, final CodeElement element) {
+               code.with(element);
+            }
+         }));
+      hitboxProbeReady = found[0] == 2;
+      return patched;
    }
 
    /** Observe even movements which vanilla finishes between two end-of-tick snapshots. */

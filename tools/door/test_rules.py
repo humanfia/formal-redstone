@@ -3,8 +3,8 @@ from pathlib import Path
 import unittest
 
 from experiment import Experiment, Protocol
-from judge import (clearance, countable_hitbox, evaluate, first_difference, hitbox_corners,
-                   measure_layout, outside_vibrations, requirements)
+from judge import (clearance, evaluate, first_difference, hitbox_corners,
+                   measure_layout, outside_passage_corners, outside_vibrations, requirements)
 from model import AIR, QUARTZ, Box, Build, Doorway, RecorderLimit
 from reuse import Reuse, held_items, item_counts, repeated_loss
 from verify import candidates, placement_error, verify
@@ -76,11 +76,22 @@ class Rules(unittest.TestCase):
         self.assertEqual(Box.around(base | clear).dimensions(), (5, 5, 3))
         self.assertEqual(Box.around(base | clearance({(4, 2, 0)})).hi, (5, 4, 1))
 
-    def test_entity_hitbox_rounding_and_float_overlap(self):
+    def test_hitbox_touches_and_partial_tunnel_overlap(self):
         lo, hi = hitbox_corners({"bounds": [-0.25, 2.0, 0.75, 1.0, 3.0, 1.01]})
         self.assertEqual((lo, hi), ((-1, 2, 0), (0, 2, 1)))
-        self.assertEqual(countable_hitbox(lo, hi, Box((0, 0, 0), (5, 5, 0))),
-                         ((0, 2, 0), (0, 2, 0)))
+        for front in ("north", "south", "east", "west"):
+            door = Doorway((-3, 1, -5), front)
+            for u, v, a, b in ((1, 1, 2, 2), (-1, 1, 1, 2), (1, 2, 3, 4),
+                                (-2, -1, 4, 5), (-4, -4, -1, -1)):
+                box = Box.around((door.cell(u, v, -3), door.cell(a, b, 4)))
+                outside = [door.cell(x, y, z) for x in range(u, a + 1)
+                           for y in range(v, b + 1) for z in range(-3, 5)
+                           if not (0 <= x < 3 and 0 <= y < 3)]
+                corners = outside_passage_corners(door, (box.lo, box.hi))
+                if outside:
+                    self.assertEqual(Box.around(corners), Box.around(outside))
+                else:
+                    self.assertFalse(corners)
 
     def test_frame_fill_is_real_and_never_overwrites(self):
         p = self.door.cell(-1, 0)
@@ -199,26 +210,41 @@ class Rules(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "operator item"):
             Build(self.data)
 
-    def test_containment_uses_smallest_working_box_with_entity_overlap(self):
-        tight = Box((8, 7, 3), (14, 14, 3))
-        full = Box((7, 7, 3), (14, 14, 3))
+    def test_an_undersized_claim_expands_for_entities_only(self):
+        claim = self.build.claim = Box((8, 7, 3), (14, 14, 3))
+        entity = Box((8, 7, 2), (9, 8, 4))
+        wiring = Box((6, 7, 3), claim.hi)
+        full = Box.around((claim.lo, claim.hi, entity.lo, entity.hi))
+        reference = {"candidate_box": wiring.report(), "entity_box": entity.report()}
+        self.assertEqual(candidates(self.build, reference, True), [full])
+        raw = Box((8, 7, 2), (9, 8, 5))
+        reference["raw_entity_box"] = raw.report()
+        self.assertEqual(candidates(self.build, reference, False), [full, Box(full.lo, (14, 14, 5))])
+        self.assertEqual(candidates(self.build, {"candidate_box": wiring.report()}, True), [claim])
 
+    def test_only_enclosed_idle_motion_enlarges_the_scored_box(self):
+        tight = Box((8, 7, 3), (14, 14, 3))
+        full = Box((8, 7, 2), (14, 14, 3))
         class Observations:
             replay = False
-            crossing = False
 
             def run(self, experiments):
-                return {name: dict(passed=not (self.crossing and ex.cavity == tight), phases=[],
-                                   candidate_box=tight.report(), with_entity_hitboxes=full.report(),
-                                   open_layout={}, open_wiring={}, swept_wiring={})
-                        for name, ex in experiments.items()}
+                result = {}
+                for name, ex in experiments.items():
+                    if ex.cavity == tight and ex.idle:
+                        result[name] = {"passed": False, "failure": {"rule": "entity_hitbox_outside",
+                                                                     "required_box": full.report()}}
+                    else:
+                        result[name] = dict(passed=True, phases=[], candidate_box=tight.report(),
+                                            open_layout={}, open_wiring={}, swept_wiring={})
+                return result
 
-        runner = Observations()
-        report = verify(self.build, self.ex.protocol, runner, False)
-        self.assertEqual(report["contained_box"], tight.report())
-        runner.crossing = True
-        report = verify(self.build, self.ex.protocol, runner, False)
-        self.assertEqual(report["contained_box"], full.report())
+        for claim in (None, tight):
+            self.build.claim = claim
+            report = verify(self.build, self.ex.protocol, Observations(), False)
+            self.assertEqual([t["box"] for t in report["trials"]], [tight.report(), full.report()])
+            self.assertEqual(report["contained_box"]["volume"], 112)
+            self.assertTrue(report["trials"][-1]["opposite_idle"]["passed"])
 
     def test_ai_dependence_is_retested_with_normal_gameplay(self):
         box = Box((8, 7, 3), (14, 14, 3)).report()

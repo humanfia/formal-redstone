@@ -18,7 +18,7 @@ from model import AIR, QUARTZ, TASK, Box, Build, RecorderLimit
 from server import SHA1, VERSION, default_cache, prepare, record
 
 
-EVIDENCE_VERSION = 2
+EVIDENCE_VERSION = 3
 
 
 def write_json(path, obj):
@@ -27,7 +27,17 @@ def write_json(path, obj):
 
 def candidates(build, reference, search):
     if build.claim:
-        return [build.claim]
+        box = build.claim
+        if entity_box := reference.get("entity_box"):
+            extent = Box.parse(entity_box)
+            box = Box.around((box.lo, box.hi, extent.lo, extent.hi))
+        boxes = [box]
+        if raw_box := reference.get("raw_entity_box"):
+            raw = Box.parse(raw_box)
+            full = Box.around((box.lo, box.hi, raw.lo, raw.hi))
+            if full != box:
+                boxes.append(full)
+        return boxes
     box = Box.parse(reference["candidate_box"])
     hitboxes = Box.parse(reference.get("with_entity_hitboxes", reference["candidate_box"]))
     if not search:
@@ -175,8 +185,23 @@ def verify(build, protocol, runner, search):
     if not reference["passed"]:
         return report
     report["trials"] = []
-    for index, box in enumerate(candidates(build, reference, search)):
-        name = f"cavity-{index}"
+    pending = set(candidates(build, reference, search))
+    tested_boxes = set()
+
+    def retry_entity_extent(results):
+        # An enclosed run or idle period can move entities differently from the reference.
+        extents = [Box.parse(rule["required_box"]) for run in results
+                   if (rule := run.get("failure", {})).get("rule") == "entity_hitbox_outside"]
+        if extents:
+            larger = Box.around(p for extent in extents for p in (extent.lo, extent.hi))
+            if larger not in tested_boxes:
+                pending.add(larger)
+
+    while pending:
+        box = min(pending, key=lambda b: (b.report()["volume"], b.lo, b.hi))
+        pending.remove(box)
+        name = f"cavity-{len(tested_boxes)}"
+        tested_boxes.add(box)
         trial = {"box": box.report()}
         report["trials"].append(trial)
         issue = placement_error(build, box)
@@ -186,6 +211,7 @@ def verify(build, protocol, runner, search):
         observed = observe_cycles(build, protocol, box, name, runner)
         trial.update(observed)
         if not observed["passed"]:
+            retry_entity_extent((observed,))
             continue
         wait_ticks = 6001 if observed.get("loose_entity_at_rest") else 0
         checks = {k: Experiment(build, protocol, box, idle=state, resume=True, wait_ticks=wait_ticks)
@@ -201,6 +227,7 @@ def verify(build, protocol, runner, search):
         trial["opposite_idle"] = results[f"{name}-opposite-idle"]
         if not trial["no_input"]["passed"] or not trial["opposite_idle"]["passed"]:
             trial["passed"] = False
+            retry_entity_extent((trial["no_input"], trial["opposite_idle"]))
             continue
         stable_runs = (observed, trial["no_input"], trial["opposite_idle"])
         timing_sensitive = False
@@ -220,6 +247,7 @@ def verify(build, protocol, runner, search):
                        for delay in (31, 79)}
             trial["normal_timing"] = runner.run(timings)
             if any(not v["passed"] for v in trial["normal_timing"].values()):
+                retry_entity_extent(trial["normal_timing"].values())
                 trial.update(passed=False, failure={"rule": "input_timing_dependence"})
                 continue
         sources = sorted({tuple(p) for v in stable_runs for p in v.get("visit_sources", [])})
@@ -229,6 +257,7 @@ def verify(build, protocol, runner, search):
                      resume=True, wait_ticks=dwell, visit_sources=sources) for state in (True, "opposite")}
             trial["passage_visitor"] = runner.run(visits)
             if any(not v["passed"] for v in trial["passage_visitor"].values()):
+                retry_entity_extent(trial["passage_visitor"].values())
                 trial.update(passed=False, failure={"rule": "passage_visitor_disturbance"})
                 continue
         if any(v.get("exposed_daylight_detectors") for v in stable_runs):
@@ -237,6 +266,7 @@ def verify(build, protocol, runner, search):
             daylight_results = runner.run({f"{name}-day-{k}": ex for k, ex in daylight_checks.items()})
             trial["daylight"] = {k: daylight_results[f"{name}-day-{k}"] for k in daylight_checks}
             if any(not v["passed"] for v in trial["daylight"].values()):
+                retry_entity_extent(trial["daylight"].values())
                 trial.update(passed=False, failure={"rule": "time_of_day_dependence"})
                 continue
         tested = [k for k in ("dust", "repeater") if k in checks]

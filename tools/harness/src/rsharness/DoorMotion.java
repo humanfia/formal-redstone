@@ -17,6 +17,7 @@ public final class DoorMotion {
 
    static void stop() {
       EVENTS.remove();
+      DoorHitboxes.stop();
    }
 
    public static void created(final Object observed) {
