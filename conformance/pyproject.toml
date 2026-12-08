@@ -1,0 +1,9 @@
+# The Python scripts of the conformance tooling (driver, fuzzers, generators). They use the
+# standard library only and are run as plain scripts (`python3 conformance/<dir>/<script>.py`),
+# so nothing is built or installed from this file; it records the Python version they need.
+[project]
+name = "redstone-conformance"
+version = "0.1.0"
+description = "Conformance tooling between the Lean redstone model and the Minecraft 26.3 server"
+requires-python = ">=3.11"
+dependencies = []
