@@ -18,7 +18,7 @@ It has three parts:
 3. **The theorems.** Statements about concrete circuits (gates, latches, clocks, adders,
    piston doors, item sorters, ...) proved against the model by letting the Lean kernel
    evaluate it, with no axiom beyond Lean's standard three. A statement that is not proved
-   yet may be written as a theorem whose proof is missing (`sorry`); the CI lists these.
+   yet may be written as a theorem whose proof is missing (`sorry`).
 
 The reference is **Minecraft: Java Edition 26.3**. Definitions follow the game's code and carry
 its names, so that they can be read side by side with it.
@@ -40,6 +40,9 @@ lake test
 scenarios through the model and needs no Minecraft. The last line of `lake test` is
 `15282 of 15282 scenarios agree with the server` on `main` today.
 
+CI builds the model only (`lake build +Redstone`, the module `Redstone` and what it imports):
+it checks no proof and replays no scenario, so run `lake build` and `lake test` yourself.
+
 ## Usage
 
 Import the whole model, or only the modules you need:
@@ -60,23 +63,9 @@ rev = "main"
 To prove something about a circuit, `import Redstone.Props.Proof.Circuit` and follow
 [Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md).
 
-### Verify a 3×3 piston door
-
-With Python 3.11+ and JDK 25 on the path, run a Redstone Bench block list in a fresh
-Java 26.3 overworld. The judge checks quartz panel and hallway geometry, piston transport,
-repeated single-input cycles and a solid surround. The report gives the tested contained
-volume and the result of driving the same port with dust and a repeater.
-
-```sh
-python tools/door/verify.py tools/door/examples/quartz-3x3.json
-```
-
-The [rules, submission format and evidence replay guide](tools/door/README.md) explains the
-smallest semi seamless category and how to reproduce the positive and negative controls.
-
 ## Layout
 
-The library has two parts, and the definitions never import the propositions (CI checks it).
+The library has two parts, and the definitions never import the propositions.
 
 ```
 Redstone/Defs/    definitions: the game (Basic, Block, Component, Entity, World, Mechanics),
@@ -161,7 +150,7 @@ work ("Testing against the server" below).
 | `Redstone.Props.Lemmas.*` | generic lemmas about single components and parts of the engine (43 files), among them time-shift invariance of a tick for three classes of levels (`ShiftInvariant/*`) and the rest states of a dust line and a repeater chain of any length (`DustWhole`, `RepeaterWhole`) |
 | `Redstone.Defs.Spec.*` | specifications: what it means for a contraption to be a working piston door (`PistonDoor`), a regular semi-seamless 3×3 door and its volume and speed categories (`SemiSeamless3x3`, `SemiSeamless3x3Speed`). Definitions only; the lemmas about them are in `Redstone.Props.Lemmas.Spec.*` |
 | `Redstone.Props.Theorems.*` | concrete circuits: 266 files, in the 17 directories of `Redstone/Props/Theorems` ([Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md), "The theorems"). Every proof is complete |
-| `Redstone.Props.Problems.*` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed (`tools/check_words.py`). Today the three piston door records and `vanilla`, the interpretation of the real game they are about ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A statement moves to `Redstone/Props/Theorems` when it is proved |
+| `Redstone.Props.Problems.*` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed. Today the three piston door records and `vanilla`, the interpretation of the real game they are about. A statement moves to `Redstone/Props/Theorems` when it is proved |
 | `Redstone.Props.Exhaustive.*` | theorems that take hours of kernel time: the 4-bit adder for all 512 inputs, the item sorter, the dropper T flip-flop, Etho's hopper clock. Not a default target. |
 
 ## What is left out
@@ -180,9 +169,8 @@ codes, the chunks of the test world, and item data whose effect is given by comp
 than by the item.
 
 Where the model meets any of this it sets `Level.overflow` instead of going on with a wrong
-state, the test runner fails the scenario, and every theorem states `overflow = false`. The
-whole list, with the reason for each item and the modules that document it, is
-[docs/scope.md](docs/scope.md).
+state, the test runner fails the scenario, and every theorem states `overflow = false`. Each
+module lists what it leaves out, and why, in its docstring.
 
 ## Testing against the server
 
@@ -191,7 +179,7 @@ actions applied to it) is run on the server, which records a *trace* of every ga
 the model must reproduce the trace exactly.
 
 * `tests/scenarios/<unit>/*.json` and `tests/traces/<unit>/*.trace.json`: 15282 scenarios in
-  55 units, all replayed by `lake test` and by CI. They include
+  55 units, all replayed by `lake test`. They include
   `tests/scenarios/theorems`, a scenario for every run a theorem talks about, so that the
   circuits that are proved are also checked on the real server
   ([tests/scenarios/theorems/README.md](tests/scenarios/theorems/README.md)).
@@ -223,7 +211,7 @@ Building the proofs and recording need more than a login node. With Slurm:
 
 ```sh
 export SLURM_PARTITION=<partition>           # tools/record.sh submits its own jobs with srun
-source tools/env.sh && tools/setup-worktree.sh && mkdir -p .lake/logs
+source tools/env.sh && mkdir -p .lake/logs
 printf 'source tools/env.sh\nlake build\nlake test\n' > .lake/logs/job.sh
 srun -c 16 --mem 48G bash .lake/logs/job.sh > .lake/logs/job.log 2>&1
 ```
@@ -244,16 +232,9 @@ depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1701 of t
 theorems under `Redstone/Props/Theorems`, `Redstone/Defs/Spec` and `Redstone/Props/Problems` are followed by one. Of
 the other 24, 21 are helpers stated next to them (for instance the sixteen cases of
 `Analog/Encoder.lean`), and 3 are the piston door records of `Redstone/Props/Problems`, whose
-proofs are missing ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A missing proof
-anywhere else fails the word check of the CI. Most generic lemmas of
-`Redstone/Props/Lemmas` have none of their own. After the proofs are built, the CI also runs
-`lake env lean --run tools/AxiomAudit.lean` over every declaration of the library, helpers,
-lemmas and the model included. It fails on any axiom beyond these three, with one exception:
-a declaration that lacks a proof, or uses one that does, depends on `sorryAx`, and the audit
-lists it without failing. The method,
-its cost and its limits are in [Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md) and
-[docs/proof-feasibility.md](docs/proof-feasibility.md); what every proof file costs to check is
-in [docs/theorem-build-times.md](docs/theorem-build-times.md).
+proofs are missing. Most generic lemmas of `Redstone/Props/Lemmas` have none of their own. The
+method, its cost and its limits are in
+[Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md).
 
 | Directory of `Redstone/Props/Theorems` | What is proved there |
 |---|---|
@@ -320,30 +301,20 @@ welcome. Please follow the project conventions:
   `tools/gen/components.json`; `Redstone/Defs/Mechanics/Dispatch.lean` and
   `Redstone/Defs/Block/Generated/*` are generated and never edited by hand.
 * What the model cannot represent calls `Level.setOverflow` and is listed in the module
-  docstring under what is left out (and, if it is a new kind of exclusion, in
-  [docs/scope.md](docs/scope.md)).
+  docstring under what is left out.
 * Traces come from the server only (`tools/record.sh`).
 * A proved theorem depends on Lean's three standard axioms only: `assert_standard_axioms`
-  after it fails the build otherwise, and the CI audits every declaration
-  (`tools/AxiomAudit.lean`). A statement that is not proved yet may be written as a theorem
-  whose proof is missing (`sorry`), without `assert_standard_axioms`. The CI does not fail on
-  it: the word check over every `.lean` file, comments included (`tools/check_words.py`),
-  lists the lines with a missing proof, and the audit lists the declarations of the library
-  that lack a proof or depend on one that does. The word check still rejects `admit`,
-  `native_decide` and new axioms (the keyword `axiom` anywhere in code), and the audit every
-  axiom but `sorryAx` and the standard three.
+  after it fails the build otherwise. A statement that is not proved yet may be written as a
+  theorem whose proof is missing (`sorry`), without `assert_standard_axioms`, and only under
+  `Redstone/Props/Problems`. No `admit`, `native_decide` or new axiom.
 * In a `.lean` file the word `sorry` stands only where a proof is missing, never in a comment
-  or a docstring (write `sorryAx` or "a missing proof" there), so that the list of the CI has
-  real gaps only. The tactic `stop` and `sorryAx` used by name leave a proof out as well and
-  are listed with them.
-* Nothing makes Lean skip its kernel or leave proofs out wholesale. With the option
-  `debug.skipKernelTC` Lean accepts a false theorem that depends on no axiom, so the audit
-  cannot see it; the options `debug.byAsSorry`, `debug.proofAsSorry` and
-  `debug.terminalTacticsAsSorry` put a missing proof in the place of proofs without the
-  word. The word check rejects these options, and the functions `addDeclWithoutChecking` and
-  `addDeclCore`, in every tracked file that can configure or call Lean (Lean files,
-  `lakefile.toml`, the workflows, scripts), comments included. The documentation is the
-  only place to write their names.
+  or a docstring (write `sorryAx` or "a missing proof" there), so that a search for it finds
+  real gaps only. The tactic `stop` and `sorryAx` used by name leave a proof out as well.
+* Nothing makes Lean skip its kernel or leave proofs out wholesale: no option
+  `debug.skipKernelTC` (with it Lean accepts a false theorem that depends on no axiom),
+  `debug.byAsSorry`, `debug.proofAsSorry` or `debug.terminalTacticsAsSorry` (they put a
+  missing proof in the place of proofs without the word), and no call of the functions
+  `addDeclWithoutChecking` or `addDeclCore`.
 
 ## License
 

@@ -52,8 +52,7 @@ not finish as long as the model stores the states of redstone dust as the expres
 compute them, whatever is done to the scheduling, and it takes 3.1 s once the states are
 written out before they are stored (`Block.strict` in `Redstone/Defs/Mechanics/Update.lean`), with
 the scheduling as it always was. What exactly the kernel was comparing in this game tick was
-not traced; the kind of comparison is described in `docs/proof-feasibility.md` ("Stored
-expressions"). The 3.1 s are the price of 26 changes of dust.
+not traced; the kind of comparison is described at `Block.strict`. The 3.1 s are the price of 26 changes of dust.
 
 Both levels are loaded raw and are at rest (`circuit_quiescent`, `slow_quiescent`). The
 four-repeater ring with dust at the corners is `Redstone.Theorems.Basics.RepeaterClock`; the

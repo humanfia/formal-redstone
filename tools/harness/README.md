@@ -66,15 +66,6 @@ and block events; before each one it verifies that nothing is left, and aborts o
 
 ## Determinism
 
-The door judge uses the optional scenario fields `placement` and `inputProbe`.
-`placement` accepts Redstone Bench block states with omitted default properties. Its
-`raw` mode uses the silent setup. Its `normal` mode places submitted blocks in order with
-vanilla neighbor updates. Fills always use silent placement.
-`inputProbe` records support at the control, entity bounds and ordered piston motions,
-including motion started and finished within a single tick. The optional `=door` Java agent
-callback observes the vanilla moving-piston constructor. The door CLI selects it automatically.
-To record one of its generated scenarios with `run.sh`, set `HARNESS_DOOR_TRACE=1`.
-
 What is pinned at the start of each scenario is listed in `tests/FORMAT.md`. Sources of
 nondeterminism found, and what was done:
 
@@ -83,7 +74,7 @@ nondeterminism found, and what was done:
   (`PatchRandomSupport`, loaded with `-javaagent`) replaces the body of
   `RandomSupport.generateUniqueSeed()` by a call to `SeedHook.next()`, which returns a
   deterministic sequence on the server thread while a scenario runs and behaves as before
-  otherwise. This is the only change to game code in the standard recorder. (The game jar is signed, so the class cannot
+  otherwise. This is the only change to game code. (The game jar is signed, so the class cannot
   be shadowed on the class path.)
 * The entity id counter, `Level.randValue`, the game time and the redstone torch burn-out list
   survive from one scenario to the next: reset by reflection.

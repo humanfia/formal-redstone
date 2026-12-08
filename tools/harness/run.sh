@@ -78,12 +78,10 @@ cp "$here/server.properties" "$run/server.properties"
 
 cd "$run"
 status=0
-agent="$MC_HOME/harness-build/agent.jar"
-if [ -n "${HARNESS_DOOR_TRACE:-}" ]; then agent="$agent=door"; fi
 if [ -n "${HARNESS_VERBOSE:-}" ]; then
-  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$agent" -cp "$classpath" rsharness.Main "${args[@]}" < /dev/null >&2 || status=$?
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/harness-build/agent.jar" -cp "$classpath" rsharness.Main "${args[@]}" < /dev/null >&2 || status=$?
 else
-  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$agent" -cp "$classpath" rsharness.Main "${args[@]}" < /dev/null > "$run/server.log" || status=$?
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/harness-build/agent.jar" -cp "$classpath" rsharness.Main "${args[@]}" < /dev/null > "$run/server.log" || status=$?
   if [ "$status" -ge 2 ]; then
     echo "harness: the server failed (exit $status); end of its log:" >&2
     tail -n 60 "$run/server.log" >&2

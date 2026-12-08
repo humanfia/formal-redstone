@@ -59,9 +59,8 @@ What differs is the work: when the block of redstone leaves, two connected piece
 lose their source and go down from 15 and 14 to zero in thirteen steps, where the single dust
 of the first layout goes to zero in one. The kernel evaluation of the first game tick did not
 finish within 15 GB of memory until the model wrote out the block states it stores
-(`Block.strict` in `Redstone/Defs/Mechanics/Update.lean`; `docs/proof-feasibility.md`, "Stored
-expressions"). Such a game tick now takes about 3.5 s, the ordinary price of 26 changes of
-dust.
+(`Block.strict` in `Redstone/Defs/Mechanics/Update.lean`). Such a game tick now takes about
+3.5 s, the ordinary price of 26 changes of dust.
 
 Both levels are loaded raw, without the block of redstone, and are at rest
 (`circuit_quiescent`, `climbing_quiescent`).

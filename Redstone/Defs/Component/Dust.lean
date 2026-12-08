@@ -18,10 +18,8 @@ is behind a feature flag that is off.
 
 The kernel evaluates a change of one dust in about 0.16 s (it was 0.45 s, then 0.2 s): the
 game sends 42 neighbour updates for it, about ten of them reach dust, and each of those
-computes the power again from some twenty blocks. What was measured, what was changed for it
-here and in the definitions this file uses, and what is left, is in
-`docs/proof-feasibility.md` ("Redstone dust: where the kernel time went" and "Stored
-expressions"). Nothing more is to be gained in this file: computing the maxima strictly,
+computes the power again from some twenty blocks. What was changed for it is here and in the
+definitions this file uses. Nothing more is to be gained in this file: computing the maxima strictly,
 sorting the hash set by insertion and testing for a hopper by constructor each change the
 time of the 15-dust line by less than 0.3 s.
 
