@@ -57,8 +57,8 @@ git = "https://github.com/humanfia/redstone-formalization.git"
 rev = "main"
 ```
 
-To prove something about a circuit, `import Redstone.Proof.Circuit` and follow
-[Redstone/Proof/README.md](Redstone/Proof/README.md).
+To prove something about a circuit, `import Redstone.Props.Proof.Circuit` and follow
+[Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md).
 
 ### Verify a 3×3 piston door
 
@@ -74,6 +74,23 @@ python tools/door/verify.py tools/door/examples/quartz-3x3.json
 The [rules, submission format and evidence replay guide](tools/door/README.md) explains the
 smallest semi seamless category and how to reproduce the positive and negative controls.
 
+## Layout
+
+The library has two parts, and the definitions never import the propositions (CI checks it).
+
+```
+Redstone/Defs/    definitions: the game (Basic, Block, Component, Entity, World, Mechanics),
+                  what a property means (Spec), what is observed of a level (Observations),
+                  and the axioms guard
+Redstone/Props/   propositions: proof tools (Proof), lemmas (Lemmas, with the facts about
+                  the specifications in Lemmas/Spec), proved circuits (Theorems), open
+                  problems (Problems, the only place for a missing proof), and the theorems
+                  that take hours of kernel time (Exhaustive, not built by CI)
+```
+
+Namespaces do not follow the directories: a model declaration is in `Redstone`, a theorem in
+`Redstone.Theorems.…`, as before.
+
 ## What is modelled
 
 Every row is a group of modules; the module docstrings say which Java classes each one
@@ -85,33 +102,33 @@ work ("Testing against the server" below).
 
 | Module | Contents |
 |---|---|
-| `Redstone.Basic.*` | directions, positions, signals, boxes, NBT, the game's two random generators (`Random`, `Xoroshiro`), single-precision arithmetic on rationals (`Float32`), loot that depends on chance (`Loot`), item lookup without strings (`ItemKey`) |
-| `Redstone.Basic.PosMap` | finite maps on positions as a canonical trie that the kernel evaluates cheaply; the representation of worlds and of block entities |
-| `Redstone.Block.Generated.*` | all 1286 blocks of 26.3 with their properties, attributes, shapes, items, tags, fluid states and what lava ignites, generated from the server (`tools/README.md`) |
-| `Redstone.Block.Basic`, `Support`, `FaceShape`, `Fluid`, `Weathering` | block states, the faces of shapes in exact arithmetic (`getFaceShape`, `isFaceFull`), fluid states, the stages of copper |
-| `Redstone.Block.Entity.*` | the saved data of every block entity type the model reads |
-| `Redstone.World.Level` | blocks, block entities, scheduled block and fluid ticks, block events, entities, clock, weather, and the game rules for random ticks, drops and fire spread |
-| `Redstone.World.Light` | block light, sky light and raw brightness of a cell, with the dampening and face occlusion of every block state, computed where it is asked for |
+| `Redstone.Defs.Basic.*` | directions, positions, signals, boxes, NBT, the game's two random generators (`Random`, `Xoroshiro`), single-precision arithmetic on rationals (`Float32`), loot that depends on chance (`Loot`), item lookup without strings (`ItemKey`) |
+| `Redstone.Defs.Basic.PosMap` | finite maps on positions as a canonical trie that the kernel evaluates cheaply; the representation of worlds and of block entities |
+| `Redstone.Defs.Block.Generated.*` | all 1286 blocks of 26.3 with their properties, attributes, shapes, items, tags, fluid states and what lava ignites, generated from the server (`tools/README.md`) |
+| `Redstone.Defs.Block.Basic`, `Support`, `FaceShape`, `Fluid`, `Weathering` | block states, the faces of shapes in exact arithmetic (`getFaceShape`, `isFaceFull`), fluid states, the stages of copper |
+| `Redstone.Defs.Block.Entity.*` | the saved data of every block entity type the model reads |
+| `Redstone.Defs.World.Level` | blocks, block entities, scheduled block and fluid ticks, block events, entities, clock, weather, and the game rules for random ticks, drops and fire spread |
+| `Redstone.Defs.World.Light` | block light, sky light and raw brightness of a cell, with the dampening and face occlusion of every block state, computed where it is asked for |
 
 ### Engine
 
 | Module | Contents |
 |---|---|
-| `Redstone.Mechanics.Behaviour` | the reactions of a block (`BlockBehaviour`) and the monad they run in |
-| `Redstone.Mechanics.Update` | `setBlock`, neighbour and shape updates, the neighbour updater, destroying blocks and their drops (`dropResources`, `popResource`, `getDrops`) |
-| `Redstone.Mechanics.Power` | strong and weak power, conductors |
-| `Redstone.Mechanics.Tick` | the phases of a game tick: scheduled block ticks, fluid ticks, random ticks, block events, entities, block entities |
-| `Redstone.Mechanics.Fluid` | the flow of water and lava |
-| `Redstone.Mechanics.RandomTick` | random ticks, in the game's order over the chunks of the test world; the compiled and the kernel versions of its draws are proved equal |
-| `Redstone.Mechanics.PistonMotion` | which blocks a piston moves, and in which order |
-| `Redstone.Mechanics.Input` | the actions of a scenario (`use`, `use_item`, `set`, `destroy`, `summon`, `kill`) and schedules of them |
-| `Redstone.Mechanics.Dispatch` | which component gives each block its behaviour (generated from `tools/gen/components.json`) |
+| `Redstone.Defs.Mechanics.Behaviour` | the reactions of a block (`BlockBehaviour`) and the monad they run in |
+| `Redstone.Defs.Mechanics.Update` | `setBlock`, neighbour and shape updates, the neighbour updater, destroying blocks and their drops (`dropResources`, `popResource`, `getDrops`) |
+| `Redstone.Defs.Mechanics.Power` | strong and weak power, conductors |
+| `Redstone.Defs.Mechanics.Tick` | the phases of a game tick: scheduled block ticks, fluid ticks, random ticks, block events, entities, block entities |
+| `Redstone.Defs.Mechanics.Fluid` | the flow of water and lava |
+| `Redstone.Defs.Mechanics.RandomTick` | random ticks, in the game's order over the chunks of the test world; the compiled and the kernel versions of its draws are proved equal |
+| `Redstone.Defs.Mechanics.PistonMotion` | which blocks a piston moves, and in which order |
+| `Redstone.Defs.Mechanics.Input` | the actions of a scenario (`use`, `use_item`, `set`, `destroy`, `summon`, `kill`) and schedules of them |
+| `Redstone.Defs.Mechanics.Dispatch` | which component gives each block its behaviour (generated from `tools/gen/components.json`) |
 
 ### Components
 
 | Module | Contents |
 |---|---|
-| `Redstone.Component.Dust`, `Torch`, `Repeater`, `Diode`, `Comparator`, `Observer` | wire, torches and the block of redstone, repeater, comparator, observer |
+| `Redstone.Defs.Component.Dust`, `Torch`, `Repeater`, `Diode`, `Comparator`, `Observer` | wire, torches and the block of redstone, repeater, comparator, observer |
 | `Lever`, `Button`, `PressurePlate`, `Tripwire`, `Sensor` (with `Sensor.Light`, `Sensor.Sky`), `Sculk` | inputs: lever, buttons, plates, tripwire, target, lightning rod, daylight detector, sculk sensors, shriekers and catalysts |
 | `Piston`, `Door`, `Lamp`, `NoteBlock` (with `NoteBlockInstrument`), `Bell`, `Dripleaf`, `Rail`, `Tnt`, `CommandBlock` | outputs: pistons, doors, trapdoors and gates, lamp and copper bulb, note block, bell, dripleaf, rails, TNT, command, test and structure blocks (commands through an oracle) |
 | `Hopper`, `Container`, `ShulkerBox` (with `ShulkerBox.Lid`), `CookingTable`, `Dispenser` (with `Dispenser.Behaviours`, `Dispenser.Items`), `Crafter`, `AnalogSource` | hoppers and every container, the lid of a shulker box and the entities it pushes, ender chests, furnaces and the brewing stand, the behaviours of the dispenser for items (not those for mobs, boats, armour stands, potions and fireworks), dropper, crafter with the recipes of the data pack, and the other blocks a comparator reads (lectern, jukebox, composter, cauldrons, cake, chiseled bookshelf, shelf, creaking heart, ...) |
@@ -127,25 +144,25 @@ work ("Testing against the server" below).
 
 | Module | Contents |
 |---|---|
-| `Redstone.Entity.Basic`, `Data.*`, `Geometry`, `Touch`, `Still` | the entities of a level, their saved data, their boxes, how an entity tells the blocks it touches (`applyEffectsFromBlocks`), and entities at rest (pressure plates, tripwire) |
-| `Redstone.Entity.Physics`, `Fluid` | `Entity.move` with collisions, gravity, friction, bounce, cobwebs and powder snow; entities in water and lava |
-| `Redstone.Entity.Item`, `ItemDrop`, `FallingBlock`, `ExperienceOrb` | dropped items (merging, despawning, cactus, fire), items that leave a block, falling blocks, experience orbs |
-| `Redstone.Entity.PrimedTnt`, `Tnt.*` | primed TNT and explosions: rays, block resistance, the game's hash-set order, drops that decay, entities hurt and pushed away |
-| `Redstone.Entity.Minecart` (with `Minecart.Container`, `Slots`, `Tables`) | minecarts on every rail (`OldMinecartBehavior`), with chests, hoppers, furnaces, TNT and command blocks; detector rails; comparators reading a minecart |
-| `Redstone.Entity.Push`, `PistonPush` | minecarts that stop at and push each other, boxes that are obstacles; entities moved by pistons and slime |
-| `Redstone.Entity.Projectile`, `Clip` | arrows, snowballs, eggs, fireballs and wind charges: flight through air, water, lava and fire, hits on blocks and minecarts, arrows in the ground, the burst of a wind charge |
-| `Redstone.Entity.Lightning`, `Hanging` | lightning bolts (rods, copper, fire); item frames (what a comparator reads, falling off) |
+| `Redstone.Defs.Entity.Basic`, `Data.*`, `Geometry`, `Touch`, `Still` | the entities of a level, their saved data, their boxes, how an entity tells the blocks it touches (`applyEffectsFromBlocks`), and entities at rest (pressure plates, tripwire) |
+| `Redstone.Defs.Entity.Physics`, `Fluid` | `Entity.move` with collisions, gravity, friction, bounce, cobwebs and powder snow; entities in water and lava |
+| `Redstone.Defs.Entity.Item`, `ItemDrop`, `FallingBlock`, `ExperienceOrb` | dropped items (merging, despawning, cactus, fire), items that leave a block, falling blocks, experience orbs |
+| `Redstone.Defs.Entity.PrimedTnt`, `Tnt.*` | primed TNT and explosions: rays, block resistance, the game's hash-set order, drops that decay, entities hurt and pushed away |
+| `Redstone.Defs.Entity.Minecart` (with `Minecart.Container`, `Slots`, `Tables`) | minecarts on every rail (`OldMinecartBehavior`), with chests, hoppers, furnaces, TNT and command blocks; detector rails; comparators reading a minecart |
+| `Redstone.Defs.Entity.Push`, `PistonPush` | minecarts that stop at and push each other, boxes that are obstacles; entities moved by pistons and slime |
+| `Redstone.Defs.Entity.Projectile`, `Clip` | arrows, snowballs, eggs, fireballs and wind charges: flight through air, water, lava and fire, hits on blocks and minecarts, arrows in the ground, the burst of a wind charge |
+| `Redstone.Defs.Entity.Lightning`, `Hanging` | lightning bolts (rods, copper, fire); item frames (what a comparator reads, falling off) |
 
 ### Proofs
 
 | Module | Contents |
 |---|---|
-| `Redstone.Proof.*` | the proof foundation: levels from lists of blocks, checkpoints and the command `checkpoints`, `circuit_decide`, rest for ever (`Quiescent`, `QuiescentBE`), cycle certificates, the frame rule stated and refuted at distance 2 (`Frame`), `assert_standard_axioms`; `Smoke.lean` is the regression guard of the model |
-| `Redstone.Lemmas.*` | generic lemmas about single components and parts of the engine (43 files), among them time-shift invariance of a tick for three classes of levels (`ShiftInvariant/*`) and the rest states of a dust line and a repeater chain of any length (`DustWhole`, `RepeaterWhole`) |
-| `Redstone.Spec.*` | specifications: what it means for a contraption to be a working piston door (`PistonDoor`), a regular semi-seamless 3×3 door and its volume and speed categories (`SemiSeamless3x3`, `SemiSeamless3x3Speed`). Definitions and the lemmas that unfold them; every proof is complete |
-| `Redstone.Theorems.*` | concrete circuits: 266 files, in the 17 directories of `Redstone/Theorems` ([Redstone/Proof/README.md](Redstone/Proof/README.md), "The theorems"). Every proof is complete |
-| `Redstone.Problems.*` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed (`tools/check_words.py`). Today the three piston door records and `vanilla`, the interpretation of the real game they are about ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A statement moves to `Redstone/Theorems` when it is proved |
-| `RedstoneExhaustive.*` | theorems that take hours of kernel time: the 4-bit adder for all 512 inputs, the item sorter, the dropper T flip-flop, Etho's hopper clock. Not a default target. |
+| `Redstone.Props.Proof.*` | the proof foundation: levels from lists of blocks, checkpoints and the command `checkpoints`, `circuit_decide`, rest for ever (`Quiescent`, `QuiescentBE`), cycle certificates, the frame rule stated and refuted at distance 2 (`Frame`), `assert_standard_axioms`; `Smoke.lean` is the regression guard of the model |
+| `Redstone.Props.Lemmas.*` | generic lemmas about single components and parts of the engine (43 files), among them time-shift invariance of a tick for three classes of levels (`ShiftInvariant/*`) and the rest states of a dust line and a repeater chain of any length (`DustWhole`, `RepeaterWhole`) |
+| `Redstone.Defs.Spec.*` | specifications: what it means for a contraption to be a working piston door (`PistonDoor`), a regular semi-seamless 3×3 door and its volume and speed categories (`SemiSeamless3x3`, `SemiSeamless3x3Speed`). Definitions only; the lemmas about them are in `Redstone.Props.Lemmas.Spec.*` |
+| `Redstone.Props.Theorems.*` | concrete circuits: 266 files, in the 17 directories of `Redstone/Props/Theorems` ([Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md), "The theorems"). Every proof is complete |
+| `Redstone.Props.Problems.*` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed (`tools/check_words.py`). Today the three piston door records and `vanilla`, the interpretation of the real game they are about ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A statement moves to `Redstone/Props/Theorems` when it is proved |
+| `Redstone.Props.Exhaustive.*` | theorems that take hours of kernel time: the 4-bit adder for all 512 inputs, the item sorter, the dropper T flip-flop, Etho's hopper clock. Not a default target. |
 
 ## What is left out
 
@@ -212,8 +229,8 @@ srun -c 16 --mem 48G bash .lake/logs/job.sh > .lake/logs/job.log 2>&1
 ```
 
 A full `lake build` checks about 320 proof files; give it 48 GB (the heavy files are chained so
-that no two are checked at once, `Redstone/Proof/README.md`). `RedstoneExhaustive` needs a node
-of its own (`lake build RedstoneExhaustive`; the costs are in `Redstone/Proof/README.md`).
+that no two are checked at once, `Redstone/Props/Proof/README.md`). `RedstoneExhaustive` needs a node
+of its own (`lake build RedstoneExhaustive`; the costs are in `Redstone/Props/Proof/README.md`).
 
 ## What is proved
 
@@ -224,21 +241,21 @@ bounds (`overflow = false`), under the real rules of the game (`rules`). The ker
 evaluating the model one game tick at a time between written-out checkpoints; nothing is
 trusted but the kernel. `assert_standard_axioms` after a theorem fails the build unless it
 depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1701 of the 1725
-theorems under `Redstone/Theorems`, `Redstone/Spec` and `Redstone/Problems` are followed by one. Of
+theorems under `Redstone/Props/Theorems`, `Redstone/Defs/Spec` and `Redstone/Props/Problems` are followed by one. Of
 the other 24, 21 are helpers stated next to them (for instance the sixteen cases of
-`Analog/Encoder.lean`), and 3 are the piston door records of `Redstone/Problems`, whose
+`Analog/Encoder.lean`), and 3 are the piston door records of `Redstone/Props/Problems`, whose
 proofs are missing ([docs/semi-seamless-3x3.md](docs/semi-seamless-3x3.md)). A missing proof
 anywhere else fails the word check of the CI. Most generic lemmas of
-`Redstone/Lemmas` have none of their own. After the proofs are built, the CI also runs
+`Redstone/Props/Lemmas` have none of their own. After the proofs are built, the CI also runs
 `lake env lean --run tools/AxiomAudit.lean` over every declaration of the library, helpers,
 lemmas and the model included. It fails on any axiom beyond these three, with one exception:
 a declaration that lacks a proof, or uses one that does, depends on `sorryAx`, and the audit
 lists it without failing. The method,
-its cost and its limits are in [Redstone/Proof/README.md](Redstone/Proof/README.md) and
+its cost and its limits are in [Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md) and
 [docs/proof-feasibility.md](docs/proof-feasibility.md); what every proof file costs to check is
 in [docs/theorem-build-times.md](docs/theorem-build-times.md).
 
-| Directory of `Redstone/Theorems` | What is proved there |
+| Directory of `Redstone/Props/Theorems` | What is proved there |
 |---|---|
 | `Basics` | the eight worked examples: lever and lamp, torch inverter, repeater delay, dust decay, RS latch, sticky piston, hopper pair, repeater clock |
 | `Wire` | signal transport: dust range, redirection, diagonal cuts, repeater chains, slab staircase, torch ladder and tower, dot and cross, two-way repeater |
@@ -249,12 +266,12 @@ in [docs/theorem-build-times.md](docs/theorem-build-times.md).
 | `Analog` | comparator modes, subtraction, maxima, the signal ladder and thermometer over all sixteen strengths, a strength-to-binary encoder, analog sources |
 | `Arithmetic` | half, full, 2-bit and 4-bit adders, a comparator full adder, the analog adder, a line decoder, 7-segment decoders for two bits and for the digits 0 to 9 |
 | `PistonBasic`, `PistonStructure` | single pistons (push limit, quasi-connectivity, BUD, block dropping, clocks, instant wire); slime and honey structures, zero-tick pulses, the flying machine (one stroke, with a certificate) |
-| `PistonDoor` (with `Redstone/Spec/PistonDoor.lean`) | doors that satisfy `Spec.PistonDoor.Works`: 2×2, flush 2×2, hidden 1×2 and 2×1, two 3×3 doors; iron doors, trapdoors, gates, double door, airlock |
+| `PistonDoor` (with `Redstone/Defs/Spec/PistonDoor.lean`) | doors that satisfy `Spec.PistonDoor.Works`: 2×2, flush 2×2, hidden 1×2 and 2×1, two 3×3 doors; iron doors, trapdoors, gates, double door, airlock |
 | `Observer` | pulses, chains, clocks, update detection, observers and pistons, doorbell, pulse multiplier |
 | `Hopper`, `ContainerSignal`, `Dropper` | item transfer, hopper clocks and rings (for ever), comparators on containers, item counter, item sorter, Etho's hopper clock, dropper elevator and T flip-flop, randomizer |
 | `RailMisc`, `Misc` | powered and activator rails, the remaining components; ABBA circuit, sequencer, combination lock, delay line |
 
-For each directory, the table in [Redstone/Proof/README.md](Redstone/Proof/README.md) names the
+For each directory, the table in [Redstone/Props/Proof/README.md](Redstone/Props/Proof/README.md) names the
 file that lists what is proved there and what is not.
 
 **For ever.** Where a circuit comes to rest, the statement holds for every later game tick
@@ -262,7 +279,7 @@ file that lists what is proved there and what is not.
 itself shifted in time), and for levels of plain blocks, redstone components and pistons, of
 hoppers and containers among inert blocks, and of hoppers, chests and barrels beside reacting
 redstone components, a game tick is proved to commute with the time shift
-(`Redstone/Lemmas/ShiftInvariant`), so those clocks are proved periodic for ever.
+(`Redstone/Props/Lemmas/ShiftInvariant`), so those clocks are proved periodic for ever.
 
 **Exhaustive.** `RedstoneExhaustive` proves the 4-bit ripple-carry adder correct for all 512
 inputs (and every single lever flip between them), the item sorter for every item until its
@@ -271,7 +288,7 @@ hundreds of periods with one, two and three items.
 
 **What is not proved**, and why:
 
-* **No frame rule.** "Blocks far away do not matter" is stated (`Redstone/Proof/Frame.lean`),
+* **No frame rule.** "Blocks far away do not matter" is stated (`Redstone/Props/Proof/Frame.lean`),
   proved **false at distance 2** (dust sends neighbour updates two blocks away) and open beyond.
   So every theorem is about a complete level, and a circuit built of proved parts is evaluated
   as a whole: there are no statements "for every length n" about a run, and the 4-bit adder is
@@ -300,8 +317,8 @@ welcome. Please follow the project conventions:
 * A component defines `behaviour : Block → Behaviour` as `{ Behaviour.inert self with ... }`,
   overriding the methods its Java class overrides; `Redstone.Component.Lever` and
   `Redstone.Component.Lamp` are the models. The Java classes each component owns are listed in
-  `tools/gen/components.json`; `Redstone/Mechanics/Dispatch.lean` and
-  `Redstone/Block/Generated/*` are generated and never edited by hand.
+  `tools/gen/components.json`; `Redstone/Defs/Mechanics/Dispatch.lean` and
+  `Redstone/Defs/Block/Generated/*` are generated and never edited by hand.
 * What the model cannot represent calls `Level.setOverflow` and is listed in the module
   docstring under what is left out (and, if it is a new kind of exclusion, in
   [docs/scope.md](docs/scope.md)).

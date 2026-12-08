@@ -11,7 +11,7 @@ goes up. An ender chest shows its opener count through the tick it schedules to 
 
 There is one player, with one menu: every `use` of a container closes the menu opened before.
 Scenarios passed to `pending(...)` need what the model leaves out (see
-`Redstone/Component/ShulkerBox.lean`) and go to the pending directory.
+`Redstone/Defs/Component/ShulkerBox.lean`) and go to the pending directory.
 """
 import json
 import os

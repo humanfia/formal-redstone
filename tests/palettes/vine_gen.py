@@ -17,7 +17,7 @@ tests = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tests, "scenarios", "vine")
 
 # Scenarios the model does not reproduce yet; without an argument they go to tests/pending.
-# The reasons are in the module docstring of Redstone/Component/Vine.lean.
+# The reasons are in the module docstring of Redstone/Defs/Component/Vine.lean.
 PENDING = {"cactus-liquid-above", "kelp-open-dry", "lichen-waterlogged-open",  # water flows
            "kelp-magma",          # the water over magma schedules a bubble column
            "cactus-item-sensor",  # a game event at the exact position of an entity

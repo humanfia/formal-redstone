@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates `Redstone/Block/Generated/LavaFire.lean`: what the random tick of lava asks of a
+"""Generates `Redstone/Defs/Block/Generated/LavaFire.lean`: what the random tick of lava asks of a
 block.
 
     source tools/env.sh
@@ -76,14 +76,14 @@ if "--no-dump" not in argv:
 with open(dump_path) as f:
     ignited = [line.strip().split(":")[1] for line in f if line.strip()]
 
-families = json.load(open(os.path.join(root, "Redstone/Block/Generated/families.json")))
+families = json.load(open(os.path.join(root, "Redstone/Defs/Block/Generated/families.json")))
 known = {b["id"].split(":")[1] for fam in families for b in fam["blocks"]}
 jar_path = find_jar()
 version = os.path.basename(jar_path)[len("server-"):-len(".jar")]
 
 o = [f"""module
 
-public import Redstone.Block.Generated.Id
+public import Redstone.Defs.Block.Generated.Id
 
 /-!
 # Lava and fire
@@ -105,6 +105,6 @@ with zipfile.ZipFile(jar_path) as jar:
     o += predicate("The block tag `minecraft:blocks_lava_fire_spread`.",
                    "blocksLavaFireSpread", resolve(jar, "blocks_lava_fire_spread"), known)
 o.append("end Redstone.LavaFire\n")
-with open(os.path.join(root, "Redstone/Block/Generated/LavaFire.lean"), "w") as f:
+with open(os.path.join(root, "Redstone/Defs/Block/Generated/LavaFire.lean"), "w") as f:
     f.write("\n".join(o))
 print("ignited by lava:", len(ignited))

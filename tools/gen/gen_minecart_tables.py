@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generates Redstone/Entity/Minecart/Tables.lean.
+"""Generates Redstone/Defs/Entity/Minecart/Tables.lean.
 
     python3 tools/gen/gen_minecart_tables.py $MC_REPORTS/blockdump.json tools/gen/minecart-atan.txt \\
-        tools/gen/minecart-grid.txt > Redstone/Entity/Minecart/Tables.lean
+        tools/gen/minecart-grid.txt > Redstone/Defs/Entity/Minecart/Tables.lean
 
 `blockdump.json` is the block dump of the harness (tests/FORMAT.md). `atan.txt` has 257 lines
 `asin cos`, the raw bits (16 hex digits each) of `Math.asin(i / 256.0)` and of the cosine of that

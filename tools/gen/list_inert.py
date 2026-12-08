@@ -5,11 +5,11 @@
     python3 tools/gen/list_inert.py --hooks    # with the methods each class overrides ($MC_SRC)
     python3 tools/gen/list_inert.py --ground   # the blocks of the component Ground instead
 
-Reads `Redstone/Block/Generated/families.json` (written by gen_blocks.py) and
+Reads `Redstone/Defs/Block/Generated/families.json` (written by gen_blocks.py) and
 `tools/gen/components.json`, with the rule of gen_dispatch.py: a block belongs to the first
 component that names a class of its class chain, and to none when no component does. The blocks
 are grouped by their own class (the first of the chain). The table of inert classes in
-`Redstone/Component/Ground.lean` is written from this list; run the script again after a change
+`Redstone/Defs/Component/Ground.lean` is written from this list; run the script again after a change
 to `components.json` or to the game version and compare.
 
 With `--hooks` the decompiled sources are read (`$MC_SRC`, see tools/env.sh), and every method
@@ -23,7 +23,7 @@ import re
 import sys
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-families = json.load(open(os.path.join(root, "Redstone/Block/Generated/families.json")))
+families = json.load(open(os.path.join(root, "Redstone/Defs/Block/Generated/families.json")))
 components = json.load(open(os.path.join(root, "tools/gen/components.json")))["components"]
 
 # Methods that never change what the server does to the level in a game tick: rendering,

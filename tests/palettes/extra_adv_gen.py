@@ -9,7 +9,7 @@ adv-fuzz-{a,b,c}-* come from tools/fuzz.py with the palette tests/palettes/extra
     --count 15 --size 6x2x6 --ticks 65 --seed 102 --prefix adv-fuzz-b
     --count 10 --size 3x5x3 --ticks 125 --seed 103 --prefix adv-fuzz-c
 (adv-fuzz-a-020 binds a ticker to another state than the block's: see `boundTickerState` in
-Redstone/Component/Extra.lean, and tests/palettes/component_leftovers_gen.py for more of it.)"""
+Redstone/Defs/Component/Extra.lean, and tests/palettes/component_leftovers_gen.py for more of it.)"""
 import json, os, random, sys
 
 out = sys.argv[1]

@@ -12,13 +12,13 @@ did not work, what was changed, and the recipe that follows from it.
 the numbers of their time (a scenario count such as "9826 of 9826" is the count of `lake test`
 on the day of that change, not today's). Where the spike left something open that has been
 done since, a note says so. The method as it is used today is
-[Redstone/Proof/README.md](../Redstone/Proof/README.md); what every proof file costs today is
+[Redstone/Props/Proof/README.md](../Redstone/Proof/README.md); what every proof file costs today is
 [theorem-build-times.md](theorem-build-times.md). In short, since the spike:
 
 * the per-tick method is committed and joined: `Level.beqBlocks` with its soundness lemma
   `Level.eq_of_beqBlocks`, the command `checkpoints` that writes the literals and proves the
   per-tick lemmas, and the lemmas that join them into statements about a run
-  (`Rules.steps_of_runs` and the `runSchedule_*` lemmas) are in `Redstone/Proof`, and over
+  (`Rules.steps_of_runs` and the `runSchedule_*` lemmas) are in `Redstone/Props/Proof`, and over
   three hundred proof files use them;
 * the container signal of a chest or hopper minecart (`Minecart.containerSignal`) uses the
   exact `Container.redstoneSignal`, like the blocks;
@@ -135,7 +135,7 @@ representation was replaced.**
 
 ## Blockers found, and what was done
 
-1. **`Block.fluidBlock` is stuck in the kernel** (`Redstone/Block/Basic.lean:75` before the
+1. **`Block.fluidBlock` is stuck in the kernel** (`Redstone/Defs/Block/Basic.lean:75` before the
    change: `(parse? b.attrs.fluid).getD AIR`, through `String.splitOn`). It is on the path of
    `destroyBlock` and `removeBlock`, so nothing that breaks a block could be evaluated.
    Fixed: `Block.fluidState` is generated from the block dump as a match on constructors
@@ -143,7 +143,7 @@ representation was replaced.**
    `fluid` back), and `fluidBlock` is `fluidState.createLegacyBlock`.
    `clearWaterlogged` (`Component/Piston.lean`) and `drained?`, `holdsWater`
    (`Component/Extra.lean`) use the generated `Block.waterlogged?` and `setWaterlogged`.
-2. **The world as a chain of `Function.update`** (`Redstone/World/Basic.lean:35`, and the block
+2. **The world as a chain of `Function.update`** (`Redstone/Defs/World/Basic.lean:35`, and the block
    entities at `Mechanics/Update.lean:86` and `:120`): a read walks every write made before
    it. This is what S3 measures. Fixed: `World` and `Level.blockEntities` are finite maps
    (`PosMap`), a binary trie on `Pos.key p = Nat.pair (zigzag x) (Nat.pair (zigzag y) (zigzag z))`.
@@ -176,7 +176,7 @@ Measured and left as they are:
 * `Container.redstoneSignal` used `Float32` (`Component/Container.lean`), which the kernel
   cannot evaluate, so a comparator that reads a container was not probed. Since then the
   function is exact: rational arithmetic that is rounded to single precision after each
-  operation (`Redstone/Basic/Float32.lean`), which the kernel evaluates; see below.
+  operation (`Redstone/Defs/Basic/Float32.lean`), which the kernel evaluates; see below.
 * A runaway evaluation ends with `(kernel) deterministic timeout` after 10 minutes or more. It
   was not tried whether a larger `maxHeartbeats` moves that limit.
 
@@ -204,7 +204,7 @@ Same probes, same circuits.
 | S4 lever pop | 1 | 0.11 s | 1.2 GB | ok (was stuck) |
 
 The monolithic method is fine for a handful of ticks of a small circuit and nothing more. It
-is what `Redstone/Proof/Smoke.lean` uses (four theorems, 1.7 s of kernel time in all).
+is what `Redstone/Props/Proof/Smoke.lean` uses (four theorems, 1.7 s of kernel time in all).
 
 ## S5: one lemma per tick
 
@@ -257,15 +257,15 @@ about a run of several ticks, and they do not reach every kind of circuit.
   (`beqL a b = true → a = b`, or equality of the fields a statement reads), the `lit%`
   elaborator and the tick lemmas themselves existed only in untracked probe files of the spike
   (`.lake/spike/`), so the S5 table cannot be reproduced from the repository.
-  `Redstone/Proof/Smoke.lean` uses one evaluation per theorem, over at most 3 ticks. The
+  `Redstone/Props/Proof/Smoke.lean` uses one evaluation per theorem, over at most 3 ticks. The
   comparison, its soundness lemma and the literal builder belong to the proof foundation
-  (`Redstone/Proof`), and its first deliverable should be those together with one end-to-end
+  (`Redstone/Props/Proof`), and its first deliverable should be those together with one end-to-end
   theorem of the repeater clock, with the 16-tick clock probe (about 9 s) kept in
-  `Redstone/Proof/` as a regression file.
-  (Done since: `Redstone/Proof/Checkpoint.lean` and `Tactic.lean`; the repeater clock is
-  `Redstone/Theorems/Basics/RepeaterClock.lean`.)
+  `Redstone/Props/Proof/` as a regression file.
+  (Done since: `Redstone/Props/Proof/Checkpoint.lean` and `Tactic.lean`; the repeater clock is
+  `Redstone/Props/Theorems/Basics/RepeaterClock.lean`.)
 * **The lemmas were never joined.** (Done since: `Rules.steps_of_runs` and the
-  `runSchedule_*` lemmas of `Redstone/Proof/Checkpoint.lean` join them by the names of the
+  `runSchedule_*` lemmas of `Redstone/Props/Proof/Checkpoint.lean` join them by the names of the
   checkpoints, without unfolding a literal; 2 to 5 ms per game tick.) The spike proved isolated facts
   `beqL (step L_k) L_{k+1} = true`. It did not derive from them a statement about the run, such
   as `rules.runSchedule s L0 = L_n` or the state of a block after `n` ticks. That step needs
@@ -287,7 +287,7 @@ about a run of several ticks, and they do not reach every kind of circuit.
     stacks in it, three game ticks, and the whole of `Smoke.lean` still builds in 10 to 30
     seconds. The same function for a chest or hopper minecart (`Minecart.containerSignal`) was
     still `Float32` then; it uses the exact `Container.redstoneSignal` now
-    (`Redstone/Entity/Minecart/Container.lean`).
+    (`Redstone/Defs/Entity/Minecart/Container.lean`).
   * `destroyBlock` raises the game event `minecraft:block_destroy`. Without a listener only the
     list of tickers is walked and neither the name nor the position (`Float`) is forced, which
     is why the lever that loses its support is provable. A sculk sensor in the level puts the
@@ -300,19 +300,19 @@ about a run of several ticks, and they do not reach every kind of circuit.
 
 For a theorem about a concrete circuit:
 
-1. **File.** Under `Redstone/Theorems/<Unit>/` (or `Redstone/Lemmas`, `Redstone/Spec`,
-   `Redstone/Proof`): every file there is built by `lake build` without being imported
+1. **File.** Under `Redstone/Props/Theorems/<Unit>/` (or `Redstone/Props/Lemmas`, `Redstone/Defs/Spec`,
+   `Redstone/Props/Proof`): every file there is built by `lake build` without being imported
    anywhere. Start it with
 
    ```lean
-   import Redstone.Mechanics.Dispatch
-   import Redstone.Mechanics.Input
-   import Redstone.Proof.Axioms
+   import Redstone.Defs.Mechanics.Dispatch
+   import Redstone.Defs.Mechanics.Input
+   import Redstone.Defs.Axioms
 
    set_option Elab.async false
    ```
 
-   The probes and `Redstone/Proof/Smoke.lean` are plain files, not `module`s; `decide +kernel`
+   The probes and `Redstone/Props/Proof/Smoke.lean` are plain files, not `module`s; `decide +kernel`
    inside a `module` file was not tried.
 2. **Initial level.** Write it as a term: `World.ofList [(pos, block), ...]` for the blocks,
    `PosMap.ofList [(pos, blockEntity), ...]` for the block entities, the tickers in ticking
@@ -344,7 +344,7 @@ For a theorem about a concrete circuit:
 
    The statement about the circuit is then read off the last literal, or follows by rewriting
    along the lemmas once the comparison is known to imply equality. That lemma, and `beqL`
-   itself, belong to the proof foundation (`Redstone/Proof`) and are not in the repository
+   itself, belong to the proof foundation (`Redstone/Props/Proof`) and are not in the repository
    yet; the spike used the comparison only, and did not do the rewriting. Both levels must be
    without entities.
 5. **Literals.** `Level` has `Repr`, and what it prints is a term: a world prints as
@@ -375,7 +375,7 @@ For a theorem about a concrete circuit:
    on it. One lemma per tick, one file per circuit; files are built in parallel by Lake,
    lemmas within a file one after the other.
 7. **Axioms.** End every theorem with `assert_standard_axioms name`
-   (`Redstone/Proof/Axioms.lean`). It fails the build on anything beyond `propext`,
+   (`Redstone/Defs/Axioms.lean`). It fails the build on anything beyond `propext`,
    `Classical.choice` and `Quot.sound`.
 
 What does not work, so do not try it for ticks: plain `decide`, `rfl`, `simp` or
@@ -384,7 +384,7 @@ over tens of ticks.
 
 ## What the model must keep
 
-`Redstone/Proof/Smoke.lean` is built by CI and proves, by evaluation: a lever lights a lamp; a
+`Redstone/Props/Proof/Smoke.lean` is built by CI and proves, by evaluation: a lever lights a lamp; a
 lever breaks when its support is destroyed; a sticky piston extends and moves a block; an item
 moves from a hopper to the hopper below; three items do, one by one; a stack of ender pearls
 fills up to sixteen and the next pearl starts a new stack; a line of 15 redstone dust goes on
@@ -405,12 +405,12 @@ was not only paid in the ticks in which an item moves: in the hopper pair of the
 average over all game ticks was 0.35 s, with the slowest tick at 0.6 to 0.7 s.
 
 **What was changed.** The table is a binary search tree on a natural number
-(`Redstone/Basic/ItemKey.lean`): `itemKey` packs the bytes of the name into one number, as
+(`Redstone/Defs/Basic/ItemKey.lean`): `itemKey` packs the bytes of the name into one number, as
 digits in base 256 below a leading 1, and the lookup compares number literals, one or two on
 each of the nine levels of the tree, which the kernel does natively. `itemKey` is injective (`itemKey_injective`), so there are no
 collisions to handle and no final comparison of names. The generator writes the list of names
-and the tree side by side (`Redstone/Block/Generated/Items.lean`, by
-`tools/gen/gen_blocks.py`), and `Redstone/Lemmas/ItemStackSize.lean` proves, for every string,
+and the tree side by side (`Redstone/Defs/Block/Generated/Items.lean`, by
+`tools/gen/gen_blocks.py`), and `Redstone/Props/Lemmas/ItemStackSize.lean` proves, for every string,
 that the lookup is a scan of the list: `itemMaxStackSize id = (itemStackSizes.lookup id).getD 64`.
 `ItemStack` still names its item by a `String`; no type changed.
 
@@ -461,7 +461,7 @@ still lists of names. A comparison costs a few milliseconds and a scan costs abo
 millisecond for every name of its list; none was on the path of these probes. `itemKey` and
 `ItemTable` are there for the ones that turn out to matter. The probe files are not in the
 repository (they need the level literals and the comparison of the proof foundation). The two
-new hopper theorems of `Redstone/Proof/Smoke.lean` run the lookup in CI: they check its
+new hopper theorems of `Redstone/Props/Proof/Smoke.lean` run the lookup in CI: they check its
 results, and like the rest of that file they have no time limit, so a lookup that became slow
 again would show as a slower build (0.25 s and 0.17 s of kernel time now), not as a failure.
 
@@ -565,7 +565,7 @@ file, so the memory is that of both):
 | 7 | 3.2 s | 1.3 s | 22.1 s | 8.2 s | 7.0 GB | 4.1 GB |
 | 15 | 6.5 s | 2.9 s | 30.1 s | 13.0 s | 9.6 GB | 5.2 GB |
 
-After the changes, one theorem per file, stated as in `Redstone/Proof/Smoke.lean` (the world
+After the changes, one theorem per file, stated as in `Redstone/Props/Proof/Smoke.lean` (the world
 after the tick is the expected world, and `overflow = false`):
 
 | Dust | On | Off |
@@ -625,7 +625,7 @@ definition stands out any more; the kernel unfolds 3.7 million definitions in th
   level apart and put it together again from its parts, as `Level.mapUpdater` does for the
   neighbour updater, so that the fields the loop does not touch stay the terms they were.
 * A state that is computed from the level must be written out before it is compared or
-  stored (`Block.strict` and `Strict` in `Redstone/Mechanics/Update.lean`; "Stored
+  stored (`Block.strict` and `Strict` in `Redstone/Defs/Mechanics/Update.lean`; "Stored
   expressions" below). `Level.setBlock` and the shape updates do it for redstone dust and for
   rails. A new kind of block whose state is computed from its surroundings needs a case in
   `Block.strict`.
@@ -710,7 +710,7 @@ arguments are levels, one of them the result of a long computation on the other.
 
 Every change leaves the functions equal to what they were, and a theorem says so for each.
 
-* **`Strict` and `Block.strict`** (`Redstone/Mechanics/Update.lean`). `Strict.nat n k`,
+* **`Strict` and `Block.strict`** (`Redstone/Defs/Mechanics/Update.lean`). `Strict.nat n k`,
   `Strict.pos p k`, `Strict.wire s k`, …, `Block.strict b k` are `k` applied to the first
   argument (`Strict.nat_eq`, …, `Block.strict_eq`), written so that the kernel hands `k` the
   value in constructors: each is a `match` on the value that rebuilds it. A number is the one
@@ -783,7 +783,7 @@ little without them.
 * **`Block.pinned` passes redstone dust on as its constructor applied to the state found.**
   With the world written out, that is the dust written out, so the table of behaviours is
   looked up once for each state of a piece of dust and not once for every read
-  (`Redstone/Block/Basic.lean`).
+  (`Redstone/Defs/Block/Basic.lean`).
 
 Where the 10.3 s go was not timed step by step again. By the counts, no definition of the
 model stands out: 2.5 million unfoldings, the largest groups being the decisions
@@ -799,7 +799,7 @@ fewer unfoldings, so it is not proportional to them.
   (`Clock/RepeaterLoop`), `used_on_north`, `used_off_again` and `use_eq_set`
   (`RailMisc/RailJunction`), `climbing_runs`, `climbing_dust` and `climbing_cycle`
   (`PistonBasic/StickyPistonClock`).
-* The budget for dust in `Redstone/Proof/README.md` holds with 0.16 s in place of 0.2 s for
+* The budget for dust in `Redstone/Props/Proof/README.md` holds with 0.16 s in place of 0.2 s for
   every change of power.
 * A game tick that does not finish although its parts are fast is most likely a comparison of
   two stored expressions. Look for a state that a component computes from the level and
@@ -814,6 +814,6 @@ of 227 blocks, and the game tick was 2 ms of it: the rest was the kernel buildin
 of two checkpoints from their lists of cells, in every lemma, and comparing them. Checkpoints
 are now written with their worlds as constants, tries in constructors, shared between the
 checkpoints with the same blocks (`Level.withWorlds`, `World.ofTree` in
-`Redstone/Proof/Checkpoint.lean`), and such a tick costs 10 ms. The numbers of this file for
+`Redstone/Props/Proof/Checkpoint.lean`), and such a tick costs 10 ms. The numbers of this file for
 ticks in which something happens still hold: that cost is the evaluation of the model, and
 redstone dust is still what is expensive in it.

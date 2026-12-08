@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the generated files of RedstoneExhaustive/ItemSorter, RedstoneExhaustive/DropperTFF and
-RedstoneExhaustive/HopperClock:
+"""Writes the generated files of Redstone/Props/Exhaustive/ItemSorter, Redstone/Props/Exhaustive/DropperTFF and
+Redstone/Props/Exhaustive/HopperClock:
 
     python3 tools/exhaustive/gen_container.py [sorter|tff|clock|all]
 
@@ -23,7 +23,7 @@ ItemSorter/Sorts.lean, DropperTFF/Toggles.lean and HopperClock/Runs.lean are wri
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2] / "RedstoneExhaustive"
+ROOT = pathlib.Path(__file__).resolve().parents[2] / "Redstone" / "Props" / "Exhaustive"
 
 # The chest of the sorting cell takes 27 * 64 = 1728 items; the round from `canon 1728` ends
 # with the chest full (`canon 1729`). Rounds 1 .. 1728.
@@ -106,11 +106,11 @@ def sorter():
                     f"  interval_cases n\n  exacts [\n" + wrap(names) +
                     f"\n\nassert_standard_axioms rounds_{a}")
         write(ROOT / "ItemSorter" / "Rounds" / f"R{a:04d}.lean",
-              ["RedstoneExhaustive.ItemSorter.Basic"],
+              ["Redstone.Props.Exhaustive.ItemSorter.Basic"],
               f"The item sorter: the rounds from `canon n` for `{a} ≤ n < {b}` (`rounds_{a}`).",
               ns, opens, "\n".join(body))
-    imports = ["RedstoneExhaustive.ItemSorter.First"] + \
-        [f"RedstoneExhaustive.ItemSorter.Rounds.R{a:04d}" for a, _ in rs]
+    imports = ["Redstone.Props.Exhaustive.ItemSorter.First"] + \
+        [f"Redstone.Props.Exhaustive.ItemSorter.Rounds.R{a:04d}" for a, _ in rs]
     proof = join_cases("n", rs, lambda a: f"rounds_{a}", "h1")
     body = (f"/-- Every round from `canon n`, `1 ≤ n ≤ {SORTER_LAST}`. -/\n"
             f"theorem all_rounds (n : ℕ) (h1 : 1 ≤ n) (hhi : n < {SORTER_LAST + 1}) : Round n := by\n"
@@ -138,10 +138,10 @@ def tff():
                     f"  interval_cases j\n  exacts [\n" + wrap(names) +
                     f"\n\nassert_standard_axioms pulses_{a}")
         write(ROOT / "DropperTFF" / "Pulses" / f"P{a:04d}.lean",
-              ["RedstoneExhaustive.DropperTFF.Basic"],
+              ["Redstone.Props.Exhaustive.DropperTFF.Basic"],
               f"The dropper T flip-flop: the pulses from `canon j` for `{a} ≤ j < {b}`"
               f" (`pulses_{a}`).", ns, opens, "\n".join(body))
-    imports = [f"RedstoneExhaustive.DropperTFF.Pulses.P{a:04d}" for a, _ in rs]
+    imports = [f"Redstone.Props.Exhaustive.DropperTFF.Pulses.P{a:04d}" for a, _ in rs]
     proof = join_cases("j", rs, lambda a: f"pulses_{a}", "(Nat.zero_le j)")
     body = (f"/-- The number of pulses that are checked. -/\n"
             f"def checkedPulses : ℕ := {TFF_PULSES}\n\n"
@@ -189,10 +189,10 @@ def clock():
                         f"  interval_cases j\n  exacts [\n" + wrap(names) +
                         f"\n\nassert_standard_axioms periods_{items}_{a}")
             write(ROOT / "HopperClock" / f"Periods{items}" / f"P{a:04d}.lean",
-                  ["RedstoneExhaustive.HopperClock.Basic"],
+                  ["Redstone.Props.Exhaustive.HopperClock.Basic"],
                   f"Etho's hopper clock with {items} item{'s' if items > 1 else ''}: the periods"
                   f" `{a} ≤ j < {b}` (`periods_{items}_{a}`).", ns, opens, "\n".join(body))
-        imports = [f"RedstoneExhaustive.HopperClock.Periods{items}.P{a:04d}" for a, _ in rs]
+        imports = [f"Redstone.Props.Exhaustive.HopperClock.Periods{items}.P{a:04d}" for a, _ in rs]
         proof = join_cases("j", rs, lambda a: f"periods_{items}_{a}", "(Nat.zero_le j)")
         body = (f"/-- The number of periods checked with {items} item"
                 f"{'s' if items > 1 else ''}. -/\n"

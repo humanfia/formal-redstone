@@ -10,7 +10,7 @@ solid walls, single cells walled in by glass, and a channel that holds the level
 spreads into. Record with `tools/record.sh tests/scenarios/entity-fluid`.
 
 The scenarios named in `PENDING` are written to `tests/pending/scenarios/entity-fluid` instead:
-the model does not reproduce them yet (see `Redstone/Entity/Fluid.lean`).
+the model does not reproduce them yet (see `Redstone/Defs/Entity/Fluid.lean`).
 """
 import json
 import os

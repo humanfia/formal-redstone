@@ -142,7 +142,7 @@ def main():
     w = out.append
     w("# The proved circuits on the real server")
     w("")
-    w("The theorems under `Redstone/Theorems` are statements about the model. The scenarios here")
+    w("The theorems under `Redstone/Props/Theorems` are statements about the model. The scenarios here")
     w("put every run that a theorem talks about before the real Minecraft 26.3 server: the blocks")
     w("of the theorem's initial level, the theorem's inputs in their game ticks, and as many game")
     w("ticks as the theorem covers. `lake test` replays them like every other scenario, so a")
@@ -202,7 +202,7 @@ def main():
       f"updates on the server; {len(reacting)} react to the poke.")
     w("")
     bad = [r for r in rows if r["result"] != "agrees"]
-    w("By directory of `Redstone/Theorems`:")
+    w("By directory of `Redstone/Props/Theorems`:")
     w("")
     w("| directory | runs | agree | initial levels | at rest |")
     w("|---|---|---|---|---|")

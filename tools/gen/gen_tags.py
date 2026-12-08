@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generates `Redstone/Block/Generated/Tags.lean`: block tags and block classes as predicates.
+"""Generates `Redstone/Defs/Block/Generated/Tags.lean`: block tags and block classes as predicates.
 
     python3 tools/gen/gen_tags.py [server.jar]
 
 The block tags are read from the server jar (`data/minecraft/tags/block/<name>.json`, with the
 tags they refer to expanded); the jar defaults to
 `$MC_HOME/bundle/META-INF/versions/<version>/server-<version>.jar`. The classes are read from the
-class chains in `Redstone/Block/Generated/families.json` (written by gen_blocks.py).
+class chains in `Redstone/Defs/Block/Generated/families.json` (written by gen_blocks.py).
 
 To make another tag or class available to the Lean code, add its name to `TAGS` or `CLASSES`
 below and run the script again.
@@ -91,7 +91,7 @@ def predicate(doc, name, blocks, known):
     return o
 
 
-families = json.load(open(os.path.join(root, "Redstone/Block/Generated/families.json")))
+families = json.load(open(os.path.join(root, "Redstone/Defs/Block/Generated/families.json")))
 blocks = [b for fam in families for b in fam["blocks"]]
 known = {b["id"].split(":")[1] for b in blocks}
 jar_path = find_jar()
@@ -99,7 +99,7 @@ version = os.path.basename(jar_path)[len("server-"):-len(".jar")]
 
 o = [f"""module
 
-public import Redstone.Block.Generated.Id
+public import Redstone.Defs.Block.Generated.Id
 
 /-!
 # Block tags and block classes
@@ -139,6 +139,6 @@ for c in CLASSES:
         sys.exit(f"no block of class {c}")
     o += predicate(f"The blocks of class `{c}`.", c[:1].lower() + c[1:], members, known)
 o.append("end BlockClass\n\nend Redstone\n")
-with open(os.path.join(root, "Redstone/Block/Generated/Tags.lean"), "w") as f:
+with open(os.path.join(root, "Redstone/Defs/Block/Generated/Tags.lean"), "w") as f:
     f.write("\n".join(o))
 print("tags:", len(TAGS), "classes:", len(CLASSES))

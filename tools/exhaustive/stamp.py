@@ -6,16 +6,16 @@
     python3 tools/exhaustive/stamp.py files            # the files it depends on, one a line
     python3 tools/exhaustive/stamp.py write            # after a full build that succeeded
 
-The library is not built by CI (Redstone/Proof/README.md, "Exhaustive theorems"). What it
-depends on is its *closure*: RedstoneExhaustive.lean and every file of RedstoneExhaustive,
+The library is not built by CI (Redstone/Props/Proof/README.md, "Exhaustive theorems"). What it
+depends on is its *closure*: Redstone/Props/Exhaustive.lean and every file of Redstone/Props/Exhaustive,
 every file of Redstone that one of them imports, directly or not, and the files that fix the
 toolchain and Mathlib
 (lean-toolchain, lake-manifest.json, lakefile.toml). Mathlib itself is fixed by the manifest.
 
-RedstoneExhaustive/BUILT_AT records the commit on which `lake build RedstoneExhaustive` last
+Redstone/Props/Exhaustive/BUILT_AT records the commit on which `lake build RedstoneExhaustive` last
 succeeded and the git object id of every file of the closure at that commit (the files of
-each directory of RedstoneExhaustive, such as FourBitAdder or ItemSorter, as one id made of
-theirs, `RedstoneExhaustive/<directory>/**`, to keep the stamp short and still say which part
+each directory of Redstone/Props/Exhaustive, such as FourBitAdder or ItemSorter, as one id made of
+theirs, `Redstone/Props/Exhaustive/<directory>/**`, to keep the stamp short and still say which part
 of the library changed). `check` compares that
 with the working tree, so it needs no history: a shallow checkout is enough. It names every
 file that changed, was added to the closure or left it.
@@ -30,8 +30,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-STAMP = ROOT / "RedstoneExhaustive" / "BUILT_AT"
-LIBRARY = "RedstoneExhaustive"
+LIBRARY = "Redstone/Props/Exhaustive"  # the directory of the library RedstoneExhaustive
+STAMP = ROOT / LIBRARY / "BUILT_AT"
 FIXED = ["lean-toolchain", "lake-manifest.json", "lakefile.toml"]
 HEADER_LINE = re.compile(r"^\s*(module|prelude)?\s*$")
 IMPORT_LINE = re.compile(r"^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(.+?)\s*$")
@@ -96,7 +96,8 @@ def entries():
     for rel in closure():
         oid = blob_id(ROOT / rel)
         if rel.startswith(LIBRARY + "/"):
-            part = "/".join(rel.split("/")[:2])
+            depth = LIBRARY.count("/") + 2
+            part = "/".join(rel.split("/")[:depth])
             key = part + "/**" if part != rel else rel
             parts.setdefault(key, hashlib.sha1()).update(f"{oid} {rel}\n".encode())
         else:
@@ -134,10 +135,10 @@ def check(strict):
         return 0
     stale = [("changed", changed), ("new in the closure", added), ("left the closure", removed)]
     detail = "; ".join(f"{what}: {', '.join(ps)}" for what, ps in stale if ps)
-    print(f"::warning file=RedstoneExhaustive/BUILT_AT::RedstoneExhaustive is stale: it was last "
+    print(f"::warning file=Redstone/Props/Exhaustive/BUILT_AT::RedstoneExhaustive is stale: it was last "
           f"built on {commit}, and {len(changed) + len(added) + len(removed)} files of its "
           f"closure differ since ({detail}). Rebuild it on the cluster and run "
-          "`python3 tools/exhaustive/stamp.py write` (Redstone/Proof/README.md, "
+          "`python3 tools/exhaustive/stamp.py write` (Redstone/Props/Proof/README.md, "
           "\"Exhaustive theorems\").")
     return 1 if strict else 0
 
@@ -152,7 +153,7 @@ def write():
     lines = [
         "# The sources on which `lake build RedstoneExhaustive` last succeeded, written by",
         "# `python3 tools/exhaustive/stamp.py write`; CI compares them with the tree.",
-        "# Each line: the git object id of a file, and its path. `RedstoneExhaustive/<dir>/**` is",
+        "# Each line: the git object id of a file, and its path. `Redstone/Props/Exhaustive/<dir>/**` is",
         "# one id for all files of that directory (tools/exhaustive/stamp.py says how it is made).",
         f"commit {head}",
     ]

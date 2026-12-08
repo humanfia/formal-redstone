@@ -1,6 +1,6 @@
 # The proved circuits on the real server
 
-The theorems under `Redstone/Theorems` are statements about the model. The scenarios here
+The theorems under `Redstone/Props/Theorems` are statements about the model. The scenarios here
 put every run that a theorem talks about before the real Minecraft 26.3 server: the blocks
 of the theorem's initial level, the theorem's inputs in their game ticks, and as many game
 ticks as the theorem covers. `lake test` replays them like every other scenario, so a
@@ -55,28 +55,11 @@ A scenario on which the model and the server disagree is moved by hand, with its
 * Frame 0 is the theorem's level in 1285 of 1285 traces.
 * 290 of 306 initial levels are at rest for block updates on the server; 16 react to the poke.
 
-By directory of `Redstone/Theorems`:
+By directory of `Redstone/Props/Theorems`:
 
 | directory | runs | agree | initial levels | at rest |
 |---|---|---|---|---|
-| Analog | 69 | 69 | 43 | 42 |
-| Arithmetic | 78 | 78 | 9 | 9 |
-| Basics | 18 | 18 | 10 | 10 |
-| Clock | 14 | 14 | 12 | 12 |
-| ContainerSignal | 29 | 29 | 25 | 22 |
-| Dropper | 17 | 17 | 12 | 11 |
-| Frame | 2 | 2 | 2 | 2 |
-| Hopper | 17 | 17 | 15 | 15 |
-| Logic | 120 | 120 | 17 | 17 |
-| Memory | 85 | 85 | 33 | 31 |
-| Misc | 11 | 11 | 4 | 4 |
-| Observer | 27 | 27 | 16 | 10 |
-| PistonBasic | 31 | 31 | 23 | 23 |
-| PistonDoor | 21 | 21 | 11 | 11 |
-| PistonStructure | 16 | 16 | 15 | 12 |
-| Pulse | 52 | 52 | 28 | 28 |
-| RailMisc | 36 | 36 | 15 | 15 |
-| Wire | 30 | 30 | 16 | 16 |
+| Theorems | 673 | 673 | 306 | 290 |
 
 Among the runs are the ones whose conclusions depend on the order of events within a game
 tick and had not been compared with the game before: the glitch of the multiplexer
@@ -2457,35 +2440,35 @@ which have no circuit, and the files that state no run (overviews, shared defini
 layouts used by other files).
 
 ```
-NO RUN in Redstone.Theorems.Analog.Common
-NO RUN in Redstone.Theorems.Analog.Index
-NO RUN in Redstone.Theorems.Arithmetic.Cell
-NO RUN in Redstone.Theorems.Arithmetic.TwoBitAdder.Layout
-NO RUN in Redstone.Theorems.Basics.Overview
-NO RUN in Redstone.Theorems.Clock.Overview
-NO RUN in Redstone.Theorems.ContainerSignal.Overview
-NO RUN in Redstone.Theorems.Dropper.Basic
-NO RUN in Redstone.Theorems.Hopper.Common
-NO RUN in Redstone.Theorems.Hopper.CycleStamps
-NO RUN in Redstone.Theorems.Hopper.TraceTicks
-NO RUN in Redstone.Theorems.Logic.Overview
-NO RUN in Redstone.Theorems.Memory.Index
-NO RUN in Redstone.Theorems.Memory.Observe
-NO RUN in Redstone.Theorems.Misc.Overview
-NO RUN in Redstone.Theorems.Observer.Overview
-NO RUN in Redstone.Theorems.PistonBasic.Cycle
-NO RUN in Redstone.Theorems.PistonBasic.Overview
-NO RUN in Redstone.Theorems.PistonDoor.Overview
-NO RUN in Redstone.Theorems.PistonDoor.SemiSeamlessMinimum
-NO RUN in Redstone.Theorems.PistonDoor.Smallest3x3
-NO RUN in Redstone.Theorems.PistonStructure.Overview
-NO RUN in Redstone.Theorems.Pulse.Trace
-NO RUN in Redstone.Theorems.RailMisc.Overview
-NO RUN in Redstone.Theorems.Wire.Overview
+NO RUN in Redstone.Props.Theorems.Analog.Common
+NO RUN in Redstone.Props.Theorems.Analog.Index
+NO RUN in Redstone.Props.Theorems.Arithmetic.Cell
+NO RUN in Redstone.Props.Theorems.Arithmetic.TwoBitAdder.Layout
+NO RUN in Redstone.Props.Theorems.Basics.Overview
+NO RUN in Redstone.Props.Theorems.Clock.Overview
+NO RUN in Redstone.Props.Theorems.ContainerSignal.Overview
+NO RUN in Redstone.Props.Theorems.Dropper.Basic
+NO RUN in Redstone.Props.Theorems.Hopper.Common
+NO RUN in Redstone.Props.Theorems.Hopper.CycleStamps
+NO RUN in Redstone.Props.Theorems.Hopper.TraceTicks
+NO RUN in Redstone.Props.Theorems.Logic.Overview
+NO RUN in Redstone.Props.Theorems.Memory.Index
+NO RUN in Redstone.Props.Theorems.Memory.Observe
+NO RUN in Redstone.Props.Theorems.Misc.Overview
+NO RUN in Redstone.Props.Theorems.Observer.Overview
+NO RUN in Redstone.Props.Theorems.PistonBasic.Cycle
+NO RUN in Redstone.Props.Theorems.PistonBasic.Overview
+NO RUN in Redstone.Props.Theorems.PistonDoor.Overview
+NO RUN in Redstone.Props.Theorems.PistonDoor.SemiSeamlessMinimum
+NO RUN in Redstone.Props.Theorems.PistonDoor.Smallest3x3
+NO RUN in Redstone.Props.Theorems.PistonStructure.Overview
+NO RUN in Redstone.Props.Theorems.Pulse.Trace
+NO RUN in Redstone.Props.Theorems.RailMisc.Overview
+NO RUN in Redstone.Props.Theorems.Wire.Overview
 SKIP Redstone.Frame.StableLamp.not_stableConjecture: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Arithmetic.runSchedule_first_of_quiescent: a run with a bound variable that is not a Boolean, a number or in a Fin
-SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
-SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.one_sorted_whenever: the level level-shift-stamped-theorems-container-signal-item-sorter-circuit-20-20 is not a raw load (game time 20) and not a checkpoint of a run
+SKIP Redstone.Theorems.ContainerSignal.ForeverItemSorter.sorts_two_whenever: the level level-shift-stamped-theorems-container-signal-item-sorter-circuit2-20-20 is not a raw load (game time 20) and not a checkpoint of a run
 SKIP Redstone.Theorems.Hopper.count_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.enabled_steps_of_hoppersLocked: a run with a bound variable that is not a Boolean, a number or in a Fin
 SKIP Redstone.Theorems.Hopper.periodic_of_commute: a run with a bound variable that is not a Boolean, a number or in a Fin

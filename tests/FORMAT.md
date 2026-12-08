@@ -303,7 +303,7 @@ compares it with their traces after every tick; without arguments it runs everyt
 Three directories of `tests/scenarios` are written from the proofs rather than by hand or by a
 fuzzer, so that what is proved about the model is also checked against the server:
 
-* `tests/scenarios/theorems`: a scenario for every run that a theorem under `Redstone/Theorems`
+* `tests/scenarios/theorems`: a scenario for every run that a theorem under `Redstone/Props/Theorems`
   talks about, written by `tools/theorems/export.sh` (the initial level of the run as `blocks`,
   its inputs as `actions`), and for every initial level two more that ask whether it is at rest
   (`--settle-idle`, `--settle-poke`). `INDEX.tsv` maps each scenario to its theorem
@@ -313,4 +313,4 @@ fuzzer, so that what is proved about the model is also checked against the serve
 * `tests/scenarios/exhaustive`: a sample of the runs of the exhaustive 4-bit adder
   (`tools/exhaustive/AdderScenarios.lean`).
 * `tests/scenarios/frame`: the counterexample to the frame rule at distance 2 and the level on
-  which it is checked at distance 3 (`Redstone/Proof/Frame.lean`).
+  which it is checked at distance 3 (`Redstone/Props/Proof/Frame.lean`).

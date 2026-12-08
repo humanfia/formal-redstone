@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measures what every proof file costs to check, and writes docs/theorem-build-times.md.
 
-A proof file is a tracked `.lean` file under `Redstone/Theorems`, `Redstone/Lemmas`,
-`Redstone/Spec`, `Redstone/Problems` or `Redstone/Proof`. Each one is checked by a `lean` process of its
+A proof file is a tracked `.lean` file under `Redstone/Props/Theorems`, `Redstone/Props/Lemmas`,
+`Redstone/Defs/Spec`, `Redstone/Props/Problems` or `Redstone/Props/Proof`. Each one is checked by a `lean` process of its
 own, with the options of `lakefile.toml` and the profiler on, and nothing is written to the
 build directory. So every import must be built already: run `lake build` first.
 
@@ -11,7 +11,7 @@ build directory. So every import must be built already: run `lake build` first.
     python3 tools/theorem_times.py table .lake/logs/times.jsonl --into docs/theorem-build-times.md
 
     # only some files (paths or prefixes of paths):
-    python3 tools/theorem_times.py measure --out x.jsonl Redstone/Theorems/Memory
+    python3 tools/theorem_times.py measure --out x.jsonl Redstone/Props/Theorems/Memory
 
     # a table with the numbers of an earlier measurement next to the new ones:
     python3 tools/theorem_times.py table new.jsonl --before old.jsonl
@@ -49,8 +49,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ["Redstone/Theorems", "Redstone/Lemmas", "Redstone/Spec", "Redstone/Problems",
-        "Redstone/Proof"]
+DIRS = ["Redstone/Props/Theorems", "Redstone/Props/Lemmas", "Redstone/Defs/Spec", "Redstone/Props/Problems",
+        "Redstone/Props/Proof"]
 # The `[leanOptions]` of lakefile.toml.
 LEAN_OPTIONS = [
     "-Dpp.unicode.fun=true",

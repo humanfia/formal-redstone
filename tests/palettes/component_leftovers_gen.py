@@ -15,7 +15,7 @@ minecart above a geyser, which is a minecart off its rails in the air.
   (`PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER`).
 * `baby-*`: baby mobs next to pressure plates, a little nearer and a little farther than the
   distance at which a baby of their species touches the plate. The sizes are read from the
-  tables of `Redstone/Entity/Still.lean`; the server says whether they are right.
+  tables of `Redstone/Defs/Entity/Still.lean`; the server says whether they are right.
 """
 import json, os, re, struct, sys
 
@@ -161,7 +161,7 @@ emit("extra", "geyser-launch-limits", 50, ([0, 0, 0], [w, 16, 2]),
 # Babies
 
 here = os.path.dirname(os.path.abspath(__file__))
-still = open(os.path.join(here, "..", "..", "Redstone", "Entity", "Still.lean")).read()
+still = open(os.path.join(here, "..", "..", "Redstone", "Defs", "Entity", "Still.lean")).read()
 
 
 def f32(bits):

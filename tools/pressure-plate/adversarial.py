@@ -47,7 +47,7 @@ def f32(bits):
 def type_table():
     """(name, width, height, living, ignores, effects) from Still.lean."""
     rows = []
-    with open(os.path.join(ROOT, "Redstone", "Entity", "Still.lean")) as f:
+    with open(os.path.join(ROOT, "Redstone", "Defs", "Entity", "Still.lean")) as f:
         for line in f:
             m = re.match(r'\s*\("minecraft:(\w+)", 0x(\w+), 0x(\w+), (\w+), (\w+), (\d+)\)', line)
             if m:

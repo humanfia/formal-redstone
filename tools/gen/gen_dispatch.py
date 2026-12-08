@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates `Redstone/Mechanics/Dispatch.lean`: the table from block states to behaviours.
+"""Generates `Redstone/Defs/Mechanics/Dispatch.lean`: the table from block states to behaviours.
 
     python3 tools/gen/gen_dispatch.py
 
-Reads `Redstone/Block/Generated/families.json` (written by gen_blocks.py) and
+Reads `Redstone/Defs/Block/Generated/families.json` (written by gen_blocks.py) and
 `tools/gen/components.json`. Every component module `Redstone.Component.<M>` must define
 `Redstone.Component.<M>.behaviour : Block → Behaviour`.
 """
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_blocks import ident  # noqa: E402
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-families = json.load(open(os.path.join(root, "Redstone/Block/Generated/families.json")))
+families = json.load(open(os.path.join(root, "Redstone/Defs/Block/Generated/families.json")))
 components = json.load(open(os.path.join(root, "tools/gen/components.json")))["components"]
 
 
@@ -27,12 +27,12 @@ def module_of(classes):
 
 
 o = ["module\n"]
-o += [f"public import Redstone.Component.{c['module']}" for c in components]
-o += ["public import Redstone.Entity.Item", "public import Redstone.Entity.FallingBlock",
-      "public import Redstone.Entity.PrimedTnt", "public import Redstone.Entity.Minecart",
-      "public import Redstone.Entity.Projectile", "public import Redstone.Entity.Lightning",
-      "public import Redstone.Entity.Hanging", "public import Redstone.Entity.ExperienceOrb",
-      "public import Redstone.Entity.Still"]
+o += [f"public import Redstone.Defs.Component.{c['module']}" for c in components]
+o += ["public import Redstone.Defs.Entity.Item", "public import Redstone.Defs.Entity.FallingBlock",
+      "public import Redstone.Defs.Entity.PrimedTnt", "public import Redstone.Defs.Entity.Minecart",
+      "public import Redstone.Defs.Entity.Projectile", "public import Redstone.Defs.Entity.Lightning",
+      "public import Redstone.Defs.Entity.Hanging", "public import Redstone.Defs.Entity.ExperienceOrb",
+      "public import Redstone.Defs.Entity.Still"]
 o.append("""
 /-!
 # The rules of the game
@@ -102,7 +102,7 @@ end Level
 
 end Redstone
 """)
-with open(os.path.join(root, "Redstone/Mechanics/Dispatch.lean"), "w") as f:
+with open(os.path.join(root, "Redstone/Defs/Mechanics/Dispatch.lean"), "w") as f:
     f.write("\n".join(o))
 covered = {k for c in components for k in c["classes"]}
 print("components:", len(components))

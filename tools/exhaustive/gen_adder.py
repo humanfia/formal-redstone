@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the generated files of RedstoneExhaustive/FourBitAdder:
+"""Writes the generated files of Redstone/Props/Exhaustive/FourBitAdder:
 
     python3 tools/exhaustive/gen_adder.py
 
@@ -16,12 +16,12 @@ written by hand.
 """
 import pathlib
 
-root = pathlib.Path(__file__).resolve().parents[2] / "RedstoneExhaustive" / "FourBitAdder"
+root = pathlib.Path(__file__).resolve().parents[2] / "Redstone" / "Props" / "Exhaustive" / "FourBitAdder"
 (root / "Flip").mkdir(exist_ok=True)
 NS = "Redstone.Exhaustive.FourBitAdder"
 
 
-def write(name, doc, body, imports=("RedstoneExhaustive.FourBitAdder.Case",)):
+def write(name, doc, body, imports=("Redstone.Props.Exhaustive.FourBitAdder.Case",)):
     text = "".join(f"import {i}\n" for i in imports)
     text += f"\n/-! {doc} -/\n\nset_option Elab.async false\n\nnamespace {NS}\n\n{body}\n\nend {NS}\n"
     (root / f"{name}.lean").write_text(text)
@@ -57,5 +57,5 @@ for a in range(16):
           f"theorem flipsA_{a} (b : ℕ) (hb : b < 16) (c : Bool) (i : ℕ) (hi : i < 9) (n : ℕ) :\n"
           f"    Flips {a} b c i n := by\n  interval_cases b <;> cases c\n  exacts [\n"
           + wrap(names) + f"\n\nassert_standard_axioms flipsA_{a}",
-          imports=[f"RedstoneExhaustive.FourBitAdder.Flip.A{a:02d}B{b:02d}C{c}"
+          imports=[f"Redstone.Props.Exhaustive.FourBitAdder.Flip.A{a:02d}B{b:02d}C{c}"
                    for b in range(16) for c in range(2)])

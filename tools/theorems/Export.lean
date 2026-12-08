@@ -1,17 +1,17 @@
 import Difftest
-import Redstone.Proof.Circuit
--- THEOREM IMPORTS (tools/theorems/export.sh writes one import per file of Redstone/Theorems here)
+import Redstone.Props.Proof.Circuit
+-- THEOREM IMPORTS (tools/theorems/export.sh writes one import per theorem file here)
 
 /-!
 # Every proved circuit as a scenario for the real server
 
-The theorems under `Redstone/Theorems` are statements about the model. This file turns each
+The theorems under `Redstone/Props/Theorems` are statements about the model. This file turns each
 run they talk about into a scenario of the differential tests (`tests/FORMAT.md`), so that the
 real server can be asked what it does with the same blocks and the same inputs.
 
 It is a script and not part of the library: `tools/theorems/export.sh` copies it, adds an import
-for every file under `Redstone/Theorems`, and elaborates the copy; the last command of the file
-does the work. Nothing here is trusted by any theorem.
+for every file under `Redstone/Props/Theorems`, and elaborates the copy; the last command of the
+file does the work. Nothing here is trusted by any theorem.
 
 ## What is exported
 
@@ -138,16 +138,16 @@ structure Found where
   thm : Name
 
 /-- The definition `c` applied to `args`, unfolded, when `c` is a definition of a file under
-`Redstone/Theorems`, `Redstone/Lemmas` or `Redstone/Proof`: a statement may be written with a
-predicate of its file (`Adds a b n`, a cycle certificate of its own). -/
+`Redstone/Props/Theorems`, `Redstone/Props/Lemmas` or `Redstone/Props/Proof`: a statement may be
+written with a predicate of its file (`Adds a b n`, a cycle certificate of its own). -/
 def unfoldProofDef (env : Environment) (e : Expr) : Option Expr :=
   match e.getAppFn with
   | .const c us =>
     match env.find? c, env.getModuleIdxFor? c with
     | some (.defnInfo d), some idx =>
       let m := env.header.moduleNames[idx.toNat]!
-      if ((`Redstone.Theorems).isPrefixOf m || (`Redstone.Lemmas).isPrefixOf m ||
-          (`Redstone.Proof).isPrefixOf m) && d.levelParams.length == us.length &&
+      if ((`Redstone.Props.Theorems).isPrefixOf m || (`Redstone.Props.Lemmas).isPrefixOf m ||
+          (`Redstone.Props.Proof).isPrefixOf m) && d.levelParams.length == us.length &&
           -- A level is read by `compile`; a checkpoint is a literal with nothing to find.
           !d.type.getForallBody.isConstOf ``Redstone.Level then
         some ((d.value.instantiateLevelParams d.levelParams us).beta e.getAppArgs)
@@ -583,7 +583,7 @@ unsafe def exportAll : CommandElabM Unit := do
       "tests/traces/theorems:tests/pending/traces/theorems").splitOn ":").map (⟨·⟩)
   IO.FS.createDirAll outDir
   let modules := env.header.moduleNames
-  let isTheoremModule (n : Name) : Bool := (`Redstone.Theorems).isPrefixOf n
+  let isTheoremModule (n : Name) : Bool := (`Redstone.Props.Theorems).isPrefixOf n
   IO.println s!"modules: {(modules.filter isTheoremModule).size}"
   -- The statements, in a fixed order.
   let mut thms : Array (Name × Name × Expr) := #[]

@@ -3,7 +3,7 @@
 
     python3 tools/theorems/check_coverage.py
 
-Every file under Redstone/Theorems has to be named either in tests/scenarios/theorems/INDEX.tsv
+Every file under Redstone/Props/Theorems has to be named either in tests/scenarios/theorems/INDEX.tsv
 (the column "modules": a run of one of its theorems is a scenario) or in
 tests/scenarios/theorems/NOT-EXPORTED.txt (a line "NO RUN in <module>": the file states no run,
 for instance an overview or a file of generic lemmas). A new theorem file that is in neither
@@ -23,7 +23,7 @@ def module_of(path: pathlib.Path) -> str:
 
 
 def main() -> int:
-    files = sorted((ROOT / "Redstone" / "Theorems").rglob("*.lean"))
+    files = sorted((ROOT / "Redstone" / "Props" / "Theorems").rglob("*.lean"))
     exported = set()
     with open(SCENARIOS / "INDEX.tsv", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):

@@ -4,7 +4,7 @@ starts (Linux, `prctl(PR_SET_THP_DISABLE)`, which fork and exec keep):
 
     python3 tools/exhaustive/nothp.py lake build RedstoneExhaustive
 
-Why: Redstone/Proof/README.md, "Exhaustive theorems". With 28 files checked at once on one
+Why: Redstone/Props/Proof/README.md, "Exhaustive theorems". With 28 files checked at once on one
 machine, two thirds of the processor time went to the operating system without this, and a
 tenth with it.
 """
