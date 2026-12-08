@@ -1,0 +1,13 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"type": "path",
+   "scope": "",
+   "name": "Redstone",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../../formal/Redstone",
+   "configFile": "lakefile.toml"}],
+ "name": "runner",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

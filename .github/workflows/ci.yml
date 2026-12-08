@@ -1,11 +1,11 @@
 name: CI
 
-# One job: it builds the model, the module `Redstone` and what it imports
-# (`lake build +Redstone`). No proof file is built and no scenario is replayed here.
+# One job: it builds the model, `cd formal/Redstone && lake build`. The model depends on Lean
+# alone, so nothing is downloaded. No proposition is built and no scenario is replayed here.
 #
-# The packages and the build output are kept between runs under a key made of the toolchain,
-# the manifest, the lakefile and the model's sources, falling back to the latest earlier one
-# with the same toolchain, manifest and lakefile. Lake rebuilds what changed since.
+# The build output is kept between runs under a key made of the toolchain, the lakefile and the
+# model's sources, falling back to the latest earlier one with the same toolchain and lakefile.
+# Lake rebuilds what changed since.
 
 on:
   push:
@@ -25,6 +25,9 @@ jobs:
     name: Model
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: formal/Redstone
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install elan
@@ -32,25 +35,19 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Restore the packages and the build
+      - name: Restore the build
         id: lake
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          path: |
-            .lake/packages
-            .lake/build
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('Redstone.lean', 'Redstone/Defs/**', '!Redstone/Defs/Spec/**') }}
+          path: formal/Redstone/.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('formal/Redstone/lean-toolchain', 'formal/Redstone/lake-manifest.json', 'formal/Redstone/lakefile.toml') }}-${{ hashFiles('formal/Redstone/Redstone/**') }}
           restore-keys: |
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
-      - name: Get the Mathlib cache
-        run: lake exe cache get
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('formal/Redstone/lean-toolchain', 'formal/Redstone/lake-manifest.json', 'formal/Redstone/lakefile.toml') }}-
       - name: Build the model
-        run: lake build +Redstone
-      - name: Save the packages and the build
+        run: lake build
+      - name: Save the build
         if: ${{ steps.lake.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          path: |
-            .lake/packages
-            .lake/build
+          path: formal/Redstone/.lake
           key: ${{ steps.lake.outputs.cache-primary-key }}

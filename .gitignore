@@ -1,7 +1,8 @@
 # Based on https://github.com/github/gitignore/blob/main/Lean.gitignore
 
-# cache and other artifacts produced by Lean's Lake build tool, including the job scripts and
-# logs of cluster builds (.lake/logs)
+# cache and other artifacts produced by Lean's Lake build tool, in every Lake project of the
+# repository (formal/Redstone, formal/RedstoneProps, conformance/runner, conformance/export) and
+# at the root, including the job scripts and logs of cluster builds (.lake/logs)
 .lake/
 
 # Python bytecode of the tools

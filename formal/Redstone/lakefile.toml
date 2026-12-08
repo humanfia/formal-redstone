@@ -1,0 +1,15 @@
+name = "Redstone"
+version = "0.1.0"
+defaultTargets = ["Redstone"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.style.header = false # no copyright headers in this project
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "Redstone"
+# The model of the game, and nothing else: every module under `Redstone/`. It depends on Lean
+# alone, so a bare `lake build` here builds the model and downloads nothing.
+globs = ["Redstone.+"]

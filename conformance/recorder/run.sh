@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Runs the recorder on a real Minecraft server (see README.md in this directory).
+#
+#   run.sh dump                                      writes $MC_REPORTS/blockdump.json
+#   run.sh record <scenario.json | dir>... [-o dir]  writes one <name>.trace.json per scenario
+#
+# Without -o, the trace of .../scenarios/<unit>/x.json goes to .../traces/<unit>/x.trace.json
+# (next to the scenario if its path has no "scenarios" directory).
+#
+# This starts a JVM that uses two cores and up to about 3 GiB: run it through Slurm (record.sh
+# does). Set RECORDER_KEEP=1 to keep the run directory, RECORDER_VERBOSE=1 to see the server
+# log.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$here/../env/env.sh"
+
+mode="${1:-}"
+[ $# -gt 0 ] && shift
+case "$mode" in
+  dump|record) ;;
+  *) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac
+
+"$here/build.sh"
+classpath="$(cat "$MC_HOME/recorder-build/classpath")"
+
+mkdir -p "$MC_HOME/run"
+run="$(mktemp -d "$MC_HOME/run/$mode.XXXXXXXX")"
+cleanup() {
+  if [ -z "${RECORDER_KEEP:-}" ]; then rm -rf "$run"; else echo "recorder: kept $run" >&2; fi
+}
+trap cleanup EXIT
+
+if [ "$mode" = dump ]; then
+  mkdir -p "$MC_REPORTS"
+  args=(dump "$MC_REPORTS/blockdump.json")
+else
+  outdir=""
+  inputs=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -o) outdir="$(realpath -m "$2")"; shift 2 ;;
+      *) inputs+=("$1"); shift ;;
+    esac
+  done
+  [ ${#inputs[@]} -gt 0 ] || { echo "run.sh record: no scenarios given" >&2; exit 2; }
+  : > "$run/jobs.tsv"
+  for input in "${inputs[@]}"; do
+    if [ -d "$input" ]; then
+      mapfile -t files < <(find "$input" -type f -name '*.json' ! -name '*.trace.json' | LC_ALL=C sort)
+    elif [ -f "$input" ]; then
+      files=("$input")
+    else
+      echo "run.sh record: no such file or directory: $input" >&2; exit 2
+    fi
+    for file in "${files[@]}"; do
+      abs="$(realpath "$file")"
+      base="$(basename "$abs" .json)"
+      if [ -n "$outdir" ]; then
+        trace="$outdir/$base.trace.json"
+      elif [[ "$abs" == */scenarios/* ]]; then
+        dir="$(dirname "$abs")"
+        trace="${dir%/scenarios/*}/traces/${dir##*/scenarios/}/$base.trace.json"
+        [[ "$dir" == */scenarios ]] && trace="${dir%/scenarios}/traces/$base.trace.json"
+      else
+        trace="$(dirname "$abs")/$base.trace.json"
+      fi
+      printf '%s\t%s\n' "$abs" "$trace" >> "$run/jobs.tsv"
+    done
+  done
+  [ -s "$run/jobs.tsv" ] || { echo "run.sh record: no scenarios found" >&2; exit 2; }
+  args=(record "$run/jobs.tsv")
+fi
+
+# The user has agreed to the Minecraft EULA (https://aka.ms/MinecraftEULA).
+echo "eula=true" > "$run/eula.txt"
+cp "$here/server.properties" "$run/server.properties"
+
+cd "$run"
+status=0
+if [ -n "${RECORDER_VERBOSE:-}" ]; then
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/recorder-build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null >&2 || status=$?
+else
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/recorder-build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null > "$run/server.log" || status=$?
+  if [ "$status" -ge 2 ]; then
+    echo "recorder: the server failed (exit $status); end of its log:" >&2
+    tail -n 60 "$run/server.log" >&2
+  fi
+fi
+exit "$status"
