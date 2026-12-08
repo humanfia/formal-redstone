@@ -2,8 +2,9 @@
 
 > A formalization of Minecraft: Java Edition redstone in Lean 4.
 
-This project formalizes Minecraft redstone in [Lean 4](https://lean-lang.org), built on
-[Mathlib](https://github.com/leanprover-community/mathlib4). The Lean library is called
+This project formalizes Minecraft redstone in [Lean 4](https://lean-lang.org). The model
+(`Redstone.lean` and what it imports) depends on Lean alone; the propositions and their proofs
+use [Mathlib](https://github.com/leanprover-community/mathlib4). The Lean library is called
 `Redstone`.
 
 It has three parts:

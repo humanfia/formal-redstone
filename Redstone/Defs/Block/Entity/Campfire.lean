@@ -23,16 +23,16 @@ structure Campfire where
   items : Inventory
   /-- `cookingProgress`, saved as `CookingTimes`: for each slot, the game ticks its item has
   been cooking. -/
-  cookingProgress : List ℤ
+  cookingProgress : List Int
   /-- `cookingTime`, saved as `CookingTotalTimes`: for each slot, the game ticks its item has
   to cook. -/
-  cookingTime : List ℤ
+  cookingTime : List Int
   deriving DecidableEq, Repr
 
 namespace Campfire
 
 /-- `NUM_SLOTS`. -/
-def numSlots : ℕ := 4
+def numSlots : Nat := 4
 
 /-- A new campfire: four empty slots, nothing cooking. -/
 instance : Inhabited Campfire :=
@@ -40,7 +40,7 @@ instance : Inhabited Campfire :=
 
 /-- Reads one of the two arrays of four ints as `loadAdditional` does: the first four entries
 of the saved array are copied over zeros, and an absent array reads as zeros. -/
-def timesOfNbt (t : Nbt) (key : String) : List ℤ :=
+def timesOfNbt (t : Nbt) (key : String) : List Int :=
   match t.get? key with
   | some (.intArray l) => (l ++ List.replicate numSlots 0).take numSlots
   | _ => List.replicate numSlots 0

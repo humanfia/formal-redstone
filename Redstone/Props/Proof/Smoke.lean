@@ -1,6 +1,7 @@
 import Redstone.Defs.Mechanics.Dispatch
 import Redstone.Defs.Mechanics.Input
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # Smoke test of the proof method

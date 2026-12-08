@@ -22,13 +22,13 @@ structure CommandBlock where
   /-- `BaseCommandBlock.command`. -/
   command : String
   /-- `BaseCommandBlock.successCount`: what a comparator reads. -/
-  successCount : ℤ
+  successCount : Int
   /-- `BaseCommandBlock.trackOutput`. It only decides whether the output is kept. -/
   trackOutput : Bool
   /-- `BaseCommandBlock.updateLastExecution`. -/
   updateLastExecution : Bool
   /-- `BaseCommandBlock.lastExecution`: the game time of the last execution, or `-1`. -/
-  lastExecution : ℤ
+  lastExecution : Int
   /-- `CommandBlockEntity.powered`: the block saw a signal at its last neighbour update. -/
   powered : Bool
   /-- `CommandBlockEntity.conditionMet`. -/

@@ -22,7 +22,7 @@ structure Item where
   /-- The registry name of the item of the stack (`ItemStack.getItem`). -/
   item : String := "minecraft:air"
   /-- `ItemStack.getCount`. -/
-  count : ℕ := 0
+  count : Nat := 0
   /-- The stack has data components that differ from those of the item. `components` holds
   them, unless the entity was made by code that only tells that there are some
   (`unknownComponents`). -/
@@ -30,14 +30,14 @@ structure Item where
   /-- The component patch of the stack, as `ItemStack.components`. -/
   components : List (String × String) := []
   /-- `ItemEntity.age`, saved as `Age`. -/
-  age : ℤ := 0
+  age : Int := 0
   /-- `ItemEntity.pickupDelay`, saved as `PickupDelay`. -/
-  pickupDelay : ℤ := 0
+  pickupDelay : Int := 0
   /-- `ItemEntity.health`, saved as `Health`. -/
-  health : ℤ := 5
+  health : Int := 5
   /-- `Entity.getYRot()` as the bits of a `float`, saved in `Rotation`. The constructor of the
   entity draws it at random. -/
-  yRot : ℕ := 0
+  yRot : Nat := 0
   /-- The state `Entity.move` works with. -/
   phys : Physics := {}
   deriving BEq, Repr, Inhabited
@@ -52,7 +52,7 @@ def unknownComponents (d : Item) : Bool := d.hasComponents && d.components.isEmp
 
 /-- `ItemEntity.getItem().getMaxStackSize()`. A stack without components asks the table of the
 items directly. -/
-def maxStackSize (d : Item) : ℕ :=
+def maxStackSize (d : Item) : Nat :=
   if d.components.isEmpty then itemMaxStackSize d.item else d.stack.maxStackSize
 
 /-- Reads the data from the entity's saved NBT. Fields the model does not keep are ignored. -/

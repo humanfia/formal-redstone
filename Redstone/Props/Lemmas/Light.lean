@@ -1,5 +1,6 @@
 import Redstone.Defs.World.Light
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # Light, evaluated by the kernel

@@ -16,9 +16,9 @@ namespace Redstone
 
 /-- An integer property whose values run from `lo` to `hi`, where `lo` is not zero. Properties
 that start at zero use `Fin` instead. -/
-structure IntRange (lo hi : ℕ) where
+structure IntRange (lo hi : Nat) where
   /-- The value, as written in the block state. -/
-  val : ℕ
+  val : Nat
   lo_le : lo ≤ val
   le_hi : val ≤ hi
   deriving DecidableEq, Repr
@@ -26,11 +26,11 @@ structure IntRange (lo hi : ℕ) where
 namespace IntRange
 
 /-- The value `n`, if it lies in the range. -/
-def ofNat? (lo hi n : ℕ) : Option (IntRange lo hi) :=
+def ofNat? (lo hi n : Nat) : Option (IntRange lo hi) :=
   if h : lo ≤ n ∧ n ≤ hi then some ⟨n, h.1, h.2⟩ else none
 
 /-- Reads a value written in decimal. -/
-def parse? (lo hi : ℕ) (s : String) : Option (IntRange lo hi) := s.toNat? >>= ofNat? lo hi
+def parse? (lo hi : Nat) (s : String) : Option (IntRange lo hi) := s.toNat? >>= ofNat? lo hi
 
 end IntRange
 
@@ -41,7 +41,7 @@ def parseBool? : String → Option Bool
   | _ => none
 
 /-- Reads a number below `n` written in decimal. -/
-def parseFin? (n : ℕ) (s : String) : Option (Fin n) :=
+def parseFin? (n : Nat) (s : String) : Option (Fin n) :=
   s.toNat? >>= fun k => if h : k < n then some ⟨k, h⟩ else none
 
 /-- How a block reacts to being pushed by a piston (`PushReaction`). -/
@@ -59,7 +59,7 @@ inductive PushReaction
   deriving DecidableEq, Repr
 
 /-- Bit of a direction in the face masks of `Attrs`: down, up, north, south, west, east. -/
-def Direction.bit : Direction → ℕ
+def Direction.bit : Direction → Nat
   | .down => 0
   | .up => 1
   | .north => 2
@@ -91,31 +91,31 @@ structure Attrs where
   /-- `BlockState.getPistonPushReaction`. -/
   push : PushReaction
   /-- The bits of the `float` `BlockState.getDestroySpeed`; `-1.0` means unbreakable. -/
-  destroySpeedBits : ℕ
+  destroySpeedBits : Nat
   /-- `BlockState.getLightEmission`. -/
-  light : ℕ
+  light : Nat
   /-- Faces that are sturdy with `SupportType.FULL`, as a mask of `Direction.bit`. -/
-  sturdyFull : ℕ
+  sturdyFull : Nat
   /-- Faces that are sturdy with `SupportType.CENTER`. -/
-  sturdyCenter : ℕ
+  sturdyCenter : Nat
   /-- Faces that are sturdy with `SupportType.RIGID`. -/
-  sturdyRigid : ℕ
+  sturdyRigid : Nat
   /-- The block state of the fluid the block holds (`getFluidState().createLegacyBlock()`),
   written as a string; empty when there is no fluid. -/
   fluid : String
   /-- Index of the collision shape in the dump's shape table. -/
-  collision : ℕ
+  collision : Nat
   /-- Index of the outline shape. -/
-  outline : ℕ
+  outline : Nat
   /-- Index of the support shape. -/
-  supportShape : ℕ
+  supportShape : Nat
   /-- `BlockState.getLightDampening`: how much light loses on entering the block, from 0 to 15. -/
-  lightDampening : ℕ
+  lightDampening : Nat
   /-- Index of the shape with which the block occludes light at its faces
   (`LightEngine.getOcclusionShape`): `BlockState.getOcclusionShape` for a state that occludes
   and uses its shape for light occlusion (`canOcclude`, `useShapeForLightOcclusion`), the empty
   shape for every other state. -/
-  lightOcclusion : ℕ
+  lightOcclusion : Nat
   deriving DecidableEq, Repr
 
 namespace Attrs

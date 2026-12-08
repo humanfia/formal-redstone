@@ -54,7 +54,7 @@ def tickBlock (t : ScheduledTick) : M Unit := do
 fluid) are collected in one game tick. `LevelTicks.collectTicks` stops taking ticks from the
 chunks' queues once it has this many; the others stay scheduled and run in a later game
 tick. -/
-def maxScheduledTicksPerTick : ℕ := 65536
+def maxScheduledTicksPerTick : Nat := 65536
 
 /-- `LevelTicks.tick`: collects the scheduled ticks that are due, at most
 `maxScheduledTicksPerTick`, and runs them in order. Ticks scheduled meanwhile wait for a later
@@ -89,7 +89,7 @@ theorem runFluidTicks_of_empty (env : Env) (l : Level) (h : l.fluidTicks = [])
 
 /-- `ServerLevel.runBlockEvents`, bounded by `fuel` events: runs the block events in order
 until none is left. -/
-def runBlockEventsLoop : ℕ → M Unit
+def runBlockEventsLoop : Nat → M Unit
   | 0 => do
     if !(← get).blockEvents.isEmpty then setOverflow
   | fuel + 1 => do
@@ -103,7 +103,7 @@ def runBlockEventsLoop : ℕ → M Unit
       runBlockEventsLoop fuel
 
 /-- The bound on the number of block events run in one game tick. The game has none. -/
-def maxBlockEvents : ℕ := 1000000
+def maxBlockEvents : Nat := 1000000
 
 /-- Runs the block events. -/
 def runBlockEvents : M Unit := runBlockEventsLoop maxBlockEvents
@@ -113,7 +113,7 @@ whose entities are ticked. In the world of the tests these are the chunks whose 
 -8 to 15 (`tests/FORMAT.md`), so the blocks from -128 to 255; an entity that leaves them stays
 where it is and is no longer ticked. -/
 def inEntityTickingRange (e : Entity) : Bool :=
-  let block (v : Float) : ℤ := v.floor.toInt64.toInt
+  let block (v : Float) : Int := v.floor.toInt64.toInt
   let inRange (v : Float) : Bool := decide (-128 ≤ block v) && decide (block v ≤ 255)
   inRange e.base.pos.x && inRange e.base.pos.z
 
@@ -158,7 +158,7 @@ def tick : M Unit := do
 end Level
 
 /-- How deep reactions may nest before the model gives up and sets `Level.overflow`. -/
-def maxDepth : ℕ := 512
+def maxDepth : Nat := 512
 
 namespace Rules
 
@@ -169,7 +169,7 @@ def run {α : Type} (r : Rules) (x : M α) (l : Level) : α × Level := (x.run (
 def step (r : Rules) (l : Level) : Level := (r.run Level.tick l).2
 
 /-- The level after `n` game ticks. -/
-def steps (r : Rules) (n : ℕ) (l : Level) : Level := (r.step)^[n] l
+def steps (r : Rules) (n : Nat) (l : Level) : Level := iterate r.step n l
 
 end Rules
 

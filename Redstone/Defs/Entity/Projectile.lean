@@ -211,7 +211,7 @@ def boxOrigin (type : String) (pos : Vec3) : Vec3 :=
   if Tnt.windChargeTypes.contains type then ⟨pos.x, pos.y - windChargeOffset, pos.z⟩ else pos
 
 /-- The projectile with index `i`: the entity, its type and its data. -/
-def get? (i : ℕ) : M (Option (Entity × String × Entities.Projectile)) := do
+def get? (i : Nat) : M (Option (Entity × String × Entities.Projectile)) := do
   match (← get).entity? i with
   | some e =>
     match e.data with
@@ -220,18 +220,18 @@ def get? (i : ℕ) : M (Option (Entity × String × Entities.Projectile)) := do
   | none => return none
 
 /-- Changes the data of the projectile with index `i`. -/
-def modifyData (i : ℕ) (g : Entities.Projectile → Entities.Projectile) : M Unit :=
+def modifyData (i : Nat) (g : Entities.Projectile → Entities.Projectile) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .projectile type d => { e with data := .projectile type (g d) }
     | _ => e
 
 /-- `Entity.setPos(pos)` for the entity with index `i`. -/
-def setPos (i : ℕ) (pos : Vec3) : M Unit :=
+def setPos (i : Nat) (pos : Vec3) : M Unit :=
   Level.modifyEntity i fun e => { e with base := { e.base with pos := pos } }
 
 /-- `Entity.setDeltaMovement(motion)` for the entity with index `i`. -/
-def setMotion (i : ℕ) (motion : Vec3) : M Unit :=
+def setMotion (i : Nat) (motion : Vec3) : M Unit :=
   Level.modifyEntity i fun e => { e with base := { e.base with motion := motion } }
 
 /-- The projectile's own generator (`Entity.random`). -/
@@ -240,7 +240,7 @@ def random (e : Entity) (d : Entities.Projectile) : JavaRandom :=
 
 /-- `RandomSource.nextFloat()` of the generator of the projectile with index `i`, as the
 numerator of a fraction with denominator `2 ^ 24`. -/
-def nextFloat (i : ℕ) : M ℕ := do
+def nextFloat (i : Nat) : M Nat := do
   let some (e, _, d) ← get? i | return 0
   let (n, r) := (random e d).nextFloat24
   modifyData i fun d => { d with random := some r }
@@ -261,7 +261,7 @@ def isPickable (e : Entity) : Bool :=
 
 /-- `ProjectileUtil.computeMargin(source)`: how much the box of an entity is widened for a
 projectile that has been ticked `tickCount` times, as a `double`. -/
-def computeMargin (tickCount : ℕ) : Float :=
+def computeMargin (tickCount : Nat) : Float :=
   let m : Float32 := (Float32.ofNat tickCount - 2) / 20
   let m := if m ≤ Float32.ofBits 0x3e99999a then m else Float32.ofBits 0x3e99999a
   (if m ≥ 0 then m else 0).toFloat
@@ -298,7 +298,7 @@ that the projectile cannot hit besides those (`canHitEntity`).
 The flag tells that an entity of unknown size lay in the level, or that a block whose collision
 shape is not modelled lay on a line the arrow looked along; the caller then sets
 `Level.overflow`. -/
-def entityHits (l : Level) (i : ℕ) (area : AABB) (start stop : Vec3) (margin : Float)
+def entityHits (l : Level) (i : Nat) (area : AABB) (start stop : Vec3) (margin : Float)
     (arrow : Bool) (skip : Entity → Bool := fun _ => false) : List EntityHit × Bool :=
   l.entities.foldr (init := ([], false)) fun o (hits, unknown) =>
     if o.index == i || !isPickable o || skip o then (hits, unknown)
@@ -370,7 +370,7 @@ def meetsLavaCauldron (l : Level) (box : AABB) : Bool :=
         (l.blockAt ⟨x, y, z⟩).is .lava_cauldron
 
 /-- The block the entity with index `i` steps on (`getOnPosLegacy`), if it is on the ground. -/
-def effectPos (i : ℕ) : M (Option Pos) := do
+def effectPos (i : Nat) : M (Option Pos) := do
   let l ← get
   let some e := l.entity? i | return none
   return if e.base.onGround then some (Entity.getOnPosLegacy l e) else none
@@ -379,7 +379,7 @@ def effectPos (i : ℕ) : M (Option Pos) := do
 box is `box`: in its first tick, every bubble column in the blocks the box reaches
 (`LevelReader.findBlocksIn`) acts on it as on an entity precisely inside it
 (`Entity.Touch.bubbleColumnInside`). -/
-def handleFirstTickBubbleColumn (i : ℕ) (box : AABB) : M Unit := do
+def handleFirstTickBubbleColumn (i : Nat) (box : AABB) : M Unit := do
   for p in box.blocks do
     if let .bubbleColumn column := (← get).blockAt p then
       Touch.bubbleColumnInside i column.drag p
@@ -397,7 +397,7 @@ Then the end of `Entity.applyEffectsFromBlocks`: a projectile that burned and no
 hisses, at a pitch of two numbers from its own generator (`playEntityOnFireExtinguishedSound`,
 which a fireball overrides with nothing), and the fire ticks of a projectile that neither burns
 nor was set on fire are set to zero (`-getFireImmuneTicks()`). -/
-def fluidEffects (i : ℕ) (effects : List Entity.Touch.FluidEffect) : M Unit := do
+def fluidEffects (i : Nat) (effects : List Entity.Touch.FluidEffect) : M Unit := do
   let some (_, _, before) ← get? i | return
   for effect in effects do
     match effect with
@@ -424,7 +424,7 @@ def fluidEffects (i : ℕ) (effects : List Entity.Touch.FluidEffect) : M Unit :=
 that has just come into water, and is not in its first tick, makes a splash
 (`doWaterSplashEffect`: numbers from its own generator, and a game event). If fluids push it
 (`isPushedByFluid`, given as `pushed`), water and lava push it along their flow. -/
-def updateFluidInteraction (dims : Dimensions) (width : UInt32) (pushed : Bool) (i : ℕ) :
+def updateFluidInteraction (dims : Dimensions) (width : UInt32) (pushed : Bool) (i : Nat) :
     M Unit := do
   let some (e, type, d) ← get? i | return
   let box := dims.box (boxOrigin type e.base.pos)
@@ -444,7 +444,7 @@ once, and then `Entity.baseTick`, in which the projectile looks at the fluids ar
 (`updateFluidInteraction`), a burning projectile burns down and a projectile that fell out of
 the world is removed. `width` is the width of the entity type as the bits of a `float`, and
 `pushed` tells whether fluids push the projectile (`isPushedByFluid`). -/
-def baseTick (dims : Dimensions) (i : ℕ) (width : UInt32) (pushed : Bool := true) : M Unit := do
+def baseTick (dims : Dimensions) (i : Nat) (width : UInt32) (pushed : Bool := true) : M Unit := do
   let some (e, _, d) ← get? i | return
   if !d.hasBeenShot then
     -- `this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner())`, where the projectile is
@@ -457,7 +457,7 @@ def baseTick (dims : Dimensions) (i : ℕ) (width : UInt32) (pushed : Bool := tr
   if e.base.pos.y < -128 then Level.removeEntity i
 
 /-- `Projectile.onHitBlock(hitResult)`: the block that was hit is told. -/
-def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
+def onHitBlock (i : Nat) (hit : BlockHitResult) : M Unit := do
   let state ← Level.getBlock hit.blockPos
   let burning := ((← get? i).any fun (_, _, d) => d.fire > 0)
   match state with
@@ -478,7 +478,7 @@ def onHitBlock (i : ℕ) (hit : BlockHitResult) : M Unit := do
   (← Level.behaviour state).onProjectileHit hit.blockPos hit.direction hit.location i
 
 /-- The end of `Projectile.onHit(hitResult)` for a block: the game event of the landing. -/
-def landed (i : ℕ) (hit : BlockHitResult) : M Unit := do
+def landed (i : Nat) (hit : BlockHitResult) : M Unit := do
   Level.gameEvent "minecraft:projectile_land" hit.blockPos
     { sourceEntity := some (.entity i), affectedState := some (← Level.getBlock hit.blockPos) }
 
@@ -486,7 +486,7 @@ def landed (i : ℕ) (hit : BlockHitResult) : M Unit := do
 
 /-- `Entity.igniteForTicks(ticks)` for the minecart with index `j`: it burns for `ticks`, unless
 it already burns for longer. -/
-def igniteMinecart (j : ℕ) (ticks : ℤ) : M Unit :=
+def igniteMinecart (j : Nat) (ticks : Int) : M Unit :=
   Level.modifyEntity j fun e =>
     match e.data with
     | .minecart kind d =>
@@ -504,12 +504,12 @@ breaks and drops itself and its load. A projectile that burns ignites a TNT mine
 minecart like any other and primes a fast one (`MinecartTNT.destroy`). This is what
 `Entity.Minecart.hurtByBlock` does for a block that is or is not fire, with the items that a
 broken minecart drops made in the tick of the projectile. -/
-def hurtMinecart (i j : ℕ) (damage : Float32) (burning : Bool) : M Unit :=
+def hurtMinecart (i j : Nat) (damage : Float32) (burning : Bool) : M Unit :=
   Minecart.hurtByBlock j (i + 1) damage burning
 
 /-- The end of `Projectile.onHit(hitResult)` for an entity: the game event of the landing, where
 the projectile hit the entity. -/
-def landedOnEntity (i : ℕ) (hit : EntityHit) : M Unit :=
+def landedOnEntity (i : Nat) (hit : EntityHit) : M Unit :=
   Component.Sculk.onGameEventAt "minecraft:projectile_land" hit.location
     { sourceEntity := some (.entity i) }
 
@@ -525,7 +525,7 @@ burning arrow makes a TNT minecart explode at once (`MinecartTNT.hurtServer`), w
 of the speed of the arrow as the speed of the explosion. The minecart always takes the hit, so
 the arrow draws the pitch of its sound and is discarded; the caller removes it at the end of
 its tick, which the game goes on with. -/
-def arrowHitEntity (i : ℕ) (hit : EntityHit) : M Unit := do
+def arrowHitEntity (i : Nat) (hit : EntityHit) : M Unit := do
   let some (e, type, d) ← get? i | return
   let .minecart _ _ := hit.entity.data
     | Level.setOverflow
@@ -535,7 +535,7 @@ def arrowHitEntity (i : ℕ) (hit : EntityHit) : M Unit := do
   let pow := Phys.toFloat32 e.base.motion.lengthSqr.sqrt
   let raw := pow * d.baseDamage
   let clamped := if raw < 0.0 then 0.0 else Phys.min raw 2147483647.0
-  let damage : ℕ := clamped.ceil.toUInt64.toNat
+  let damage : Nat := clamped.ceil.toUInt64.toNat
   let damage ←
     if d.crit then do
       let (n, r) := (random e d).nextInt (damage / 2 + 2)
@@ -566,7 +566,7 @@ an egg hurts the minecart by nothing (`hurt(…, 0)`), which still counts as a h
 (`awardWithDirection` with the reversed velocity), which the model does not have: it sets
 `Level.overflow`. Then the landing is announced, one egg in eight hatches (`Level.overflow`),
 and the projectile is gone. -/
-def throwableHitEntity (i : ℕ) (type : String) (hit : EntityHit) : M Unit := do
+def throwableHitEntity (i : Nat) (type : String) (hit : EntityHit) : M Unit := do
   let some (e, _, d) ← get? i | return
   let .minecart _ _ := hit.entity.data
     | Level.setOverflow
@@ -587,11 +587,11 @@ def shouldFall (l : Level) (pos : Vec3) (noClip : Option Direction := none) : Bo
   (shapes.isEmpty, unmodelled)
 
 /-- `RandomSource.nextFloat() * 0.2F`, as a `double`. -/
-def fallFactor (n : ℕ) : Float := (Float32.ofNat n / 16777216 * Float32.ofBits 0x3e4ccccd).toFloat
+def fallFactor (n : Nat) : Float := (Float32.ofNat n / 16777216 * Float32.ofBits 0x3e4ccccd).toFloat
 
 /-- `AbstractArrow.startFalling`: the arrow is no longer in the ground, keeps a random part of
 its velocity, and is young again. -/
-def startFalling (i : ℕ) : M Unit := do
+def startFalling (i : Nat) : M Unit := do
   let x ← nextFloat i
   let y ← nextFloat i
   let z ← nextFloat i
@@ -603,7 +603,7 @@ def startFalling (i : ℕ) : M Unit := do
 /-- `AbstractArrow.onHitBlock(hitResult)` and the rest of `Projectile.onHit`: the block is told,
 then the arrow backs out a twentieth of a block against its velocity, stops and is in the
 ground. -/
-def arrowOnHit (i : ℕ) (hit : BlockHitResult) : M Unit := do
+def arrowOnHit (i : Nat) (hit : BlockHitResult) : M Unit := do
   let lastState ← Level.getBlock hit.blockPos
   modifyData i fun d => { d with lastState := some lastState }
   onHitBlock i hit
@@ -632,7 +632,7 @@ block (`firstArrowHit`), or else to the block, tells the blocks on that way, and
 entity (`arrowHitEntity`) or the block. An arrow that hit an entity is discarded, but the game
 goes on with its tick (the drag, gravity and `Projectile.tick` of a removed entity, which may
 still announce its shot or a splash); the model removes it at the end. -/
-def arrowFly (i : ℕ) : M Unit := do
+def arrowFly (i : Nat) : M Unit := do
   let some (e, type, d) ← get? i | return
   let l ← get
   let start := e.base.pos
@@ -676,7 +676,7 @@ def arrowFly (i : ℕ) : M Unit := do
   if discarded then Level.removeEntity i
 
 /-- `AbstractArrow.tick` for the entity with index `i`. -/
-def arrowTick (i : ℕ) : M Unit := do
+def arrowTick (i : Nat) : M Unit := do
   let some (e, _, d) ← get? i | return
   let l ← get
   let pos := e.base.pos
@@ -731,13 +731,13 @@ fits, among the centres within a quarter of a block of its own (`unstuckIfPossib
 `CollisionGetter.findFreePosition`): the cube of those centres, which is the box of the orb,
 less every colliding box grown by a quarter of a block. When a full block grown so holds the
 whole cube, nothing is left and the orb stays; otherwise `Level.overflow` is set. -/
-def addExperienceOrb (pos : Vec3) (face : Direction) (value : ℕ) : M Unit := do
+def addExperienceOrb (pos : Vec3) (face : Direction) (value : Nat) : M Unit := do
   let r ← Level.newEntityRandom
   let (yaw, r) := r.nextFloat24
   let (dx, r) := r.nextDouble53
   let (dy, r) := r.nextDouble53
   let (dz, r) := r.nextDouble53
-  let toDouble (n : ℕ) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
+  let toDouble (n : Nat) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
   let scale := Float.ofBits 0x3fc999999999999a
   let shift := Float.ofBits 0x3fb999999999999a
   let motion : Vec3 :=
@@ -767,7 +767,7 @@ def addExperienceOrb (pos : Vec3) (face : Direction) (value : ℕ) : M Unit := d
 
 /-- The loop of `ExperienceOrb.awardWithDirection(level, pos, roughly, amount)` for the normal
 of the face `face`. `fuel` bounds the number of orbs; the amount is enough. -/
-def awardExperience (pos : Vec3) (face : Direction) : ℕ → ℕ → M Unit
+def awardExperience (pos : Vec3) (face : Direction) : Nat → Nat → M Unit
   | 0, _ => pure ()
   | fuel + 1, amount => do
     if amount = 0 then return
@@ -779,7 +779,7 @@ def awardExperience (pos : Vec3) (face : Direction) : ℕ → ℕ → M Unit
 `ThrownEgg.onHit` and `ThrownExperienceBottle.onHit`. The projectile hits the entity nearest to
 its start that its way meets before the first block (`nearestHit`, `throwableHitEntity`), or
 else that block. -/
-def throwableTick (i : ℕ) : M Unit := do
+def throwableTick (i : Nat) : M Unit := do
   let some (e, _, d) ← get? i | return
   if d.firstTick then handleFirstTickBubbleColumn i (throwableDims.box e.base.pos)
   let some (e, type, d) ← get? i | return
@@ -832,14 +832,14 @@ def throwableTick (i : ℕ) : M Unit := do
 
 /-- `ServerLevel.explode` for a projectile: `Redstone.Entity.Tnt.explode` with the projectile
 as the source of the explosion. -/
-def explode (i : ℕ) (center : Vec3) (radius : Float32) (fire : Bool)
+def explode (i : Nat) (center : Vec3) (radius : Float32) (fire : Bool)
     (interaction : Tnt.ExplosionInteraction) (calculator : Tnt.DamageCalculator) : M Unit := do
   Tnt.explode center radius fire interaction calculator (some i) (i + 1)
 
 /-- `WindCharge.explode(position)` and `BreezeWindCharge.explode(position)`: an explosion that
 triggers blocks, of the power 1.2 with the knockback 1.22 for the wind charge that is thrown,
 and of the power 3 with the knockback 1 for the wind charge of a breeze. -/
-def windExplode (i : ℕ) (type : String) (position : Vec3) : M Unit :=
+def windExplode (i : Nat) (type : String) (position : Vec3) : M Unit :=
   if type == "minecraft:breeze_wind_charge" then
     explode i position 3.0 false .trigger (Tnt.windChargeCalculator 1.0)
   else
@@ -855,7 +855,7 @@ it and `onHitBlock`.
   block in front of the face if that is air (`BaseFireBlock.getState`), and is gone.
 * A large fireball (`LargeFireball.onHit`) tells the block and then explodes where it is, with
   fire, as a mob does. -/
-def hurtingOnHit (i : ℕ) (type : String) (hit : BlockHitResult) : M Unit := do
+def hurtingOnHit (i : Nat) (type : String) (hit : BlockHitResult) : M Unit := do
   onHitBlock i hit
   if Tnt.windChargeTypes.contains type then
     let normal := (⟨0, 0, 0⟩ : Pos).step hit.direction
@@ -889,7 +889,7 @@ that it hits; any other entity sets `Level.overflow`.
 * A wind charge (`AbstractWindCharge.onHitEntity`) hurts it by 1 and bursts where it is.
 
 The landing is announced after `onHitEntity`, and the projectile is gone. -/
-def hurtingHitEntity (i : ℕ) (type : String) (hit : EntityHit) : M Unit := do
+def hurtingHitEntity (i : Nat) (type : String) (hit : EntityHit) : M Unit := do
   let some (e, _, d) ← get? i | return
   let .minecart _ _ := hit.entity.data
     | Level.setOverflow
@@ -921,7 +921,7 @@ all of it. Then it moves along its velocity up to the first block in its way, te
 it touches, runs `Projectile.tick`, burns for another second unless it is a wind charge
 (`shouldBurn`), and at last hits the block, or the entity nearest to its start that its way
 meets before the block (`nearestHit`, `hurtingHitEntity`). -/
-def hurtingTick (i : ℕ) : M Unit := do
+def hurtingTick (i : Nat) : M Unit := do
   let some (e, type, d) ← get? i | return
   let l ← get
   let wind := Tnt.windChargeTypes.contains type
@@ -995,7 +995,7 @@ game has nothing that holds it to its block. But after the move it looks whether
 (`AbstractArrow.move`), while the blocks that the piston moves are not in its way, and then
 falls (`startFalling`). `Entity.move` reads whether the arrow is in water (`isInWater()`, for
 its fall), which the arrow keeps with its own data. -/
-def moveByPiston (i : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
+def moveByPiston (i : Nat) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
   let some (e, _, _) ← get? i | return
   modifyData i fun d => { d with phys := { d.phys with wasTouchingWater := d.wasTouchingWater } }
   let previousPos := e.base.pos
@@ -1012,7 +1012,7 @@ def moveByPiston (i : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit
     e.modifyPhys fun p => { p with movementThisTick := p.movementThisTick.dropLast }
 
 /-- The tick of a projectile. -/
-def tick (i : ℕ) : M Unit := do
+def tick (i : Nat) : M Unit := do
   let some (_, type, d) ← get? i | return
   -- powder snow would carry the projectile (`Level.clip`, `Entity.Touch.insideShape`)
   if d.phys.fallDistance > 2.5 then Level.setOverflow

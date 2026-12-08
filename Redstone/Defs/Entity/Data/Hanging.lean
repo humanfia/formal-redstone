@@ -57,9 +57,9 @@ structure ItemFrame where
   /-- `ItemFrame.getRotation()`, saved as `ItemRotation`: from 0 to 7, or from -7 to -1 for a
   frame that was loaded with a negative `ItemRotation` (`setRotation` keeps `rotation % 8`, the
   remainder of Java). -/
-  rotation : ℤ := 0
+  rotation : Int := 0
   /-- `ItemFrame.dropChance`, saved as `ItemDropChance`, as the bits of a `float`. -/
-  dropChance : ℕ := 0x3f800000
+  dropChance : Nat := 0x3f800000
   /-- `ItemFrame.fixed`, saved as `Fixed`: the frame never falls off. -/
   fixed : Bool := false
   /-- `Entity.isInvulnerable()`, saved as `Invulnerable`: the frame is not hurt by what does not
@@ -68,7 +68,7 @@ structure ItemFrame where
   invulnerable : Bool := false
   /-- `BlockAttachedEntity.ticksSinceLastCheck`: the game ticks since the frame last checked
   that it can stay. Not saved; a frame that is loaded starts from 0. -/
-  ticksSinceLastCheck : ℕ := 0
+  ticksSinceLastCheck : Nat := 0
   deriving Repr
 
 instance : Inhabited ItemFrame := ⟨{ pos := ⟨0, 0, 0⟩, facing := .south }⟩
@@ -81,7 +81,7 @@ instance : BEq ItemFrame :=
 namespace ItemFrame
 
 /-- `Direction.from3DDataValue`, for the values 0 to 5 (`Direction.LEGACY_ID_CODEC`). -/
-def directionOfId? : ℤ → Option Direction
+def directionOfId? : Int → Option Direction
   | 0 => some .down
   | 1 => some .up
   | 2 => some .north
@@ -131,7 +131,7 @@ this and the measure of the block the frame is in, which is never negative, and 
 whose input is negative does what one whose input is 0 does (`calculateOutputSignal` gives 0 and
 `shouldTurnOn` is false as soon as the signal from the sides, which is never negative, exceeds
 the input). -/
-def analogOutput (d : ItemFrame) : ℕ :=
+def analogOutput (d : ItemFrame) : Nat :=
   if d.isEmpty then 0 else (d.rotation.tmod 8 + 1).toNat
 
 /-- The size (width, height) of an item frame as `float` bits, which is what

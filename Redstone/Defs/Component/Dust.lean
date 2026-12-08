@@ -199,7 +199,7 @@ def updateShape (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) (neighb
 
 /-- `updateIndirectNeighbourShapes`: shape updates for the dust one level down or up from each
 connected side, unless there is dust right next to that side. -/
-def updateIndirectNeighbourShapes (s : RedstoneWire) (p : Pos) (flags limit : ℕ) : M Unit :=
+def updateIndirectNeighbourShapes (s : RedstoneWire) (p : Pos) (flags limit : Nat) : M Unit :=
   Direction.horizontals.forM fun d => do
     if isConnected (side s d) && !isWire (← Level.getBlock (p.step d)) then
       for q in [(p.step d).step .down, (p.step d).step .up] do
@@ -221,17 +221,17 @@ def muted (env : Env) : Env :=
 
 /-- `RedstoneWireBlock.getBlockSignal(level, pos)`: the strongest signal `p` receives from its
 neighbours when dust gives none. -/
-def blockSignal (env : Env) (l : Level) (p : Pos) : ℕ := l.bestNeighborSignalAt (muted env) p
+def blockSignal (env : Env) (l : Level) (p : Pos) : Nat := l.bestNeighborSignalAt (muted env) p
 
 /-- `getWireSignal(pos, state)`: the power of `b` if it is dust. -/
-def wireSignal : Block → ℕ
+def wireSignal : Block → Nat
   | .redstoneWire s => s.power
   | _ => 0
 
 /-- `getIncomingWireSignal(level, pos)`: one less than the strongest power of the dust next to
 `p`, on top of a neighbouring conductor (unless a conductor covers `p`), or below a neighbour
 that is not a conductor. -/
-def incomingWireSignal (l : Level) (p : Pos) : ℕ :=
+def incomingWireSignal (l : Level) (p : Pos) : Nat :=
   let best := Direction.horizontals.foldl
     (fun best d =>
       let neighborPos := p.step d
@@ -246,13 +246,13 @@ def incomingWireSignal (l : Level) (p : Pos) : ℕ :=
   best - 1
 
 /-- `calculateTargetStrength(level, pos)`: the power dust at `p` should have. -/
-def targetStrength (env : Env) (l : Level) (p : Pos) : ℕ :=
+def targetStrength (env : Env) (l : Level) (p : Pos) : Nat :=
   let signal := blockSignal env l p
   if signal = 15 then signal else max signal (incomingWireSignal l p)
 
 /-- `BlockPos.hashCode` spread as `HashMap.hash` does, reduced to an index of a table with 16
 buckets. -/
-def hashBucket (p : Pos) : ℕ :=
+def hashBucket (p : Pos) : Nat :=
   let h := (((p.y + p.z * 31) * 31 + p.x) % 4294967296).toNat
   (h ^^^ (h >>> 16)) % 16
 
@@ -321,7 +321,7 @@ def neighborChanged (s : RedstoneWire) (p : Pos) : M Unit := do
 connected to, and nothing to the block above it. `d` points from the neighbour that asks to the
 dust, so the block below asks with `up`. The connections are computed again from the level, not
 read from the state. -/
-def signal (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) : ℕ :=
+def signal (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) : Nat :=
   if d = .down then 0
   else if s.power.val = 0 then 0
   else if d ≠ .up && !isConnected (side (connectionState l s p) d.opposite) then 0

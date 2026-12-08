@@ -29,19 +29,19 @@ structure Projectile where
   /-- `AbstractArrow.isInGround()` (`inGround`). -/
   inGround : Bool := false
   /-- `AbstractArrow.life` (`life`): the game ticks the arrow has been lying. -/
-  life : ℤ := 0
+  life : Int := 0
   /-- `AbstractArrow.shakeTime` (`shake`). -/
-  shake : ℤ := 0
+  shake : Int := 0
   /-- `AbstractArrow.lastState` (`inBlockState`): the state of the block the arrow hit. -/
   lastState : Option Block := none
   /-- `Projectile.hasBeenShot` (`HasBeenShot`): the game event of the shot was sent. -/
   hasBeenShot : Bool := false
   /-- `Entity.getRemainingFireTicks()` (`Fire`). -/
-  fire : ℤ := 0
+  fire : Int := 0
   /-- `Entity.isNoGravity()` (`NoGravity`). -/
   noGravity : Bool := false
   /-- `Entity.tickCount`: the number of game ticks the entity has been ticked. Not saved. -/
-  tickCount : ℕ := 0
+  tickCount : Nat := 0
   /-- `Entity.firstTick`: `Entity.baseTick` has not run yet. Not saved. -/
   firstTick : Bool := true
   /-- `Entity.wasTouchingWater` (`isInWater()`): the projectile was in water when it last
@@ -52,7 +52,7 @@ structure Projectile where
   the key has 0.1, a wind charge too, although the game makes wind charges with none. -/
   accelerationPower : Float := 0.1
   /-- `LargeFireball.explosionPower` (`ExplosionPower`). -/
-  explosionPower : ℤ := 1
+  explosionPower : Int := 1
   /-- `Entity.random`, the entity's own generator, once the model has drawn from it. `none`
   stands for the generator as the constructor of the entity left it. Not saved. -/
   random : Option JavaRandom := none
@@ -62,7 +62,7 @@ structure Projectile where
   /-- `AbstractArrow.isCritArrow()` (`crit`). -/
   crit : Bool := false
   /-- `AbstractArrow.getPierceLevel()` (`PierceLevel`). -/
-  pierceLevel : ℤ := 0
+  pierceLevel : Int := 0
   /-- `AbstractArrow.firedFromWeapon` (`weapon`) is recorded: its enchantments would change the
   damage of a hit. -/
   hasWeapon : Bool := false

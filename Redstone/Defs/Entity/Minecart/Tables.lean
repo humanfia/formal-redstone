@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Tables for the minecart model
 
@@ -17,8 +15,6 @@ not edit. The tables are:
 The shape table is not particular to minecarts and should move to the block inventory once
 another component needs it.
 -/
-
-set_option linter.style.longLine false
 
 @[expose] public section
 

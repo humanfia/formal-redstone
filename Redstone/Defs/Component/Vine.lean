@@ -124,7 +124,7 @@ def isLiquid (b : Block) : Bool := b.is .water || b.is .lava || b.is .bubble_col
 /-! ### Breaking in a scheduled tick -/
 
 /-- `Fluids.WATER.getTickDelay(level)`. -/
-def waterTickDelay : ℕ := 5
+def waterTickDelay : Nat := 5
 
 /-- `tick` of the blocks that break when they cannot stay. -/
 def breakTick (survives : Level → Pos → Bool) (p : Pos) : M Unit := do
@@ -156,7 +156,7 @@ discarded with the last (`ExperienceOrb.hurtServer`). A minecart takes 10 points
 breaks when it has more than 40 (`Entity.Minecart.hurtByBlock`; what it drops is made by its own
 tick, which is where a minecart touches blocks). A falling block, primed TNT, a projectile and
 lightning are not hurt. The damage of the other entities is not modelled. -/
-def cactusEntityInside (i : ℕ) : M Unit := do
+def cactusEntityInside (i : Nat) : M Unit := do
   let some e := (← get).entity? i | return
   match e.data with
   | .item dt =>
@@ -358,7 +358,7 @@ source of the game event `block_destroy`.
 
 The game rules `projectiles_can_break_blocks` and `mob_griefing` have their default values, and
 a projectile has no owner whose rights would have to be asked (`Projectile.mayInteract`). -/
-def chorusFlowerProjectileHit (p : Pos) (i : ℕ) : M Unit := do
+def chorusFlowerProjectileHit (p : Pos) (i : Nat) : M Unit := do
   let some e := (← get).entity? i | return
   let .projectile type _ := e.data | return
   if !impactProjectile type then return
@@ -534,7 +534,7 @@ open Growth
 /-- How many blocks of the kind `id` stand in a column that ends at `p`, `p` included: the loop
 `while (level.getBlockState(pos.below(height)).is(this)) height++`. `fuel` bounds the walk; the
 build height does. -/
-def columnHeight (id : BlockId) (l : Level) (p : Pos) : ℕ → ℕ → ℕ
+def columnHeight (id : BlockId) (l : Level) (p : Pos) : Nat → Nat → Nat
   | 0, height => height
   | fuel + 1, height =>
     if (l.blockAt ⟨p.x, p.y - height, p.z⟩).id == id then columnHeight id l p fuel (height + 1)
@@ -542,7 +542,7 @@ def columnHeight (id : BlockId) (l : Level) (p : Pos) : ℕ → ℕ → ℕ
 
 /-- `random.nextDouble() <= 0.25` and `random.nextDouble() <= 0.1`: the bounds for the numerator
 of the draw. -/
-def cactusFlowerBound (height : ℕ) : ℕ := if height ≥ 3 then 2251799813685249 else 900719925474100
+def cactusFlowerBound (height : Nat) : Nat := if height ≥ 3 then 2251799813685249 else 900719925474100
 
 /-- `CactusBlock.randomTick`. Under air a cactus ages. At age 15 a cactus that is less than
 three high puts a cactus on itself and starts again from 0; one that is three high stays as it
@@ -585,10 +585,10 @@ def sugarCaneRandomTick (s : Blocks.SugarCane) (p : Pos) : M Unit := do
 
 /-- `getHeightAboveUpToMax` and `getHeightBelowUpToMax` of `BambooStalkBlock`: how many bamboo
 stalks follow `p` in the direction `d`, at most 16. -/
-def bambooHeight (l : Level) (p : Pos) (d : Direction) : ℕ → ℕ → ℕ
+def bambooHeight (l : Level) (p : Pos) (d : Direction) : Nat → Nat → Nat
   | 0, height => height
   | fuel + 1, height =>
-    let dy : ℤ := if d = .up then height + 1 else -(height + 1 : ℤ)
+    let dy : Int := if d = .up then height + 1 else -(height + 1 : Int)
     if (l.blockAt ⟨p.x, p.y + dy, p.z⟩).is .bamboo then bambooHeight l p d fuel (height + 1)
     else height
 
@@ -597,7 +597,7 @@ stalk `s` at `p`, which is `height` high. The new stalk has the leaves, and the 
 below it lose theirs step by step; the stalk is thick when the one below is or when there are
 two stalks below; and from a height of 11 on it may be the last one (one time in four, and
 always at height 15). -/
-def growBamboo (s : Blocks.BambooStalk) (p : Pos) (height : ℕ) : M Unit := do
+def growBamboo (s : Blocks.BambooStalk) (p : Pos) (height : Nat) : M Unit := do
   let l ← get
   let belowPos := p.step .down
   let twoBelowPos := belowPos.step .down
@@ -651,7 +651,7 @@ def bambooBonemeal (p : Pos) : M Bool := do
   let l ← get
   let heightAbove := bambooHeight l p .up 16 0
   let heightBelow := bambooHeight l p .down 16 0
-  let top (heightAbove : ℕ) : Pos := ⟨p.x, p.y + heightAbove, p.z⟩
+  let top (heightAbove : Nat) : Pos := ⟨p.x, p.y + heightAbove, p.z⟩
   let growing (l : Level) (q : Pos) : Bool :=
     match l.blockAt q with
     | .bambooStalk t => t.stage.val != 1
@@ -685,13 +685,13 @@ def Plant.canGrowInto (k : Plant) (b : Block) : Bool := if k.kelp then b.is .wat
 
 /-- `growPerTickProbability` as the bound for the numerator of `random.nextDouble()`: 0.14 for
 kelp and 0.1 for the vines. -/
-def Plant.growBound (k : Plant) : ℕ := if k.kelp then 1261007895663739 else 900719925474100
+def Plant.growBound (k : Plant) : Nat := if k.kelp then 1261007895663739 else 900719925474100
 
 /-- `GrowingPlantHeadBlock.randomTick`, for a head of age `age`: with the chance of the plant,
 a head below age 25 puts a head of the next age in front of itself if the plant can grow into
 what is there. `grown` is `getGrowIntoState`, the head of a given age; that of cave vines draws
 whether it has berries. -/
-def headRandomTick (k : Plant) (age : ℕ) (grown : ℕ → M Block) (p : Pos) : M Unit := do
+def headRandomTick (k : Plant) (age : Nat) (grown : Nat → M Block) (p : Pos) : M Unit := do
   if age < 25 then
     if (← nextDouble) < k.growBound then
       let growthPos := p.step k.growth
@@ -701,7 +701,7 @@ def headRandomTick (k : Plant) (age : ℕ) (grown : ℕ → M Block) (p : Pos) :
 /-- `NetherVines.getBlocksToGrowWhenBonemealed(random)`: draws are made while they fall below
 a chance that starts at 1 and is multiplied by 0.826 each time; the number of draws that did is
 returned. The chance is a `double`, as in the game. -/
-def netherVinesBlocksToGrow : ℕ → Float → ℕ → M ℕ
+def netherVinesBlocksToGrow : Nat → Float → Nat → M Nat
   | 0, _, count => pure count
   | fuel + 1, growProbability, count => do
     if Float.ofNat (← nextDouble) / 9007199254740992.0 < growProbability then
@@ -711,7 +711,7 @@ def netherVinesBlocksToGrow : ℕ → Float → ℕ → M ℕ
 /-- `GrowingPlantHeadBlock.performBonemeal` for the head of age `age` at `p`: heads of
 increasing age are put in front of it, as many as `getBlocksToGrowWhenBonemealed` says (one for
 kelp) and as the plant can grow into. `head` gives the head of an age. -/
-def headPerformBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos) : M Unit := do
+def headPerformBonemeal (k : Plant) (age : Nat) (head : Nat → Block) (p : Pos) : M Unit := do
   let blocksToGrow ← if k.kelp then pure 1 else netherVinesBlocksToGrow 2000 1.0 0
   let mut forwardPos := p.step k.growth
   let mut nextAge := min (age + 1) 25
@@ -724,7 +724,7 @@ def headPerformBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos)
 
 /-- The age of the head of a growing plant other than cave vines, and the head of a given
 age. -/
-def head? : Block → Option (Plant × ℕ × (ℕ → Block))
+def head? : Block → Option (Plant × Nat × (Nat → Block))
   | .kelp s => some (kelp, s.age.val, fun n => .kelp ⟨Fin.ofNat 26 (min n 25)⟩)
   | .twistingVines s =>
     some (twistingVines, s.age.val, fun n => .twistingVines ⟨Fin.ofNat 26 (min n 25)⟩)
@@ -734,7 +734,7 @@ def head? : Block → Option (Plant × ℕ × (ℕ → Block))
 
 /-- Bone meal on the head of kelp or of twisting or weeping vines
 (`GrowingPlantHeadBlock.isValidBonemealTarget`, `performBonemeal`). -/
-def headBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos) : M Bool := do
+def headBonemeal (k : Plant) (age : Nat) (head : Nat → Block) (p : Pos) : M Bool := do
   let growthPos := p.step k.growth
   if k.canGrowInto ((← get).blockAt growthPos) && isInsideBuildHeight growthPos then
     headPerformBonemeal k age head p
@@ -743,7 +743,7 @@ def headBonemeal (k : Plant) (age : ℕ) (head : ℕ → Block) (p : Pos) : M Bo
 
 /-- `BlockUtil.getTopConnectedBlock(level, pos, bodyBlock, growthDirection, headBlock)`: the
 position of the head of the plant whose body is at `p`, if the body leads to one. -/
-def getHeadPos (k : Plant) (l : Level) : ℕ → Pos → Option Pos
+def getHeadPos (k : Plant) (l : Level) : Nat → Pos → Option Pos
   | 0, _ => none
   | fuel + 1, p =>
     let forwardPos := p.step k.growth
@@ -766,7 +766,7 @@ def bodyBonemeal (k : Plant) (p : Pos) : M Bool := do
 
 /-- `random.nextFloat() < 0.11F`, the chance of berries on cave vines that grow: the bound for
 the numerator of the draw. -/
-def caveVinesBerriesBound : ℕ := 1845494
+def caveVinesBerriesBound : Nat := 1845494
 
 /-! ### Growth: chorus flower -/
 
@@ -786,12 +786,12 @@ def allNeighborsEmpty (l : Level) (p : Pos) (ignore : Option Direction) : Bool :
     some d == ignore || (l.blockAt (p.step d)).isAir
 
 /-- The chorus flower of the given age. -/
-def chorusFlowerOfAge (age : ℕ) : Block := .chorusFlower ⟨Fin.ofNat 6 (min age 5)⟩
+def chorusFlowerOfAge (age : Nat) : Block := .chorusFlower ⟨Fin.ofNat 6 (min age 5)⟩
 
 /-- How many chorus plants stand below the flower at `p`, counted as the game does: `height`
 starts at 1 and looks at up to four blocks further down; the flag says whether the column of
 plants stands on end stone. -/
-def chorusPillar (l : Level) (p : Pos) : ℕ → ℕ → ℕ × Bool
+def chorusPillar (l : Level) (p : Pos) : Nat → Nat → Nat × Bool
   | 0, height => (height, false)
   | fuel + 1, height =>
     let testState := l.blockAt ⟨p.x, p.y - (height + 1), p.z⟩
@@ -802,7 +802,7 @@ def chorusPillar (l : Level) (p : Pos) : ℕ → ℕ → ℕ × Bool
 The flower grows upwards (it becomes a plant, with a flower of its age above) when it stands on
 end stone, on air, or on a column of plants that is short enough for a draw; otherwise it tries
 to branch to the side, with flowers one age older, and when it cannot it dies (age 5). -/
-def chorusFlowerRandomTick (currentAge : ℕ) (p : Pos) : M Unit := do
+def chorusFlowerRandomTick (currentAge : Nat) (p : Pos) : M Unit := do
   let above := p.step .up
   let l ← get
   if !((l.blockAt above).isAir && above.y ≤ 319) then return
@@ -856,9 +856,9 @@ def vineDefault : Blocks.Vine := ⟨false, false, false, false, false⟩
 /-- `VineBlock.canSpread`: at most four vines within four blocks horizontally and one
 vertically, the vine itself among them. -/
 def vineCanSpread (l : Level) (p : Pos) : Bool :=
-  let count := (List.range 9).foldl (init := 0) fun n dx =>
-    (List.range 3).foldl (init := n) fun n dy =>
-      (List.range 9).foldl (init := n) fun n dz =>
+  let count := (List.range 9).foldl (init := 0) fun n (dx : Nat) =>
+    (List.range 3).foldl (init := n) fun n (dy : Nat) =>
+      (List.range 9).foldl (init := n) fun n (dz : Nat) =>
         if (l.blockAt ⟨p.x + dx - 4, p.y + dy - 1, p.z + dz - 4⟩).is .vine then n + 1 else n
   count ≤ 4
 
@@ -875,7 +875,7 @@ def clockWise : Direction → Direction
 
 /-- `random.nextFloat() < 0.05`, a comparison with a `double`: the bound for the numerator of
 the draw. -/
-def vineUpBound : ℕ := 838861
+def vineUpBound : Nat := 838861
 
 /-- `VineBlock.randomTick` (the game rule `spread_vines` is on): one time in four the vine
 draws a direction. To a side where it has no face it spreads if there are not too many vines

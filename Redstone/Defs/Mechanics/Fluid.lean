@@ -66,13 +66,13 @@ namespace Redstone
 namespace FaceShape
 
 /-- The last two elements of a list. -/
-def lastCell : List ℚ → Option (ℚ × ℚ)
+def lastCell : List Rat → Option (Rat × Rat)
   | [lo, hi] => some (lo, hi)
   | _ :: rest => lastCell rest
   | [] => none
 
 /-- The first two elements of a list. -/
-def firstCell : List ℚ → Option (ℚ × ℚ)
+def firstCell : List Rat → Option (Rat × Rat)
   | lo :: hi :: _ => some (lo, hi)
   | _ => none
 
@@ -226,7 +226,7 @@ def isHole (kind : Fluid) (l : Level) (p : Pos) : Bool :=
 there are from `p`, which holds `state` and was reached from direction `origin` after `pass`
 steps, to the nearest hole, looking `fuel` more steps ahead; 1000 if there is none. The game
 stops at `pass = Fluid.slopeFindDistance`, so `fuel` is that distance less `pass`. -/
-def getSlopeDistance (kind : Fluid) (l : Level) : ℕ → Pos → ℕ → Direction → Block → ℕ
+def getSlopeDistance (kind : Fluid) (l : Level) : Nat → Pos → Nat → Direction → Block → Nat
   | 0, p, pass, origin, state =>
     if (Direction.horizontals.filter fun d =>
         d != origin && canPassThrough kind kind.flowing state d (l.blockAt (p.step d))).any
@@ -265,7 +265,7 @@ def getSpread (kind : Fluid) (l : Level) (p : Pos) (state : Block) :
     (candidates.find? fun c => c.1 == d && c.2.2.1 == lowest && c.2.2.2).map fun c => (d, c.2.1)
 
 /-- `FlowingFluid.sourceNeighborCount`. -/
-def sourceNeighborCount (kind : Fluid) (l : Level) (p : Pos) : ℕ :=
+def sourceNeighborCount (kind : Fluid) (l : Level) (p : Pos) : Nat :=
   (Direction.horizontals.filter fun d => (l.fluidStateAt (p.step d)).isSourceOfKind kind).length
 
 /-- `LiquidBlockContainer.placeLiquid(level, pos, state, fluid)` for the block `state` at `p`,
@@ -340,7 +340,7 @@ def spread (kind : Fluid) (p : Pos) (state : Block) (fluid : FluidState) : M Uni
 tick of lava that changes from `old` to `new` at `p`. Lava that rises, without falling, waits
 four times as long three times out of four; this draws from the level's random number
 generator. The heights compared are the amounts, unless there is lava above, when both are 1. -/
-def lavaSpreadDelay (p : Pos) (old new : FluidState) : M ℕ := do
+def lavaSpreadDelay (p : Pos) (old new : FluidState) : M Nat := do
   let delay := Fluid.lava.tickDelay
   let sameAbove := ((← get).fluidStateAt (p.step .up)).fluid.isLava
   if !old.isEmpty && !new.isEmpty && !old.falling && !new.falling && !sameAbove &&

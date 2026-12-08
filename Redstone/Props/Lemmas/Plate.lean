@@ -3,6 +3,7 @@ module
 public import Redstone.Defs.Component.PressurePlate
 public import Redstone.Defs.Component.Rail
 public import Redstone.Defs.Component.Tripwire
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the blocks that entities press, in a level without entities

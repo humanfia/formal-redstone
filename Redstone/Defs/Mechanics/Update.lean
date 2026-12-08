@@ -3,6 +3,7 @@ module
 public import Redstone.Defs.Mechanics.Behaviour
 public import Redstone.Defs.Entity.Tnt.Tables
 public import Redstone.Defs.Entity.Geometry
+public import Redstone.Defs.Basic.Iterate
 
 /-!
 # Changing blocks, and the updates that follow
@@ -73,28 +74,28 @@ The flags of `setBlock` (`Block.UPDATE_*`), as bit positions. -/
 namespace UpdateFlag
 
 /-- Send neighbour updates. -/
-def neighbors : ℕ := 0
+def neighbors : Nat := 0
 /-- Do not send shape updates. -/
-def knownShape : ℕ := 4
+def knownShape : Nat := 4
 /-- Do not drop items when a shape update destroys a block. -/
-def suppressDrops : ℕ := 5
+def suppressDrops : Nat := 5
 /-- The block is being moved by a piston. -/
-def moveByPiston : ℕ := 6
+def moveByPiston : Nat := 6
 /-- Redstone wire ignores the shape updates. -/
-def skipShapeUpdateOnWire : ℕ := 7
+def skipShapeUpdateOnWire : Nat := 7
 /-- Do not run the side effects of removing a block entity. -/
-def skipBlockEntitySideEffects : ℕ := 8
+def skipBlockEntitySideEffects : Nat := 8
 /-- Do not call `onPlace`. -/
-def skipOnPlace : ℕ := 9
+def skipOnPlace : Nat := 9
 
 /-- `UPDATE_ALL`: neighbour updates and shape updates. The default of `setBlock`. -/
-def all : ℕ := 3
+def all : Nat := 3
 
 end UpdateFlag
 
 /-- `max-chained-neighbor-updates`: updates requested beyond this number in one run of the
 updater are dropped. -/
-def maxChainedNeighborUpdates : ℕ := 1000000
+def maxChainedNeighborUpdates : Nat := 1000000
 
 /-! ### Values written out, for the kernel
 
@@ -132,22 +133,22 @@ variable {α : Sort u}
 
 /-- `k n`, with `n` evaluated first. For the kernel a number that is evaluated is a literal, and
 `k` gets the literal before it plus one. -/
-def nat (n : ℕ) (k : ℕ → α) : α :=
+def nat (n : Nat) (k : Nat → α) : α :=
   match n with
   | 0 => k 0
   | m + 1 => k (m + 1)
 
 @[simp]
-theorem nat_eq (n : ℕ) (k : ℕ → α) : nat n k = k n := by cases n <;> rfl
+theorem nat_eq (n : Nat) (k : Nat → α) : nat n k = k n := by cases n <;> rfl
 
 /-- `k z`, with `z` evaluated first. -/
-def int (z : ℤ) (k : ℤ → α) : α :=
+def int (z : Int) (k : Int → α) : α :=
   match z with
   | .ofNat n => nat n fun n => k (.ofNat n)
   | .negSucc n => nat n fun n => k (.negSucc n)
 
 @[simp]
-theorem int_eq (z : ℤ) (k : ℤ → α) : int z k = k z := by cases z <;> simp [int]
+theorem int_eq (z : Int) (k : Int → α) : int z k = k z := by cases z <;> simp [int]
 
 /-- `k b`, with `b` evaluated first. -/
 def bool (b : Bool) (k : Bool → α) : α :=
@@ -344,7 +345,7 @@ Writing them out (`Strict`) was tried, because a game tick in which a repeater a
 tick thirteen times did not finish in the kernel; it made no difference there or in the line
 of 15 pieces of dust (`docs/proof-feasibility.md`, "Stored expressions"), so the function is
 as it was. -/
-def scheduleTick (p : Pos) (block : BlockId) (delay : ℕ) (priority : TickPriority := .normal) :
+def scheduleTick (p : Pos) (block : BlockId) (delay : Nat) (priority : TickPriority := .normal) :
     M Unit :=
   modify fun l =>
     let t : ScheduledTick := ⟨p, block, l.gameTime + delay, priority, l.subTickCount⟩
@@ -354,7 +355,7 @@ def scheduleTick (p : Pos) (block : BlockId) (delay : ℕ) (priority : TickPrior
 /-- `scheduleTick(pos, fluid, delay)`: schedules a fluid tick. Nothing is scheduled if a tick of
 the same fluid at the same position is already waiting. The counter that orders the ticks is
 the one block ticks use (`Level.nextSubTickCount`). -/
-def scheduleFluidTick (p : Pos) (fluid : Fluid) (delay : ℕ) (priority : TickPriority := .normal) :
+def scheduleFluidTick (p : Pos) (fluid : Fluid) (delay : Nat) (priority : TickPriority := .normal) :
     M Unit :=
   modify fun l =>
     let t : ScheduledFluidTick := ⟨p, fluid, l.gameTime + delay, priority, l.subTickCount⟩
@@ -362,7 +363,7 @@ def scheduleFluidTick (p : Pos) (fluid : Fluid) (delay : ℕ) (priority : TickPr
     if l.hasScheduledFluidTick p fluid then l else { l with fluidTicks := l.fluidTicks ++ [t] }
 
 /-- `blockEvent(pos, block, a, b)`: queues a block event, unless the same one is queued. -/
-def blockEvent (p : Pos) (block : BlockId) (a b : ℤ) : M Unit :=
+def blockEvent (p : Pos) (block : BlockId) (a b : Int) : M Unit :=
   modify fun l =>
     let e : BlockEvent := ⟨p, block, a, b⟩
     if l.blockEvents.contains e then l else { l with blockEvents := l.blockEvents ++ [e] }
@@ -374,7 +375,7 @@ def gameEvent (event : String) (p : Pos) (context : GameEventContext := {}) : M 
 /-! ### Entities -/
 
 /-- Adds an entity and returns its index. -/
-def addEntity (base : Entities.Base) (data : EntityData) : M ℕ :=
+def addEntity (base : Entities.Base) (data : EntityData) : M Nat :=
   modifyGet fun l =>
     (l.nextEntityIndex,
       { l with
@@ -382,11 +383,11 @@ def addEntity (base : Entities.Base) (data : EntityData) : M ℕ :=
         nextEntityIndex := l.nextEntityIndex + 1 })
 
 /-- Removes the entity with the given index. -/
-def removeEntity (index : ℕ) : M Unit :=
+def removeEntity (index : Nat) : M Unit :=
   modify fun l => { l with entities := l.entities.filter (·.index != index) }
 
 /-- Changes the entity with the given index. -/
-def modifyEntity (index : ℕ) (f : Entity → Entity) : M Unit :=
+def modifyEntity (index : Nat) (f : Entity → Entity) : M Unit :=
   modify fun l =>
     { l with entities := l.entities.map fun e => if e.index == index then f e else e }
 
@@ -425,7 +426,7 @@ three numbers for every stack and the experience of an ore. Those draws are all 
 then, and they involve no floating point arithmetic. -/
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextRandomInt (bound : ℕ) : M ℕ :=
+def nextRandomInt (bound : Nat) : M Nat :=
   modifyGet fun l =>
     let (v, r) := l.random.nextInt bound
     (v, { l with random := r })
@@ -442,7 +443,7 @@ drawn the UUID from it. The harness seeds the generator of the entity with id `n
 `Entity.randomAfterUuid`, which is defined above this module. -/
 def newEntityRandom : M JavaRandom := do
   let id := (← get).nextEntityIndex + 2
-  return (fun (r : JavaRandom) => (r.next 32).2)^[4] (.ofSeed ((id * 0x9E3779B97F4A7C15) % 2 ^ 64))
+  return iterate (fun (r : JavaRandom) => (r.next 32).2) 4 (.ofSeed ((id * 0x9E3779B97F4A7C15) % 2 ^ 64))
 
 /-- A compound tag as `Nbt.render` writes it, from its entries with their values already
 written. The entries must be in the order of their names. -/
@@ -536,7 +537,7 @@ below (`LocationCheck`), the properties of the state, the sherds of a decorated 
 (`DecoratedPotBlock.getDrops` gives them as a dynamic drop), and `decay`, the radius of an
 explosion that lets drops decay (`LootContext.decay`). -/
 def lootContext (l : Level) (state : Block) (p : Pos) (be : Option BlockEntity)
-    (decay : Option ℕ := none) : LootContext where
+    (decay : Option Nat := none) : LootContext where
   decay := decay
   location := fun dy block properties =>
     let b := l.blockAt ⟨p.x, p.y + dy, p.z⟩
@@ -602,7 +603,7 @@ def addItemEntity (pos : Vec3) (stack : ItemStack) : M Unit := do
   let (yaw, r) := r.nextFloat24
   let (dx, r) := r.nextDouble53
   let (dz, r) := r.nextDouble53
-  let toDouble (n : ℕ) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
+  let toDouble (n : Nat) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
   let scale := Float.ofBits 0x3fc999999999999a
   let shift := Float.ofBits 0x3fb999999999999a
   let motion : Vec3 := ⟨toDouble dx * scale - shift, scale, toDouble dz * scale - shift⟩
@@ -628,12 +629,12 @@ def popResourceStack (p : Pos) (stack : ItemStack) : M Unit := do
       addItemEntity
         ⟨Float.ofInt p.x + 0.5 + dx, Float.ofInt p.y + 0.5 + dy - 0.125, Float.ofInt p.z + 0.5 + dz⟩
         stack
-  else modify fun l => { l with random := (·.nextDouble53.2)^[3] l.random }
+  else modify fun l => { l with random := iterate (·.nextDouble53.2) 3 l.random }
 
 /-- `Block.popResource(level, pos, stack)` for a stack of `count` of `item` without data
 components. An explosion drops what it collected through this
 (`ServerExplosion.interactWithBlocks`). -/
-def popResource (p : Pos) (item : String) (count : ℕ) : M Unit :=
+def popResource (p : Pos) (item : String) (count : Nat) : M Unit :=
   popResourceStack p (ItemStack.of item count)
 
 /-- `BeehiveBlock.dropHoneycomb(level, tool, state, blockEntity, entity, pos)`: the loot table
@@ -646,7 +647,7 @@ def dropHoneycomb (p : Pos) : M Unit := popResource p "minecraft:honeycomb" 3
 
 /-- `ExperienceOrb.getExperienceValue(maxValue)`: the value of the largest kind of orb that is
 worth at most `maxValue`. -/
-def experienceValue (maxValue : ℕ) : ℕ :=
+def experienceValue (maxValue : Nat) : Nat :=
   if maxValue ≥ 2477 then 2477
   else if maxValue ≥ 1237 then 1237
   else if maxValue ≥ 617 then 617
@@ -661,7 +662,7 @@ def experienceValue (maxValue : ℕ) : ℕ :=
 
 /-- The place of an experience orb in the order in which `EntitySectionStorage` goes through
 the entities of a region; see `Entity.Item.sectionKey`, of which this is the case of an orb. -/
-def orbSectionKey (e : Entity) (d : Entities.ExperienceOrb) : List ℤ :=
+def orbSectionKey (e : Entity) (d : Entities.ExperienceOrb) : List Int :=
   let p := e.base.pos
   [Phys.floor p.x / 16, (Phys.floor p.z / 16) % 2 ^ 22, (Phys.floor p.y / 16) % 2 ^ 20,
     d.phys.sectionEntry.1, d.phys.sectionEntry.2, e.index]
@@ -670,7 +671,7 @@ def orbSectionKey (e : Entity) (d : Entities.ExperienceOrb) : List ℤ :=
 a number below 40 is drawn from the level's generator, and the first orb of the same value
 whose id differs from it by a multiple of 40 and whose box meets the cube of side 1 around the
 point takes one more orb in (`count`) and is young again. Returns whether there was one. -/
-def tryMergeToExistingOrbAt (c : Vec3) (value : ℕ) : M Bool := do
+def tryMergeToExistingOrbAt (c : Vec3) (value : Nat) : M Bool := do
   let id ← nextRandomInt 40
   let l ← get
   let cx := c.x
@@ -680,10 +681,10 @@ def tryMergeToExistingOrbAt (c : Vec3) (value : ℕ) : M Bool := do
   let meets (q : Vec3) : Bool :=
     q.x - 0.25 < cx + 0.5 && q.x + 0.25 > cx - 0.5 && q.y < cy + 0.5 && q.y + 0.5 > cy - 0.5 &&
       q.z - 0.25 < cz + 0.5 && q.z + 0.25 > cz - 0.5
-  let found := l.entities.foldl (init := (none : Option (List ℤ × ℕ))) fun best e =>
+  let found := l.entities.foldl (init := (none : Option (List Int × Nat))) fun best e =>
     match e.data with
     | .experienceOrb d =>
-      if ((e.index : ℤ) + 2 - id) % 40 == 0 && d.value == (value : ℤ) && meets e.base.pos then
+      if ((e.index : Int) + 2 - id) % 40 == 0 && d.value == (value : Int) && meets e.base.pos then
         let key := orbSectionKey e d
         match best with
         | some (k, _) => if key < k then some (key, e.index) else best
@@ -701,7 +702,7 @@ def tryMergeToExistingOrbAt (c : Vec3) (value : ℕ) : M Bool := do
   | none => return false
 
 /-- `ExperienceOrb.tryMergeToExisting(level, pos, value)` for the centre of the block at `p`. -/
-def tryMergeToExistingOrb (p : Pos) (value : ℕ) : M Bool :=
+def tryMergeToExistingOrb (p : Pos) (value : Nat) : M Bool :=
   tryMergeToExistingOrbAt
     ⟨Float.ofInt p.x + 0.5, Float.ofInt p.y + 0.5, Float.ofInt p.z + 0.5⟩ value
 
@@ -715,13 +716,13 @@ case of a block whose collision shape encloses the orb with that margin, such as
 of an ore that is being broken: then there is no such place and the orb stays. For any other
 shape that the orb meets, for a shape that is not that of the block state, and next to a block
 that a piston is moving, `Level.overflow` is set. -/
-def addExperienceOrb (p : Pos) (value : ℕ) : M Unit := do
+def addExperienceOrb (p : Pos) (value : Nat) : M Unit := do
   let r ← newEntityRandom
   let (yaw, r) := r.nextFloat24
   let (dx, r) := r.nextDouble53
   let (dy, r) := r.nextDouble53
   let (dz, r) := r.nextDouble53
-  let toDouble (n : ℕ) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
+  let toDouble (n : Nat) : Float := Float.ofNat n * Float.ofBits 0x3ca0000000000000
   let scale := Float.ofBits 0x3fc999999999999a
   let shift := Float.ofBits 0x3fb999999999999a
   let motion : Vec3 :=
@@ -751,7 +752,7 @@ def addExperienceOrb (p : Pos) (value : ℕ) : M Unit := do
 
 /-- The loop of `ExperienceOrb.awardWithDirection`. `fuel` bounds the number of orbs; the
 amount is enough. -/
-def awardExperienceLoop (p : Pos) : ℕ → ℕ → M Unit
+def awardExperienceLoop (p : Pos) : Nat → Nat → M Unit
   | 0, _ => pure ()
   | fuel + 1, amount => do
     if amount = 0 then return
@@ -763,11 +764,11 @@ def awardExperienceLoop (p : Pos) : ℕ → ℕ → M Unit
 the centre of the block at `p`, as orbs of the largest values that fit, each of which either
 joins an orb that is already there or is new. The game rule `block_drops` is not asked: a
 furnace that is removed releases its experience through this whatever the rule says. -/
-def awardExperience (p : Pos) (amount : ℕ) : M Unit := awardExperienceLoop p amount amount
+def awardExperience (p : Pos) (amount : Nat) : M Unit := awardExperienceLoop p amount amount
 
 /-- `Block.popExperience(level, pos, amount)`: the experience of a broken block, if the game
 rule `block_drops` is on. -/
-def popExperience (p : Pos) (amount : ℕ) : M Unit := do
+def popExperience (p : Pos) (amount : Nat) : M Unit := do
   if (← get).blockDrops then awardExperience p amount
 
 /-- `InfestedBlock.spawnInfestation(level, pos)`: a silverfish appears in the block at `p`. A
@@ -816,7 +817,7 @@ generator advances as in the game: by the three coordinates of every stack, and 
 def dropResources (state : Block) (p : Pos) (be : Option BlockEntity := none) : M Unit := do
   let drops ← getDrops state p be
   if (← get).blockDrops then drops.forM fun stack => popResourceStack p stack
-  else modify fun l => { l with random := (·.nextDouble53.2)^[3 * drops.length] l.random }
+  else modify fun l => { l with random := iterate (·.nextDouble53.2) (3 * drops.length) l.random }
   spawnAfterBreak state p true
 
 /-- `BlockState.getDrops` as `BlockBehaviour.onExplosionHit` calls it: the stacks that the block
@@ -836,7 +837,7 @@ tables that draw only when drops decay), as in `getDrops`. A stack of the table 
 is in the list, with count zero. A block whose loot table the generator could not translate
 sets `Level.overflow` and gives no stack; there is none in the game's data. -/
 def getExplosionDrops (state : Block) (p : Pos) (be : Option BlockEntity := none)
-    (decay : Option ℕ := none) (thisEntity : Bool := true) : M (List ItemStack) := do
+    (decay : Option Nat := none) (thisEntity : Bool := true) : M (List ItemStack) := do
   let table :=
     match Entity.Tnt.brokenChanceLoot state with
     | some table => some table
@@ -870,8 +871,8 @@ changes the level several times for each update it delivers: in the game tick th
 the end of the tick walked through once for each of its fields. Here the level is taken apart
 and put together again from its parts, so the other fields stay the terms they were. -/
 def mapUpdater (l : Level)
-    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
-      List NeighborUpdate × List NeighborUpdate × ℕ) : Level :=
+    (f : List NeighborUpdate → List NeighborUpdate → Nat →
+      List NeighborUpdate × List NeighborUpdate × Nat) : Level :=
   match l with
   | ⟨world, blockEntities, blockEntityTickers, pendingBlockEntityTickers, tickingBlockEntities,
       handlingTick, tickedBlockEntities, ticks, ticksToRun, subTickCount, blockEvents, entities,
@@ -889,8 +890,8 @@ def mapUpdater (l : Level)
         randomSourceCount, fireSpreadRadiusAroundPlayer, blockEntityTickerStates⟩
 
 theorem mapUpdater_eq (l : Level)
-    (f : List NeighborUpdate → List NeighborUpdate → ℕ →
-      List NeighborUpdate × List NeighborUpdate × ℕ) :
+    (f : List NeighborUpdate → List NeighborUpdate → Nat →
+      List NeighborUpdate × List NeighborUpdate × Nat) :
     l.mapUpdater f =
       { l with
         updateStack := (f l.updateStack l.updatesAdded l.updateCount).1
@@ -957,12 +958,12 @@ def neighborChangedFor (state : Block) (p : Pos) (block : BlockId) (movedByPisto
 /-- `neighborShapeChanged(direction, pos, neighborPos, neighborState, flags, limit)`: a shape
 update for the block at `p`, whose neighbour in direction `dir` has become `neighborState`. -/
 def neighborShapeChanged (dir : Direction) (p neighborPos : Pos) (neighborState : Block)
-    (flags limit : ℕ) : M Unit :=
+    (flags limit : Nat) : M Unit :=
   addAndRun kick (.shape dir neighborState p neighborPos flags limit)
 
 /-- `BlockState.updateNeighbourShapes(level, pos, flags, limit)`: shape updates for the six
 neighbours of the block `state` at `p`. -/
-def updateNeighbourShapes (state : Block) (p : Pos) (flags limit : ℕ) : M Unit :=
+def updateNeighbourShapes (state : Block) (p : Pos) (flags limit : Nat) : M Unit :=
   Direction.shapeOrder.forM fun d =>
     neighborShapeChanged kick d.opposite (p.step d) p state flags limit
 
@@ -981,7 +982,7 @@ def updateNeighbourForOutputSignal (p : Pos) (block : BlockId) : M Unit :=
 /-- `LevelChunk.setBlockState(pos, state, flags)`: puts `state` at `p`, takes care of the block
 entity and runs `affectNeighborsAfterRemoval` and `onPlace`. Returns the old state, or `none`
 if nothing was done or the block was replaced again meanwhile. -/
-def setBlockInChunk (p : Pos) (state : Block) (flags : ℕ) : M (Option Block) := do
+def setBlockInChunk (p : Pos) (state : Block) (flags : Nat) : M (Option Block) := do
   let old ← getBlock p
   if old = state then return none
   modify (·.setBlockRaw p state)
@@ -1015,7 +1016,7 @@ def setBlockInChunk (p : Pos) (state : Block) (flags : ℕ) : M (Option Block) :
 The position and the state are written out first (`Strict.pos`, `Block.strict`): the state is
 compared with the block that is there, stored, and compared again by whatever reads it
 later. -/
-def setBlock (p : Pos) (state : Block) (flags : ℕ := UpdateFlag.all) (limit : ℕ := 512) :
+def setBlock (p : Pos) (state : Block) (flags : Nat := UpdateFlag.all) (limit : Nat := 512) :
     M Bool :=
   Strict.pos p fun p => state.strict fun state => do
   let some old ← setBlockInChunk p state flags | return false
@@ -1035,7 +1036,7 @@ def setBlock (p : Pos) (state : Block) (flags : ℕ := UpdateFlag.all) (limit : 
 block drops what it holds (`dropResources`): its loot and experience if the game rule
 `block_drops` is on, and otherwise nothing, though the level's random number generator advances
 as it does in the game. Returns whether a block was broken. -/
-def destroyBlock (p : Pos) (drop : Bool) (limit : ℕ := 512) : M Bool := do
+def destroyBlock (p : Pos) (drop : Bool) (limit : Nat := 512) : M Bool := do
   let state ← getBlock p
   if state.isAir then return false
   if drop then dropResources state p (← peekBlockEntity p)
@@ -1048,7 +1049,7 @@ def removeBlock (p : Pos) (movedByPiston : Bool) : M Bool := do
   setBlock kick p (← getBlock p).fluidBlock (if movedByPiston then 67 else 3)
 
 /-- `Block.updateOrDestroy(state, newState, level, pos, flags, limit)`. -/
-def updateOrDestroy (state newState : Block) (p : Pos) (flags limit : ℕ) : M Unit := do
+def updateOrDestroy (state newState : Block) (p : Pos) (flags limit : Nat) : M Unit := do
   if newState ≠ state then
     if newState.isAir then
       discard <| destroyBlock kick p (!flags.testBit UpdateFlag.suppressDrops) limit
@@ -1059,7 +1060,7 @@ def updateOrDestroy (state newState : Block) (p : Pos) (flags limit : ℕ) : M U
 /-- `NeighborUpdater.executeShapeUpdate`: delivers a shape update. The state the block answers
 with is written out (`Block.strict`) before it is compared with the state that is there. -/
 def executeShapeUpdate (dir : Direction) (p neighborPos : Pos) (neighborState : Block)
-    (flags limit : ℕ) : M Unit := do
+    (flags limit : Nat) : M Unit := do
   let cur ← getBlock p
   if flags.testBit UpdateFlag.skipShapeUpdateOnWire && cur.is .redstone_wire then return
   let new ← (← behaviour cur).updateShape p dir neighborPos neighborState
@@ -1098,7 +1099,7 @@ next step of the update that is then on top.
 
 The level is changed through `Level.mapUpdater`, which leaves the other fields the terms they
 were: the loop runs several thousand times in a game tick in which redstone dust switches. -/
-def runUpdatesLoop : ℕ → M Unit
+def runUpdatesLoop : Nat → M Unit
   | 0 =>
     modify fun l =>
       { l with updateStack := [], updatesAdded := [], updateCount := 0, overflow := true }
@@ -1113,7 +1114,7 @@ def runUpdatesLoop : ℕ → M Unit
       runUpdatesLoop fuel
 
 /-- One step of `runUpdatesLoop` without `Level.mapUpdater`: what it is as a function. -/
-theorem runUpdatesLoop_succ (fuel : ℕ) :
+theorem runUpdatesLoop_succ (fuel : Nat) :
     runUpdatesLoop (fuel + 1) = (do
       let l ← get
       match l.updatesAdded ++ l.updateStack with
@@ -1150,7 +1151,7 @@ def neighborChangedFor (state : Block) (p : Pos) (block : BlockId) (movedByPisto
   Core.neighborChangedFor runUpdates state p block movedByPiston
 
 @[inherit_doc Core.updateNeighbourShapes]
-def updateNeighbourShapes (state : Block) (p : Pos) (flags : ℕ) (limit : ℕ := 512) : M Unit :=
+def updateNeighbourShapes (state : Block) (p : Pos) (flags : Nat) (limit : Nat := 512) : M Unit :=
   Core.updateNeighbourShapes runUpdates state p flags limit
 
 @[inherit_doc Core.updateNeighbourForOutputSignal]
@@ -1158,11 +1159,11 @@ def updateNeighbourForOutputSignal (p : Pos) (block : BlockId) : M Unit :=
   Core.updateNeighbourForOutputSignal runUpdates p block
 
 @[inherit_doc Core.setBlock]
-def setBlock (p : Pos) (state : Block) (flags : ℕ := UpdateFlag.all) (limit : ℕ := 512) : M Bool :=
+def setBlock (p : Pos) (state : Block) (flags : Nat := UpdateFlag.all) (limit : Nat := 512) : M Bool :=
   Core.setBlock runUpdates p state flags limit
 
 @[inherit_doc Core.destroyBlock]
-def destroyBlock (p : Pos) (drop : Bool) (limit : ℕ := 512) : M Bool :=
+def destroyBlock (p : Pos) (drop : Bool) (limit : Nat := 512) : M Bool :=
   Core.destroyBlock runUpdates p drop limit
 
 @[inherit_doc Core.removeBlock]
@@ -1170,7 +1171,7 @@ def removeBlock (p : Pos) (movedByPiston : Bool) : M Bool :=
   Core.removeBlock runUpdates p movedByPiston
 
 @[inherit_doc Core.updateOrDestroy]
-def updateOrDestroy (state newState : Block) (p : Pos) (flags : ℕ) (limit : ℕ := 512) : M Unit :=
+def updateOrDestroy (state newState : Block) (p : Pos) (flags : Nat) (limit : Nat := 512) : M Unit :=
   Core.updateOrDestroy runUpdates state newState p flags limit
 
 /-! ### Players -/

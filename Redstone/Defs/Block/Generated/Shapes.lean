@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Block shapes
 

@@ -56,7 +56,7 @@ structure Entities.Other where
   /-- `ArmorStand.isSmall()` (`Small`). -/
   small : Bool := false
   /-- `AgeableMob.getAge()` (`Age`): negative for a baby, which grows by one per game tick. -/
-  age : ℤ := 0
+  age : Int := 0
   /-- `AgeableMob.isAgeLocked()` (`AgeLocked`): the baby does not grow. -/
   ageLocked : Bool := false
   /-- `IsBaby`, the flag of the mobs that are babies without an age (zombies, piglins and
@@ -146,7 +146,7 @@ def EntityData.ofNbt? (type : String) (nbt : Nbt) : Option EntityData :=
 structure Entity where
   /-- Entities are numbered in the order in which they are created; this is also the order in
   which they are ticked. -/
-  index : ℕ
+  index : Nat
   /-- The state every entity has. -/
   base : Entities.Base
   /-- What the entity is. -/

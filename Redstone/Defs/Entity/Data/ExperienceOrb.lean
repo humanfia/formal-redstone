@@ -18,17 +18,17 @@ namespace Redstone.Entities
 /-- The data of the entity besides `Base`. -/
 structure ExperienceOrb where
   /-- `ExperienceOrb.getValue()`, saved as `Value`: the experience one orb gives. -/
-  value : ℤ := 0
+  value : Int := 0
   /-- `ExperienceOrb.count`, saved as `Count`: how many orbs of that value this entity stands
   for. -/
-  count : ℕ := 1
+  count : Nat := 1
   /-- `ExperienceOrb.age`, saved as `Age`. -/
-  age : ℤ := 0
+  age : Int := 0
   /-- `ExperienceOrb.health`, saved as `Health`. -/
-  health : ℤ := 5
+  health : Int := 5
   /-- `Entity.getYRot()` as the bits of a `float`, saved in `Rotation`. The constructor that
   `ExperienceOrb.award` uses draws it at random. -/
-  yRot : ℕ := 0
+  yRot : Nat := 0
   /-- The state `Entity.move` works with. -/
   phys : Physics := {}
   deriving BEq, Repr, Inhabited

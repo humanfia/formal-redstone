@@ -119,13 +119,13 @@ def jmax (a b : Float) : Float :=
 def clamp (v lo hi : Float) : Float := if v < lo then lo else jmin v hi
 
 /-- `Mth.floor(double)`. -/
-def floor (v : Float) : ℤ := v.floor.toInt64.toInt
+def floor (v : Float) : Int := v.floor.toInt64.toInt
 
 /-- `Mth.equal(a, b)`: the two values differ by less than `1.0E-5F`. -/
 def mthEqual (a b : Float) : Bool := (b - a).abs < (1.0E-5 : Float32).toFloat
 
 /-- An integer as a `double`. -/
-def ofInt (n : ℤ) : Float := Float.ofInt n
+def ofInt (n : Int) : Float := Float.ofInt n
 
 /-- `Math.PI`. -/
 def pi : Float := Float.ofBits 0x400921FB54442D18
@@ -177,7 +177,7 @@ def fmod360 (x : Float32) : Float32 :=
     let e := (bits / 2 ^ 52) % 2048
     let m := bits % 2 ^ 52
     let mant := if e == 0 then m else m + 2 ^ 52
-    let exp : ℤ := if e == 0 then -1074 else Int.ofNat e - 1075
+    let exp : Int := if e == 0 then -1074 else Int.ofNat e - 1075
     let r :=
       if exp ≥ 0 then (Float.ofNat ((mant * 2 ^ exp.toNat) % 360))
       else (Float.ofNat (mant % (360 * 2 ^ (-exp).toNat))).scaleB exp
@@ -230,7 +230,7 @@ def shapeTable : Array (List AABB) :=
     | _ => none
 
 /-- The boxes of the shape with the given index, moved to the block at `p` (`VoxelShape.move`). -/
-def shapeAt (index : ℕ) (p : Pos) : List AABB :=
+def shapeAt (index : Nat) (p : Pos) : List AABB :=
   (shapeTable.getD index []).map (·.atBlock p)
 
 /-- The collision shape of the block at `p`, as boxes in world coordinates. This is the shape
@@ -251,7 +251,7 @@ def hasLargeCollisionShape (b : Block) : Bool :=
       s.minX < 0 || s.minY < 0 || s.minZ < 0 || s.maxX > 1 || s.maxY > 1 || s.maxZ > 1
 
 /-- The integers from `lo` to `hi`. -/
-def intRange (lo hi : ℤ) : List ℤ := (List.range (hi - lo + 1).toNat).map (lo + ·)
+def intRange (lo hi : Int) : List Int := (List.range (hi - lo + 1).toNat).map fun (i : Nat) => lo + i
 
 /-- `BlockCollisions`: the blocks whose collision shape meets `box`, with their shapes, in the
 order of the game's cursor (x fastest, then y, then z). Positions one block outside the box are
@@ -328,7 +328,7 @@ def coords (s : Solid) : Axis → Array Float
 
 /-- `DiscreteVoxelShape.isFullWide(x, y, z)`: the cell with the given indices is full; a cell
 outside the grid is not. -/
-def isFull (s : Solid) (i j k : ℕ) : Bool :=
+def isFull (s : Solid) (i j k : Nat) : Bool :=
   match s.xs[i]?, s.xs[i + 1]?, s.ys[j]?, s.ys[j + 1]?, s.zs[k]?, s.zs[k + 1]? with
   | some x0, some x1, some y0, some y1, some z0, some z1 =>
     s.boxes.any fun b =>
@@ -337,7 +337,7 @@ def isFull (s : Solid) (i j k : ℕ) : Bool :=
 
 /-- `VoxelShape.findIndex(axis, coord)`: the index of the last plane that is not beyond `coord`,
 or `-1`. -/
-def findIndex (planes : Array Float) (coord : Float) : ℤ :=
+def findIndex (planes : Array Float) (coord : Float) : Int :=
   Int.ofNat (planes.toList.takeWhile (· ≤ coord)).length - 1
 
 end Solid
@@ -407,13 +407,13 @@ def collideShape (axis : Axis) (moving : AABB) (s : Solid) (distance : Float) : 
       | .x => (.y, .z)
       | .y => (.z, .x)
       | .z => (.x, .y)
-    let full (ia ib ic : ℤ) : Bool :=
+    let full (ia ib ic : Int) : Bool :=
       match axis with
       | .x => s.isFull ia.toNat ib.toNat ic.toNat
       | .y => s.isFull ic.toNat ia.toNat ib.toNat
       | .z => s.isFull ib.toNat ic.toNat ia.toNat
     let planes := s.coords axis
-    let size (axis : Axis) : ℤ := Int.ofNat (s.coords axis).size - 1
+    let size (axis : Axis) : Int := Int.ofNat (s.coords axis).size - 1
     let maxA := moving.max axis
     let minA := moving.min axis
     let aMin := Solid.findIndex planes (minA + 1.0E-7)
@@ -422,7 +422,7 @@ def collideShape (axis : Axis) (moving : AABB) (s : Solid) (distance : Float) : 
     let bMax := min (size b) (Solid.findIndex (s.coords b) (moving.max b - 1.0E-7) + 1)
     let cMin := max 0 (Solid.findIndex (s.coords c) (moving.min c + 1.0E-7))
     let cMax := min (size c) (Solid.findIndex (s.coords c) (moving.max c - 1.0E-7) + 1)
-    let hit (ia : ℤ) : Bool :=
+    let hit (ia : Int) : Bool :=
       (intRange bMin (bMax - 1)).any fun ib =>
         (intRange cMin (cMax - 1)).any fun ic => full ia ib ic
     if distance > 0 then
@@ -520,7 +520,7 @@ def railShape? : Block → Option Shape
 
 /-- `AbstractMinecart.exits(shape)`: the two ends of a rail, as offsets from its block. The end
 of a slope that lies one block lower has `y = -1`. -/
-def exits : Shape → (ℤ × ℤ × ℤ) × (ℤ × ℤ × ℤ)
+def exits : Shape → (Int × Int × Int) × (Int × Int × Int)
   | .north_south => ((0, 0, -1), (0, 0, 1))
   | .east_west => ((-1, 0, 0), (1, 0, 0))
   | .ascending_east => ((-1, -1, 0), (1, 0, 0))
@@ -570,7 +570,7 @@ def getPos (l : Level) (x y z : Float) : Option Vec3 :=
 /-- The state of the minecart while it is ticked. -/
 structure Cart where
   /-- The index of the entity. -/
-  index : ℕ
+  index : Nat
   /-- The kind of minecart. -/
   kind : MinecartKind
   /-- `Entity.position()`. -/
@@ -586,7 +586,7 @@ structure Cart where
   /-- What moves the minecart, as in `Entities.Physics.sectionEntry`: `index + 1` in its own
   tick, and the number that follows every entity when a piston pushes it. It is the actor of the
   items that the minecart drops when it breaks. -/
-  actor : ℕ
+  actor : Nat
 
 /-- The monad of a minecart's tick: the minecart over the level. -/
 abbrev CartM := StateT Cart M
@@ -737,7 +737,7 @@ The game goes on with the tick of a minecart that broke. When it broke while it 
 (`applyEffectsFromBlocks`), it still pushes the minecarts next to it at the end of the movement
 (`OldMinecartBehavior.pushAndPickupEntities`), and so does the model (`behaviorTick`); lava that
 breaks it in `updateFluidInteraction` comes after that push. -/
-def lavaHurt (index actor : ℕ) : M Unit := do
+def lavaHurt (index actor : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .minecart kind d := e.data | return
   Tnt.hurtMinecart e kind d 4.0 actor
@@ -755,7 +755,7 @@ and is announced; a minecart whose damage exceeds 40 breaks and drops itself and
 breaks it like any other minecart, unless it is faster than a tenth of a block per tick, in
 which case it is primed (`MinecartTNT.destroy`). `actor` is as in `lavaHurt`, and so is what
 happens when the minecart breaks next to another one. -/
-def hurtByBlock (index actor : ℕ) (damage : Float32) (fire : Bool) : M Unit := do
+def hurtByBlock (index actor : Nat) (damage : Float32) (fire : Bool) : M Unit := do
   let some e := (← get).entity? index | return
   let .minecart kind d := e.data | return
   if kind == .tnt && !fire then
@@ -772,21 +772,21 @@ def hurtByBlock (index actor : ℕ) (damage : Float32) (fire : Bool) : M Unit :=
         let (a, r) := r.nextInt 20
         let (b, r) := r.nextInt 20
         Level.modifyEntity index fun e =>
-          { e with data := .minecart kind { d with fuse := (a : ℤ) + (b : ℤ), random := some r } }
+          { e with data := .minecart kind { d with fuse := (a : Int) + (b : Int), random := some r } }
       else Level.modifyEntity index fun e => { e with data := .minecart kind d }
     else Level.modifyEntity index fun e => { e with data := .minecart kind d }
   else Tnt.hurtMinecart e kind d damage actor
 
 /-- `Entity.getRemainingFireTicks()` of the minecart with the given index, or 0 when it is no
 longer there. -/
-def remainingFireTicks (index : ℕ) : M ℤ := do
+def remainingFireTicks (index : Nat) : M Int := do
   match (← get).entity? index with
   | some ⟨_, _, .minecart _ d⟩ => return d.remainingFireTicks
   | _ => return 0
 
 /-- `Entity.lavaIgnite()` for the minecart with the given index, which is not immune to fire:
 it burns for 15 seconds (`igniteForTicks(300)`), unless it already burns for longer. -/
-def lavaIgnite (index : ℕ) : M Unit :=
+def lavaIgnite (index : Nat) : M Unit :=
   Level.modifyEntity index fun e =>
     match e.data with
     | .minecart kind d =>
@@ -804,7 +804,7 @@ minecart that burned and was put out makes a sound (`playEntityOnFireExtinguishe
 whose pitch takes two numbers from the minecart's own generator, the one a TNT minecart later
 draws the power of its explosion from. A minecart that does not burn and was not set on fire
 here gets `remainingFireTicks` of 0 (`getFireImmuneTicks`). -/
-def fluidEffects (index actor : ℕ) (effects : List Touch.FluidEffect) : M Unit := do
+def fluidEffects (index actor : Nat) (effects : List Touch.FluidEffect) : M Unit := do
   let previous ← remainingFireTicks index
   for effect in effects do
     match effect with
@@ -1200,7 +1200,7 @@ def applyNaturalSlowdown (movement : Vec3) : CartM Vec3 := do
     let keep :=
       if c.d.hasLootTable then keep
       else
-        let emptiness : ℤ := 15 - signal
+        let emptiness : Int := 15 - signal
         keep + (Float.ofInt emptiness).toFloat32 * 0.001
     let keep := if c.d.wasTouchingWater then keep * 0.95 else keep
     return vmul movement keep.toFloat 0.0 keep.toFloat
@@ -1484,7 +1484,7 @@ are not in its way, followed by the effects of the blocks between the old positi
 one (`Entity.applyEffectsFromBlocks(previousPos, position())`). A minecart that the push takes
 to another entity section enters it after the entities that entered it in their ticks, as
 `Level.moveEntity` has it. -/
-def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
+def moveByPiston (index : Nat) (delta : Vec3) (pistonDirection : Direction) : M Unit := do
   let l ← get
   match l.entity? index with
   | some ⟨_, base, .minecart kind d⟩ =>
@@ -1509,7 +1509,7 @@ def moveByPiston (index : ℕ) (delta : Vec3) (pistonDirection : Direction) : M 
   | _ => pure ()
 
 /-- `tick()`: what the minecart with the given index does in a game tick. -/
-def tick (index : ℕ) : M Unit := do
+def tick (index : Nat) : M Unit := do
   match (← get).entity? index with
   | some ⟨_, base, .minecart kind d⟩ =>
     discard <| cartTick.run ⟨index, kind, base.pos, base.motion, base.onGround, d, true, index + 1⟩

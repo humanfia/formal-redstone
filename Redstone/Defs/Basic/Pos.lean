@@ -16,9 +16,9 @@ namespace Redstone
 /-- The position of a block: a point of the integer grid. -/
 @[ext]
 structure Pos where
-  x : ℤ
-  y : ℤ
-  z : ℤ
+  x : Int
+  y : Int
+  z : Int
   deriving DecidableEq, Repr
 
 namespace Pos
@@ -46,14 +46,15 @@ theorem step_injective (d : Direction) : Function.Injective (step · d) :=
 
 theorem step_ne_self (p : Pos) (d : Direction) : p.step d ≠ p := by
   cases p
-  cases d <;> simp [step]
+  cases d <;> simp [step] <;> omega
 
 /-- Two positions are adjacent when they share a face. -/
 def Adjacent (p q : Pos) : Prop := ∃ d : Direction, p.step d = q
 
-instance : DecidableRel Adjacent := fun p q => by
-  unfold Adjacent
-  infer_instance
+instance : DecidableRel Adjacent := fun p q =>
+  decidable_of_iff (Direction.values.any fun d => p.step d = q) <| by
+    simp only [List.any_eq_true, decide_eq_true_eq, Adjacent]
+    exact ⟨fun ⟨d, _, h⟩ => ⟨d, h⟩, fun ⟨d, h⟩ => ⟨d, Direction.mem_values d, h⟩⟩
 
 theorem adjacent_step (p : Pos) (d : Direction) : Adjacent p (p.step d) := ⟨d, rfl⟩
 

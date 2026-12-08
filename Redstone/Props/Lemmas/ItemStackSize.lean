@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Block.Generated.Items
+public import Redstone.Props.Proof.Base
 
 /-!
 # The item table is what its list says

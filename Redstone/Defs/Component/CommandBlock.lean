@@ -80,7 +80,7 @@ namespace Redstone.Component.CommandBlock
 /-- What `Commands.performPrefixedCommand` does for a command block: the reaction to the command
 text `command` run by the block at the given position. It returns the number of successes the
 command reports to its source (`successCount` is increased by it). -/
-abbrev Oracle := Pos → String → M ℕ
+abbrev Oracle := Pos → String → M Nat
 
 namespace Oracle
 
@@ -107,12 +107,12 @@ def rootLiterals : List String :=
    "worldborder", "xp"]
 
 /-- `String.length` of Java: the length of a text in UTF-16 code units. -/
-def utf16Length (text : List Char) : ℕ :=
+def utf16Length (text : List Char) : Nat :=
   (text.map fun c => if c.toNat < 0x10000 then 1 else 2).sum
 
 /-- `MessageArgument.Message.parseText`: a message of more than 256 UTF-16 code units does not
 parse (`argument.message.too_long`). -/
-def maxMessageLength : ℕ := 256
+def maxMessageLength : Nat := 256
 
 /-- The oracle of the commands without effect on the world.
 
@@ -158,7 +158,7 @@ def modifyData (p : Pos) (f : BlockEntities.CommandBlock → BlockEntities.Comma
     if f d ≠ d then Level.setBlockEntity p (.commandBlock (f d))
 
 /-- `BaseCommandBlock.setSuccessCount`. -/
-def setSuccessCount (p : Pos) (n : ℤ) : M Unit := modifyData p ({ · with successCount := n })
+def setSuccessCount (p : Pos) (n : Int) : M Unit := modifyData p ({ · with successCount := n })
 
 /-- `CommandBlockEntity.isConditional`: the block at `p` is a command block whose state is
 conditional. -/
@@ -195,7 +195,7 @@ def isSearge (command : String) : Bool :=
 false, and does nothing, if the block already executed in this game tick. -/
 def performCommand (oracle : Oracle) (p : Pos) : M Bool := do
   let some d ← getData p | return false
-  let now : ℤ := (← get).gameTime
+  let now : Int := (← get).gameTime
   if now = d.lastExecution then return false
   if isSearge d.command then
     setSuccessCount p 1
@@ -217,13 +217,13 @@ def isSequence : Blocks.Command.Id → Bool
 
 /-- `MAX_COMMAND_SEQUENCE_LENGTH`: the default value of the game rule
 `max_command_sequence_length`. -/
-def maxCommandSequenceLength : ℕ := 65536
+def maxCommandSequenceLength : Nat := 65536
 
 /-- `executeChain`: runs the chain command blocks that follow the block at `p` in direction
 `dir`, each one pointing at the next, for at most `fuel` blocks. A chain block that is neither
 powered nor always active is passed over. The chain ends at a block that is not a chain command
 block, or at one that already executed in this game tick. -/
-def executeChain (oracle : Oracle) : ℕ → Pos → Direction → M Unit
+def executeChain (oracle : Oracle) : Nat → Pos → Direction → M Unit
   | 0, _, _ => pure ()
   | fuel + 1, p, dir => do
     let q := p.step dir
@@ -302,7 +302,7 @@ def getTestData (p : Pos) : M (Option BlockEntities.TestBlock) := do
 
 /-- `TestBlock.ownSignal`: a test block whose state has the mode `start` gives 15 while its
 block entity is powered. A block entity that does not exist yet would be created unpowered. -/
-def testOwnSignal (s : Blocks.Test) (l : Level) (p : Pos) : ℕ :=
+def testOwnSignal (s : Blocks.Test) (l : Level) (p : Pos) : Nat :=
   match s.mode, l.blockEntities p with
   | .start, some (.testBlock d) => if d.powered then 15 else 0
   | _, _ => 0

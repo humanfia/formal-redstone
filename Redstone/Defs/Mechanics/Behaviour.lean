@@ -31,14 +31,14 @@ block itself. -/
 structure BehaviourOf (m : Type → Type) where
   /-- `getSignal(state, level, pos, direction)`: the signal the block gives to its neighbour in
   direction `direction.opposite`; `direction` points from that neighbour to the block. -/
-  signal : Level → Pos → Direction → ℕ
+  signal : Level → Pos → Direction → Nat
   /-- `ownSignal(state, level, pos)`: the signal of the block as a source, whatever the
   direction. `BlockBehaviour.getSignal` returns it by default. -/
-  ownSignal : Level → Pos → ℕ
+  ownSignal : Level → Pos → Nat
   /-- `getDirectSignal`: as `signal`, but only the strong power, which conductors pass on. -/
-  directSignal : Level → Pos → Direction → ℕ
+  directSignal : Level → Pos → Direction → Nat
   /-- `getAnalogOutputSignal`: what a comparator reads from the block. -/
-  analogSignal : Level → Pos → Direction → ℕ
+  analogSignal : Level → Pos → Direction → Nat
   /-- `canSurvive`: the block can stay where it is. -/
   canSurvive : Level → Pos → Bool
   /-- `newBlockEntity`: the block entity created with the block, if it has one. -/
@@ -59,14 +59,14 @@ structure BehaviourOf (m : Type → Type) where
   shape update. Returns the state the block should take. -/
   updateShape : Pos → Direction → Pos → Block → m Block
   /-- `updateIndirectNeighbourShapes(state, level, pos, flags, limit)`. -/
-  updateIndirectNeighbourShapes : Pos → ℕ → ℕ → m Unit
+  updateIndirectNeighbourShapes : Pos → Nat → Nat → m Unit
   /-- `tick(state, level, pos, random)`: a scheduled tick. -/
   tick : Pos → m Unit
   /-- `randomTick(state, level, pos, random)`: a random tick. The game only gives random ticks
   to states with `isRandomlyTicking` (`Attrs.randomlyTicks`). -/
   randomTick : Pos → m Unit
   /-- `triggerEvent(state, level, pos, a, b)`: a block event. -/
-  triggerEvent : Pos → ℤ → ℤ → m Bool
+  triggerEvent : Pos → Int → Int → m Bool
   /-- `useWithoutItem(state, level, pos, player, hit)`: a player uses the block with an empty
   hand on the given face. Returns whether the block reacted. -/
   useWithoutItem : Pos → Direction → m Bool
@@ -79,12 +79,12 @@ structure BehaviourOf (m : Type → Type) where
   tryEmptyHand : Direction → String → Bool
   /-- `entityInside(state, level, pos, entity, ...)`: the entity with the given index touches
   the inside of the block. -/
-  entityInside : Pos → ℕ → m Unit
+  entityInside : Pos → Nat → m Unit
   /-- `stepOn(level, pos, state, entity)`: the entity walks on the block. -/
-  stepOn : Pos → ℕ → m Unit
+  stepOn : Pos → Nat → m Unit
   /-- `onProjectileHit(level, state, hit, projectile)`: the projectile with the given index hits
   the given face at the given point (`BlockHitResult.getLocation`). -/
-  onProjectileHit : Pos → Direction → Vec3 → ℕ → m Unit
+  onProjectileHit : Pos → Direction → Vec3 → Nat → m Unit
   /-- `onExplosionHit(state, level, pos, explosion, ...)`. -/
   onExplosionHit : Pos → m Unit
   /-- `BlockEntity.preRemoveSideEffects(pos, state)`: called before the block entity is removed
@@ -104,7 +104,7 @@ structure GameEventContext where
 /-- The methods of `Entity` that matter here, for one entity. -/
 structure EntityBehaviourOf (m : Type → Type) where
   /-- `tick()`: what the entity with the given index does in a game tick. -/
-  tick : ℕ → m Unit
+  tick : Nat → m Unit
 
 /-- What a reaction can reach besides the level: the behaviour of every block and entity, with
 the reactions given as plain state transformers. -/
@@ -257,7 +257,7 @@ The behaviour of a block is looked up through `Block.pinned`, which changes noth
 (`Block.pinned_eq`) but lets the kernel look up the behaviour of air, or of stone, once in an
 evaluation and not once for every cell that holds it: the lookup was a quarter of the kernel's
 time in a neighbour update of redstone dust (`docs/proof-feasibility.md`). -/
-def env (r : Rules) : ℕ → Env
+def env (r : Rules) : Nat → Env
   | 0 =>
     { block := fun b => (r.block b).exhausted
       entity := fun _ => ⟨fun _ => modify fun l => { l with overflow := true }⟩

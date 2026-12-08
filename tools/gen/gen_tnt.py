@@ -84,7 +84,7 @@ structure VoxelGrid where
   /-- `getCoords(Axis.Z)`. -/
   zs : Array Float
   /-- The full cells: cell `(x, y, z)` is bit `(x * ny + y) * nz + z`. -/
-  full : ℕ
+  full : Nat
   /-- `toAabbs()`: the boxes of `forAllBoxes`, each as min x, y, z and max x, y, z. -/
   boxes : List (Float × Float × Float × Float × Float × Float)
 
@@ -704,9 +704,9 @@ def match_arms(o, ids):
 
 
 def drops_table(o, dump, tnt, loot_dir, mode):
-    """`explosionDrops : Block → Option (List (String × ℕ))` (mode `explosion`),
-    `brokenDrops : Block → Option (List (String × ℕ))` (mode `drops`),
-    `brokenDropStacks : Block → Option ℕ` (mode `broken`),
+    """`explosionDrops : Block → Option (List (String × Nat))` (mode `explosion`),
+    `brokenDrops : Block → Option (List (String × Nat))` (mode `drops`),
+    `brokenDropStacks : Block → Option Nat` (mode `broken`),
     `brokenChanceLoot : Block → Option ChanceLoot` (mode `chance`) or
     `decayPools : Block → Bool → Option (List LootPool)` (mode `decay`), as a match on the block
     id and, where the drops depend on the state, on up to three properties."""
@@ -825,7 +825,7 @@ def drops_table(o, dump, tnt, loot_dir, mode):
         o.append("for instance), where `brokenChanceLoot` is `none`: the stacks of the block's")
         o.append("loot table. `none` when that is not a function of the block state (chance, a")
         o.append("block entity, neighbouring blocks). This is the length of `brokenDrops`. -/")
-        o.append("def brokenDropStacks (b : Block) : Option ℕ :=")
+        o.append("def brokenDropStacks (b : Block) : Option Nat :=")
     elif broken:
         default = "    some [(b.id.name, 1)]"
         o.append("/-- `Block.getDrops` for a block that is broken with drops, without tool and")
@@ -833,7 +833,7 @@ def drops_table(o, dump, tnt, loot_dir, mode):
         o.append("`brokenChanceLoot` is `none`: the stacks of the block's loot table, as item and")
         o.append("count. `none` when they are not a function of the block state (chance, a block")
         o.append("entity, neighbouring blocks). -/")
-        o.append("def brokenDrops (b : Block) : Option (List (String × ℕ)) :=")
+        o.append("def brokenDrops (b : Block) : Option (List (String × Nat)) :=")
     else:
         default = "    some [(b.id.name, 1)]"
         o.append("/-- The value of the property `key` of a block state; empty if it has none. -/")
@@ -845,7 +845,7 @@ def drops_table(o, dump, tnt, loot_dir, mode):
         o.append("tool, no explosion radius and the exploding entity as `this`. `none` when the")
         o.append("drops are not a function of the block state: they depend on chance, on a block")
         o.append("entity or on neighbouring blocks. -/")
-        o.append("def explosionDrops (b : Block) : Option (List (String × ℕ)) :=")
+        o.append("def explosionDrops (b : Block) : Option (List (String × Nat)) :=")
     o.append("  match b.id with")
     for rule in sorted(rules, key=lambda r: (len(r), r)):
         if rule != default:
@@ -857,7 +857,7 @@ def drops_table(o, dump, tnt, loot_dir, mode):
 
 
 def loot_sequence(o, dump, tnt, loot_dir):
-    """`lootSequence : BlockId → Option (String × ℕ × ℕ)` and `decayLoot`."""
+    """`lootSequence : BlockId → Option (String × Nat × Nat)` and `decayLoot`."""
     by_key = {}
     for b, tb in zip(dump["blocks"], tnt["blocks"]):
         if tb["lootTable"] is None:
@@ -868,7 +868,7 @@ def loot_sequence(o, dump, tnt, loot_dir):
     o.append("/-- The random sequence of the loot table of a block: its key, such as")
     o.append("`minecraft:blocks/stone`, and the two halves of the MD5 hash of the key")
     o.append("(`ChanceLoot.key`, `hashLo`, `hashHi`). `none` for a block without a loot table. -/")
-    o.append("def lootSequence : BlockId → Option (String × ℕ × ℕ)")
+    o.append("def lootSequence : BlockId → Option (String × Nat × Nat)")
     for text in sorted(by_key):
         o.append(match_arms(o, [lean_id(i) for i in by_key[text]]) + " =>")
         o.append(f"    some ({text})")
@@ -915,7 +915,7 @@ def main():
     o = [HEADER.format(version=tnt["version"])]
     o.append("/-- The collision shape with the given index (`Attrs.collision`), as the block")
     o.append("returns it for an empty collision context at the origin. -/")
-    o.append("def collisionGrid : ℕ → VoxelGrid")
+    o.append("def collisionGrid : Nat → VoxelGrid")
     for index in sorted(grid_of):
         g = tnt["grids"][grid_of[index]]
         if not g["boxes"]:

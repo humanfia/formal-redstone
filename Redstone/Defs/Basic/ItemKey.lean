@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Looking an item name up without comparing strings
 
@@ -34,7 +32,7 @@ namespace ItemKey
 
 /-- The number whose digits in base 256 are a leading 1 and then the bytes, the first byte
 of the list being the last digit. -/
-def ofBytesRev : List UInt8 → ℕ
+def ofBytesRev : List UInt8 → Nat
   | [] => 1
   | b :: bs => b.toNat + 256 * ofBytesRev bs
 
@@ -76,11 +74,11 @@ end ItemKey
 
 /-- The key of an item name: its bytes as the digits of a number in base 256, the first byte
 the most significant, below a leading 1. -/
-def itemKey (id : String) : ℕ := ItemKey.ofBytesRev id.toByteArray.data.toList.reverse
+def itemKey (id : String) : Nat := ItemKey.ofBytesRev id.toByteArray.data.toList.reverse
 
 theorem itemKey_injective : Function.Injective itemKey := by
   intro a b h
-  have h := List.reverse_injective (ItemKey.ofBytesRev_injective h)
+  have h := List.reverse_inj.mp (ItemKey.ofBytesRev_injective h)
   have h : a.toByteArray = b.toByteArray := ByteArray.ext (Array.ext' h)
   exact String.toByteArray_inj.mp h
 
@@ -91,28 +89,28 @@ theorem itemKey_injective : Function.Injective itemKey := by
 below the key of the node, those of the right subtree above. -/
 inductive ItemTable where
   | leaf
-  | node (l : ItemTable) (key value : ℕ) (r : ItemTable)
+  | node (l : ItemTable) (key value : Nat) (r : ItemTable)
   deriving DecidableEq, Repr
 
 namespace ItemTable
 
 /-- The value at a key, if the table has the key. -/
-def find? : ItemTable → ℕ → Option ℕ
+def find? : ItemTable → Nat → Option Nat
   | leaf, _ => none
   | node l k v r, n => if n < k then l.find? n else if k < n then r.find? n else some v
 
 /-- The entries of the table, from left to right. -/
-def toList : ItemTable → List (ℕ × ℕ)
+def toList : ItemTable → List (Nat × Nat)
   | leaf => []
   | node l k v r => l.toList ++ (k, v) :: r.toList
 
 /-- The keys of a list of entries ascend strictly. Checked in one pass. -/
-def ascending : List (ℕ × ℕ) → Bool
+def ascending : List (Nat × Nat) → Bool
   | [] => true
   | [_] => true
   | a :: b :: l => decide (a.1 < b.1) && ascending (b :: l)
 
-theorem pairwise_of_ascending : ∀ {l : List (ℕ × ℕ)}, ascending l = true →
+theorem pairwise_of_ascending : ∀ {l : List (Nat × Nat)}, ascending l = true →
     l.Pairwise (fun a b => a.1 < b.1)
   | [], _ => .nil
   | [_], _ => List.pairwise_singleton _ _
@@ -123,9 +121,9 @@ theorem pairwise_of_ascending : ∀ {l : List (ℕ × ℕ)}, ascending l = true 
     intro c hc
     rcases List.mem_cons.mp hc with rfl | hc
     · exact h.1
-    · exact h.1.trans ((List.pairwise_cons.mp ih).1 c hc)
+    · exact Nat.lt_trans h.1 ((List.pairwise_cons.mp ih).1 c hc)
 
-private theorem lookup_eq_none {n : ℕ} {l : List (ℕ × ℕ)} (h : ∀ e ∈ l, e.1 ≠ n) :
+private theorem lookup_eq_none {n : Nat} {l : List (Nat × Nat)} (h : ∀ e ∈ l, e.1 ≠ n) :
     l.lookup n = none := by
   induction l with
   | nil => rfl
@@ -137,7 +135,7 @@ private theorem lookup_eq_none {n : ℕ} {l : List (ℕ × ℕ)} (h : ∀ e ∈ 
 
 /-- In a tree whose keys ascend from left to right, a lookup finds what a scan of the entries
 finds. -/
-theorem find?_eq_lookup : ∀ (t : ItemTable) (n : ℕ),
+theorem find?_eq_lookup : ∀ (t : ItemTable) (n : Nat),
     t.toList.Pairwise (fun a b => a.1 < b.1) → t.find? n = t.toList.lookup n
   | leaf, _, _ => rfl
   | node l k v r, n, h => by
@@ -173,7 +171,7 @@ theorem find?_eq_lookup : ∀ (t : ItemTable) (n : ℕ),
         subst this
         simp
 
-private theorem lookup_map_itemKey (l : List (String × ℕ)) (id : String) :
+private theorem lookup_map_itemKey (l : List (String × Nat)) (id : String) :
     (l.map fun e => (itemKey e.1, e.2)).lookup (itemKey id) = l.lookup id := by
   induction l with
   | nil => rfl
@@ -188,7 +186,7 @@ private theorem lookup_map_itemKey (l : List (String × ℕ)) (id : String) :
 
 /-- A tree that holds the entries of a list of item names, by key and in ascending order,
 finds for the key of a name what a scan of the list finds for the name. -/
-theorem find?_itemKey (t : ItemTable) (names : List (String × ℕ))
+theorem find?_itemKey (t : ItemTable) (names : List (String × Nat))
     (entries : t.toList = names.map fun e => (itemKey e.1, e.2))
     (ascends : ascending t.toList = true) (id : String) :
     t.find? (itemKey id) = names.lookup id := by

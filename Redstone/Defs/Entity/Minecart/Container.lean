@@ -61,21 +61,21 @@ open Redstone.Component.Container (ContainerRef)
 
 /-- `AbstractContainerMenu.getRedstoneSignalFromContainer(minecart)` for a minecart of the given
 kind with the given data; none for a minecart that is no container. -/
-def signal (kind : MinecartKind) (d : Entities.Minecart) : Option ℕ :=
+def signal (kind : MinecartKind) (d : Entities.Minecart) : Option Nat :=
   (size kind).map fun n => Container.redstoneSignal (d.items.take n)
 
 /-! ### `MinecartHopper` -/
 
 /-- The item entities whose box meets `box`, by index, in the order of the game's entity
 sections (`getEntitiesOfClass(ItemEntity.class, box, ENTITY_STILL_ALIVE)`). -/
-def itemsIn (l : Level) (box : AABB) : List ℕ :=
+def itemsIn (l : Level) (box : AABB) : List Nat :=
   (entitiesIn l box (fun e => e.data matches .item _)
     fun e => some (Entity.Item.kind.dims.box e.base.pos)).map (·.index)
 
 /-- `HopperBlockEntity.tryTakeInItemFromSlot(hopper, container, slot, DOWN)` for the hopper
 minecart with index `i`: pulls one item out of a slot of the container above into the
 minecart. -/
-def tryTakeInItemFromSlot (i : ℕ) (c : ContainerRef) (slot : ℕ) : M Bool := do
+def tryTakeInItemFromSlot (i : Nat) (c : ContainerRef) (slot : Nat) : M Bool := do
   let stack ← c.getItem slot
   if stack.isEmpty then return false
   if !(← c.canTakeItemFromContainer (← getItems i) stack slot .down) then return false
@@ -93,7 +93,7 @@ the container in the block above that place, or else out of a container entity a
 point one block above it. Without a container it takes in the first item entity, among those
 in the space a hopper picks up items from, that it has room for; a block above does not keep it
 from that, since a minecart is not aligned with the blocks (`isGridAligned`). -/
-def hopperSuckInItems (i : ℕ) : M Bool := do
+def hopperSuckInItems (i : Nat) : M Bool := do
   let some e := (← get).entity? i | return false
   let x := e.base.pos.x
   let y := e.base.pos.y + 0.5
@@ -120,7 +120,7 @@ def hopperSuckInItems (i : ℕ) : M Bool := do
 
 /-- `MinecartHopper.suckInItems`: what a hopper does, and failing that, the first item entity
 within a quarter of a block of the minecart's sides that the minecart has room for. -/
-def suckInItems (i : ℕ) : M Bool := do
+def suckInItems (i : Nat) : M Bool := do
   if ← hopperSuckInItems i then return true
   let some e := (← get).entity? i | return false
   for j in itemsIn (← get) ((dims.box e.base.pos).inflate 0.25 0.0 0.25) do
@@ -129,7 +129,7 @@ def suckInItems (i : ℕ) : M Bool := do
 
 /-- `MinecartHopper.tryConsumeItems`, called at the end of the minecart's tick: a hopper minecart
 that is enabled looks for an item to take in. -/
-def tryConsumeItems (i : ℕ) : M Unit := do
+def tryConsumeItems (i : Nat) : M Unit := do
   if let some e := (← get).entity? i then
     if let .minecart .hopper d := e.data then
       if d.enabled then discard <| suckInItems i
@@ -137,7 +137,7 @@ def tryConsumeItems (i : ℕ) : M Unit := do
 /-! ### `MinecartCommandBlock` -/
 
 /-- The data of the command block minecart with index `i`. -/
-def commandData? (i : ℕ) : M (Option (Entity × Entities.Minecart)) := do
+def commandData? (i : Nat) : M (Option (Entity × Entities.Minecart)) := do
   match (← get).entity? i with
   | some e =>
     match e.data with
@@ -146,7 +146,7 @@ def commandData? (i : ℕ) : M (Option (Entity × Entities.Minecart)) := do
   | none => return none
 
 /-- Changes the data of the minecart with index `i`. -/
-def modifyData (i : ℕ) (f : Entities.Minecart → Entities.Minecart) : M Unit :=
+def modifyData (i : Nat) (f : Entities.Minecart → Entities.Minecart) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .minecart kind d => { e with data := .minecart kind (f d) }
@@ -155,9 +155,9 @@ def modifyData (i : ℕ) (f : Entities.Minecart → Entities.Minecart) : M Unit 
 /-- `BaseCommandBlock.performCommand` for the command block minecart with index `i`: executes
 its command at the block the minecart is in. Returns false, and does nothing, if the minecart
 already executed in this game tick. -/
-def performCommand (oracle : CommandBlock.Oracle) (i : ℕ) : M Bool := do
+def performCommand (oracle : CommandBlock.Oracle) (i : Nat) : M Bool := do
   let some (e, d) ← commandData? i | return false
-  let now : ℤ := (← get).gameTime
+  let now : Int := (← get).gameTime
   if now = d.lastExecution then return false
   if CommandBlock.isSearge d.command then
     modifyData i ({ · with successCount := 1 })
@@ -172,14 +172,14 @@ def performCommand (oracle : CommandBlock.Oracle) (i : ℕ) : M Bool := do
 /-- `MinecartCommandBlock.activateMinecart(level, x, y, z, true)`: an active activator rail runs
 the command of the minecart on it, unless it did so less than four ticks of the minecart
 ago. -/
-def activateCommandBlockWith (oracle : CommandBlock.Oracle) (i : ℕ) : M Unit := do
+def activateCommandBlockWith (oracle : CommandBlock.Oracle) (i : Nat) : M Unit := do
   let some (_, d) ← commandData? i | return
   if d.tickCount ≥ d.lastActivated + 4 then
     discard <| performCommand oracle i
     modifyData i ({ · with lastActivated := d.tickCount })
 
 /-- `activateCommandBlockWith` for the commands `CommandBlock.Oracle.default` knows. -/
-def activateCommandBlock (i : ℕ) : M Unit := activateCommandBlockWith CommandBlock.Oracle.default i
+def activateCommandBlock (i : Nat) : M Unit := activateCommandBlockWith CommandBlock.Oracle.default i
 
 /-! ### `DetectorRailBlock.getAnalogOutputSignal` -/
 
@@ -191,7 +191,7 @@ def searchBB (p : Pos) : AABB :=
 /-- `DetectorRailBlock.getAnalogOutputSignal` of a detector rail at `p` that is on: the success
 count of the first command block minecart on the rail, or else the fullness of the first
 minecart with a container; zero without either. -/
-def detectorSignal (l : Level) (p : Pos) : ℕ :=
+def detectorSignal (l : Level) (p : Pos) : Nat :=
   let carts := entitiesIn l (searchBB p) (fun e => e.data matches .minecart _ _)
     fun e => some (dims.box e.base.pos)
   let commands := carts.filterMap fun e =>

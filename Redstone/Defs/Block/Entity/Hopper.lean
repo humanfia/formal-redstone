@@ -18,9 +18,9 @@ structure Hopper where
   /-- `items`: the five slots. -/
   items : Inventory := Inventory.empty 5
   /-- `cooldownTime` (`TransferCooldown`): the hopper moves no item while this is positive. -/
-  cooldownTime : ℤ := -1
+  cooldownTime : Int := -1
   /-- `tickedGameTime`: the game time at which the hopper was last ticked. Not saved. -/
-  tickedGameTime : ℕ := 0
+  tickedGameTime : Nat := 0
   deriving DecidableEq, Repr
 
 namespace Hopper

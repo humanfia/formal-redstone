@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # Single precision arithmetic, on rational numbers
 
@@ -14,7 +12,7 @@ Every `float` operation of the game gives the `float` nearest to the exact resul
 to the even mantissa (IEEE 754 round to nearest even). So the model computes the exact result
 as a rational number and rounds it with `roundFloat` after each operation, in the order of the
 game's code. All of it is arithmetic on integers the kernel evaluates directly (`Nat.log2`,
-`Nat.gcd` and the operations of `ℚ` built on them).
+`Nat.gcd` and the operations of `Rat` built on them).
 
 ## What is left out
 
@@ -31,19 +29,19 @@ would stand in front of Lean's own `Float32`, which the entities of the model co
 namespace Redstone.F32
 
 /-- The integer `e` with `2 ^ e ≤ q < 2 ^ (e + 1)`, for a positive rational `q`. -/
-def floorLog2 (q : ℚ) : ℤ :=
-  let e : ℤ := (Nat.log2 q.num.toNat : ℤ) - (Nat.log2 q.den : ℤ)
-  if (2 : ℚ) ^ e ≤ q then e else e - 1
+def floorLog2 (q : Rat) : Int :=
+  let e : Int := (Nat.log2 q.num.toNat : Int) - (Nat.log2 q.den : Int)
+  if (2 : Rat) ^ e ≤ q then e else e - 1
 
 /-- The `float` nearest to a positive rational number, ties going to the even mantissa: the
 number is written as `scaled * ulp` with `2 ^ 23 ≤ scaled < 2 ^ 24`, and `scaled` is rounded to
 an integer. -/
-def roundPos (q : ℚ) : ℚ :=
-  let ulp : ℚ := (2 : ℚ) ^ (floorLog2 q - 23)
+def roundPos (q : Rat) : Rat :=
+  let ulp : Rat := (2 : Rat) ^ (floorLog2 q - 23)
   let scaled := q / ulp
-  let lower := ⌊scaled⌋
+  let lower := scaled.floor
   let rest := scaled - lower
-  let mantissa : ℤ :=
+  let mantissa : Int :=
     if rest < 1 / 2 then lower
     else if rest > 1 / 2 then lower + 1
     else if lower % 2 = 0 then lower
@@ -53,7 +51,7 @@ def roundPos (q : ℚ) : ℚ :=
 /-- The `float` nearest to a rational number, ties going to the even mantissa, as every
 arithmetic operation of the game rounds its result. Only meant for numbers in the range of
 normal floats. -/
-def roundFloat (q : ℚ) : ℚ :=
+def roundFloat (q : Rat) : Rat :=
   if q = 0 then 0 else if q < 0 then -roundPos (-q) else roundPos q
 
 end Redstone.F32

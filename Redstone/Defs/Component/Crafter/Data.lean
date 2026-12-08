@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Tactic
 public import Redstone.Defs.Component.Crafter.Recipe
 
 /-!
@@ -9426,7 +9425,7 @@ def special : List (String × Special) := [
 
 /-- The items that have the components `minecraft:max_damage` and `minecraft:damage` by
 default, with their maximal damage; their damage is 0. -/
-def maxDamage : List (String × ℕ) := [
+def maxDamage : List (String × Nat) := [
   ("minecraft:bow", 384),
   ("minecraft:brush", 64),
   ("minecraft:carrot_on_a_stick", 25),

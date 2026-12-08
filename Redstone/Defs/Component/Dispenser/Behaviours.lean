@@ -123,7 +123,7 @@ of the stack in `slot` is used up and leaves `remainder` behind. If the stack is
 remainder takes its slot; otherwise it goes into the dispenser, or is thrown out if the
 dispenser is full. The stack in the slot is the one the game shrinks, so the dispenser already
 holds one item less while the remainder looks for a place. -/
-def consumeWithRemainder (p : Pos) (facing : Direction) (slot : ℕ) (stack remainder : ItemStack) :
+def consumeWithRemainder (p : Pos) (facing : Direction) (slot : Nat) (stack remainder : ItemStack) :
     M ItemStack := do
   let left := shrink stack
   if left.isEmpty then return remainder
@@ -389,7 +389,7 @@ def emptyContents (fluid : Fluid) (pos : Pos) : M Bool := do
 /-- The behaviour of the buckets of water and of lava (`filledBucketBehavior`): the bucket is
 emptied into the block in front and an empty bucket is left; if it cannot be emptied there, it
 is thrown out. -/
-def dispenseFilledBucket (fluid : Fluid) (p : Pos) (facing : Direction) (slot : ℕ)
+def dispenseFilledBucket (fluid : Fluid) (p : Pos) (facing : Direction) (slot : Nat)
     (stack : ItemStack) : M ItemStack := do
   if ← emptyContents fluid (p.step facing) then
     consumeWithRemainder p facing slot stack (.of "minecraft:bucket")
@@ -397,7 +397,7 @@ def dispenseFilledBucket (fluid : Fluid) (p : Pos) (facing : Direction) (slot : 
 
 /-- The same for a bucket of powder snow (`SolidBucketItem.emptyContents`): the block is placed
 where there is air. -/
-def dispensePowderSnowBucket (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStack) :
+def dispensePowderSnowBucket (p : Pos) (facing : Direction) (slot : Nat) (stack : ItemStack) :
     M ItemStack := do
   let target := p.step facing
   if Entity.Tnt.isInWorldBounds target && (← Level.getBlock target).isAir then
@@ -435,7 +435,7 @@ def pickupBlock (pos : Pos) (state : Block) : M (Option String) := do
 
 /-- The behaviour of `Items.BUCKET`: the bucket picks up what the block in front gives and the
 filled bucket is left; if the block gives nothing, the bucket is thrown out. -/
-def dispenseBucket (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStack) :
+def dispenseBucket (p : Pos) (facing : Direction) (slot : Nat) (stack : ItemStack) :
     M ItemStack := do
   let target := p.step facing
   match ← pickupBlock target (← Level.getBlock target) with
@@ -515,7 +515,7 @@ def waterBottle : ItemStack :=
 /-- The behaviour of `Items.GLASS_BOTTLE`: the bottle is filled with honey from a full hive in
 front of the dispenser, or with water if the block in front holds water; otherwise it is
 thrown out. The game event of the filling is at the dispenser. -/
-def dispenseGlassBottle (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStack) :
+def dispenseGlassBottle (p : Pos) (facing : Direction) (slot : Nat) (stack : ItemStack) :
     M ItemStack := do
   let target := p.step facing
   let state ← Level.getBlock target
@@ -599,7 +599,7 @@ def isWaterPotion (stack : ItemStack) : Option Bool :=
 /-- The behaviour of `Items.POTION`: a water bottle turns dirt in front of the dispenser into
 mud and leaves a glass bottle; any other potion, or a water bottle in front of something else,
 is thrown out. The particles of the splash draw ten times from the level's generator. -/
-def dispensePotion (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStack) :
+def dispensePotion (p : Pos) (facing : Direction) (slot : Nat) (stack : ItemStack) :
     M ItemStack := do
   let target := p.step facing
   let muddy := Items.convertibleToMud.contains (← Level.getBlock target).id.name
@@ -623,7 +623,7 @@ def dispensePotion (p : Pos) (facing : Direction) (slot : ℕ) (stack : ItemStac
 A pattern of the game (`BlockPattern.find`) that needs such a block cannot match around `pos`
 otherwise: the patterns used here are at most three blocks wide. -/
 def blockNear (l : Level) (pos : Pos) (names : List String) : Bool :=
-  let range : List ℤ := [-3, -2, -1, 0, 1, 2, 3]
+  let range : List Int := [-3, -2, -1, 0, 1, 2, 3]
   range.any fun dx => range.any fun dy => range.any fun dz =>
     names.contains (l.blockAt ⟨pos.x + dx, pos.y + dy, pos.z + dz⟩).id.name
 

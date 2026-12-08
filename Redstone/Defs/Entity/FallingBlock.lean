@@ -41,7 +41,7 @@ waterlogged.
 namespace Redstone.Entity.FallingBlock
 
 /-- The falling block entity with index `i`, with its data. -/
-def get? (i : ℕ) : M (Option (Entity × Entities.FallingBlock)) := do
+def get? (i : Nat) : M (Option (Entity × Entities.FallingBlock)) := do
   match (← get).entity? i with
   | some e =>
     match e.data with
@@ -50,7 +50,7 @@ def get? (i : ℕ) : M (Option (Entity × Entities.FallingBlock)) := do
   | none => return none
 
 /-- Changes the data of the falling block entity with index `i`. -/
-def modifyData (i : ℕ) (g : Entities.FallingBlock → Entities.FallingBlock) : M Unit :=
+def modifyData (i : Nat) (g : Entities.FallingBlock → Entities.FallingBlock) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .fallingBlock dt => { e with data := .fallingBlock (g dt) }
@@ -81,7 +81,7 @@ def damageAnvil (b : Block) : Option Block :=
 damaged by a fall of more than one block. The damage to living entities is not modelled: the
 entities the model knows are not alive, and any other entity in the level sets
 `Level.overflow`, wherever it is. -/
-def causeFallDamage (i : ℕ) (fallDistance : Float) : M Unit := do
+def causeFallDamage (i : Nat) (fallDistance : Float) : M Unit := do
   let some (e, dt) ← get? i | return
   if !dt.hurtEntities then return
   let fallDistanceInt := Phys.ceil (fallDistance - 1.0)
@@ -156,7 +156,7 @@ def onBrokenAfterFall (block : Block) (e : Entity) : M Unit := do
 
 /-- `spawnAtLocation(level, block)`: the falling block with index `i` drops as an item where it
 is. -/
-def dropItem (i : ℕ) (pos : Vec3) (b : Block) : M Unit := do
+def dropItem (i : Nat) (pos : Vec3) (b : Block) : M Unit := do
   if isFallable b then discard <| Item.spawnAtLocation pos b.id.name (i + 1)
   else Level.setOverflow
 
@@ -171,7 +171,7 @@ def waterlog (b : Block) : Block :=
 concrete powder in water (`isStuckInWater`): it turns into a block at `pos`, or breaks. `block`
 is the block state the entity had at the start of the tick: the game drops the item of that
 block, even if the fall has damaged an anvil since. -/
-def land (i : ℕ) (block : Block) (pos : Pos) (isStuckInWater : Bool) : M Unit := do
+def land (i : Nat) (block : Block) (pos : Pos) (isStuckInWater : Bool) : M Unit := do
   let some (e, dt) ← get? i | return
   let l ← get
   let currentState := l.blockAt pos
@@ -210,7 +210,7 @@ def waterBetween (l : Level) (a b : Vec3) : Bool :=
   box.blocks.any fun p => (l.fluidStateAt p).fluid.isWater
 
 /-- `FallingBlockEntity.tick`. -/
-def tick (i : ℕ) : M Unit := do
+def tick (i : Nat) : M Unit := do
   let some (_, dt) ← get? i | return
   if dt.blockState.isAir then
     Level.removeEntity i

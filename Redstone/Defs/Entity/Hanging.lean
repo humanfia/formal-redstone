@@ -85,7 +85,7 @@ entity that faces the same way has a box that meets the frame's. The box of a fr
 its block, so another frame is in the way exactly when it is in the same block. A hanging
 entity whose box the model does not know (a painting, a frame it could not read) sets
 `Level.overflow` and is taken not to be in the way. -/
-def canCoexist (index : ℕ) (d : Entities.ItemFrame) : M Bool := do
+def canCoexist (index : Nat) (d : Entities.ItemFrame) : M Bool := do
   let others := (← get).entities.filter (·.index != index)
   let unknown := others.any fun e =>
     match e.data with
@@ -101,7 +101,7 @@ def canCoexist (index : ℕ) (d : Entities.ItemFrame) : M Bool := do
 
 /-- `ItemFrame.survives()`: the frame can stay where it is. A block near the frame whose
 collision shape is not modelled sets `Level.overflow`. -/
-def survives (index : ℕ) (d : Entities.ItemFrame) : M Bool := do
+def survives (index : Nat) (d : Entities.ItemFrame) : M Bool := do
   if d.fixed then return true
   let l ← get
   -- `level.noCollision(this)`: the frame is the entity that asks
@@ -123,7 +123,7 @@ change is announced (`GameEvent.BLOCK_CHANGE`). The game rule `entity_drops` is 
 tells what makes the items, as in `Entity.Item.spawnAtLocation`: the frame itself in its own
 tick, the entity that explodes when an explosion breaks the frame. -/
 def dropItem (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (killed : Bool := false)
-    (actor : ℕ := e.index + 1) : M Unit := do
+    (actor : Nat := e.index + 1) : M Unit := do
   Level.removeEntity e.index
   -- `BlockAttachedEntity.kill`: `this.gameEvent(GameEvent.ENTITY_DIE, this)`, where the frame is
   if killed then Component.Sculk.entityGameEvent "minecraft:entity_die" e.index e.base.pos
@@ -150,7 +150,7 @@ def moved (e : Entity) (glow : Bool) (d : Entities.ItemFrame) : M Unit := do
 /-- `BlockAttachedEntity.tick()`: every 101st tick the frame checks that it can stay, and falls
 off if it cannot. A frame that is not where its block and its direction put it, which the game
 never has, sets `Level.overflow`: the model looks for frames by their block. -/
-def tick (index : ℕ) : M Unit := do
+def tick (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .itemFrame glow d := e.data | return
   if !(e.base.pos == position d) then Level.setOverflow

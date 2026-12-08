@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.Tactic
-
 /-!
 # `Math.sin` and `Math.cos` of the Java virtual machine
 
@@ -97,7 +95,7 @@ def ctable : Array UInt64 := #[
   0xbf73b92e176d6d31, 0xbfb917a6bc29b42c, 0x3c3e2718e0000000, 0x3ff0000000000000]
 
 /-- An entry of `ctable` as a `double`. -/
-def entry (m : ℕ) (i : ℕ) : Float := Float.ofBits (ctable.getD (4 * m + i) 0)
+def entry (m : Nat) (i : Nat) : Float := Float.ofBits (ctable.getD (4 * m + i) 0)
 
 /-- `32 / pi`. -/
 def pi32Inv : Float := Float.ofBits 0x40245f306dc9c883
@@ -115,7 +113,7 @@ def p3 : Float := Float.ofBits 0x3b63198a2e037073
 `shift = 0` and `cos x` for `shift = 16`. The two lanes of the packed operations of the
 routine are written as pairs `lo`, `hi`; `lo` belongs to the polynomial of `sin r - r` and
 `hi` to that of `cos r - 1`. -/
-def sinCos (x : Float) (shift : ℤ) : Float :=
+def sinCos (x : Float) (shift : Int) : Float :=
   -- range reduction
   let y := pi32Inv * x + (if x.toBits >>> 63 == 1 then -0.5 else 0.5)
   let n : Float := if y < 0.0 then y.ceil else y.floor

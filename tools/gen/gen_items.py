@@ -247,12 +247,12 @@ def gen_cooking_table(dump, src):
                         title="Fuels, cooking recipes and brewing recipes")
     out += ("/-- The furnace fuels (the items with the component `minecraft:cooking_fuel`), with\n"
             "their burn time in a furnace and in a blast furnace or smoker. -/\n"
-            "def cookingFuels : List (String × ℕ × ℕ) := [\n")
+            "def cookingFuels : List (String × Nat × Nat) := [\n")
     rows = [f"  ({lean_str(i)}, {fuels[i][0]}, {fuels[i][1]})" for i in order if i in fuels]
     out += ",\n".join(rows) + "\n]\n\n"
     out += ("/-- The brewing fuels (the items with the component `minecraft:brewing_fuel`), with\n"
             "the number of brews one item pays for. -/\n"
-            "def brewingFuels : List (String × ℕ) := [\n")
+            "def brewingFuels : List (String × Nat) := [\n")
     out += ",\n".join(f"  ({lean_str(i)}, {brewing[i]})" for i in order if i in brewing)
     out += "\n]\n\n"
     out += ("/-- `Item.getCraftingRemainder()`: what is left of an item that was used up. -/\n"
@@ -292,7 +292,7 @@ def gen_cooking_table(dump, src):
                 table[item] = (result, count, time, rid, experience)
         out += (f"/-- The recipes of type `minecraft:{kind}`: ingredient, result, number of\n"
                 "results, cooking time. -/\n"
-                f"def {kind}Recipes : List (String × String × ℕ × ℕ) := [\n")
+                f"def {kind}Recipes : List (String × String × Nat × Nat) := [\n")
         out += ",\n".join(
             f"  ({lean_str(i)}, {lean_str(table[i][0])}, {table[i][1]}, {table[i][2]})"
             for i in order if i in table)
@@ -301,7 +301,7 @@ def gen_cooking_table(dump, src):
         out += (f"/-- The recipes of type `minecraft:{kind}`: ingredient, name of the recipe\n"
                 "(the key under which a furnace counts it in `RecipesUsed`) and the experience\n"
                 "one use of it gives, as the bits of a `float`. -/\n"
-                f"def {kind}Experience : List (String × String × ℕ) := [\n")
+                f"def {kind}Experience : List (String × String × Nat) := [\n")
         out += ",\n".join(
             f"  ({lean_str(i)}, {lean_str('minecraft:' + table[i][3])}, "
             f"0x{float_bits(table[i][4]):08x})"

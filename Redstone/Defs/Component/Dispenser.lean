@@ -178,7 +178,7 @@ def getDispenseMethod (stack : ItemStack) : DispenseMethod :=
 
 /-- `DispenseItemBehavior.dispense(source, dispensed)` for the behaviour `method`, in the
 dispenser at `p` facing `facing`, on the stack of `slot`. Returns the stack the slot gets. -/
-def DispenseMethod.dispense (method : DispenseMethod) (p : Pos) (facing : Direction) (slot : ℕ)
+def DispenseMethod.dispense (method : DispenseMethod) (p : Pos) (facing : Direction) (slot : Nat)
     (stack : ItemStack) : M ItemStack :=
   match method with
   | .default => dispenseDefault p facing stack
@@ -205,7 +205,7 @@ def DispenseMethod.dispense (method : DispenseMethod) (p : Pos) (facing : Direct
 
 /-- `DispenserBlockEntity.getRandomSlot(random)`: a uniformly random non-empty slot, drawing
 once per non-empty slot. -/
-def getRandomSlot (items : Inventory) : M (Option ℕ) := do
+def getRandomSlot (items : Inventory) : M (Option Nat) := do
   let mut slot := none
   let mut odds := 1
   for (stack, i) in items.zipIdx do

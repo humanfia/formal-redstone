@@ -28,11 +28,11 @@ inductive Input
   (`ServerPlayerGameMode.useItemOn`, as far as `Level.useItemOn` models it). -/
   | useItem (p : Pos) (face : Direction) (item : String)
   /-- `Level.setBlock(p, b, flags)`. -/
-  | set (p : Pos) (b : Block) (flags : ℕ := UpdateFlag.all)
+  | set (p : Pos) (b : Block) (flags : Nat := UpdateFlag.all)
   /-- `Level.destroyBlock(p, drop)`. -/
   | destroy (p : Pos) (drop : Bool := false)
   /-- The entity with the given index is discarded. -/
-  | kill (index : ℕ)
+  | kill (index : Nat)
   /-- An entity of the type named `type` is added at `pos`, as `/summon` does, with the saved
   data `nbt` (`EntityType.loadEntityRecursive`, then `addFreshEntity`). -/
   | summon (type : String) (pos : Vec3) (nbt : Nbt := .compound [])
@@ -93,10 +93,10 @@ abbrev Schedule := List (List Input)
 namespace Schedule
 
 /-- `n` game ticks without input. -/
-def idle (n : ℕ) : Schedule := List.replicate n []
+def idle (n : Nat) : Schedule := List.replicate n []
 
 /-- `n` game ticks, with the inputs `is` before the first of them. -/
-def first (is : List Input) (n : ℕ := 1) : Schedule :=
+def first (is : List Input) (n : Nat := 1) : Schedule :=
   match n with
   | 0 => []
   | n + 1 => is :: idle n

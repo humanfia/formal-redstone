@@ -73,17 +73,17 @@ through in the sense of `direction`. -/
 def betweenCornersInDirection (a b : Pos) (direction : Vec3) : List Pos :=
   let lo : Pos := ⟨min a.x b.x, min a.y b.y, min a.z b.z⟩
   let hi : Pos := ⟨max a.x b.x, max a.y b.y, max a.z b.z⟩
-  let line (ax : Axis) : List ℤ :=
-    let (l, h) : ℤ × ℤ :=
+  let line (ax : Axis) : List Int :=
+    let (l, h) : Int × Int :=
       match ax with
       | .x => (lo.x, hi.x)
       | .y => (lo.y, hi.y)
       | .z => (lo.z, hi.z)
     let count := (h - l + 1).toNat
-    if direction.get ax ≥ 0.0 then (List.range count).map fun i => l + i
-    else (List.range count).map fun i => h - i
-  let pos (ax1 : Axis) (v1 : ℤ) (ax2 : Axis) (v2 : ℤ) (ax3 : Axis) (v3 : ℤ) : Pos :=
-    let set (p : Pos) (ax : Axis) (v : ℤ) : Pos :=
+    if direction.get ax ≥ 0.0 then (List.range count).map fun (i : Nat) => l + i
+    else (List.range count).map fun (i : Nat) => h - i
+  let pos (ax1 : Axis) (v1 : Int) (ax2 : Axis) (v2 : Int) (ax3 : Axis) (v3 : Int) : Pos :=
+    let set (p : Pos) (ax : Axis) (v : Int) : Pos :=
       match ax with
       | .x => { p with x := v }
       | .y => { p with y := v }
@@ -102,13 +102,13 @@ def betweenBoxCornersInDirection (box : AABB) (direction : Vec3) : List Pos :=
 
 /-- `BlockGetter.getFurthestCorner(direction)`: the corner of the box that
 `addCollisionsAlongTravel` follows, as three signs. -/
-def furthestCorner (direction : Vec3) : ℤ × ℤ × ℤ :=
+def furthestCorner (direction : Vec3) : Int × Int × Int :=
   let xDot := direction.x.abs
   let yDot := direction.y.abs
   let zDot := direction.z.abs
-  let xSign : ℤ := if direction.x ≥ 0.0 then 1 else -1
-  let ySign : ℤ := if direction.y ≥ 0.0 then 1 else -1
-  let zSign : ℤ := if direction.z ≥ 0.0 then 1 else -1
+  let xSign : Int := if direction.x ≥ 0.0 then 1 else -1
+  let ySign : Int := if direction.y ≥ 0.0 then 1 else -1
+  let zSign : Int := if direction.z ≥ 0.0 then 1 else -1
   if xDot ≤ yDot && xDot ≤ zDot then (-xSign, -zSign, ySign)
   else if yDot ≤ zDot then (zSign, -ySign, -xSign)
   else (-ySign, xSign, -zSign)
@@ -117,14 +117,14 @@ def furthestCorner (direction : Vec3) : ℤ × ℤ × ℤ :=
 def frac (v : Float) : Float := v - Phys.ofInt (Phys.floor v)
 
 /-- `Mth.sign`. -/
-def sign (v : Float) : ℤ := if v == 0.0 then 0 else if v > 0.0 then 1 else -1
+def sign (v : Float) : Int := if v == 0.0 then 0 else if v > 0.0 then 1 else -1
 
 /-- `Mth.clamp` on doubles. -/
 def clamp (v lo hi : Float) : Float := if v < lo then lo else Phys.min v hi
 
 /-- The lower bound `block + 1.0E-5F` of `addCollisionsAlongTravel`, which the game computes in
 `float`. -/
-def lowerEdge (block : ℤ) : Float :=
+def lowerEdge (block : Int) : Float :=
   ((Phys.ofInt block).toFloat32 + Float32.ofBits 0x3727c5ac).toFloat
 
 /-- The state of the walk of `addCollisionsAlongTravel`. -/
@@ -135,9 +135,9 @@ structure Walk where
   tY : Float
   tZ : Float
   /-- The number of blocks the corner has entered. -/
-  iterations : ℕ := 0
+  iterations : Nat := 0
   /-- The blocks found so far, last first, each with the iteration that found it. -/
-  found : List (Pos × ℕ) := []
+  found : List (Pos × Nat) := []
   /-- The blocks found by the caller before the walk. -/
   visited : List Pos
 
@@ -147,7 +147,7 @@ the blocks between that block and the one the opposite corner is in at that mome
 the order of `betweenCornersInDirection`. Returns the blocks that are not in `visited`, each
 with the number of the step that found it, and the number of steps. -/
 def collisionsAlongTravel (visited : List Pos) (delta : Vec3) (box : AABB) :
-    List (Pos × ℕ) × ℕ :=
+    List (Pos × Nat) × Nat :=
   let sizeX := box.size .x
   let sizeY := box.size .y
   let sizeZ := box.size .z
@@ -193,7 +193,7 @@ def collisionsAlongTravel (visited : List Pos) (delta : Vec3) (box : AABB) :
         else { w with visited := p :: w.visited, found := (p, iterations) :: w.found }
   -- every step takes the corner one block further, and it ends within the movement
   let fuel := (Phys.floor delta.x.abs + Phys.floor delta.y.abs + Phys.floor delta.z.abs).toNat + 8
-  let rec loop : ℕ → Walk → Walk
+  let rec loop : Nat → Walk → Walk
     | 0, w => w
     | n + 1, w => if w.tX ≤ 1.0 || w.tY ≤ 1.0 || w.tZ ≤ 1.0 then loop n (step w) else w
   let w := loop fuel start
@@ -204,7 +204,7 @@ that the box `box`, which is where the entity ends, went over on its way from `s
 `stop`, in the order in which the game visits them, each with the number of its step. An entity
 that hardly moved visits the blocks of its box (`BlockPos.betweenClosed`). Otherwise the blocks
 of the box at the start come first, then those on the way, then those of the box at the end. -/
-def blocksIntersectedBetween (start stop : Vec3) (box : AABB) : List (Pos × ℕ) :=
+def blocksIntersectedBetween (start stop : Vec3) (box : AABB) : List (Pos × Nat) :=
   let travel := stop.sub start
   let small := Float32.ofBits 0x3727c5ac
   if travel.lengthSqr < (small * small).toFloat then box.blocks.map (·, 0)
@@ -277,7 +277,7 @@ inductive FluidEffect
   | fireIgnite
   /-- `Entity.hurt(damageSources().inFire(), damage)`, which a block of fire runs after
   `FIRE_IGNITE`, once for every block of fire: 1 point for fire, 2 for soul fire. -/
-  | fireHurt (damage : ℕ)
+  | fireHurt (damage : Nat)
   /-- What powder snow runs before `EXTINGUISH`: an entity that burns destroys the powder snow
   at the position. -/
   | meltPowderSnow (p : Pos)
@@ -286,13 +286,13 @@ inductive FluidEffect
 /-- `InsideBlockEffectApplier.StepBasedCollector`, for the effects of fluids. -/
 structure Collector where
   /-- `lastStep`. -/
-  lastStep : ℤ := -1
+  lastStep : Int := -1
   /-- The blocks of lava met in the current step. -/
-  lava : ℕ := 0
+  lava : Nat := 0
   /-- Water was met in the current step, or a block that asks for `EXTINGUISH` (powder snow). -/
   water : Bool := false
   /-- The blocks of fire met in the current step: the damage of each, last first. -/
-  fire : List ℕ := []
+  fire : List Nat := []
   /-- The blocks of powder snow met in the current step, last first. -/
   snow : List Pos := []
   /-- `finalEffects`, last first. -/
@@ -314,7 +314,7 @@ def flushStep (c : Collector) : Collector :=
            final := (fire ++ lava ++ water).reverse ++ c.final }
 
 /-- `advanceStep(step)`. -/
-def advanceStep (c : Collector) (step : ℤ) : Collector :=
+def advanceStep (c : Collector) (step : Int) : Collector :=
   if c.lastStep != step then { c with lastStep := step }.flushStep else c
 
 /-- `FluidState.entityInside`: water asks for `EXTINGUISH`, lava for `LAVA_IGNITE` followed by
@@ -355,7 +355,7 @@ def burning (e : Entity) : Bool :=
 lava and fire, which would set the entity on fire and hurt it, set `Level.overflow`. Being put
 out, and melting powder snow, do nothing to an entity that does not burn; for one that does
 (lava or fire lit it in its own tick) they set `Level.overflow` as well. -/
-def unmodelledFluidEffects (i : ℕ) (effects : List FluidEffect) : M Unit := do
+def unmodelledFluidEffects (i : Nat) (effects : List FluidEffect) : M Unit := do
   let harmless : FluidEffect → Bool
     | .extinguish | .meltPowderSnow _ => true
     | _ => false
@@ -384,7 +384,7 @@ same speeds without the bounds, `-0.03` or `0.1` at the surface and `-0.03` or `
 an arrow in the ground does not.
 Boats do something else, and mobs are not moved by the model: any other entity sets
 `Level.overflow`. -/
-def bubbleColumnInside (i : ℕ) (dragDown : Bool) (p : Pos) : M Unit := do
+def bubbleColumnInside (i : Nat) (dragDown : Bool) (p : Pos) : M Unit := do
   let l ← get
   let some e := l.entity? i | return
   let modelled :=
@@ -434,8 +434,8 @@ meets, and that are not in `visited` yet, are told that the entity is inside the
 fluids it meets add their effects to the collector `effects`. The walk ends when the entity is
 gone, or at step `maxIterations`. Returns the blocks told so far, the collector and the number
 of steps made. -/
-def checkInsideBlocksBetween (dims : Dimensions) (i : ℕ) (start stop : Vec3) (visited : List Pos)
-    (effects : Collector) (maxIterations : ℤ) : M (List Pos × Collector × ℤ) := do
+def checkInsideBlocksBetween (dims : Dimensions) (i : Nat) (start stop : Vec3) (visited : List Pos)
+    (effects : Collector) (maxIterations : Int) : M (List Pos × Collector × Int) := do
   let box := (dims.box stop).deflate Phys.eps5f
   -- `from.distanceToSqr(to) > Mth.square(0.9999900000002526)`
   let travel := stop.sub start
@@ -443,10 +443,10 @@ def checkInsideBlocksBetween (dims : Dimensions) (i : ℕ) (start stop : Vec3) (
   let movedFar := travel.lengthSqr > far * far
   let mut visited := visited
   let mut effects := effects
-  let mut iterations : ℕ := 0
+  let mut iterations : Nat := 0
   for (p, iteration) in blocksIntersectedBetween start stop box do
     if ((← get).entity? i).isNone then break
-    if (iteration : ℤ) ≥ maxIterations then break
+    if (iteration : Int) ≥ maxIterations then break
     iterations := iteration
     let state ← Level.getBlock p
     if !state.isAir then
@@ -465,7 +465,7 @@ def checkInsideBlocksBetween (dims : Dimensions) (i : ℕ) (start stop : Vec3) (
           (← Level.behaviour state).entityInside p i
         if insideFluid then
           effects := (effects.advanceStep iteration).fluidInside fluid
-  return (visited, effects, (iterations : ℤ) + 1)
+  return (visited, effects, (iterations : Int) + 1)
 
 /-- `Entity.checkInsideBlocks(movements, effectCollector)` for the entity with index `i`. A
 movement that `Entity.move` made is gone through one axis after the other, in the order in which
@@ -473,13 +473,13 @@ the movement that was asked for is resolved; any other movement in a straight li
 steps are made for one movement; if they are used up, the blocks at its end are visited.
 Returns the effects that the fluids on the way asked for, in the order in which they are to be
 applied. -/
-def checkInsideBlocks (dims : Dimensions) (i : ℕ) (movements : List Movement) :
+def checkInsideBlocks (dims : Dimensions) (i : Nat) (movements : List Movement) :
     M (List FluidEffect) := do
   let mut visited : List Pos := []
   let mut effects : Collector := {}
   for movement in movements do
     let delta := movement.stop.sub movement.start
-    let mut left : ℤ := 16
+    let mut left : Int := 16
     match movement.original with
     | some original =>
       if delta.lengthSqr > 0.0 then
@@ -523,7 +523,7 @@ entity stands on (`getOnPosLegacy`) if it is on the ground: that block is steppe
 (`Block.stepOn`). Then the blocks met during the movements are told that the entity is inside
 them, and at the end the effects that the fluids on the way asked for are handed to
 `fluidEffects`, which applies them to the entity (`insideEffectCollector.applyAndClear`). -/
-def applyEffectsFromBlocks (dims : Dimensions) (i : ℕ) (effectPos : Option Pos)
+def applyEffectsFromBlocks (dims : Dimensions) (i : Nat) (effectPos : Option Pos)
     (movements : List Movement)
     (fluidEffects : List FluidEffect → M Unit := unmodelledFluidEffects i) : M Unit := do
   if ((← get).entity? i).isNone then return

@@ -19,7 +19,7 @@ structure ChiseledBookshelf where
   /-- `items`: the six slots, in order. -/
   items : Inventory
   /-- `lastInteractedSlot`: the slot a book was last put into or taken from, `-1` at first. -/
-  lastInteractedSlot : ℤ
+  lastInteractedSlot : Int
   deriving DecidableEq, Repr
 
 /-- A new chiseled bookshelf: six empty slots, and no slot used yet. -/

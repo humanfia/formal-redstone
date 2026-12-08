@@ -19,7 +19,7 @@ namespace Redstone.BlockEntities
 structure EnderChest where
   /-- `openersCounter.openCount`: how many players the counter believes have the chest open. It
   can become negative. Not saved. -/
-  openCount : ℤ := 0
+  openCount : Int := 0
   /-- The chest is the `activeChest` of the ender chest inventory of the player of the `use`
   actions, so closing that player's menu will call `stopOpen` on it. Not saved. -/
   viewed : Bool := false

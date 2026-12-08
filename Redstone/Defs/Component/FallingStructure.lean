@@ -83,15 +83,15 @@ def fall (state : Block) (p : Pos) (g : Entities.FallingBlock → Entities.Falli
   discard <| Level.addEntity ⟨pos, .zero, false⟩ (.fallingBlock data)
 
 /-- `Fluids.WATER.getTickDelay(level)`. -/
-def waterTickDelay : ℕ := 5
+def waterTickDelay : Nat := 5
 
 /-! ### Scaffolding -/
 
 /-- `ScaffoldingBlock.STABILITY_MAX_DISTANCE`. -/
-def stabilityMaxDistance : ℕ := 7
+def stabilityMaxDistance : Nat := 7
 
 /-- The distance of the scaffolding at `p`, if there is one. -/
-def scaffoldingDistance? (l : Level) (p : Pos) : Option ℕ :=
+def scaffoldingDistance? (l : Level) (p : Pos) : Option Nat :=
   match l.blockAt p with
   | .scaffolding s => some s.distance.val
   | _ => none
@@ -100,9 +100,9 @@ def scaffoldingDistance? (l : Level) (p : Pos) : Option ℕ :=
 of the scaffolding below, or one more than the least distance of the scaffolding at the four
 sides, and at most 7. The game stops looking at the sides when it has reached 1, which is the
 least a side can give. -/
-def getDistance (l : Level) (p : Pos) : ℕ :=
+def getDistance (l : Level) (p : Pos) : Nat :=
   let q := p.step .down
-  let fromBelow : Option ℕ :=
+  let fromBelow : Option Nat :=
     match scaffoldingDistance? l q with
     | some d => some d
     | none => if (l.supportAttrs q).isFaceSturdy .up then none else some stabilityMaxDistance
@@ -118,7 +118,7 @@ def getDistance (l : Level) (p : Pos) : ℕ :=
 
 /-- `ScaffoldingBlock.isBottom(level, pos, distance)`: the scaffolding is not on the ground and
 has no scaffolding below it. -/
-def isBottom (l : Level) (p : Pos) (distance : ℕ) : Bool :=
+def isBottom (l : Level) (p : Pos) (distance : Nat) : Bool :=
   distance > 0 && (scaffoldingDistance? l (p.step .down)).isNone
 
 /-- The state of a scaffolding with the distance and the flag `bottom` computed again. -/
@@ -231,7 +231,7 @@ def calculateSpeleothemThickness (self : Speleothem) (l : Level) (p : Pos)
     else .middle
 
 /-- `SpeleothemBlock.DELAY_BEFORE_FALLING`. -/
-def delayBeforeFalling : ℕ := 2
+def delayBeforeFalling : Nat := 2
 
 /-- `SpeleothemBlock.updateShape`. An update from the side changes nothing. A stalactite that
 is about to fall stays as it is. A speleothem whose base no longer holds it schedules its tick.
@@ -250,16 +250,16 @@ def speleothemUpdateShape (self : Speleothem) (p : Pos) (directionToNeighbour : 
     thickness := calculateSpeleothemThickness self l p mergeOpposingTips }.toBlock
 
 /-- `SpeleothemBlock.MAX_STALACTITE_HEIGHT_FOR_DAMAGE_CALCULATION`. -/
-def maxStalactiteHeightForDamageCalculation : ℕ := 6
+def maxStalactiteHeightForDamageCalculation : Nat := 6
 
 /-- `STALACTITE_MAX_DAMAGE`. -/
-def stalactiteMaxDamage : ℤ := 40
+def stalactiteMaxDamage : Int := 40
 
 /-- `SpeleothemBlock.spawnFallingStalactite(state, level, pos)`, from the segment `depth`
 blocks below the one that was ticked: every stalactite segment from `p` down falls, down to
 and including the first tip, which is set to hurt entities by the length of the column that
 fell, counted as at least 6. `fuel` bounds the walk; the build height does. -/
-def spawnFallingStalactite : ℕ → ℕ → Block → Pos → M Unit
+def spawnFallingStalactite : Nat → Nat → Block → Pos → M Unit
   | 0, _, _, _ => pure ()
   | fuel + 1, depth, fallState, fallPos => do
     match Speleothem.of? fallState with
@@ -294,7 +294,7 @@ targetPredicate, maxSteps)`, with `maxSteps - 1` for the first argument: the fir
 `p` in the direction `d`, `p` excluded, that is a target, if the blocks before it are on the
 path and inside the build height. -/
 def findBlockVertical (l : Level) (d : Direction) (path target : Block → Bool) :
-    ℕ → Pos → Option Pos
+    Nat → Pos → Option Pos
   | 0, _ => none
   | steps + 1, p =>
     let q := p.step d
@@ -317,7 +317,7 @@ def isStalactiteStartPos (self : Speleothem) (l : Level) (p : Pos) : Bool :=
 
 /-- `SpeleothemBlock.findTip(state, level, pos, maxSearchLength, includeMergedTip)`: the tip of
 the column the speleothem `self` at `p` belongs to, at most `maxSearchLength - 1` blocks on. -/
-def findTip (self : Speleothem) (l : Level) (p : Pos) (maxSearchLength : ℕ)
+def findTip (self : Speleothem) (l : Level) (p : Pos) (maxSearchLength : Nat)
     (includeMergedTip : Bool) : Option Pos :=
   if self.isTip includeMergedTip then some p
   else
@@ -384,7 +384,7 @@ def canDripThrough (state : Block) : Bool :=
 the tip of the stalactite, a stalagmite tip that can grow grows, or a new one starts on a block
 that carries it; a fluid ends the search, and so does, for pointed dripstone, a block that a
 drop does not pass (`blocksStalagmiteScan`). -/
-def growStalagmiteBelow (self : Speleothem) : ℕ → Pos → M Unit
+def growStalagmiteBelow (self : Speleothem) : Nat → Pos → M Unit
   | 0, _ => pure ()
   | fuel + 1, posAbove => do
     let pos := posAbove.step .down
@@ -405,7 +405,7 @@ def growStalagmiteBelow (self : Speleothem) : ℕ → Pos → M Unit
     growStalagmiteBelow self fuel pos
 
 /-- `getMaxGrowthLength()`: 7 for pointed dripstone, 2 for a sulfur spike. -/
-def maxGrowthLength (self : Speleothem) : ℕ := if self.sulfur then 2 else 7
+def maxGrowthLength (self : Speleothem) : Nat := if self.sulfur then 2 else 7
 
 /-- `canGrow(level, pos)`: the stalactite hangs from the block its kind grows on (a dripstone
 block, a block of sulfur); for pointed dripstone there has to be a water source above that
@@ -428,7 +428,7 @@ def growStalactiteOrStalagmiteIfPossible (self : Speleothem) (p : Pos) : M Unit 
           else growStalagmiteBelow self 10 tipPos
 
 /-- `random.nextFloat() < 0.011377778F`: the bound for the numerator of the draw. -/
-def growthBound : ℕ := 190888
+def growthBound : Nat := 190888
 
 /-- `SpeleothemBlock.randomTick`. -/
 def speleothemRandomTick (self : Speleothem) (p : Pos) : M Unit := do
@@ -469,23 +469,23 @@ def canReceiveStalactiteDrip (cauldron : Block) (fluid : Fluid) : Bool :=
 /-- `0.17578125F` and `0.05859375F`, the chances that a stalactite passes on water and lava, as
 bounds for the numerator of `random.nextFloat()`: the draw is below the chance when the
 numerator is below the bound. -/
-def waterTransferBound : ℕ := 2949120
+def waterTransferBound : Nat := 2949120
 
 @[inherit_doc waterTransferBound]
-def lavaTransferBound : ℕ := 983040
+def lavaTransferBound : Nat := 983040
 
 /-- `PointedDripstoneBlock.maybeTransferFluid(state, level, pos, randomValue)` for the draw
 `randomValue` (a numerator over `2 ^ 24`): a stalactite under water, mud or lava passes the
 fluid on with the chance of the fluid. Mud above it dries to clay; otherwise a cauldron that
 takes the fluid, up to ten blocks below the tip with nothing in the way, gets a scheduled tick
 after the time the drop falls. -/
-def maybeTransferFluid (self : Speleothem) (p : Pos) (randomValue : ℕ) : M Unit := do
+def maybeTransferFluid (self : Speleothem) (p : Pos) (randomValue : Nat) : M Unit := do
   -- `!(randomValue > 0.17578125F) || !(randomValue > 0.05859375F)`
   if randomValue > waterTransferBound then return
   let l ← get
   if !isStalactiteStartPos self l p then return
   let some info := getFluidAboveStalactite l p | return
-  let transferBound? : Option ℕ :=
+  let transferBound? : Option Nat :=
     if info.fluid == .water then some waterTransferBound
     else if info.fluid == .lava then some lavaTransferBound
     else none
@@ -552,7 +552,7 @@ def speleothem (self : Speleothem) : Behaviour :=
 /-! ### Suspicious sand and gravel -/
 
 /-- `BrushableBlock.TICK_DELAY`. -/
-def brushableTickDelay : ℕ := 2
+def brushableTickDelay : Nat := 2
 
 /-- `BrushableBlock.tick`: the block falls if the block below is free, as a falling block that
 vanishes when it lands. The block entity has no brush to take back (`checkReset`). -/

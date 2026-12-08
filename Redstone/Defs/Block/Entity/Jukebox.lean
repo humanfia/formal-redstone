@@ -20,7 +20,7 @@ structure Jukebox where
   record : ItemStack
   /-- `jukeboxSongPlayer`: `none` when no song is playing (`song == null`), otherwise
   `ticksSinceSongStarted`. The song is always that of the record. -/
-  song : Option ℕ
+  song : Option Nat
   deriving DecidableEq, Repr, Inhabited
 
 namespace Jukebox

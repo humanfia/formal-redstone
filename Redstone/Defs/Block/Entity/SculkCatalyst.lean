@@ -19,7 +19,7 @@ namespace Redstone.BlockEntities
 /-- The data of a `minecraft:sculk_catalyst` block entity. -/
 structure SculkCatalyst where
   /-- The number of charge cursors of the `SculkSpreader`. -/
-  cursors : ℕ
+  cursors : Nat
   deriving DecidableEq, Repr, Inhabited
 
 namespace SculkCatalyst

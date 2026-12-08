@@ -18,7 +18,7 @@ namespace Redstone.BlockEntities
 /-- The data of a `minecraft:beehive` block entity. -/
 structure Beehive where
   /-- `getOccupantCount()`: the number of bees in the hive. -/
-  bees : ℕ
+  bees : Nat
   deriving DecidableEq, Repr, Inhabited
 
 namespace Beehive

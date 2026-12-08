@@ -110,12 +110,12 @@ copper blocks are, and no other block is named so. -/
 def isWaxed (b : Block) : Bool := b.id.name.startsWith "minecraft:waxed_"
 
 /-- `level.getRandom().nextInt(bound)`. -/
-def nextInt (bound : ℕ) : M ℕ := Component.Fire.nextInt bound
+def nextInt (bound : Nat) : M Nat := Component.Fire.nextInt bound
 
 /-- `LightningBolt.randomStepCleaningCopper(level, pos)`: looks at up to `tries` random cells
 of the cube around `p` (`BlockPos.randomInCube(random, 10, pos, 1)`); the first one that holds
 copper that weathers is cleaned by one stage, and is where the walk goes on. -/
-def randomStepCleaningCopper (p : Pos) : ℕ → M (Option Pos)
+def randomStepCleaningCopper (p : Pos) : Nat → M (Option Pos)
   | 0 => return none
   | tries + 1 => do
     let x ← nextInt 3
@@ -131,7 +131,7 @@ def randomStepCleaningCopper (p : Pos) : ℕ → M (Option Pos)
 
 /-- `LightningBolt.randomWalkCleaningCopper`: up to `steps` steps from `p`, each to a cell of
 copper next to the last one; the walk ends when a step finds none. -/
-def randomWalkCleaningCopper (p : Pos) : ℕ → M Unit
+def randomWalkCleaningCopper (p : Pos) : Nat → M Unit
   | 0 => return
   | steps + 1 => do
     if let some q ← randomStepCleaningCopper p 10 then randomWalkCleaningCopper q steps
@@ -171,7 +171,7 @@ def damageBox (pos : Vec3) : AABB :=
 /-- An entity that the bolt with the given index would strike in a way the model does not
 have: any entity in the box but a bolt or an item. An entity whose size the model does not know
 counts as being in the box. -/
-def strikesEntity (l : Level) (index : ℕ) (pos : Vec3) : Bool :=
+def strikesEntity (l : Level) (index : Nat) (pos : Vec3) : Bool :=
   let box := damageBox pos
   l.entities.any fun e =>
     e.index != index &&
@@ -184,7 +184,7 @@ def strikesEntity (l : Level) (index : ℕ) (pos : Vec3) : Bool :=
         | none => true
 
 /-- The items in the box of the bolt at `pos`, by index. -/
-def struckItems (l : Level) (pos : Vec3) : List ℕ :=
+def struckItems (l : Level) (pos : Vec3) : List Nat :=
   let box := damageBox pos
   l.entities.filterMap fun e =>
     match e.data with
@@ -195,7 +195,7 @@ def struckItems (l : Level) (pos : Vec3) : List ℕ :=
     | _ => none
 
 /-- `LightningBolt.tick()`. -/
-def tick (index : ℕ) : M Unit := do
+def tick (index : Nat) : M Unit := do
   let some e := (← get).entity? index | return
   let .lightning d := e.data | return
   let pos := e.base.pos
@@ -218,7 +218,7 @@ def tick (index : ℕ) : M Unit := do
         Level.removeEntity index
         return
       let (n, r) := r.nextInt 10
-      if d.life < -(n : ℤ) then
+      if d.life < -(n : Int) then
         d := { d with flashes := d.flashes - 1, life := 1, random := some (skipLong r) }
         spawnFire pos
       else d := { d with random := some r }

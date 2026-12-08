@@ -33,7 +33,7 @@ structure VoxelGrid where
   /-- `getCoords(Axis.Z)`. -/
   zs : Array Float
   /-- The full cells: cell `(x, y, z)` is bit `(x * ny + y) * nz + z`. -/
-  full : ℕ
+  full : Nat
   /-- `toAabbs()`: the boxes of `forAllBoxes`, each as min x, y, z and max x, y, z. -/
   boxes : List (Float × Float × Float × Float × Float × Float)
 
@@ -45,7 +45,7 @@ def dbl (bits : UInt64) : Float := Float.ofBits bits
 
 /-- The collision shape with the given index (`Attrs.collision`), as the block
 returns it for an empty collision context at the origin. -/
-def collisionGrid : ℕ → VoxelGrid
+def collisionGrid : Nat → VoxelGrid
   | 1 => ⟨true, #[dbl 0x0000000000000000, dbl 0x3ff0000000000000], #[dbl 0x0000000000000000, dbl 0x3ff0000000000000], #[dbl 0x0000000000000000, dbl 0x3ff0000000000000], 0x1, [(dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x3ff0000000000000, dbl 0x3ff0000000000000, dbl 0x3ff0000000000000)]⟩
   | 8 => ⟨false, #[dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fea000000000000, dbl 0x3ff0000000000000], #[dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fe2000000000000], #[dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3ff0000000000000], 0xdcd, [(dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fe2000000000000, dbl 0x3fc8000000000000), (dbl 0x3fea000000000000, dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x3ff0000000000000, dbl 0x3fe2000000000000, dbl 0x3fc8000000000000), (dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fc8000000000000, dbl 0x3ff0000000000000, dbl 0x3fe2000000000000, dbl 0x3ff0000000000000), (dbl 0x3fc8000000000000, dbl 0x3fc8000000000000, dbl 0x0000000000000000, dbl 0x3fea000000000000, dbl 0x3fe2000000000000, dbl 0x3fc8000000000000)]⟩
   | 9 => ⟨false, #[dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fea000000000000, dbl 0x3ff0000000000000], #[dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x3fe2000000000000], #[dbl 0x0000000000000000, dbl 0x3fea000000000000, dbl 0x3ff0000000000000], 0xece, [(dbl 0x0000000000000000, dbl 0x0000000000000000, dbl 0x3fea000000000000, dbl 0x3fc8000000000000, dbl 0x3fe2000000000000, dbl 0x3ff0000000000000), (dbl 0x3fea000000000000, dbl 0x0000000000000000, dbl 0x3fea000000000000, dbl 0x3ff0000000000000, dbl 0x3fe2000000000000, dbl 0x3ff0000000000000), (dbl 0x0000000000000000, dbl 0x3fc8000000000000, dbl 0x0000000000000000, dbl 0x3ff0000000000000, dbl 0x3fe2000000000000, dbl 0x3fea000000000000), (dbl 0x3fc8000000000000, dbl 0x3fc8000000000000, dbl 0x3fea000000000000, dbl 0x3fea000000000000, dbl 0x3fe2000000000000, dbl 0x3ff0000000000000)]⟩
@@ -703,7 +703,7 @@ decay drops: the stacks of the block's loot table, as item and count, for no
 tool, no explosion radius and the exploding entity as `this`. `none` when the
 drops are not a function of the block state: they depend on chance, on a block
 entity or on neighbouring blocks. -/
-def explosionDrops (b : Block) : Option (List (String × ℕ)) :=
+def explosionDrops (b : Block) : Option (List (String × Nat)) :=
   match b.id with
   | .gravel | .nether_gold_ore | .oak_leaves | .spruce_leaves | .birch_leaves | .jungle_leaves
   | .acacia_leaves | .cherry_leaves | .dark_oak_leaves | .pale_oak_leaves | .mangrove_leaves
@@ -1153,7 +1153,7 @@ without breaker (a block that lost its support, for instance), where
 `brokenChanceLoot` is `none`: the stacks of the block's loot table, as item and
 count. `none` when they are not a function of the block state (chance, a block
 entity, neighbouring blocks). -/
-def brokenDrops (b : Block) : Option (List (String × ℕ)) :=
+def brokenDrops (b : Block) : Option (List (String × Nat)) :=
   match b.id with
   | .gravel | .nether_gold_ore | .oak_leaves | .spruce_leaves | .birch_leaves | .jungle_leaves
   | .acacia_leaves | .cherry_leaves | .dark_oak_leaves | .pale_oak_leaves | .mangrove_leaves
@@ -1593,7 +1593,7 @@ with drops, without tool and without breaker (a block that lost its support,
 for instance), where `brokenChanceLoot` is `none`: the stacks of the block's
 loot table. `none` when that is not a function of the block state (chance, a
 block entity, neighbouring blocks). This is the length of `brokenDrops`. -/
-def brokenDropStacks (b : Block) : Option ℕ :=
+def brokenDropStacks (b : Block) : Option Nat :=
   match b.id with
   | .gravel | .nether_gold_ore | .oak_leaves | .spruce_leaves | .birch_leaves | .jungle_leaves
   | .acacia_leaves | .cherry_leaves | .dark_oak_leaves | .pale_oak_leaves | .mangrove_leaves
@@ -2396,7 +2396,7 @@ def decayPools (b : Block) (thisEntity : Bool) : Option (List LootPool) :=
 /-- The random sequence of the loot table of a block: its key, such as
 `minecraft:blocks/stone`, and the two halves of the MD5 hash of the key
 (`ChanceLoot.key`, `hashLo`, `hashHi`). `none` for a block without a loot table. -/
-def lootSequence : BlockId → Option (String × ℕ × ℕ)
+def lootSequence : BlockId → Option (String × Nat × Nat)
   | .acacia_button =>
     some ("minecraft:blocks/acacia_button", 0x7322230cac50d937, 0x701393bdb1fc8bae)
   | .acacia_door =>

@@ -45,7 +45,7 @@ fire.
 namespace Redstone.Entity.Item
 
 /-- The item entity with index `i`, with its data. -/
-def get? (i : ℕ) : M (Option (Entity × Entities.Item)) := do
+def get? (i : Nat) : M (Option (Entity × Entities.Item)) := do
   match (← get).entity? i with
   | some e =>
     match e.data with
@@ -54,7 +54,7 @@ def get? (i : ℕ) : M (Option (Entity × Entities.Item)) := do
   | none => return none
 
 /-- Changes the data of the item entity with index `i`. -/
-def modifyData (i : ℕ) (g : Entities.Item → Entities.Item) : M Unit :=
+def modifyData (i : Nat) (g : Entities.Item → Entities.Item) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .item dt => { e with data := .item (g dt) }
@@ -62,7 +62,7 @@ def modifyData (i : ℕ) (g : Entities.Item → Entities.Item) : M Unit :=
 
 /-- The generator of an item entity after its constructor, which draws `bobOffs` and the
 rotation. -/
-def initialRandom (id : ℕ) : JavaRandom :=
+def initialRandom (id : Nat) : JavaRandom :=
   let r := Entity.randomAfterUuid id
   let r := r.nextFloat24.2
   r.nextFloat24.2
@@ -87,7 +87,7 @@ def fireImmune (e : Entity) : Bool :=
 /-- `ItemEntity.hurtServer(level, source, damage)` for a source of fire (lava, burning): the
 item loses `damage` points of health, which is a game event, and is destroyed when none are
 left. Returns whether the item was hurt. -/
-def hurtByFire (i : ℕ) (damage : ℤ) : M Bool := do
+def hurtByFire (i : Nat) (damage : Int) : M Bool := do
   let some (e, dt) ← get? i | return false
   if dt.hasComponents then Level.setOverflow
   if fireResistant dt.item then return false
@@ -104,7 +104,7 @@ tick longer (for eight seconds, if that makes the count zero), and the bolt take
 health (`ItemEntity.hurtServer` with the damage type `lightning_bolt`, which is not a fire: an
 item of netherite is hurt as well), which is a game event; an item with none left is destroyed.
 An item with data components sets `Level.overflow`, as in `hurtByFire`. -/
-def thunderHit (i : ℕ) : M Unit := do
+def thunderHit (i : Nat) : M Unit := do
   let some (e, dt) ← get? i | return
   if dt.hasComponents then Level.setOverflow
   let fire := e.phys.remainingFireTicks + 1
@@ -119,7 +119,7 @@ def thunderHit (i : ℕ) : M Unit := do
 /-- `Entity.lavaHurt()` for an item that is not immune to fire: lava takes 4 points of health.
 An item that is still there makes a sound every tenth tick (`shouldPlayLavaHurtSound`), whose
 pitch takes a number from the entity's generator. -/
-def lavaHurt (i : ℕ) : M Unit := do
+def lavaHurt (i : Nat) : M Unit := do
   if ← hurtByFire i 4 then
     let some (e, dt) ← get? i | return
     if e.phys.tickCount % 10 == 0 then
@@ -142,7 +142,7 @@ def kind : Entity.Kind where
 
 /-- `ItemEntity.setFluidMovement(multiplier)`, where `multiplier` is a `float`: an item in a
 fluid loses horizontal speed and rises, unless it rises fast already. -/
-def setFluidMovement (i : ℕ) (multiplier : Float) : M Unit :=
+def setFluidMovement (i : Nat) (multiplier : Float) : M Unit :=
   Level.modifyEntity i fun e =>
     let m := e.base.motion
     let lift := if m.y < Phys.f 0x3d75c28f then Phys.f 0x3a03126f else 0.0
@@ -153,7 +153,7 @@ def setFluidMovement (i : ℕ) (multiplier : Float) : M Unit :=
 any other loses a point of health every 20 ticks unless it is in lava, and burns one tick less;
 in lava the fall distance is halved. An entity is not in lava in its first tick (`isInLava`).
 Returns what the update found. -/
-def baseTickFluids (i : ℕ) (firstTick : Bool) : M Entity.Fluid.Interaction := do
+def baseTickFluids (i : Nat) (firstTick : Bool) : M Entity.Fluid.Interaction := do
   let found ← Level.updateFluidInteraction kind width i firstTick
   let inLava := !firstTick && found.inLava
   let some (e, dt) ← get? i | return found
@@ -170,10 +170,10 @@ def baseTickFluids (i : ℕ) (firstTick : Bool) : M Entity.Fluid.Interaction := 
   return found
 
 /-- `RandomSource.nextFloat()` as a `float`. -/
-def toFloat32 (n : ℕ) : Float32 := Float32.ofNat n / 16777216
+def toFloat32 (n : Nat) : Float32 := Float32.ofNat n / 16777216
 
 /-- `RandomSource.nextDouble()` as a `double`. -/
-def toDouble (n : ℕ) : Float := Float.ofNat n * Phys.d 0x3ca0000000000000
+def toDouble (n : Nat) : Float := Float.ofNat n * Phys.d 0x3ca0000000000000
 
 /-- `new ItemEntity(level, x, y, z, stack)` followed by `setDefaultPickUpDelay` and
 `addFreshEntity`, as `Entity.spawnAtLocation` does: `count` items of the kind named `item`
@@ -182,8 +182,8 @@ tells what makes the item, as in `Entities.Physics.sectionEntry`: `0` before the
 ticked, `i + 1` in the tick of the entity with index `i`. `components` is the component patch of
 the stack; a caller that does not have it says with `hasComponents` that there is one. Returns
 the index of the new entity. -/
-def spawnAtLocation (pos : Vec3) (item : String) (actor : ℕ) (count : ℕ := 1)
-    (hasComponents : Bool := false) (components : List (String × String) := []) : M ℕ := do
+def spawnAtLocation (pos : Vec3) (item : String) (actor : Nat) (count : Nat := 1)
+    (hasComponents : Bool := false) (components : List (String × String) := []) : M Nat := do
   let id := (← get).nextEntityIndex + 2
   let r := Entity.randomAfterUuid id
   let r := r.nextFloat24.2
@@ -207,8 +207,8 @@ def spawnAtLocation (pos : Vec3) (item : String) (actor : ℕ) (count : ℕ := 1
 picked up at once. The constructor draws the bobbing offset, the rotation and a velocity that
 is then replaced from the entity's own generator. `actor`, `hasComponents` and `components` are
 as in `spawnAtLocation`. Returns the index of the new entity. -/
-def spawnStack (pos motion : Vec3) (item : String) (count : ℕ) (hasComponents : Bool)
-    (actor : ℕ := 0) (components : List (String × String) := []) : M ℕ := do
+def spawnStack (pos motion : Vec3) (item : String) (count : Nat) (hasComponents : Bool)
+    (actor : Nat := 0) (components : List (String × String) := []) : M Nat := do
   let id := (← get).nextEntityIndex + 2
   let r := Entity.randomAfterUuid id
   let r := r.nextFloat24.2
@@ -225,7 +225,7 @@ def spawnStack (pos motion : Vec3) (item : String) (count : ℕ) (hasComponents 
 
 /-- `Entity.moveTowardsClosestSpace(x, y, z)`: an item stuck inside blocks is pushed towards
 the nearest side that is not a full block, at a random speed. -/
-def moveTowardsClosestSpace (i : ℕ) (x y z : Float) : M Unit := do
+def moveTowardsClosestSpace (i : Nat) (x y z : Float) : M Unit := do
   let some (e, dt) ← get? i | return
   let l ← get
   let pos : Pos := ⟨Phys.floor x, Phys.floor y, Phys.floor z⟩
@@ -256,7 +256,7 @@ def isMergable (dt : Entities.Item) : Bool :=
 /-- `ItemEntity.tryToMerge(other)` for the item entities with indices `i` and `j`: if the two
 stacks are of the same item with the same components (`ItemEntity.areMergable`) and fit into
 one, the smaller one is added to the larger one and disappears. -/
-def tryToMerge (i j : ℕ) : M Unit := do
+def tryToMerge (i j : Nat) : M Unit := do
   let some (_, a) ← get? i | return
   let some (_, b) ← get? j | return
   if b.count + a.count > b.maxStackSize then return
@@ -280,7 +280,7 @@ entities of a region: sections by x, then by z and y, the last two as the unsign
 `SectionPos.asLong` packs (sections with a negative coordinate come last); inside a section the
 entities in the order in which they entered it (see `Entities.Physics.sectionEntry`; entities
 that entered at the same moment are in the order of their creation). -/
-def sectionKey (e : Entity) : List ℤ :=
+def sectionKey (e : Entity) : List Int :=
   let p := e.base.pos
   let entry := e.phys.sectionEntry
   [Phys.floor p.x / 16, (Phys.floor p.z / 16) % 2 ^ 22, (Phys.floor p.y / 16) % 2 ^ 20,
@@ -293,7 +293,7 @@ def insertBySection (e : Entity) : List Entity → List Entity
 
 /-- `ItemEntity.mergeWithNeighbours`: the item tries to merge with every mergable item whose
 box meets its own, widened by half a block on each side. -/
-def mergeWithNeighbours (i : ℕ) : M Unit := do
+def mergeWithNeighbours (i : Nat) : M Unit := do
   let some (e, dt) ← get? i | return
   if !isMergable dt then return
   let area := (kind.dims.box e.base.pos).inflate 0.5 0.0 0.5
@@ -306,7 +306,7 @@ def mergeWithNeighbours (i : ℕ) : M Unit := do
       if ((← get? i).isSome) && isMergable od then tryToMerge i o.index
 
 /-- `ItemEntity.tick`. -/
-def tick (i : ℕ) : M Unit := do
+def tick (i : Nat) : M Unit := do
   let some (e, dt) ← get? i | return
   if dt.count == 0 || dt.item == "minecraft:air" then
     Level.removeEntity i

@@ -27,7 +27,7 @@ def isLocked (s : Blocks.Repeater) (p : Pos) : M Bool :=
   return (← Diode.getAlternateSignal s.facing.toDirection p true) > 0
 
 /-- `RepeaterBlock.getDelay`: twice the property `delay`. -/
-def getDelay (s : Blocks.Repeater) : ℕ := s.delay.val * 2
+def getDelay (s : Blocks.Repeater) : Nat := s.delay.val * 2
 
 /-- `state.cycle(DELAY)`: the next delay, from four back to one. -/
 def cycleDelay (s : Blocks.Repeater) : Blocks.Repeater :=

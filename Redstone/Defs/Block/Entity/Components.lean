@@ -30,20 +30,20 @@ namespace Nbt
 
 /-- The decimal digits at the head of `cs`, as a number added to `acc * 10 ^ digits`. `seen`
 tells whether a digit has been read; without one there is no number. -/
-def unrenderNat : List Char → ℕ → Bool → Option (ℕ × List Char)
+def unrenderNat : List Char → Nat → Bool → Option (Nat × List Char)
   | [], acc, seen => if seen then some (acc, []) else none
   | c :: cs, acc, seen =>
     if c.isDigit then unrenderNat cs (acc * 10 + (c.toNat - 48)) true
     else if seen then some (acc, c :: cs) else none
 
 /-- The integer at the head of `cs`. -/
-def unrenderInt : List Char → Option (ℤ × List Char)
-  | '-' :: cs => (unrenderNat cs 0 false).map fun (n, r) => (-(n : ℤ), r)
-  | cs => (unrenderNat cs 0 false).map fun (n, r) => ((n : ℤ), r)
+def unrenderInt : List Char → Option (Int × List Char)
+  | '-' :: cs => (unrenderNat cs 0 false).map fun (n, r) => (-(n : Int), r)
+  | cs => (unrenderNat cs 0 false).map fun (n, r) => ((n : Int), r)
 
 /-- The integers of an array tag, written as Lean writes a list (`[1, -2]`), after the opening
 bracket. -/
-def unrenderInts : ℕ → List Char → Option (List ℤ × List Char)
+def unrenderInts : Nat → List Char → Option (List Int × List Char)
   | 0, _ => none
   | n + 1, cs =>
     match cs with
@@ -55,7 +55,7 @@ def unrenderInts : ℕ → List Char → Option (List ℤ × List Char)
       | _ => none
 
 /-- The value of a hexadecimal digit. -/
-def hexDigit? (c : Char) : Option ℕ :=
+def hexDigit? (c : Char) : Option Nat :=
   if c.isDigit then some (c.toNat - 48)
   else if 'a'.toNat ≤ c.toNat && c.toNat ≤ 'f'.toNat then some (c.toNat - 87)
   else if 'A'.toNat ≤ c.toNat && c.toNat ≤ 'F'.toNat then some (c.toNat - 55)
@@ -63,7 +63,7 @@ def hexDigit? (c : Char) : Option ℕ :=
 
 /-- The string that `String.quote` wrote, after its opening quote: the characters up to the
 closing quote, with the escapes undone. -/
-def unquote : ℕ → List Char → List Char → Option (String × List Char)
+def unquote : Nat → List Char → List Char → Option (String × List Char)
   | 0, _, _ => none
   | n + 1, cs, acc =>
     match cs with
@@ -83,7 +83,7 @@ mutual
 
 /-- The tag at the head of `cs`, as `Nbt.render` wrote it, and what follows it. `fuel` bounds
 the depth; the length of the text is enough. -/
-def unrenderValue : ℕ → List Char → Option (Nbt × List Char)
+def unrenderValue : Nat → List Char → Option (Nbt × List Char)
   | 0, _ => none
   | n + 1, cs =>
     match cs with
@@ -113,7 +113,7 @@ def unrenderValue : ℕ → List Char → Option (Nbt × List Char)
       | none => none
 
 /-- The elements of a list tag, after the opening bracket. -/
-def unrenderList : ℕ → List Char → Option (List Nbt × List Char)
+def unrenderList : Nat → List Char → Option (List Nbt × List Char)
   | 0, _ => none
   | n + 1, cs =>
     match cs with
@@ -124,7 +124,7 @@ def unrenderList : ℕ → List Char → Option (List Nbt × List Char)
       | _ => none
 
 /-- The entries of a compound tag, after the opening brace. -/
-def unrenderFields : ℕ → List Char → Option (List (String × Nbt) × List Char)
+def unrenderFields : Nat → List Char → Option (List (String × Nbt) × List Char)
   | 0, _ => none
   | n + 1, cs =>
     match cs with
@@ -199,7 +199,7 @@ def setComponentOver (s : ItemStack) (component value : String) (default : Optio
 already. `defaults` lists the components of the item, each with its value where the model
 knows how the game writes it. Returns `none` when an entry sets a component of the item whose
 value the model does not know: it cannot tell whether the entry stays. -/
-def sanitize (id : String) (count : ℕ) (patch : List (String × String))
+def sanitize (id : String) (count : Nat) (patch : List (String × String))
     (defaults : List (String × Option String)) : Option ItemStack := do
   let kept ← patch.filterMapM fun (k, v) =>
     if k.startsWith "!" then

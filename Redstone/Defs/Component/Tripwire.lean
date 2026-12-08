@@ -42,7 +42,7 @@ way. The behaviour does not check the shape again, as in the game.
 namespace Redstone.Component.Tripwire
 
 /-- `pos.relative(direction, n)`: the position `n` blocks away in direction `d`. -/
-def relative (p : Pos) (d : Direction) (n : ℕ) : Pos := (·.step d)^[n] p
+def relative (p : Pos) (d : Direction) (n : Nat) : Pos := iterate (·.step d) n p
 
 /-- `Direction.getOpposite` on the values of the property `facing`. -/
 def oppositeFacing : HorizontalDirection → HorizontalDirection
@@ -82,17 +82,17 @@ structure Scan where
   /-- Some string so far is armed and powered. -/
   powered : Bool
   /-- The distance of the hook that faces this one, or zero if there is none (`receiverPos`). -/
-  receiverPos : ℕ
+  receiverPos : Nat
   /-- The strings found, with their distances, nearest first (`wireStates`). -/
-  wires : List (ℕ × Blocks.TripWire)
+  wires : List (Nat × Blocks.TripWire)
 
 /-- The first loop of `TripWireHookBlock.calculateState`, from distance `i` on, for at most
 `fuel` cells: walks from the hook at `p` in direction `d` until it meets a hook. A cell that
 holds no string breaks the circuit but does not stop the walk. `source` is the string that asked
 for the computation (`wireSource`, `wireSourceState`), with its distance: it is taken as given
 whatever is in the level, and it makes the hook schedule a tick. -/
-def scanLoop (p : Pos) (d : Direction) (source : Option (ℕ × Blocks.TripWire)) :
-    ℕ → ℕ → Scan → M Scan
+def scanLoop (p : Pos) (d : Direction) (source : Option (Nat × Blocks.TripWire)) :
+    Nat → Nat → Scan → M Scan
   | 0, _, acc => pure acc
   | fuel + 1, i, acc => do
     let b ← Level.getBlock (relative p d i)
@@ -124,7 +124,7 @@ wireSourceState)`, with `onRemoved` given as an argument: recomputes the circuit
 `attached` changed, every string in between. -/
 def calculateStateWith (onRemoved : Blocks.TripWireHook → Pos → M Unit) (p : Pos)
     (state : Blocks.TripWireHook) (isBeingDestroyed canUpdate : Bool)
-    (source : Option (ℕ × Blocks.TripWire)) : M Unit := do
+    (source : Option (Nat × Blocks.TripWire)) : M Unit := do
   let d := state.facing.toDirection
   let r ← scanLoop p d source 41 1 ⟨!isBeingDestroyed, false, 0, []⟩
   let attached := r.attached && decide (r.receiverPos > 1)
@@ -163,7 +163,7 @@ def onRemoved (state : Blocks.TripWireHook) (p : Pos) : M Unit := do
 
 /-- `TripWireHookBlock.calculateState`. -/
 def calculateState (p : Pos) (state : Blocks.TripWireHook) (isBeingDestroyed canUpdate : Bool)
-    (source : Option (ℕ × Blocks.TripWire)) : M Unit :=
+    (source : Option (Nat × Blocks.TripWire)) : M Unit :=
   calculateStateWith onRemoved p state isBeingDestroyed canUpdate source
 
 /-- The behaviour of a tripwire hook. -/
@@ -202,7 +202,7 @@ def setConnection (s : Blocks.TripWire) (d : Direction) (v : Bool) : Blocks.Trip
 /-- The inner loop of `TripWireBlock.updateSource`, from distance `i` on, for at most `fuel`
 cells: follows the string from `p` in direction `d`; if it ends at a hook that faces it, that
 hook recomputes its circuit, with `state` standing for the string at `p`. -/
-def updateSourceLoop (p : Pos) (state : Blocks.TripWire) (d : Direction) : ℕ → ℕ → M Unit
+def updateSourceLoop (p : Pos) (state : Blocks.TripWire) (d : Direction) : Nat → Nat → M Unit
   | 0, _ => pure ()
   | fuel + 1, i => do
     let q := relative p d i

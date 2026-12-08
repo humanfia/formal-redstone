@@ -33,16 +33,16 @@ namespace Redstone
 namespace PistonMotion
 
 /-- `Level.getMinY()` of the overworld. -/
-def minY : ℤ := -64
+def minY : Int := -64
 
 /-- `Level.getMaxY()` of the overworld. -/
-def maxY : ℤ := 319
+def maxY : Int := 319
 
 /-- `MAX_PUSH_DEPTH`: the number of blocks a piston can move. -/
-def maxPushDepth : ℕ := 12
+def maxPushDepth : Nat := 12
 
 /-- `pos.relative(direction, n)`. -/
-def relative (p : Pos) (d : Direction) : ℕ → Pos
+def relative (p : Pos) (d : Direction) : Nat → Pos
   | 0 => p
   | n + 1 => relative (p.step d) d n
 
@@ -104,7 +104,7 @@ namespace ResolverCtx
 
 /-- `reorderListAtCollision(blocksAdded, collisionPos)`: moves the last `blocksAdded` entries of
 `toPush` in front of the entry at `collisionPos`. -/
-def reorderListAtCollision (blocksAdded collisionPos : ℕ) : StateM Resolver Unit :=
+def reorderListAtCollision (blocksAdded collisionPos : Nat) : StateM Resolver Unit :=
   modify fun r =>
     let n := r.toPush.length
     let head := r.toPush.take collisionPos
@@ -132,7 +132,7 @@ each sticking to the one before. `nextState` is the block `blockCount - 1` steps
 Returns `none` if the push limit is exceeded. The first argument bounds the number of steps;
 every step counts one more block and the limit is twelve, so thirteen steps are never used
 up. -/
-def countBehind (start : Pos) (pushed : ℕ) : ℕ → Block → ℕ → Option ℕ
+def countBehind (start : Pos) (pushed : Nat) : Nat → Block → Nat → Option Nat
   | 0, _, blockCount => some blockCount
   | fuel + 1, nextState, blockCount =>
     if !isSticky nextState then some blockCount
@@ -149,8 +149,8 @@ def countBehind (start : Pos) (pushed : ℕ) : ℕ → Block → ℕ → Option 
 
 /-- The loop of `addBlockLine` that runs `addBranchingBlocks` on the entries `j .. last` of
 `toPush`. The list is read again at every step, because branching may reorder it. -/
-def branchUpTo (line : Pos → Direction → StateM Resolver Bool) (last : ℕ) :
-    ℕ → ℕ → StateM Resolver Bool
+def branchUpTo (line : Pos → Direction → StateM Resolver Bool) (last : Nat) :
+    Nat → Nat → StateM Resolver Bool
   | 0, _ => return true
   | fuel + 1, j => do
     if j > last then return true
@@ -162,7 +162,7 @@ def branchUpTo (line : Pos → Direction → StateM Resolver Bool) (last : ℕ) 
 /-- The second loop of `addBlockLine`: walks forward from `start`, adding the blocks in the way
 until it finds air, a block that is destroyed, a block already in the list, or an obstacle. -/
 def walkForward (line : Pos → Direction → StateM Resolver Bool) (start : Pos) :
-    ℕ → ℕ → ℕ → StateM Resolver Bool
+    Nat → Nat → Nat → StateM Resolver Bool
   | 0, _, _ => do
     modify fun r => { r with overflow := true }
     return false
@@ -188,7 +188,7 @@ def walkForward (line : Pos → Direction → StateM Resolver Bool) (start : Pos
 /-- `addBlockLine(start, direction)`: adds the block at `start`, the blocks it drags along
 behind it and the blocks in front of it. Returns false when the structure cannot move. The
 first argument bounds the nesting of lines started from sticky blocks. -/
-def addBlockLine : ℕ → Pos → Direction → StateM Resolver Bool
+def addBlockLine : Nat → Pos → Direction → StateM Resolver Bool
   | 0, _, _ => do
     modify fun r => { r with overflow := true }
     return false
@@ -209,10 +209,10 @@ def addBlockLine : ℕ → Pos → Direction → StateM Resolver Bool
 /-- The bound on the nesting of `addBlockLine`. A nested call that does not return at once has
 added a block to `toPush` in each of the calls around it, and `toPush` holds at most twelve
 positions, so the nesting never exceeds thirteen. -/
-def resolveFuel : ℕ := maxPushDepth + 4
+def resolveFuel : Nat := maxPushDepth + 4
 
 /-- The loop of `resolve` over `toPush`, which grows while it runs. -/
-def resolveBranches : ℕ → ℕ → StateM Resolver Bool
+def resolveBranches : Nat → Nat → StateM Resolver Bool
   | 0, _ => do
     modify fun r => { r with overflow := true }
     return false
@@ -245,7 +245,7 @@ def resolve (level : Level) (pistonPos : Pos) (direction : Direction) (extending
 
 /-- `Vec3i.hashCode()` followed by `HashMap.hash`: the 32-bit hash under which a `HashMap`
 files a position. -/
-def javaHash (p : Pos) : ℕ :=
+def javaHash (p : Pos) : Nat :=
   let h := (((p.y + p.z * 31) * 31 + p.x) % (2 ^ 32)).toNat
   h ^^^ (h >>> 16)
 
@@ -253,9 +253,9 @@ def javaHash (p : Pos) : ℕ :=
 default sixteen, or `none` if one of its bins was turned into a tree. The table doubles when a
 key is added to a bin that already holds eight (`treeifyBin` on a table of fewer than 64
 buckets) and when it holds more than three quarters as many keys as buckets. -/
-def hashMapCapacity (keys : List Pos) : Option ℕ :=
+def hashMapCapacity (keys : List Pos) : Option Nat :=
   (keys.foldl
-    (fun (acc : Option (ℕ × List Pos)) k => do
+    (fun (acc : Option (Nat × List Pos)) k => do
       let (n, before) ← acc
       let bin := (before.filter fun q => javaHash q % n = javaHash k % n).length
       let n ← if bin ≥ 8 then (if n < 64 then some (2 * n) else none) else some n

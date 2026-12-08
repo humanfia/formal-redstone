@@ -155,7 +155,7 @@ structure Current where
   /-- `accumulatedCurrent`. -/
   accumulated : Vec3 := .zero
   /-- `currentCount`. -/
-  count : ℕ := 0
+  count : Nat := 0
 
 /-- What `EntityFluidInteraction.update` leaves behind: for each fluid the height of its
 surface above the feet of the entity (a `Tracker`; zero for a fluid the entity does not touch),
@@ -208,7 +208,7 @@ def inLava (it : Interaction) : Bool := it.lavaHeight > 0.0
 end Interaction
 
 /-- The integers from `lo` to `hi`, both included. -/
-def closedRange (lo hi : ℤ) : List ℤ := (List.range (hi + 1 - lo).toNat).map fun i => lo + i
+def closedRange (lo hi : Int) : List Int := (List.range (hi + 1 - lo).toNat).map fun (i : Nat) => lo + i
 
 /-- `EntityFluidInteraction.update(entity, ignoreCurrent)` for an entity whose box is `bb`
 (`getBoundingBox()`; the box that is searched is this one made smaller by 0.001 on every side,

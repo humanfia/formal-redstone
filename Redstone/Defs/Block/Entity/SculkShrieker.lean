@@ -19,7 +19,7 @@ namespace Redstone.BlockEntities
 /-- The data of a `minecraft:sculk_shrieker` block entity. -/
 structure SculkShrieker where
   /-- `warningLevel`: the warning level the shrieker got from the player that set it off. -/
-  warningLevel : ℕ
+  warningLevel : Nat
   /-- `vibrationData`. -/
   listener : VibrationData
   deriving DecidableEq, Repr, Inhabited

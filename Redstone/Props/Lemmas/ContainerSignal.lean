@@ -1,5 +1,6 @@
 import Redstone.Defs.Component.Container
 import Redstone.Defs.Axioms
+import Redstone.Props.Proof.Base
 
 /-!
 # The signal of a container, in closed form

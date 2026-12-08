@@ -31,8 +31,6 @@ def main():
     w = out.append
     w("module")
     w("")
-    w("public import Mathlib.Tactic")
-    w("")
     w("/-!")
     w("# Tables for the minecart model")
     w("")
@@ -48,8 +46,6 @@ def main():
     w("The shape table is not particular to minecarts and should move to the block inventory once")
     w("another component needs it.")
     w("-/")
-    w("")
-    w("set_option linter.style.longLine false")
     w("")
     w("@[expose] public section")
     w("")

@@ -117,8 +117,8 @@ end AABB
 namespace Shape
 
 /-- `VoxelShape.findIndex(axis, coord)` of the shape where it is, relative to its block. -/
-def findIndex (s : Shape) (ax : Axis) (coord : Float) : ℤ :=
-  (((s.coords ax).toList.takeWhile fun c => !(coord < c)).length : ℤ) - 1
+def findIndex (s : Shape) (ax : Axis) (coord : Float) : Int :=
+  (((s.coords ax).toList.takeWhile fun c => !(coord < c)).length : Int) - 1
 
 /-- `VoxelShape.clip(from, to, pos)`: the hit of the segment from `start` to `stop` on the shape
 placed at the block `p`. A segment that starts inside the shape hits at once, a thousandth of
@@ -162,9 +162,9 @@ def clipBlock (l : Level) (start stop : Vec3) (p : Pos) : Option BlockHitResult 
 /-- The loop of `BlockGetter.traverseBlocks`: from the block `p` the ray goes on to the next
 block as long as one of the parameters `tX`, `tY`, `tZ`, at which it crosses the next block
 boundary along each axis, is at most 1. `fuel` bounds the number of blocks. -/
-def traverseLoop (l : Level) (start stop : Vec3) (signX signY signZ : ℤ)
+def traverseLoop (l : Level) (start stop : Vec3) (signX signY signZ : Int)
     (tDeltaX tDeltaY tDeltaZ : Float) :
-    ℕ → Pos → Float → Float → Float → Bool → Option BlockHitResult × Bool
+    Nat → Pos → Float → Float → Float → Bool → Option BlockHitResult × Bool
   | 0, _, _, _, _, unmodelled => (none, unmodelled)
   | fuel + 1, p, tX, tY, tZ, unmodelled =>
     if tX ≤ 1.0 || tY ≤ 1.0 || tZ ≤ 1.0 then

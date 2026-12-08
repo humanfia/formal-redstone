@@ -157,7 +157,7 @@ def drawRandom {α : Type} (f : JavaRandom → α × JavaRandom) : M α :=
 /-- The constructor `PrimedTnt(level, x, y, z, owner)` followed by `addFreshEntity`: a primed
 TNT at the bottom centre of the block position `p`, moving up and slightly sideways in a random
 direction, with the given fuse. Returns the index of the entity. -/
-def addPrimedTnt (p : Pos) (fuse : JavaRandom → ℤ × JavaRandom) : M ℕ := do
+def addPrimedTnt (p : Pos) (fuse : JavaRandom → Int × JavaRandom) : M Nat := do
   let position : Vec3 := ⟨Float.ofInt p.x + 0.5, Float.ofInt p.y, Float.ofInt p.z + 0.5⟩
   let rot := (← drawRandom nextDouble) * wide 0x40c90fdb
   let motion : Vec3 := ⟨-(JavaMath.sin rot) * 0.02, wide 0x3e4ccccd, -(JavaMath.cos rot) * 0.02⟩
@@ -165,9 +165,9 @@ def addPrimedTnt (p : Pos) (fuse : JavaRandom → ℤ × JavaRandom) : M ℕ := 
   Level.addEntity ⟨position, motion, false⟩ (.tnt { (default : Entities.Tnt) with fuse := fuse })
 
 /-- `PrimedTnt.getRandomShortFuse(80, random)`: between 10 and 29 ticks. -/
-def randomShortFuse (r : JavaRandom) : ℤ × JavaRandom :=
+def randomShortFuse (r : JavaRandom) : Int × JavaRandom :=
   let (n, r) := r.nextInt 20
-  ((n : ℤ) + 10, r)
+  ((n : Int) + 10, r)
 
 /-! ### The rays -/
 
@@ -238,7 +238,7 @@ def windChargeCalculator (knockback : Float32) : DamageCalculator where
 /-- The inner loop of `calculateExplodedPositions`, bounded by `fuel` steps: follows one ray
 from `pos` in steps of 0.3 along `dir` while it has power left, and collects what it reaches. -/
 def rayLoop (l : Level) (rules : DamageCalculator) (dir : Vec3) :
-    ℕ → Float32 → Vec3 → JHashSet → JHashSet × Bool
+    Nat → Float32 → Vec3 → JHashSet → JHashSet × Bool
   | 0, _, _, set => (set, true)
   | fuel + 1, power, pos, set =>
     if power > 0.0 then
@@ -257,7 +257,7 @@ def rayLoop (l : Level) (rules : DamageCalculator) (dir : Vec3) :
     else (set, false)
 
 /-- The coordinate `i / 15.0F * 2.0F - 1.0F` of a ray's direction before normalization. -/
-def rayCoord (i : ℕ) : Float :=
+def rayCoord (i : Nat) : Float :=
   (Float32.ofNat i / 15.0 * 2.0 - 1.0).toFloat
 
 /-- `ServerExplosion.calculateExplodedPositions`: the positions the explosion reaches, in the
@@ -376,7 +376,7 @@ def entityDamageAmount (doubleRadius : Float32) (dist : Float) (exposure : Float
   ((pow * pow + pow) / 2.0 * 7.0 * doubleRadius.toFloat + 1.0).toFloat32
 
 /-- The conversion `(int) x` of a `float`: towards zero. -/
-def truncInt (x : Float32) : ℤ :=
+def truncInt (x : Float32) : Int :=
   if x < 0.0 then -((-x).floor.toInt64.toInt) else x.floor.toInt64.toInt
 
 /-- `ItemEntity.hurtServer` for the damage of an explosion: the item loses health, announces
@@ -419,7 +419,7 @@ frame that is still there is killed and drops itself and its item as soon as the
 zero (`BlockAttachedEntity.push`). That only matters for a frame that is `Invulnerable`. `actor`
 is as in `Entity.Item.spawnAtLocation`. -/
 def hurtItemFrame (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (damage : Bool)
-    (knockback : Vec3) (actor : ℕ) : M Unit := do
+    (knockback : Vec3) (actor : Nat) : M Unit := do
   if d.fixed then return
   if damage && !d.invulnerable then
     Hanging.dropItem e glow d (killed := true) (actor := actor)
@@ -431,11 +431,11 @@ def hurtItemFrame (e : Entity) (glow : Bool) (d : Entities.ItemFrame) (damage : 
 block position `p` drops: `ItemDrop.dropItemStack`, with the items entering their entity
 section in the tick of `actor` (`Entities.Physics.sectionEntry`). The position is drawn even
 for an empty stack; `fuel` bounds the number of item entities. -/
-def dropItemStack (p : Pos) (stack : ItemStack) (actor : ℕ) : M Unit := do
+def dropItemStack (p : Pos) (stack : ItemStack) (actor : Nat) : M Unit := do
   let x := Float.ofInt p.x + (← ItemDrop.nextDouble) * 0.75 + 0.125
   let y := Float.ofInt p.y + (← ItemDrop.nextDouble) * 0.75
   let z := Float.ofInt p.z + (← ItemDrop.nextDouble) * 0.75 + 0.125
-  let rec loop : ℕ → ItemStack → M Unit
+  let rec loop : Nat → ItemStack → M Unit
     | 0, stack => if stack.isEmpty then pure () else Level.setOverflow
     | fuel + 1, stack => do
       if stack.isEmpty then return
@@ -469,7 +469,7 @@ A minecart with a container drops what it holds when it is removed
 draws a position for every slot, empty or not, so the second time only moves the level's
 generator on. `actor` is as in `Entity.Item.spawnAtLocation`. -/
 def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (damage : Float32)
-    (actor : ℕ) : M Unit := do
+    (actor : Nat) : M Unit := do
   let pos := e.base.pos
   let d := { d with damage := d.damage + damage * 10.0 }
   let setData (d : Entities.Minecart) : M Unit :=
@@ -481,7 +481,7 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
       let r := d.random.getD (Entity.randomAfterUuid e.id)
       let (a, r) := r.nextInt 20
       let (b, r) := r.nextInt 20
-      setData { d with fuse := (a : ℤ) + (b : ℤ), random := some r }
+      setData { d with fuse := (a : Int) + (b : Int), random := some r }
     else setData d
   else if d.damage > 40.0 then
     let slots := if kind == .chest then 27 else if kind == .hopper then 5 else 0
@@ -499,7 +499,7 @@ def hurtMinecart (e : Entity) (kind : MinecartKind) (d : Entities.Minecart) (dam
 entities of a region: `Entity.Item.sectionKey`, which knows when an item or a falling block
 entered its section, with what a minecart knows about itself. The other kinds of entity count
 as having been in their section since the level was loaded. -/
-def sectionKey (e : Entity) : List ℤ := MinecartContainer.sectionKey e
+def sectionKey (e : Entity) : List Int := MinecartContainer.sectionKey e
 
 /-- Inserts an entity into a list ordered by `sectionKey`. -/
 def insertBySection (e : Entity) (es : List Entity) : List Entity :=
@@ -512,7 +512,7 @@ see. What being hurt means depends on the kind of entity; see the module docstri
 of a kind for which it is not modelled sets `Level.overflow`. `actor` is as in
 `Entity.Item.spawnAtLocation`. -/
 def hurtEntities (center : Vec3) (radius : Float32) (rules : DamageCalculator := {})
-    (source : Option ℕ := none) (actor : ℕ := 0) : M Unit := do
+    (source : Option Nat := none) (actor : Nat := 0) : M Unit := do
   if radius < Float32.ofBits 0x3727c5ac then return
   let doubleRadius := radius * 2.0
   let distOf (pos : Vec3) : Float :=
@@ -638,15 +638,15 @@ def addOrAppendStack (collected : Array (Pos × ItemStack)) (p : Pos) (stack : I
     Array (Pos × ItemStack) :=
   if stack.count == 0 then (if collected.isEmpty then collected.push (p, stack) else collected)
   else
-    let size : ℤ := itemMaxStackSize stack.id
+    let size : Int := itemMaxStackSize stack.id
     let (collected, rest) := collected.foldl
-      (fun ((acc, n) : Array (Pos × ItemStack) × ℤ) (q, s) =>
+      (fun ((acc, n) : Array (Pos × ItemStack) × Int) (q, s) =>
         if n > 0 && s.count > 0 && s.id == stack.id && s.components == stack.components &&
             n + s.count ≤ size then
           let delta := min (min size 16 - s.count) n
           (acc.push (q, { s with count := (s.count + delta).toNat }), n - delta)
         else (acc.push (q, s), n))
-      (#[], (stack.count : ℤ))
+      (#[], (stack.count : Int))
     if rest > 0 then collected.push (p, { stack with count := rest.toNat }) else collected
 
 /-- `Explosion.BlockInteraction`: what an explosion does to the blocks it reaches. -/
@@ -680,7 +680,7 @@ def ExplosionInteraction.blockInteraction : ExplosionInteraction → BlockIntera
 tables use it (`ExplosionCondition`, `ApplyExplosionDecay`: `random.nextFloat() <= 1.0F /
 radius`), in the form of `LootContext.decay`: the number of values `v` of a draw
 `nextFloat() = v / 2 ^ 24` that pass. The product with `2 ^ 24` is exact. -/
-def decayThreshold (radius : Float32) : ℕ :=
+def decayThreshold (radius : Float32) : Nat :=
   ((1.0 / radius) * 16777216).floor.toUInt64.toNat + 1
 
 /-- `BlockState.onExplosionHit(level, pos, explosion, onHit)`.
@@ -762,7 +762,7 @@ and every other explosion is that of an entity (which may have been removed alre
 primed TNT is, so that `source` does not say). An end crystal, an entity that explodes as a
 block does, is not modelled. -/
 def explode (center : Vec3) (radius : Float32) (fire : Bool) (interaction : ExplosionInteraction)
-    (calculator : DamageCalculator := {}) (source : Option ℕ := none) (actor : ℕ := 0) :
+    (calculator : DamageCalculator := {}) (source : Option Nat := none) (actor : Nat := 0) :
     M Unit := do
   -- `level.gameEvent(source, GameEvent.EXPLODE, center)`
   Component.Sculk.onGameEventAt "minecraft:explode" center { sourceEntity := source.map .entity }

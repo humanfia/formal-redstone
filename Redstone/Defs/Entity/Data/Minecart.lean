@@ -41,14 +41,14 @@ structure Minecart where
   /-- `AbstractMinecart.flipped` (`FlippedRotation`). -/
   flipped : Bool
   /-- `MinecartTNT.fuse` (`fuse`): ticks until the explosion, or `-1` when not primed. -/
-  fuse : ℤ
+  fuse : Int
   /-- `MinecartHopper.enabled` (`Enabled`). -/
   enabled : Bool
   /-- `MinecartFurnace.push` (`PushX`, `PushZ`). -/
   pushX : Float
   pushZ : Float
   /-- `MinecartFurnace.fuel` (`Fuel`). -/
-  fuel : ℤ
+  fuel : Int
   /-- The item stacks of a minecart with a chest or a hopper (`Items`): 27 slots, of which a
   hopper minecart has the first five. -/
   items : Inventory
@@ -57,10 +57,10 @@ structure Minecart where
   /-- The command of a command block minecart (`Command`). -/
   command : String
   /-- `BaseCommandBlock.successCount` of a command block minecart (`SuccessCount`). -/
-  successCount : ℤ
+  successCount : Int
   /-- `BaseCommandBlock.lastExecution` (`LastExecution`): the game time of the last execution,
   or `-1`. -/
-  lastExecution : ℤ
+  lastExecution : Int
   /-- `BaseCommandBlock.updateLastExecution` (`UpdateLastExecution`). -/
   updateLastExecution : Bool
   /-- `Entity.isNoGravity()` (`NoGravity`): gravity does not act on the minecart. -/
@@ -84,10 +84,10 @@ structure Minecart where
   saved. -/
   nextStep : Float32
   /-- `Entity.tickCount`: the number of ticks the entity has lived. Not saved. -/
-  tickCount : ℕ
+  tickCount : Nat
   /-- `MinecartCommandBlock.lastActivated`: the value of `tickCount` when an activator rail last
   ran the command. Not saved. -/
-  lastActivated : ℕ
+  lastActivated : Nat
   /-- `VehicleEntity.getDamage()`: the damage the minecart has taken, which wears off by one a
   game tick; a minecart with more than 40 breaks. Not saved. -/
   damage : Float32
@@ -96,7 +96,7 @@ structure Minecart where
   random : Option JavaRandom
   /-- When the minecart was last put into the entity section it is in, as
   `Entities.Physics.sectionEntry`. Not saved. -/
-  sectionEntry : ℕ × ℕ
+  sectionEntry : Nat × Nat
   /-- `Entity.wasTouchingWater` (`isInWater()`): the minecart was in water when it last updated
   its fluid interaction, after it moved. Not saved. -/
   wasTouchingWater : Bool := false
@@ -109,14 +109,14 @@ structure Minecart where
   tick `pistonDeltasGameTime`. Not saved. -/
   pistonDeltas : Vec3 := ⟨0, 0, 0⟩
   /-- `Entity.pistonDeltasGameTime`. Not saved. -/
-  pistonDeltasGameTime : ℕ := 0
+  pistonDeltasGameTime : Nat := 0
   /-- `AbstractMinecart.isOnRails()`: the minecart was on a rail when it was last ticked. Not
   saved. -/
   onRails : Bool := false
   /-- `Entity.remainingFireTicks` (`Fire`): the ticks the minecart still burns. Lava sets it to
   300 and water to 0; nothing counts it down, because the tick of a minecart does not run
   `Entity.baseTick`. It is saved, and compared with the server. -/
-  remainingFireTicks : ℤ := 0
+  remainingFireTicks : Int := 0
   /-- `Entity.stuckSpeedMultiplier`, set by blocks such as cobwebs. Not saved. -/
   stuckSpeedMultiplier : Vec3 := ⟨0, 0, 0⟩
   deriving Repr

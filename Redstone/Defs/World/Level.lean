@@ -54,7 +54,7 @@ inductive TickPriority
 namespace TickPriority
 
 /-- The value of the priority, from `-3` (runs first) to `3` (runs last). -/
-def value : TickPriority → ℤ
+def value : TickPriority → Int
   | extremelyHigh => -3
   | veryHigh => -2
   | high => -1
@@ -64,7 +64,7 @@ def value : TickPriority → ℤ
   | extremelyLow => 3
 
 /-- `TickPriority.byValue`. -/
-def ofValue (v : ℤ) : TickPriority :=
+def ofValue (v : Int) : TickPriority :=
   if v ≤ -3 then extremelyHigh else if v = -2 then veryHigh else if v = -1 then high
   else if v = 0 then normal else if v = 1 then low else if v = 2 then veryLow else extremelyLow
 
@@ -78,11 +78,11 @@ structure ScheduledTickOf (α : Type) where
   one is there when it runs. -/
   type : α
   /-- The game time at which the tick is due. -/
-  trigger : ℕ
+  trigger : Nat
   priority : TickPriority
   /-- A counter that orders ticks of equal time and priority by when they were scheduled. The
   block ticks and the fluid ticks of a level draw it from the same counter. -/
-  order : ℕ
+  order : Nat
   deriving DecidableEq, Repr
 
 /-- A scheduled block tick (`ScheduledTick<Block>`). -/
@@ -110,7 +110,7 @@ def drainLE (a b : ScheduledTickOf α) : Bool :=
   a.trigger < b.trigger || (a.trigger == b.trigger && a.intraLE b)
 
 /-- The chunk a tick belongs to. Ticks are queued per chunk. -/
-def chunk (t : ScheduledTickOf α) : ℤ × ℤ := (t.pos.x / 16, t.pos.z / 16)
+def chunk (t : ScheduledTickOf α) : Int × Int := (t.pos.x / 16, t.pos.z / 16)
 
 end ScheduledTickOf
 
@@ -118,22 +118,22 @@ end ScheduledTickOf
 structure BlockEvent where
   pos : Pos
   block : BlockId
-  a : ℤ
-  b : ℤ
+  a : Int
+  b : Int
   deriving DecidableEq, Repr
 
 /-- An entry of the neighbour updater's stack (`CollectingNeighborUpdater.NeighborUpdates`). -/
 inductive NeighborUpdate
   /-- The block at `pos` is told that its neighbour in direction `dir`, at `neighborPos`, now
   has the state `neighborState`. -/
-  | shape (dir : Direction) (neighborState : Block) (pos neighborPos : Pos) (flags limit : ℕ)
+  | shape (dir : Direction) (neighborState : Block) (pos neighborPos : Pos) (flags limit : Nat)
   /-- The block at `pos` is told that a neighbour changed; `block` is the block that changed. -/
   | simple (pos : Pos) (block : BlockId)
   /-- As `simple`, but delivered to `state` whatever is at `pos` by then. -/
   | full (state : Block) (pos : Pos) (block : BlockId) (movedByPiston : Bool)
   /-- The neighbours of `source` are told, one after the other, that `block` changed. `idx` is
   the position in `Direction.updateOrder` of the next one. -/
-  | multi (source : Pos) (block : BlockId) (skip : Option Direction) (idx : ℕ)
+  | multi (source : Pos) (block : BlockId) (skip : Option Direction) (idx : Nat)
   deriving DecidableEq, Repr
 
 /-- The weather of the overworld. Only the three settled states are modelled: the rain level and
@@ -172,15 +172,15 @@ structure Level where
   /-- The scheduled ticks collected for the current game tick that have not run yet. -/
   ticksToRun : List ScheduledTick
   /-- The counter from which `ScheduledTick.order` is drawn. -/
-  subTickCount : ℕ
+  subTickCount : Nat
   /-- The pending block events, in order, without repetition. -/
   blockEvents : List BlockEvent
   /-- The living entities, in the order in which they are ticked. -/
   entities : List Entity
   /-- The index the next entity will get. -/
-  nextEntityIndex : ℕ
+  nextEntityIndex : Nat
   /-- The game time: the number of game ticks the level has run. -/
-  gameTime : ℕ
+  gameTime : Nat
   /-- The level's random number generator. -/
   random : JavaRandom
   /-- The server's random sequences (`RandomSequences`) that have been used, by key: the
@@ -192,7 +192,7 @@ structure Level where
   /-- The updates added while the top of the stack was running. -/
   updatesAdded : List NeighborUpdate
   /-- The number of updates added since the updater started running; zero when it is idle. -/
-  updateCount : ℕ
+  updateCount : Nat
   /-- Set when a computation was cut short because a bound of the model was reached: the
   nesting depth of block reactions or the length of a loop. A level with this flag is not a
   faithful image of the game any more. -/
@@ -200,10 +200,10 @@ structure Level where
   /-- `RedstoneTorchBlock.RECENT_TOGGLES` for this level: the position and game time of the
   recent times a redstone torch was switched off, oldest first. It decides when a torch burns
   out. The game keeps it outside the level and does not save it. -/
-  recentTorchToggles : List (Pos × ℕ) := []
+  recentTorchToggles : List (Pos × Nat) := []
   /-- The overworld clock (`WorldClocks.OVERWORLD`, `totalTicks`): the time of day is this value
   modulo 24000. -/
-  dayTime : ℕ := 6000
+  dayTime : Nat := 6000
   /-- The game rule `advance_time`: the overworld clock advances by one every game tick. -/
   advanceTime : Bool := false
   /-- The weather. It does not change. -/
@@ -224,10 +224,10 @@ structure Level where
   fluidTicksToRun : List ScheduledFluidTick := []
   /-- `Level.randValue`, as an unsigned 32-bit number: the seed from which `getBlockRandomPos`
   draws the positions of the random ticks. -/
-  randValue : ℕ := 0
+  randValue : Nat := 0
   /-- The game rule `random_tick_speed`: how many blocks of every chunk section get a random
   tick in a game tick. With zero there are no random ticks. -/
-  randomTickSpeed : ℕ := 0
+  randomTickSpeed : Nat := 0
   /-- The game rule `block_drops`: a block that is broken drops its loot and its experience
   (`Level.dropResources` and `Level.popResource`, the drops of a broken block and of an exploded
   one). With the rule off nothing drops, and only the random numbers the game draws on the way
@@ -240,12 +240,12 @@ structure Level where
   /-- How many times `RandomSource.create()` has been called since the level was loaded. The
   game gives every such generator a seed that depends on how many were made before; entities
   with a generator of their own are seeded this way (`Level.createRandomSource`). -/
-  randomSourceCount : ℕ := 0
+  randomSourceCount : Nat := 0
   /-- The game rule `fire_spread_radius_around_player`: fire spreads, burns blocks and goes out
   only within this distance of a player, and everywhere if the value is -1
   (`ServerLevel.canSpreadFireAround`). There is no player in the model, so fire is active only
   with -1; with the default of the game it burns for ever and does nothing else. -/
-  fireSpreadRadiusAroundPlayer : ℤ := 128
+  fireSpreadRadiusAroundPlayer : Int := 128
   /-- The block state for which the game bound the ticker of a block entity, where that is not
   the state at its position any more (`LevelChunk.updateBlockEntityTicker` binds the ticker
   when the block entity is added, and a ticker keeps running after the block changed to
@@ -347,7 +347,7 @@ def hasScheduledFluidTick (l : Level) (p : Pos) (fluid : Fluid) : Bool :=
 def fluidStateAt (l : Level) (p : Pos) : FluidState := (l.blockAt p).fluidState
 
 /-- The entity with the given index, if it is alive. -/
-def entity? (l : Level) (index : ℕ) : Option Entity := l.entities.find? (·.index == index)
+def entity? (l : Level) (index : Nat) : Option Entity := l.entities.find? (·.index == index)
 
 end Level
 
@@ -368,7 +368,7 @@ def sortTicks (ts : List (ScheduledTickOf α)) : List (ScheduledTickOf α) :=
 
 /-- Adds a tick to the queue of its chunk, creating the queue if needed. -/
 def addToQueues (t : ScheduledTickOf α) :
-    List ((ℤ × ℤ) × List (ScheduledTickOf α)) → List ((ℤ × ℤ) × List (ScheduledTickOf α))
+    List ((Int × Int) × List (ScheduledTickOf α)) → List ((Int × Int) × List (ScheduledTickOf α))
   | [] => [(t.chunk, [t])]
   | (c, q) :: qs => if c = t.chunk then (c, insertSorted t q) :: qs else (c, q) :: addToQueues t qs
 
@@ -398,7 +398,7 @@ def takeUpTo (bound : Option (ScheduledTickOf α)) :
 /-- Merges the per-chunk queues of due ticks as `LevelTicks.drainContainers` does: take the
 queue whose head comes first, drain it for as long as its head does not come after the head of
 the next best queue, and repeat. -/
-def mergeQueues : ℕ → List (List (ScheduledTickOf α)) → List (ScheduledTickOf α)
+def mergeQueues : Nat → List (List (ScheduledTickOf α)) → List (ScheduledTickOf α)
   | 0, _ => []
   | fuel + 1, qs =>
     match pickQueue qs with
@@ -412,7 +412,7 @@ def mergeQueues : ℕ → List (List (ScheduledTickOf α)) → List (ScheduledTi
 /-- The ticks among `ticks` that are due at time `now`, in the order in which the game runs
 them. When every due tick is due exactly at `now` this is the order of `intraLE`; ticks that
 are overdue are favoured only within their own chunk. -/
-def dueInOrder (now : ℕ) (ticks : List (ScheduledTickOf α)) : List (ScheduledTickOf α) :=
+def dueInOrder (now : Nat) (ticks : List (ScheduledTickOf α)) : List (ScheduledTickOf α) :=
   let due := ticks.filter (·.trigger ≤ now)
   let queues := due.foldl (fun qs t => addToQueues t qs) []
   mergeQueues due.length (queues.map (·.2))

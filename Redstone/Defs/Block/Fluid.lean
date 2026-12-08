@@ -77,18 +77,18 @@ def isSame (a b : Fluid) : Bool := a.source == b.source
 not fast (`EnvironmentAttributes.FAST_LAVA`). -/
 
 /-- `Fluid.getTickDelay`: the delay of the fluid's ticks. -/
-def tickDelay : Fluid → ℕ
+def tickDelay : Fluid → Nat
   | empty => 0
   | water | flowingWater => 5
   | lava | flowingLava => 30
 
 /-- `FlowingFluid.getDropOff`: how much the amount falls from a cell to the next. -/
-def dropOff : Fluid → ℕ
+def dropOff : Fluid → Nat
   | lava | flowingLava => 2
   | _ => 1
 
 /-- `FlowingFluid.getSlopeFindDistance`: how far the fluid looks for a hole to flow to. -/
-def slopeFindDistance : Fluid → ℕ
+def slopeFindDistance : Fluid → Nat
   | lava | flowingLava => 2
   | _ => 4
 
@@ -107,7 +107,7 @@ structure FluidState where
   fluid : Fluid
   /-- `getAmount()`: 0 for the empty fluid, 8 for a source, and the property `LEVEL`, from 1
   to 8, for a flowing fluid. -/
-  amount : ℕ
+  amount : Nat
   /-- The property `FALLING`. -/
   falling : Bool
   deriving DecidableEq, Repr
@@ -129,7 +129,7 @@ def isSource (s : FluidState) : Bool := s.fluid.isSource
 def source (fluid : Fluid) (falling : Bool := false) : FluidState := ⟨fluid.source, 8, falling⟩
 
 /-- `FlowingFluid.getFlowing(amount, falling)`: the flowing fluid of the kind of `fluid`. -/
-def flowing (fluid : Fluid) (amount : ℕ) (falling : Bool) : FluidState :=
+def flowing (fluid : Fluid) (amount : Nat) (falling : Bool) : FluidState :=
   ⟨fluid.flowing, amount, falling⟩
 
 /-- The fluid state of a block with the property `waterlogged`
@@ -150,12 +150,12 @@ def isFull (s : FluidState) : Bool := s.amount == 8
 /-- `LiquidBlock.getFluidState`: the fluid state of a block of water or lava with the given
 `level`. Level 0 is a source, levels 1 to 7 flow with amount `8 - level`, and the levels from
 8 on are all the falling fluid. -/
-def ofLevel (fluid : Fluid) (level : ℕ) : FluidState :=
+def ofLevel (fluid : Fluid) (level : Nat) : FluidState :=
   if level = 0 then source fluid else if level < 8 then flowing fluid (8 - level) false
   else flowing fluid 8 true
 
 /-- `FlowingFluid.getLegacyLevel`. -/
-def legacyLevel (s : FluidState) : ℕ :=
+def legacyLevel (s : FluidState) : Nat :=
   if s.isSource then 0 else 8 - min s.amount 8 + (if s.falling then 8 else 0)
 
 /-- `FluidState.createLegacyBlock()`: the block that is this fluid and nothing else. It is air

@@ -49,14 +49,14 @@ structure ShulkerBox where
   writes it. -/
   components : List (String × String) := []
   /-- `openCount`: how many players the box believes have it open. Not saved. -/
-  openCount : ℤ := 0
+  openCount : Int := 0
   /-- `animationStatus`: what the lid is doing. Not saved. -/
   animationStatus : ShulkerBoxAnimationStatus := .closed
   /-- `progress`: how far the lid is open, from 0 to 1, as the value of the game's `float`. Not
   saved. -/
-  progress : ℚ := 0
+  progress : Rat := 0
   /-- `progressOld`: the progress before the last tick of the block entity. Not saved. -/
-  progressOld : ℚ := 0
+  progressOld : Rat := 0
   /-- The player of the `use` actions has the menu of this box open, so closing that menu will
   call `stopOpen` on it. Not saved. -/
   viewed : Bool := false
@@ -71,11 +71,11 @@ instance : Inhabited ShulkerBox := ⟨{}⟩
 def isClosed (d : ShulkerBox) : Bool := d.animationStatus = .closed
 
 /-- The `float` `0.1F`. -/
-def lidStep : ℚ := F32.roundFloat (1 / 10)
+def lidStep : Rat := F32.roundFloat (1 / 10)
 
 /-- `getProgress(1.0F)`, that is `Mth.lerp(1.0F, progressOld, progress)`: the `float`
 `progressOld + 1.0F * (progress - progressOld)`. -/
-def getProgress (d : ShulkerBox) : ℚ :=
+def getProgress (d : ShulkerBox) : Rat :=
   F32.roundFloat (d.progressOld + F32.roundFloat (d.progress - d.progressOld))
 
 /-- The shape of the box (`ShulkerBoxBlock.getShape`, the shape of `getBoundingBox(state)`) is

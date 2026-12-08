@@ -2,6 +2,7 @@ import Redstone.Defs.Mechanics.Dispatch
 import Redstone.Defs.Mechanics.Input
 import Redstone.Defs.Axioms
 import Redstone.Defs.Observations
+import Redstone.Props.Proof.Base
 
 /-!
 # Building the level of a circuit, and what to observe in it

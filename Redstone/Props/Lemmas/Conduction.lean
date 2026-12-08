@@ -5,6 +5,7 @@ public import Redstone.Defs.Component.Button
 public import Redstone.Defs.Component.Torch
 public import Redstone.Defs.Component.Repeater
 public import Redstone.Defs.Component.Observer
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about conduction: strong and weak power

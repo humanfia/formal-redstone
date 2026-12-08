@@ -64,7 +64,7 @@ structure ItemStack where
   /-- The registry name of the item, such as `minecraft:redstone`. -/
   id : String
   /-- How many items the stack holds. -/
-  count : ℕ
+  count : Nat
   /-- The component patch (`DataComponentPatch`): the name of each changed component, with its
   value written by `Nbt.render`. A removed component has a name that starts with `!`. -/
   components : List (String × String) := []
@@ -78,7 +78,7 @@ def empty : ItemStack := { id := "minecraft:air", count := 0 }
 instance : Inhabited ItemStack := ⟨empty⟩
 
 /-- `new ItemStack(item, count)`: a stack of an item with its default components. -/
-def of (id : String) (count : ℕ := 1) : ItemStack := { id, count }
+def of (id : String) (count : Nat := 1) : ItemStack := { id, count }
 
 /-- `ItemStack.isEmpty()`. -/
 def isEmpty (s : ItemStack) : Bool := s.count == 0 || s.id == "minecraft:air"
@@ -106,7 +106,7 @@ def hasComponents (s : ItemStack) : Bool := !s.isEmpty && !s.components.isEmpty
 
 /-- `ItemStack.getMaxStackSize()`: the component `max_stack_size`, 1 if the stack has none, as
 the empty stack. -/
-def maxStackSize (s : ItemStack) : ℕ :=
+def maxStackSize (s : ItemStack) : Nat :=
   if s.isEmpty then 1
   else
     match s.patched? "minecraft:max_stack_size" with
@@ -115,10 +115,10 @@ def maxStackSize (s : ItemStack) : ℕ :=
 
 /-- `Container.getMaxStackSize(itemStack)` of a container whose slots hold at most `limit`
 items (`Container.getMaxStackSize()`, 99 unless the container says otherwise). -/
-def containerMaxStackSize (s : ItemStack) (limit : ℕ := 99) : ℕ := min limit s.maxStackSize
+def containerMaxStackSize (s : ItemStack) (limit : Nat := 99) : Nat := min limit s.maxStackSize
 
 /-- The stack with another count (`copyWithCount`); with count zero it is `empty`. -/
-def withCount (s : ItemStack) (n : ℕ) : ItemStack :=
+def withCount (s : ItemStack) (n : Nat) : ItemStack :=
   if n == 0 || s.isEmpty then empty else { s with count := n }
 
 /-- The stack, written as `empty` if it is empty. -/
@@ -129,7 +129,7 @@ def isSameItemSameComponents (a b : ItemStack) : Bool :=
   a.item == b.item && (a.isEmpty || a.components == b.components)
 
 /-- `ItemStack.limitSize(max)`. -/
-def limitSize (s : ItemStack) (max : ℕ) : ItemStack :=
+def limitSize (s : ItemStack) (max : Nat) : ItemStack :=
   if !s.isEmpty && s.count > max then s.withCount max else s
 
 /-- Reads a stack from its saved form (`ItemStack.CODEC`): `id`, `count` (1 if absent) and
@@ -157,13 +157,13 @@ abbrev Inventory := List ItemStack
 namespace Inventory
 
 /-- A container of `size` empty slots (`NonNullList.withSize(size, ItemStack.EMPTY)`). -/
-def empty (size : ℕ) : Inventory := List.replicate size ItemStack.empty
+def empty (size : Nat) : Inventory := List.replicate size ItemStack.empty
 
 /-- `getItem(slot)`. -/
-def getItem (inv : Inventory) (slot : ℕ) : ItemStack := inv.getD slot ItemStack.empty
+def getItem (inv : Inventory) (slot : Nat) : ItemStack := inv.getD slot ItemStack.empty
 
 /-- Replaces the stack in `slot`. -/
-def setItem (inv : Inventory) (slot : ℕ) (s : ItemStack) : Inventory := inv.set slot s.normalize
+def setItem (inv : Inventory) (slot : Nat) (s : ItemStack) : Inventory := inv.set slot s.normalize
 
 /-- `Container.isEmpty()`: every slot is empty. -/
 def isEmpty (inv : Inventory) : Bool := inv.all ItemStack.isEmpty
@@ -173,7 +173,7 @@ def hasComponents (inv : Inventory) : Bool := inv.any ItemStack.hasComponents
 
 /-- `ContainerHelper.loadAllItems`: reads the list `Items` of a container with `size` slots.
 Entries whose slot is out of range or whose stack cannot be read are skipped. -/
-def ofNbt (size : ℕ) (t : Nbt) : Inventory :=
+def ofNbt (size : Nat) (t : Nbt) : Inventory :=
   (((t.get? "Items").bind Nbt.toList?).getD []).foldl (init := empty size) fun inv e =>
     let slot := (e.intD "Slot" 0 % 256).toNat
     match ItemStack.ofNbt? e with
@@ -190,7 +190,7 @@ def plainContainer (t : Nbt) : Bool := (t.get? "LootTable").isNone && (t.get? "l
 
 /-- Reads the `float` at `key` when it is `1.0` or `2.0`, the only speed multipliers of the
 game's fuels, as a natural number. An absent key reads as `1.0`. -/
-def speedMultiplier? (t : Nbt) (key : String) : Option ℕ :=
+def speedMultiplier? (t : Nbt) (key : String) : Option Nat :=
   match t.get? key with
   | none => some 1
   | some (.float 0x3f800000) => some 1

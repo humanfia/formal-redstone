@@ -2,6 +2,7 @@ import Redstone.Defs.Axioms
 import Redstone.Defs.Observations
 import Redstone.Defs.Mechanics.Dispatch
 import Redstone.Defs.Mechanics.Input
+import Redstone.Defs.Spec.Mathlib
 
 /-!
 # Piston doors

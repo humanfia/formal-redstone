@@ -29,16 +29,16 @@ Left out: `levelEvent(1502)` on burn-out (sound and smoke), `animateTick` (parti
 namespace Redstone.Component.Torch
 
 /-- `RECENT_TOGGLE_TIMER`: how long, in game ticks, a toggle stays on the burn-out list. -/
-def recentToggleTimer : ℕ := 60
+def recentToggleTimer : Nat := 60
 
 /-- `MAX_RECENT_TOGGLES`: the number of toggles on the list at which a torch burns out. -/
-def maxRecentToggles : ℕ := 8
+def maxRecentToggles : Nat := 8
 
 /-- `RESTART_DELAY`: the delay of the tick scheduled when a torch burns out. -/
-def restartDelay : ℕ := 160
+def restartDelay : Nat := 160
 
 /-- `TOGGLE_DELAY`: the delay with which a torch follows its input. -/
-def toggleDelay : ℕ := 2
+def toggleDelay : Nat := 2
 
 /-- The two kinds of redstone torch, with their state. The methods of `RedstoneTorchBlock`
 are written once for both; the wall torch overrides some of them. -/
@@ -91,14 +91,14 @@ def updateShape (k : Kind) (p : Pos) (d : Direction) : M Block := do
   if d = k.attachment && !canSurvive k (← get) p then return .AIR else return k.toBlock
 
 /-- `ownSignal`. -/
-def ownSignal (k : Kind) : ℕ := if k.lit then 15 else 0
+def ownSignal (k : Kind) : Nat := if k.lit then 15 else 0
 
 /-- `getSignal`: the torch gives its signal to every neighbour but the block it is attached
 to. -/
-def signal (k : Kind) (d : Direction) : ℕ := if d ≠ k.attachment.opposite then ownSignal k else 0
+def signal (k : Kind) (d : Direction) : Nat := if d ≠ k.attachment.opposite then ownSignal k else 0
 
 /-- `getDirectSignal`: strong power for the block above only. -/
-def directSignal (k : Kind) (d : Direction) : ℕ := if d = .down then signal k d else 0
+def directSignal (k : Kind) (d : Direction) : Nat := if d = .down then signal k d else 0
 
 /-- `RedstoneTorchBlock.hasNeighborSignal(level, pos, state)`: the block the torch is attached
 to gives it a signal. Unlike `Level.hasNeighborSignal`, the other five neighbours do not

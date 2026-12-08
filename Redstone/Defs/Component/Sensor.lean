@@ -42,7 +42,7 @@ namespace Redstone.Component.Sensor
 
 /-- `TargetBlock.getRedstoneStrength(hitResult, hitLocation)`: the signal for a hit on the face
 `face` at the point `hit`. It is 15 at the centre of the face and falls to 1 at its edge. -/
-def redstoneStrength (face : Direction) (hit : Vec3) : ℕ :=
+def redstoneStrength (face : Direction) (hit : Vec3) : Nat :=
   let dist (v : Float) : Float := (v - v.floor - 0.5).abs
   let max (a b : Float) : Float := if a ≥ b then a else b
   let distance :=
@@ -136,7 +136,7 @@ def strike (p : Pos) : M Unit := do
 
 /-- The signal `DaylightDetectorBlock.updateSignalStrength` computes, from the sky light `sky`
 of the cell, the overworld clock and the weather. -/
-def signalStrength (inverted : Bool) (sky clock : ℕ) (weather : Weather) : ℕ :=
+def signalStrength (inverted : Bool) (sky clock : Nat) (weather : Weather) : Nat :=
   -- `getEffectiveSkyBrightness`
   let target := sky - Sky.skyDarken clock weather
   if inverted then 15 - target

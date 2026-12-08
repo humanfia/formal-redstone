@@ -23,7 +23,7 @@ structure LecternBook where
   /-- The number of pages of the book's `writable_book_content` or `written_book_content`
   component, or `none` when the stack has neither (`LecternBlockEntity.hasBook` is then
   false). -/
-  pages : Option ℕ
+  pages : Option Nat
   /-- The component patch of the stack, as `ItemStack.components` keeps it. -/
   components : List (String × String) := []
   deriving DecidableEq, Repr, Inhabited
@@ -39,7 +39,7 @@ def ofItem (id : String) : LecternBook :=
 item's defaults are saved. -/
 def ofNbt? (t : Nbt) : Option LecternBook := do
   let id ← (t.get? "id").bind Nbt.toString?
-  let content (key : String) : Option ℕ :=
+  let content (key : String) : Option Nat :=
     ((t.get? "components").bind (·.get? key)).map fun c =>
       (((c.get? "pages").bind Nbt.toList?).getD []).length
   let components := ((ItemStack.ofNbt? t).map (·.components)).getD []
@@ -58,13 +58,13 @@ structure Lectern where
   book : Option LecternBook
   /-- `page`: the page the book is open at. It is `-1` for a book without pages that was loaded
   from saved data (`Mth.clamp(page, 0, pageCount - 1)`). -/
-  page : ℤ
+  page : Int
   deriving DecidableEq, Repr, Inhabited
 
 namespace Lectern
 
 /-- `pageCount`: the number of pages of the book, zero when it has no book content. -/
-def pageCount (d : Lectern) : ℕ := (d.book.bind (·.pages)).getD 0
+def pageCount (d : Lectern) : Nat := (d.book.bind (·.pages)).getD 0
 
 /-- `hasBook()`: the stack on the lectern has book content. -/
 def hasBook (d : Lectern) : Bool := (d.book.bind (·.pages)).isSome

@@ -24,9 +24,9 @@ namespace Redstone.BlockEntities
 /-- The data of a `minecraft:end_gateway` block entity. -/
 structure EndGateway where
   /-- `age`: the game ticks the gateway has been ticked. -/
-  age : ℤ := 0
+  age : Int := 0
   /-- `teleportCooldown`: the game ticks the cooldown still lasts. Not saved. -/
-  teleportCooldown : ℕ := 0
+  teleportCooldown : Nat := 0
   deriving DecidableEq, Repr, Inhabited
 
 namespace EndGateway

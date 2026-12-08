@@ -306,7 +306,7 @@ def candleUseItemOn (id : Blocks.Candle.Id) (s : Blocks.Candle) (p : Pos) (item 
     if canLight s then
       let flint := item = "minecraft:flint_and_steel"
       modify fun l =>
-        { l with random := (·.nextFloat24.2)^[if flint then 1 else 2] l.random }
+        { l with random := iterate (·.nextFloat24.2) (if flint then 1 else 2) l.random }
       discard <| Level.setBlock p (.candle id { s with lit := true }) (if flint then 11 else 3)
       Level.gameEvent "minecraft:block_change" p
       return true
@@ -482,7 +482,7 @@ def mossyCarpet (s : Blocks.MossyCarpet) : Behaviour :=
 
 /-- The pale hanging moss below the one at `p` ends at the returned position: the first block
 down the column that is not hanging moss (`HangingMossBlock.getTip`, one below). -/
-def hangingMossGrowPos (l : Level) : ℕ → Pos → Pos
+def hangingMossGrowPos (l : Level) : Nat → Pos → Pos
   | 0, p => p.step .down
   | fuel + 1, p =>
     let q := p.step .down

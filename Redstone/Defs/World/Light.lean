@@ -87,13 +87,13 @@ namespace Light
 
 /-- The index of the full cube in the shape table of the block dump; index 0 is the empty
 shape. -/
-def fullBlockShape : ℕ := 1
+def fullBlockShape : Nat := 1
 
 /-- `BlockState.getLightDampening`. -/
-def lightDampening (b : Block) : ℕ := b.attrs.lightDampening
+def lightDampening (b : Block) : Nat := b.attrs.lightDampening
 
 /-- `LightEngine.getOpacity`: what light loses on entering the block. -/
-def opacity (b : Block) : ℕ := max 1 b.attrs.lightDampening
+def opacity (b : Block) : Nat := max 1 b.attrs.lightDampening
 
 /-- The block does not let light in: `LightEngine.getOpacity` is 15. -/
 def isOpaque (b : Block) : Bool := decide (15 ≤ b.attrs.lightDampening)
@@ -102,7 +102,7 @@ def isOpaque (b : Block) : Bool := decide (15 ≤ b.attrs.lightDampening)
 number `i` and in the opposite direction of the shape number `j`: the two face shapes cover
 the face between them. A full cube closes the face alone, two empty shapes never do. Otherwise
 the face is closed when no point of the unit cube lies outside both face shapes. -/
-def faceShapeOccludes (i j : ℕ) (d : Direction) : Bool :=
+def faceShapeOccludes (i j : Nat) (d : Direction) : Bool :=
   if i == 0 && j == 0 then false
   else if i == fullBlockShape || j == fullBlockShape then true
   else
@@ -116,10 +116,10 @@ def shapeOccludes (fromBlock toBlock : Block) (d : Direction) : Bool :=
   faceShapeOccludes fromBlock.attrs.lightOcclusion toBlock.attrs.lightOcclusion d
 
 /-- The number of steps between two cells. -/
-def distance (p q : Pos) : ℕ := (p.x - q.x).natAbs + (p.y - q.y).natAbs + (p.z - q.z).natAbs
+def distance (p q : Pos) : Nat := (p.x - q.x).natAbs + (p.y - q.y).natAbs + (p.z - q.z).natAbs
 
 /-- Adds the cell `p` to the list number `i` of `buckets`. -/
-def addAt : List (List Pos) → ℕ → Pos → List (List Pos)
+def addAt : List (List Pos) → Nat → Pos → List (List Pos)
   | [], 0, p => [[p]]
   | [], i + 1, p => [] :: addAt [] i p
   | b :: bs, 0, p => (p :: b) :: bs
@@ -136,8 +136,8 @@ light can arrive when the loss from `n` on is `k`; it prunes the search.
 Light that arrives with a loss of more than `loss` has a level of at most `14 - loss`, which
 ends the search as soon as `best` is that large; so it never looks beyond a loss of 14, and
 `fuel = 15` is enough. -/
-def search (w : World) (source : Pos → ℕ) (keep : Pos → ℕ → Bool) :
-    ℕ → ℕ → ℕ → PosMap Unit → List (List Pos) → ℕ
+def search (w : World) (source : Pos → Nat) (keep : Pos → Nat → Bool) :
+    Nat → Nat → Nat → PosMap Unit → List (List Pos) → Nat
   | 0, _, best, _, _ => best
   | fuel + 1, loss, best, seen, buckets =>
     let (bucket, rest) : List Pos × List (List Pos) :=
@@ -178,7 +178,7 @@ is the same list (`cells_eq`), with the positions found by a square root the ker
 
 /-- The loop of `isqrt`: the root of `n` lies in `[lo, hi)`, and the interval is halved until
 it has one number. -/
-def isqrtLoop (n : ℕ) : ℕ → ℕ → ℕ → ℕ
+def isqrtLoop (n : Nat) : Nat → Nat → Nat → Nat
   | 0, lo, _ => lo
   | fuel + 1, lo, hi =>
     if hi ≤ lo + 1 then lo
@@ -188,25 +188,25 @@ def isqrtLoop (n : ℕ) : ℕ → ℕ → ℕ → ℕ
 
 /-- The integer square root of `n`, by bisection. Nothing relies on this being the root:
 `posOfKey` checks what it derives from it. -/
-def isqrt (n : ℕ) : ℕ := isqrtLoop n (n.log2 / 2 + 2) 0 (2 ^ (n.log2 / 2 + 1))
+def isqrt (n : Nat) : Nat := isqrtLoop n (n.log2 / 2 + 2) 0 (2 ^ (n.log2 / 2 + 1))
 
-/-- `Nat.unpair`, with `isqrt` for the square root. -/
-def unpair (n : ℕ) : ℕ × ℕ :=
+/-- `Pos.unpair`, with `isqrt` for the square root. -/
+def unpair (n : Nat) : Nat × Nat :=
   let s := isqrt n
   if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)
 
 /-- `Pos.ofKey`: the position that the key `k` stands for. The position is computed with
 `isqrt` and then checked against the key, so the result is right whatever `isqrt` does. -/
-def posOfKey (k : ℕ) : Pos :=
+def posOfKey (k : Nat) : Pos :=
   let a := unpair k
   let b := unpair a.2
   let p : Pos := ⟨Pos.unzigzag a.1, Pos.unzigzag b.1, Pos.unzigzag b.2⟩
   if p.key = k then p else Pos.ofKey k
 
-theorem posOfKey_eq (k : ℕ) : posOfKey k = Pos.ofKey k := by
+theorem posOfKey_eq (k : Nat) : posOfKey k = Pos.ofKey k := by
   simp only [posOfKey]
-  split_ifs with h
-  · simpa using congrArg Pos.ofKey h
+  split
+  · next h => simpa using congrArg Pos.ofKey h
   · rfl
 
 /-- The cells of the world that are not air: `World.toList`. -/
@@ -218,7 +218,7 @@ theorem cells_eq (w : World) : cells w = w.toList := by
 /-! ### Block light -/
 
 /-- The cells that emit light, with what they emit. -/
-def emitters (w : World) : List (Pos × ℕ) :=
+def emitters (w : World) : List (Pos × Nat) :=
   (cells w).filterMap fun (q, b) => if b.attrs.light = 0 then none else some (q, b.attrs.light)
 
 /-- `getBrightness(LightLayer.BLOCK, pos)`: the block light of the cell `p` in the world `w`.
@@ -226,7 +226,7 @@ def emitters (w : World) : List (Pos × ℕ) :=
 Light of an emitter that is `n` steps away has lost at least `n`, so only the emitters that are
 near enough matter, and the search only follows cells from which one of them can still be
 reached with light to spare. -/
-def blockLight (w : World) (p : Pos) : ℕ :=
+def blockLight (w : World) (p : Pos) : Nat :=
   let near := (emitters w).filter fun e => distance e.1 p < e.2
   if near.isEmpty then 0
   else
@@ -241,18 +241,18 @@ def isEdgeOccluded (top bottom : Block) : Bool :=
   bottom.attrs.lightDampening != 0 || shapeOccludes top bottom .down
 
 /-- The height of the highest cell that is not air, or `floor` if there is none above it. -/
-def topY (w : World) (floor : ℤ) : ℤ := (cells w).foldl (fun y c => max y c.1.y) floor
+def topY (w : World) (floor : Int) : Int := (cells w).foldl (fun y c => max y c.1.y) floor
 
 /-- The cell `p` is a source of sky light: `p.y` is at least `getLowestSourceY` of its column.
 Going down from the sky to `p`, no edge between two cells is occluded. `top` is a height above
 which every cell is air; the edges above it are open. -/
-def isSource (w : World) (top : ℤ) (p : Pos) : Bool :=
+def isSource (w : World) (top : Int) (p : Pos) : Bool :=
   (List.range (top + 1 - p.y).toNat).all fun i =>
     !isEdgeOccluded (w.blockAt ⟨p.x, p.y + i + 1, p.z⟩) (w.blockAt ⟨p.x, p.y + i, p.z⟩)
 
 /-- `getBrightness(LightLayer.SKY, pos)`: the sky light of the cell `p` in the world `w`, as
 the light engine stores it, before the time of day and the weather darken it. -/
-def skyLight (w : World) (p : Pos) : ℕ :=
+def skyLight (w : World) (p : Pos) : Nat :=
   let top := topY w p.y
   search w (fun c => if isSource w top c then 15 else 0) (fun _ _ => true) 15 0 0 .empty [[p]]
 
@@ -262,21 +262,21 @@ namespace Level
 
 /-- `Level.getSkyDarken`: how much the time of day and the weather take from the light of the
 sky. The game computes it with `float`s (`Redstone.Component.Sensor.Sky`). -/
-def getSkyDarken (l : Level) : ℕ := Component.Sensor.Sky.skyDarken l.dayTime l.weather
+def getSkyDarken (l : Level) : Nat := Component.Sensor.Sky.skyDarken l.dayTime l.weather
 
 /-- `getBrightness(LightLayer.BLOCK, pos)`: the block light of the cell `p`, as the light
 engine has it during this game tick: the light of `Level.lightWorld`. A level that is built by
 hand and asked for light before its first tick must have `lightWorld` set to its `world`. -/
-def blockLight (l : Level) (p : Pos) : ℕ := Light.blockLight l.lightWorld p
+def blockLight (l : Level) (p : Pos) : Nat := Light.blockLight l.lightWorld p
 
 /-- `getBrightness(LightLayer.SKY, pos)`: the sky light of the cell `p`, as the light engine
 has it during this game tick. -/
-def skyLight (l : Level) (p : Pos) : ℕ := Light.skyLight l.lightWorld p
+def skyLight (l : Level) (p : Pos) : Nat := Light.skyLight l.lightWorld p
 
 /-- `BlockAndLightGetter.getRawBrightness(pos, darkening)`: the larger of the block light of the
 cell `p` and its sky light less `skyDarken`. The darkening is only looked at where it matters:
 not where the block light is 15, and not where there is no sky light. -/
-def rawBrightness (l : Level) (p : Pos) (skyDarken : ℕ := 0) : ℕ :=
+def rawBrightness (l : Level) (p : Pos) (skyDarken : Nat := 0) : Nat :=
   let block := l.blockLight p
   if block ≥ 15 then block
   else
@@ -285,7 +285,7 @@ def rawBrightness (l : Level) (p : Pos) (skyDarken : ℕ := 0) : ℕ :=
 
 /-- `LevelReader.getMaxLocalRawBrightness(pos)`: `rawBrightness` with the darkening of the sky
 at this time and in this weather (`Level.getSkyDarken`). -/
-def maxLocalRawBrightness (l : Level) (p : Pos) : ℕ := l.rawBrightness p l.getSkyDarken
+def maxLocalRawBrightness (l : Level) (p : Pos) : Nat := l.rawBrightness p l.getSkyDarken
 
 end Level
 

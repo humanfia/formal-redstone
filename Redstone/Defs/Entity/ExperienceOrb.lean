@@ -43,7 +43,7 @@ def kind : Entity.Kind where
   movementOffset := Phys.f 0x3f7fffef
 
 /-- The orb with index `i`, with its data. -/
-def get? (i : ℕ) : M (Option (Entity × Entities.ExperienceOrb)) := do
+def get? (i : Nat) : M (Option (Entity × Entities.ExperienceOrb)) := do
   match (← get).entity? i with
   | some e =>
     match e.data with
@@ -52,7 +52,7 @@ def get? (i : ℕ) : M (Option (Entity × Entities.ExperienceOrb)) := do
   | none => return none
 
 /-- Changes the data of the orb with index `i`. -/
-def modifyData (i : ℕ) (g : Entities.ExperienceOrb → Entities.ExperienceOrb) : M Unit :=
+def modifyData (i : Nat) (g : Entities.ExperienceOrb → Entities.ExperienceOrb) : M Unit :=
   Level.modifyEntity i fun e =>
     match e.data with
     | .experienceOrb dt => { e with data := .experienceOrb (g dt) }
@@ -61,7 +61,7 @@ def modifyData (i : ℕ) (g : Entities.ExperienceOrb → Entities.ExperienceOrb)
 /-- `Entity.moveTowardsClosestSpace(x, y, z)`: an orb stuck inside blocks is pushed towards the
 nearest side that is not a full block, at a random speed drawn from its own generator. An orb
 that was read from saved data has drawn nothing from it but its UUID. -/
-def moveTowardsClosestSpace (i : ℕ) (x y z : Float) : M Unit := do
+def moveTowardsClosestSpace (i : Nat) (x y z : Float) : M Unit := do
   let some (e, dt) ← get? i | return
   let l ← get
   let pos : Pos := ⟨Phys.floor x, Phys.floor y, Phys.floor z⟩
@@ -87,13 +87,13 @@ def moveTowardsClosestSpace (i : ℕ) (x y z : Float) : M Unit := do
 
 /-- `ExperienceOrb.canMerge(orb, id, value)`, for an orb that is alive: its id differs from `id`
 by a multiple of 40, and it has the value `value`. -/
-def canMerge (o : Entity) (od : Entities.ExperienceOrb) (id : ℕ) (value : ℤ) : Bool :=
-  ((o.id : ℤ) - id) % 40 == 0 && od.value == value
+def canMerge (o : Entity) (od : Entities.ExperienceOrb) (id : Nat) (value : Int) : Bool :=
+  ((o.id : Int) - id) % 40 == 0 && od.value == value
 
 /-- `ExperienceOrb.scanForMerges`: the orb takes in every orb it can merge with whose box meets
 its own, widened by half a block on every side. The orbs are found first and merged then, in
 the order of the entity sections. -/
-def scanForMerges (i : ℕ) : M Unit := do
+def scanForMerges (i : Nat) : M Unit := do
   let some (e, dt) ← get? i | return
   let area := (kind.dims.box e.base.pos).inflate 0.5 0.5 0.5
   let others := (← get).entities.filter fun o =>
@@ -108,7 +108,7 @@ def scanForMerges (i : ℕ) : M Unit := do
       Level.removeEntity o.index
 
 /-- `ExperienceOrb.tick`. -/
-def tick (i : ℕ) : M Unit := do
+def tick (i : Nat) : M Unit := do
   let some (e, _) ← get? i | return
   -- `Entity.baseTick`: an orb in a fluid is not modelled; below the world the entity is removed
   if (← get).touchesFluid (kind.dims.box e.base.pos) then Level.setOverflow

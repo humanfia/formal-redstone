@@ -53,7 +53,7 @@ def causesVibration : Tilt → Bool
 
 /-- `DELAY_UNTIL_NEXT_TILT_STATE`: the delay of the tick scheduled on reaching a tilt; none for
 `Tilt.none`. -/
-def delayUntilNextTiltState : Tilt → Option ℕ
+def delayUntilNextTiltState : Tilt → Option Nat
   | .none => none
   | .unstable => some 10
   | .partial => some 10
@@ -97,7 +97,7 @@ def stemCanSurvive (l : Level) (p : Pos) : Bool :=
 /-- `BlockUtil.getTopConnectedBlock(level, pos, BIG_DRIPLEAF_STEM, UP, BIG_DRIPLEAF)`: up from
 `p` past the stems, the leaf that ends them, if a leaf does. `fuel` bounds the walk; the build
 height does. -/
-def topConnectedLeaf (l : Level) : ℕ → Pos → Option Pos
+def topConnectedLeaf (l : Level) : Nat → Pos → Option Pos
   | 0, _ => none
   | fuel + 1, p =>
     let q := p.step .up

@@ -41,16 +41,16 @@ theorem mem_iff {b : Box} {p : Pos} :
   Iff.rfl
 
 /-- The number of blocks the box spans along the x axis. Zero if the box is empty. -/
-def width (b : Box) : ℕ := (b.hi.x - b.lo.x + 1).toNat
+def width (b : Box) : Nat := (b.hi.x - b.lo.x + 1).toNat
 
 /-- The number of blocks the box spans along the y axis. Zero if the box is empty. -/
-def height (b : Box) : ℕ := (b.hi.y - b.lo.y + 1).toNat
+def height (b : Box) : Nat := (b.hi.y - b.lo.y + 1).toNat
 
 /-- The number of blocks the box spans along the z axis. Zero if the box is empty. -/
-def depth (b : Box) : ℕ := (b.hi.z - b.lo.z + 1).toNat
+def depth (b : Box) : Nat := (b.hi.z - b.lo.z + 1).toNat
 
 /-- The number of positions in the box. -/
-def volume (b : Box) : ℕ := b.width * b.height * b.depth
+def volume (b : Box) : Nat := b.width * b.height * b.depth
 
 /-- The box that contains only `p`. -/
 def single (p : Pos) : Box := ⟨p, p⟩

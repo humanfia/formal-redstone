@@ -96,7 +96,7 @@ namespace Level
 def step (l : Level) : Level := rules.step l
 
 /-- The level after `n` game ticks. -/
-def steps (n : ℕ) (l : Level) : Level := rules.steps n l
+def steps (n : Nat) (l : Level) : Level := rules.steps n l
 
 end Level
 

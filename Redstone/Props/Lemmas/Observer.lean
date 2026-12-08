@@ -1,6 +1,7 @@
 module
 
 public import Redstone.Defs.Component.Observer
+public import Redstone.Props.Proof.Base
 
 /-!
 # Lemmas about the observer

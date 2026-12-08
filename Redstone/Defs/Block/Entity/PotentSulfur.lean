@@ -19,7 +19,7 @@ namespace Redstone.BlockEntities
 structure PotentSulfur where
   /-- `waitingCountdown`: the number of 20-tick periods until the geyser changes phase; zero or
   less when it has not been drawn yet. Saved as `countdown`. -/
-  countdown : ℤ := -1
+  countdown : Int := -1
   deriving DecidableEq, Repr, Inhabited
 
 namespace PotentSulfur
