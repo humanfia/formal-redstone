@@ -9,7 +9,7 @@ with their proofs missing:
 | Module | Statement |
 |---|---|
 | `RedstoneProps.SmallestSemiSeamless3x3Door` | `smallest_noEntities`: in `core` such a door fits in a box of fewer than 56 blocks, the record (§4.2, "SMALLEST") |
-| `RedstoneProps.FastestSemiSeamless3x3Door` | `fastest_noEntities`: in `core` such a door opens in fewer than 6 game ticks, so it beats the record (0 ticks closing, 3 redstone ticks opening) on rank 1 (§4.3, "FASTEST") |
+| `RedstoneProps.FastestSemiSeamless3x3Door` | `fastest_noEntities`: in `core` such a door opens in fewer than 9 game ticks, so it beats the record (9 game ticks opening, 2 closing) on rank 1 (§4.3, "FASTEST") |
 
 Each says that a door beats the known record. `core` is the sound but incomplete subset of Java
 Edition 26.3 that the model covers. Under the trust assumption of the subset

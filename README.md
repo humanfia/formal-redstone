@@ -205,7 +205,7 @@ says more.
 |---|---|
 | `RedstoneProps.Spec.*` | what a regular semi-seamless 3×3 piston door is, after the community rules for piston doors, and its volume and speed records; the interpretation of the game they are stated in |
 | `RedstoneProps.SmallestSemiSeamless3x3Door` | open problem: such a door without entities fits in fewer than 56 blocks, the record |
-| `RedstoneProps.FastestSemiSeamless3x3Door` | open problem: such a door without entities opens in fewer than 6 game ticks, faster than the record |
+| `RedstoneProps.FastestSemiSeamless3x3Door` | open problem: such a door without entities opens in fewer than 9 game ticks, faster than the record |
 
 ## Testing against the server
 
