@@ -1,0 +1,15 @@
+{
+  "name": "sticky_piston-pushes-on-place",
+  "ticks": 10,
+  "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [6, 0, 6], "state": "minecraft:stone"}
+  ],
+  "blocks": [
+    {"pos": [2, 1, 3], "state": "minecraft:lever[face=floor,facing=north,powered=true]"},
+    {"pos": [4, 1, 3], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "place", "pos": [3, 0, 3], "face": "up", "block": "minecraft:sticky_piston", "look": ["west", "down", "north", "south", "up", "east"], "upper": true, "sneak": false}
+  ]
+}

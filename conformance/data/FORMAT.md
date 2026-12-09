@@ -48,8 +48,8 @@ Files: `conformance/data/scenarios/<unit>/<name>.json` and `conformance/data/tra
     first use from the world seed 0 and the key; a loot table draws from the sequence named after
     it, e.g. `minecraft:blocks/short_grass`) are forgotten before the setup and again after it, so
     every sequence starts afresh in every scenario;
-  * the entity id counter is set to 0 and the player of the `use` actions is created first (it
-    is never added to the world), so entity ids are the same in every run;
+  * the entity id counter is set to 0 and the player of the `use`, `place` and `break` actions
+    is created first (it is never added to the world), so entity ids are the same in every run;
   * `RandomSource.create()` (the private random of every entity, among others) normally takes
     its seed from the clock. During a scenario the `k`-th such call on the server thread
     (`k` = 1, 2, ...) gets the seed `k * 0x9E3779B97F4A7C15` (wrapping 64-bit multiplication).
@@ -132,6 +132,46 @@ Files: `conformance/data/scenarios/<unit>/<name>.json` and `conformance/data/tra
     `settings.blockDrops` is true as well.
   * `summon`: adds an entity, as in `entities`.
   * `kill`: discards the entity with index `entity` (see below).
+  * `place`: a survival player places a block, as the game handles a use-item-on packet:
+    `ServerPlayerGameMode.useItemOn(player, level, stack, MAIN_HAND, hit)`.
+
+    ```json
+    {"tick": 2, "type": "place", "pos": [3, 0, 3], "face": "up", "block": "minecraft:repeater",
+     "look": ["down", "north", "east", "west", "south", "up"], "upper": true, "sneak": false}
+    ```
+
+    `pos` is the clicked block and `face` the clicked face. `block` names the block whose item
+    (`Block.asItem()`) is used, one in the main hand: `minecraft:redstone_wire` means the item
+    `redstone`, `minecraft:redstone_torch` the torch (which becomes a wall torch where the game
+    says so). `look` is the player's `Direction.orderedByNearest(player)` (what
+    `BlockPlaceContext.getNearestLookingDirections()` starts from); it must have the form
+    `[a, b, c, c', b', a']` with one direction on each axis (48 orders). The recorder turns the
+    player (yaw, pitch and head yaw) to the view vector whose components along `a`, `b`, `c`
+    have the magnitudes 3, 2, 1 (normalised), so no two are tied, and fails the scenario if
+    `Direction.orderedByNearest` then differs from `look`. The click location `hit` is on the
+    clicked face, centred on its other axes; its height in the block is 0.75 if `upper` and 0.25
+    otherwise on a horizontal face, and the face plane itself on `up` (where `upper` must be
+    true) and `down` (where it must be false), so `upper` always says whether
+    `clickLocation.y - pos.y > 0.5`. `sneak` (default false) makes the player sneak
+    (`isSecondaryUseActive`): a block that reacts to being used (a lever, a repeater) is then
+    placed against instead of used. Without sneaking, using such a block with an item toggles it
+    as an empty hand would (`TRY_WITH_EMPTY_HAND`) and places nothing. `upper` defaults to true
+    on `up` and to false elsewhere. The player is the one of `use`, switched to survival mode for
+    the action (and back afterwards), with its eyes 2 blocks behind `hit` along the view; it is
+    still not in the world, so no entity obstructs the placement. The hand is emptied afterwards.
+    The inputs are taken as given, as the server takes them from a packet: nothing checks that
+    the view actually points at the clicked face or that `hit` lies on the block's real shape
+    (scenarios should keep to clicks a player can make). The scenario fails when the action
+    neither places nor uses anything (`useItemOn` does not consume it).
+  * `break`: the same survival player breaks the block at `pos` at once:
+    `ServerPlayerGameMode.destroyBlock(pos)` with an empty hand (`playerWillDestroy`, the
+    removal, `playerDestroy`; breaking a piston head also removes its base, as in survival).
+    Nothing drops unless `settings.blockDrops` is true. The scenario fails when the game refuses.
+* `expect` (optional, `"pass"` or `"outOfSubset"`, default `"pass"`): what the Lean driver expects
+  of the model on this scenario. With `"outOfSubset"` the scenario agrees when the model refuses
+  to answer (the runner reports `outOfSubset`): it exercises something the game does that the
+  model documents as outside its subset (`formal/Redstone/DESIGN.md`, §1.2). The recorder ignores
+  the field and records the scenario like any other.
 
 ## Trace
 
