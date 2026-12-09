@@ -96,6 +96,7 @@ Each of them is `none` when the block is not there, so that an output that is of
 
 `rw_runs name a b` rewrites with the lemmas `name_run_a`, ..., `name_run_b` of the command
 `checkpoints`, one after the other; it fails if one of them does not occur in the goal.
+`simp_runs name a b` rewrites with the same lemmas in one `simp only`, for long runs.
 -/
 
 namespace Redstone.Theorems.Pulse
@@ -158,5 +159,20 @@ elab "rw_runs " name:ident a:num b:num : tactic => do
   for k in [a.getNat : b.getNat + 1] do
     let run := mkIdentFrom name (name.getId.appendAfter s!"_run_{k}")
     evalTactic (← `(tactic| rw [$run:ident]))
+
+open Lean Elab Tactic in
+/-- `simp_runs name a b` rewrites with `name_run_a`, ..., `name_run_b` as `rw_runs` does, but
+with one `simp only` over the goal instead of one `rw` for each lemma, and without checking that
+every one of them occurs. For a long run: the `rw` of each lemma goes through the whole goal
+again, and for the 520 game ticks of `FullStackThroughHopperFollowsFormula.lean` that is more
+than the heartbeats allow (on Lean/Mathlib 4.36.0). Like `simp only`, it also runs the default
+simprocs. -/
+elab "simp_runs " name:ident a:num b:num : tactic => do
+  unless a.getNat ≤ b.getNat do
+    throwError "simp_runs: the first game tick ({a.getNat}) is after the last ({b.getNat})"
+  let runs ← (List.range' a.getNat (b.getNat + 1 - a.getNat)).toArray.mapM fun k =>
+    `(Lean.Parser.Tactic.simpLemma|
+      $(mkIdentFrom name (name.getId.appendAfter s!"_run_{k}")):ident)
+  evalTactic (← `(tactic| simp only [$runs,*]))
 
 end Redstone.Theorems.Pulse
