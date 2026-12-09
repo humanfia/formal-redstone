@@ -4,12 +4,11 @@ import Runner
 # `runner`: the command line
 
     runner [--max-diffs N] [--trace PATH] <scenario.json | directory>...
-    runner --self-check
 
 For every scenario (a directory stands for the scenarios under it, in the order of their
 paths) the runner prints one line, a JSON object:
 
-    {"scenario": "<path>", "trace": "<path>", "status": "pass" | "diverged" | "overflow" | "error",
+    {"scenario": "<path>", "trace": "<path>", "status": "pass" | "diverged" | "outOfSubset" | "error",
      "tick": <the game tick of the first difference, or null>,
      "divergences": [{"field", "pos", "entity", "expected", "got"}, ...],
      "totalDivergences": <number>, "error": <message, or null>}
@@ -19,8 +18,8 @@ default), `totalDivergences` counts all of them. The trace of `.../scenarios/<un
 is `.../traces/<unit>/<name>.trace.json` (`Runner.tracePath`); `--trace` names it instead, for
 one scenario. A scenario that cannot be read, or has no trace, has the status `error`.
 
-`--self-check` compares the container signal of the model with `Float32`
-(`Runner.signalSelfCheck`) and prints `{"cases": <number>, "bad": [<case>, ...]}`.
+`outOfSubset` means that an action or a game tick of the scenario leaves the subset that the
+model covers (`Runner.Outcome.outOfSubset`); `tick` is that game tick.
 
 The exit code is 0 when every scenario was run, whatever its status, and 2 on a usage error or
 a path that does not exist. `conformance/driver/driver.py` runs it on many scenarios at once and
@@ -71,16 +70,14 @@ def runOne (maxDiffs : Nat) (scenario trace : System.FilePath) : IO Json := do
     | .error e => error e
     | .ok .pass => result scenario trace "pass"
     | .ok (.diverged t ds) => result scenario trace "diverged" (some t) ds maxDiffs
-    | .ok (.overflow t ds) => result scenario trace "overflow" (some t) ds maxDiffs
+    | .ok (.outOfSubset t) => result scenario trace "outOfSubset" (some t)
 
 def usage : String :=
-  "usage: runner [--max-diffs N] [--trace PATH] <scenario.json | directory>...\n" ++
-  "       runner --self-check"
+  "usage: runner [--max-diffs N] [--trace PATH] <scenario.json | directory>..."
 
 structure Options where
   maxDiffs : Nat := 8
   trace : Option System.FilePath := none
-  selfCheck : Bool := false
   paths : List System.FilePath := []
 
 def parseArgs : List String → Options → Except String Options
@@ -91,7 +88,6 @@ def parseArgs : List String → Options → Except String Options
     | none => throw s!"--max-diffs needs a number, not `{n}`"
   | "--trace" :: p :: rest, o => parseArgs rest { o with trace := some p }
   | ["--max-diffs"], _ | ["--trace"], _ => throw "an option at the end needs a value"
-  | "--self-check" :: rest, o => parseArgs rest { o with selfCheck := true }
   | a :: rest, o =>
     if a.startsWith "-" then throw s!"unknown option `{a}`"
     else parseArgs rest { o with paths := a :: o.paths }
@@ -108,12 +104,6 @@ def main (args : List String) : IO UInt32 := do
   let o ← match parseArgs args {} with
     | .ok o => pure o
     | .error e => return ← fail e
-  if o.selfCheck then
-    unless o.paths.isEmpty && o.trace.isNone do
-      return ← fail "--self-check takes no scenarios"
-    let (cases, bad) := signalSelfCheck ()
-    IO.println (Json.mkObj [("cases", toJson cases), ("bad", toJson bad)]).compress
-    return 0
   if o.paths.isEmpty then return ← fail "no scenarios"
   for p in o.paths do
     unless ← p.pathExists do return ← fail s!"no such file or directory: {p}"

@@ -3,25 +3,43 @@ module
 public import Redstone.Mechanics.Tick
 
 /-!
-# Redstone torch and block of redstone
+# Redstone torches
 
-Java classes: `RedstoneTorchBlock`, `RedstoneWallTorchBlock`, `PoweredBlock` (with
-`BaseTorchBlock` and `WallTorchBlock` for the rules of support).
+Java classes: `RedstoneTorchBlock`, `RedstoneWallTorchBlock` (with `BaseTorchBlock` and
+`WallTorchBlock` for the rules of support).
 
 A redstone torch stands on a block or hangs on the side of one. It is lit unless that block
 gives it a signal, and it follows a change two game ticks later. While lit it gives a signal of
 15 to its neighbours, except to the block it is attached to, and strong power to the block
-above it. A torch burns out when it is switched off for the eighth time while the first of
-these eight times is at most 60 game ticks old: it stays off, and a tick is scheduled for it
-160 game ticks later.
+above it.
 
-The block of redstone gives a signal of 15 to all its neighbours, and no strong power.
+The block of redstone (`PoweredBlock`) is in `Redstone.Component.Simple`.
 
-The burn-out list (`RECENT_TOGGLES`) is the field `Level.recentTorchToggles`. In the game it is
-a static map from levels to lists, shared by floor and wall torches.
+## Burn-out
 
-Left out: `levelEvent(1502)` on burn-out (sound and smoke), `animateTick` (particles), and
-`getStateForPlacement`, `rotate` and `mirror`, which are not reached by anything modelled.
+The game keeps a list of recent toggles (`RECENT_TOGGLES`): every time a torch is switched off
+by its tick, its position is added with the current game time. A torch burns out when, after
+being switched off, the list holds eight toggles at its position that are at most 60 game ticks
+old: it stays off, and a tick is scheduled for whatever block is at its position 160 game ticks
+later. Until the toggles have aged, its ticks do not light it again.
+
+The list is the field `Level.recentTorchToggles`, which stores the *age* of each toggle
+(`gameTime - when`) instead of its game time. The game drops toggles older than 60 game ticks
+from the front of the list at the start of every torch tick; the model drops them at the start of
+every game tick (`Level.advanceClock`). Toggles are only added by torch ticks, in order of game
+time, so the old toggles are always a prefix of the list, and the two agree on every list a
+torch tick looks at. Counting the toggles (`isToggledTooFrequently`) is exact.
+
+## What is left out (each of these leaves the subset)
+
+* Burn-out itself: as soon as a torch has eight recent toggles at its position, when it would
+  burn out or when a burnt-out torch would stay off, the model leaves the subset. Burn-out clocks
+  are not part of the subset. Fewer than eight toggles are modelled exactly.
+* Whether a torch survives on a moving block: the faces of a moving block are not modelled
+  (`Level.supportAttrs?`).
+
+Not reached by anything modelled, and so simply omitted: `levelEvent(1502)` on burn-out (sound
+and smoke), `animateTick` (particles), and `getStateForPlacement`, `rotate` and `mirror`.
 -/
 
 @[expose] public section
@@ -33,9 +51,6 @@ def recentToggleTimer : Nat := 60
 
 /-- `MAX_RECENT_TOGGLES`: the number of toggles on the list at which a torch burns out. -/
 def maxRecentToggles : Nat := 8
-
-/-- `RESTART_DELAY`: the delay of the tick scheduled when a torch burns out. -/
-def restartDelay : Nat := 160
 
 /-- `TOGGLE_DELAY`: the delay with which a torch follows its input. -/
 def toggleDelay : Nat := 2
@@ -69,7 +84,8 @@ def setLit (lit : Bool) : Kind → Kind
   | floor s => floor { s with lit }
   | wall s => wall { s with lit }
 
-/-- The direction from the torch to the block it is attached to. -/
+/-- The direction from the torch to the block it is attached to: down for the floor torch,
+`FACING.getOpposite()` for the wall torch. -/
 def attachment : Kind → Direction
   | floor _ => .down
   | wall s => s.facing.toDirection.opposite
@@ -78,31 +94,36 @@ end Kind
 
 /-- `canSurvive`. For the floor torch (`BaseTorchBlock`) the block below must support the
 centre of its top face (`Block.canSupportCenter`); for the wall torch
-(`WallTorchBlock.canSurvive`) the face it hangs on must be sturdy. -/
-def canSurvive (k : Kind) (l : Level) (p : Pos) : Bool :=
+(`WallTorchBlock.canSurvive`) the face it hangs on must be sturdy. No answer when the block it
+is attached to is a moving block. -/
+def canSurvive (k : Kind) (l : Level) (p : Pos) : Option Bool := do
   let d := k.attachment
-  let a := l.supportAttrs (p.step d)
-  match k with
-  | .floor _ => a.isFaceSturdyCenter d.opposite
-  | .wall _ => a.isFaceSturdy d.opposite
+  let a ← l.supportAttrs? (p.step d)
+  return match k with
+    | .floor _ => a.isFaceSturdyCenter d.opposite
+    | .wall _ => a.isFaceSturdy d.opposite
 
-/-- `updateShape`: the torch breaks when the block it is attached to no longer supports it. -/
+/-- `updateShape` (`BaseTorchBlock` and `WallTorchBlock`): the torch breaks when the block it
+is attached to no longer supports it. -/
 def updateShape (k : Kind) (p : Pos) (d : Direction) : M Block := do
-  if d = k.attachment && !canSurvive k (← get) p then return .AIR else return k.toBlock
+  if d = k.attachment then
+    let some ok := canSurvive k (← get) p | outOfSubset
+    if !ok then return .AIR
+  return k.toBlock
 
-/-- `ownSignal`. -/
+/-- The signal of a lit torch, whatever the direction. -/
 def ownSignal (k : Kind) : Nat := if k.lit then 15 else 0
 
 /-- `getSignal`: the torch gives its signal to every neighbour but the block it is attached
-to. -/
+to. `d` points from the neighbour to the torch. -/
 def signal (k : Kind) (d : Direction) : Nat := if d ≠ k.attachment.opposite then ownSignal k else 0
 
 /-- `getDirectSignal`: strong power for the block above only. -/
 def directSignal (k : Kind) (d : Direction) : Nat := if d = .down then signal k d else 0
 
-/-- `RedstoneTorchBlock.hasNeighborSignal(level, pos, state)`: the block the torch is attached
-to gives it a signal. Unlike `Level.hasNeighborSignal`, the other five neighbours do not
-count. -/
+/-- `RedstoneTorchBlock.hasNeighborSignal(level, pos, state)` (overridden by the wall torch):
+the block the torch is attached to gives it a signal. Unlike `Level.hasNeighborSignal`, the
+other five neighbours do not count. -/
 def hasNeighborSignal (k : Kind) (p : Pos) : M Bool :=
   Level.hasSignal (p.step k.attachment) k.attachment
 
@@ -110,33 +131,42 @@ def hasNeighborSignal (k : Kind) (p : Pos) : M Bool :=
 def notifyNeighbors (k : Kind) (p : Pos) : M Unit :=
   Direction.values.forM fun d => Level.updateNeighborsAt (p.step d) k.id
 
+/-- The number of recent toggles at `p` (the loop of `isToggledTooFrequently`, without its early
+exit at eight). -/
+def recentToggleCount (l : Level) (p : Pos) : Nat :=
+  (l.recentTorchToggles.filter (·.1 == p)).length
+
 /-- `isToggledTooFrequently(level, pos, add)`: with `add`, puts a toggle of the torch at `p`
-on the burn-out list; then tells whether the list holds at least eight toggles of that torch. -/
+on the burn-out list, with age zero; then tells whether the list holds at least eight toggles at
+`p`. -/
 def isToggledTooFrequently (p : Pos) (add : Bool) : M Bool := do
   if add then
-    modify fun l => { l with recentTorchToggles := l.recentTorchToggles ++ [(p, l.gameTime)] }
-  return ((← get).recentTorchToggles.filter (·.1 == p)).length ≥ maxRecentToggles
+    modify fun l => { l with recentTorchToggles := l.recentTorchToggles ++ [(p, 0)] }
+  return recentToggleCount (← get) p ≥ maxRecentToggles
 
 /-- The loop at the start of `tick`: drops from the front of the burn-out list the toggles
-older than 60 game ticks. It stops at the first one that is recent enough. -/
+older than 60 game ticks (`gameTime - when > 60`). It stops at the first one that is recent
+enough. Since `Level.advanceClock` already forgets such toggles, this changes nothing on the
+levels the model reaches; it is kept to follow the game. -/
 def dropOldToggles : M Unit :=
   modify fun l => { l with
-    recentTorchToggles := l.recentTorchToggles.dropWhile (l.gameTime - ·.2 > recentToggleTimer) }
+    recentTorchToggles := l.recentTorchToggles.dropWhile (·.2 > recentToggleTimer) }
 
-/-- `tick`: the torch takes the state its input asks for. A torch switched off too often burns
-out and schedules a tick 160 game ticks later, for whatever block is at its position by then;
-a burnt-out torch does not light up. -/
+/-- `tick`: the torch takes the state its input asks for. A torch switched off for the eighth
+time within 60 game ticks would burn out (and schedule a tick 160 game ticks later); a
+burnt-out torch would stay off. Both leave the subset. -/
 def tick (k : Kind) (p : Pos) : M Unit := do
   let neighborSignal ← hasNeighborSignal k p
   dropOldToggles
   if k.lit then
     if neighborSignal then
       discard <| Level.setBlock p (k.setLit false).toBlock
-      if ← isToggledTooFrequently p true then
-        Level.scheduleTick p (← Level.getBlock p).id restartDelay
+      -- Burn-out: `levelEvent(1502)` and `scheduleTick(pos, ..., RESTART_DELAY)`.
+      if ← isToggledTooFrequently p true then outOfSubset
   else if !neighborSignal then
-    if !(← isToggledTooFrequently p false) then
-      discard <| Level.setBlock p (k.setLit true).toBlock
+    -- A burnt-out torch stays off.
+    if ← isToggledTooFrequently p false then outOfSubset
+    discard <| Level.setBlock p (k.setLit true).toBlock
 
 /-- `neighborChanged`: when the state does not fit the input, a tick is scheduled, unless one
 is about to run in this game tick. -/
@@ -158,19 +188,12 @@ def torch (k : Kind) : Behaviour :=
     tick := tick k
     neighborChanged := fun p _ _ => neighborChanged k p }
 
-/-- The behaviour of the block of redstone (`PoweredBlock`): a constant signal of 15.
-`getSignal` is not overridden, so it returns `ownSignal`. -/
-def poweredBlock (self : Block) : Behaviour :=
-  { Behaviour.inert self with
-    signal := fun _ _ _ => 15
-    ownSignal := fun _ _ => 15 }
-
-/-- The behaviour of the blocks of this component. -/
+/-- The behaviour of `redstone_torch` (`RedstoneTorchBlock`) and `redstone_wall_torch`
+(`RedstoneWallTorchBlock`). -/
 def behaviour (self : Block) : Behaviour :=
   match self with
   | .redstoneTorch s => torch (.floor s)
   | .redstoneWallTorch s => torch (.wall s)
-  | .plain .redstone_block => poweredBlock self
-  | _ => .inert self
+  | _ => Behaviour.unmodelled self
 
 end Redstone.Component.Torch

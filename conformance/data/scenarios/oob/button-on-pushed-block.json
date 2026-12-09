@@ -1,0 +1,16 @@
+{
+  "name": "button-on-pushed-block",
+  "ticks": 20,
+  "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [6, 0, 6], "state": "minecraft:stone"}
+  ],
+  "blocks": [
+    {"pos": [1, 1, 3], "state": "minecraft:piston[extended=false,facing=east]"},
+    {"pos": [2, 1, 3], "state": "minecraft:stone"},
+    {"pos": [2, 1, 4], "state": "minecraft:stone_button[face=wall,facing=south,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "set", "pos": [0, 1, 3], "state": "minecraft:redstone_block"}
+  ]
+}

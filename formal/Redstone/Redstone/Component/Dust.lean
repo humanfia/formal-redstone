@@ -5,7 +5,7 @@ public import Redstone.Mechanics.Tick
 /-!
 # Redstone dust
 
-Java classes: `RedstoneWireBlock`, `RedstoneWireEvaluator`, `DefaultRedstoneWireEvaluator`.
+Java classes: `RedStoneWireBlock`, `RedstoneWireEvaluator`, `DefaultRedstoneWireEvaluator`.
 
 Redstone dust lies on top of a block. Each of its four sides is connected to nothing, to the
 side, or up the neighbouring block, and it carries a power from 0 to 15. Its power is the
@@ -16,21 +16,34 @@ is in the way). It gives its power to the block below it and to the blocks its s
 Only the default evaluator is formalized; the experimental one (`ExperimentalRedstoneWireEvaluator`)
 is behind a feature flag that is off.
 
-The kernel evaluates a change of one dust in about 0.16 s (it was 0.45 s, then 0.2 s): the
-game sends 42 neighbour updates for it, about ten of them reach dust, and each of those
-computes the power again from some twenty blocks. What was changed for it is here and in the
-definitions this file uses. Nothing more is to be gained in this file: computing the maxima strictly,
-sorting the hash set by insertion and testing for a hopper by constructor each change the
-time of the 15-dust line by less than 0.3 s.
-
-The shape of dust is computed from the level (`connectionState`), and the functions here
+The shape of dust is computed from the level (`connectionState?`), and the functions here
 return it as that computation. It is written out, field by field, before it is compared with
 another state or stored: by `Level.setBlock` and by the shape update for every block
-(`Block.strict`), and here by `useWithoutItem` for its own comparison. Without that the
-kernel cannot check a game tick in which a piece of dust is given its shape twice.
+(`Block.strict`), and here by `useWithoutItem` for its own comparison.
 
-Not formalized: `getStateForPlacement` is defined (`stateForPlacement`) but nothing uses it,
-since placing items is not part of the model; the shapes, particles, `rotate` and `mirror`.
+## The faces of a moving block
+
+Dust asks whether faces of neighbouring blocks are sturdy: the top of the block it lies on
+(`canSurviveOn`), and the top and one side of a block next to it that it may climb
+(`getConnectingSide`). For a `moving_piston` with its block entity the answer depends on the
+block entity. In a reaction (which can fail) such a question leaves the subset
+(`faceSturdy?`). The signal of dust (`getSignal`), however, is a plain number that cannot fail,
+and it depends on whether dust climbs a neighbour, so on the top face of that neighbour. For
+this one question the top face of a moving block is computed exactly from its block entity
+(`movingTopSturdy`), as the full model this one replaced computed it
+(`git show main:formal/Redstone/Redstone/Block/Entity/Piston.lean`, `supportMasks`).
+
+## What is left out (each of these leaves the subset)
+
+* Any question a reaction asks about a face of a `moving_piston` that has its block entity:
+  whether dust can lie on it (`canSurvive`, `neighborChanged`, the shape update from below), and
+  whether dust next to it climbs it (`getConnectingSide`, when there is dust on top of it).
+* A drop while drops are forbidden: dust that loses its support drops itself
+  (`Level.dropResources`, `Level.destroyBlock`).
+
+Not formalized at all, since nothing of the subset depends on them: the experimental evaluator,
+the shapes, particles, `rotate` and `mirror`. Hoppers, trapdoors and shulker boxes, which dust
+treats specially, are not in the palette.
 -/
 
 @[expose] public section
@@ -74,10 +87,7 @@ def isCross (s : RedstoneWire) : Bool :=
 def isDot (s : RedstoneWire) : Bool :=
   !isConnected s.north && !isConnected s.south && !isConnected s.east && !isConnected s.west
 
-/-- `state.is(Blocks.REDSTONE_WIRE)`: the block is redstone dust. This is
-`b.is .redstone_wire` (`isWire_eq_is`), read off the constructor of the block state: comparing
-block ids is the most expensive thing the kernel does in a neighbour update of dust (three
-passes over the whole block inventory, 0.7 ms), and dust asks this of every block around it. -/
+/-- `state.is(Blocks.REDSTONE_WIRE)`, read off the constructor of the block state. -/
 def isWire : Block → Bool
   | .redstoneWire _ => true
   | _ => false
@@ -85,30 +95,84 @@ def isWire : Block → Bool
 theorem isWire_eq_is (b : Block) : isWire b = b.is .redstone_wire := by
   cases b <;> first | rfl | (rename_i i; cases i <;> rfl) | (rename_i i _; cases i <;> rfl)
 
-/-- The block is a trapdoor (`getBlock() instanceof TrapDoorBlock`). -/
-def isTrapDoor : Block → Bool
-  | .trapDoor _ _ => true
-  | .weatheringCopperTrapDoor _ _ => true
-  | _ => false
+/-! ### Faces of neighbours -/
 
-/-- `canSurviveOn(level, pos, state)`: dust can lie on the block `b`, which is at `q`: its top
-face is sturdy (`state.isFaceSturdy(level, pos, Direction.UP)`), or it is a hopper. The faces of
-a shulker box and of a block that a piston is moving depend on their block entity, so for
-these the level is asked (`Level.supportAttrs`); every other block answers from its state, at
-the cost of one look at which block it is. -/
-def canSurviveOn (l : Level) (q : Pos) (b : Block) : Bool :=
+/-- `state.isFaceSturdy(level, pos, d)` of the block `b` at `q` (`b` need not be the block the
+level has at `q`: a shape update passes the state it knows). Every block of the palette answers
+from its state, except a `moving_piston`, whose shape comes from the block entity at `q`
+(`MovingPistonBlock.getCollisionShape`): with a piston block entity there the answer is not
+modelled (`none`); without one the shape is empty, as its attributes say. -/
+def faceSturdy? (l : Level) (q : Pos) (b : Block) (d : Direction) : Option Bool :=
   match b with
-  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdy .up
-  | _ => b.attrs.isFaceSturdy .up || b.is .hopper
+  | .movingPiston _ =>
+    match l.blockEntities q with
+    | some (.piston _) => none
+    | _ => some (b.attrs.isFaceSturdy d)
+  | _ => some (b.attrs.isFaceSturdy d)
+
+/-- `PistonMovingBlockEntity.getMovementDirection()`. -/
+def movementDirection (be : BlockEntities.Piston) : Direction :=
+  if be.extending then be.direction else be.direction.opposite
+
+/-- The top face of a `moving_piston` with the block entity `be` is sturdy
+(`isFaceSturdy(level, pos, UP)` on `PistonMovingBlockEntity.getCollisionShape`, with no entity
+being moved, so `NOTIFY_DIRECTION` is unset). The shape is the moved block displaced by what is
+left of its way (`progress` is 0, 1/2 or 1), together with the extended base for the base of a
+retracting piston. This is the top bit of `supportMasks` of the full model this one replaced,
+which was checked there against the general computation on shapes:
+
+* the base of a retracting piston: the extended base, whose top is sturdy when it faces down,
+  until the head is in, when it is the full cube;
+* the head of an extending piston: sturdy only once arrived, for a head that faces up;
+* a moved full cube: sturdy once arrived, and half way when it moves down (it then fills the
+  top half of its block);
+* another moved block (a slab or a honey block, each a single box): arrived, its own top face;
+  half way, only a bottom slab moving down covers the top face; at the start, nothing.
+
+A piston always makes the moved state of its own head or base face its direction; a block
+entity that does not is never created and answers `false`. -/
+def movingTopSturdy (be : BlockEntities.Piston) : Bool :=
+  let arrived := be.progress ≥ 2
+  let half := be.progress == 1
+  if be.isSourcePiston then
+    match be.movedState with
+    | .pistonBase _ s =>
+      !be.extending && s.facing == be.direction && (arrived || s.facing == .down)
+    | .pistonHead h =>
+      be.extending && h.facing == be.direction && arrived && h.facing == .up
+    | _ => false
+  else
+    let a := be.movedState.attrs
+    if a.sturdyFull == 63 then arrived || (half && movementDirection be == .down)
+    else if arrived then a.isFaceSturdy .up
+    else half && be.movedState == .slab ⟨.bottom⟩ && movementDirection be == .down
+
+/-- The top face of the block `b` at `q` is sturdy, with moving blocks computed exactly
+(`movingTopSturdy`). For `getSignal`, which cannot fail. -/
+def topSturdy (l : Level) (q : Pos) (b : Block) : Bool :=
+  match b with
+  | .movingPiston _ =>
+    match l.blockEntities q with
+    | some (.piston be) => movingTopSturdy be
+    | _ => b.attrs.isFaceSturdy .up
+  | _ => b.attrs.isFaceSturdy .up
+
+/-- `canSurviveOn(level, pos, state)`: dust can lie on the block `b` at `q`: its top face is
+sturdy (`state.isFaceSturdy(level, pos, Direction.UP)`; there is no hopper in the palette). -/
+def canSurviveOn (l : Level) (q : Pos) (b : Block) : Option Bool := faceSturdy? l q b .up
 
 /-- `canSurvive`: dust can lie on the block below `p`. -/
-def canSurvive (l : Level) (p : Pos) : Bool :=
-  canSurviveOn l (p.step .down) (l.blockAt (p.step .down))
+def canSurvive (l : Level) (p : Pos) : Option Bool :=
+  let q := p.step .down
+  canSurviveOn l q (l.blockAt q)
 
-/-- `BlockState.shouldRedstoneWireConnectTo(level, pos, direction)`: dust connects to the block
-`b` lying in direction `direction` from it; `none` stands for Java's `null`, used for a block
-one level up or down. It is overridden by `RedstoneWireBlock`, `RepeaterBlock` and
-`ObserverBlock`; other blocks connect when they are signal sources. -/
+/-! ### Connections -/
+
+/-- `BlockState.shouldRedstoneWireConnectTo(level, pos, direction)` (`RedStoneWireBlock.
+shouldConnectTo`): dust connects to the block `b` lying in direction `direction` from it;
+`none` stands for Java's `null`, used for a block one level up or down. Dust connects to dust;
+a repeater only along its facing axis; an observer only when it faces away from the dust (its
+output is at its back); every other signal source of the palette on every side. -/
 def shouldConnectTo (b : Block) (direction : Option Direction) : Bool :=
   match b with
   | .redstoneWire _ => true
@@ -117,55 +181,43 @@ def shouldConnectTo (b : Block) (direction : Option Direction) : Bool :=
   | .observer s => direction = some s.facing
   | _ => b.attrs.signalSource && direction.isSome
 
-/-- `state.isRedstoneConductor(level, pos)` of the block `b` at `q`. A shulker box conducts
-only while it has the collision shape of a block, which its block entity says
-(`Level.supportAttrs`, as `Level.isRedstoneConductor` has it); every other block answers from
-its state, at the cost of one look at which block it is. -/
-def isConductorAt (l : Level) (q : Pos) (b : Block) : Bool :=
-  match b with
-  | .shulkerBox _ _ => (l.supportAttrs q).conductor
-  | _ => b.isConductor
-
-/-- `state.isFaceSturdy(level, pos, d)` of the block `b` at `q`. The faces of a shulker box and
-of a block that a piston is moving depend on their block entity, and so for these the level is
-asked (`Level.supportAttrs`, as in `canSurviveOn`); every other block answers from its state. -/
-def isFaceSturdyAt (l : Level) (q : Pos) (b : Block) (d : Direction) : Bool :=
-  match b with
-  | .shulkerBox _ _ | .movingPiston _ => (l.supportAttrs q).isFaceSturdy d
-  | _ => b.attrs.isFaceSturdy d
-
-/-- `getConnectingSide(level, pos, direction, canConnectUp)`: how the dust at `p` connects
-towards `d`. -/
-def connectingSide (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) : RedstoneSide :=
-  let relPos := p.step d
-  let rel := l.blockAt relPos
-  if canConnectUp && (isTrapDoor rel || canSurviveOn l relPos rel) &&
-      shouldConnectTo (l.blockAt (relPos.step .up)) none then
-    if isFaceSturdyAt l relPos rel d.opposite then .up else .side
-  else if !shouldConnectTo rel (some d) &&
-      (isConductorAt l relPos rel || !shouldConnectTo (l.blockAt (relPos.step .down)) none) then
-    .none
-  else .side
-
-/-- The block above `p` is not a conductor, so the dust at `p` can connect upwards. The game
-asks the state above at the position of the dust (`isRedstoneConductor(level, pos)`, not
-`pos.above()`), where there is no block entity of a shulker box: a shulker box above dust counts
-as a conductor whatever its lid does, and the state alone answers. -/
+/-- The block above `p` is not a conductor, so the dust at `p` can connect upwards
+(`!level.getBlockState(pos.above()).isRedstoneConductor(level, pos)`). -/
 def canConnectUp (l : Level) (p : Pos) : Bool := !(l.blockAt (p.step .up)).isConductor
 
-/-- `getMissingConnections(level, state, pos)`: computes the sides of `s` that are not
-connected. -/
-def missingConnections (l : Level) (s : RedstoneWire) (p : Pos) : RedstoneWire :=
-  let up := canConnectUp l p
-  Direction.horizontals.foldl
-    (fun s d => if !isConnected (side s d) then setSide s d (connectingSide l p d up) else s) s
+/-- `getConnectingSide(level, pos, direction, canConnectUp)`: how the dust at `p` connects
+towards `d`. The game first asks whether the dust can lie on the neighbour and then whether
+dust above it connects; both are questions without side effects, and they are asked here in
+the other order, so that a neighbour whose top face is not modelled matters only when there is
+dust on top of it. -/
+def connectingSide? (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) :
+    Option RedstoneSide := do
+  let relPos := p.step d
+  let rel := l.blockAt relPos
+  if canConnectUp && shouldConnectTo (l.blockAt (relPos.step .up)) none then
+    if ← canSurviveOn l relPos rel then
+      return if ← faceSturdy? l relPos rel d.opposite then .up else .side
+  return if !shouldConnectTo rel (some d) &&
+      (rel.isConductor || !shouldConnectTo (l.blockAt (relPos.step .down)) none) then .none
+    else .side
 
-/-- `getConnectionState(level, state, pos)`: the shape of the dust at `p`. Only the power of
-`s` and whether it is a dot matter. A dot that connects to nothing stays a dot; otherwise a
-line with one end is extended to the other side, and dust with no connection becomes a cross. -/
-def connectionState (l : Level) (s : RedstoneWire) (p : Pos) : RedstoneWire :=
+/-- Whether `getConnectingSide(level, pos, direction, canConnectUp)` is connected, computed
+without failing (`topSturdy`): `.up` and `.side` are both connected, so the face of the
+neighbour towards the dust does not matter. -/
+def connects (l : Level) (p : Pos) (d : Direction) (canConnectUp : Bool) : Bool :=
+  let relPos := p.step d
+  let rel := l.blockAt relPos
+  (canConnectUp && shouldConnectTo (l.blockAt (relPos.step .up)) none && topSturdy l relPos rel) ||
+    shouldConnectTo rel (some d) ||
+    (!rel.isConductor && shouldConnectTo (l.blockAt (relPos.step .down)) none)
+
+/-- The second half of `getConnectionState(level, state, pos)`: `s` was the state, and the
+missing connections (`getMissingConnections` of the dot of the same power) are `north`, `east`,
+`south` and `west`. A dot that connects to nothing stays a dot; otherwise a line with one end is
+extended to the other side, and dust with no connection becomes a cross. -/
+def connectionShape (s : RedstoneWire) (north east south west : RedstoneSide) : RedstoneWire :=
   let wasDot := isDot s
-  let s := missingConnections l (dotState s.power) p
+  let s : RedstoneWire := ⟨east, north, s.power, south, west⟩
   if wasDot && isDot s then s
   else
     let north := isConnected s.north
@@ -180,20 +232,47 @@ def connectionState (l : Level) (s : RedstoneWire) (p : Pos) : RedstoneWire :=
     let s := if !south && eastWestEmpty then { s with south := .side } else s
     s
 
-/-- `getStateForPlacement`: the state of dust placed at `p` by a player. Nothing in the model
-places items, so this is not used and not tested. -/
-def stateForPlacement (l : Level) (p : Pos) : RedstoneWire := connectionState l (crossState 0) p
+/-- `getConnectionState(level, state, pos)`: the shape of the dust at `p`. Only the power of
+`s` and whether it is a dot matter. -/
+def connectionState? (l : Level) (s : RedstoneWire) (p : Pos) : Option RedstoneWire := do
+  let up := canConnectUp l p
+  let north ← connectingSide? l p .north up
+  let east ← connectingSide? l p .east up
+  let south ← connectingSide? l p .south up
+  let west ← connectingSide? l p .west up
+  return connectionShape s north east south west
 
-/-- `updateShape`: the reaction of the dust `s` at `p` to a shape update from direction `d`. -/
-def updateShape (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) (neighbor : Block) :
-    Block :=
+/-- `getConnectionState` in a reaction: leaves the subset where it is not modelled. -/
+def connectionState (s : RedstoneWire) (p : Pos) : M RedstoneWire := do
+  let some s := connectionState? (← get) s p | outOfSubset
+  return s
+
+/-- Which sides of `getConnectionState(level, state, pos)` are connected, as a shape whose
+connected sides are all `side` (`connects`). -/
+def connectedSides (l : Level) (s : RedstoneWire) (p : Pos) : RedstoneWire :=
+  let up := canConnectUp l p
+  let c (d : Direction) : RedstoneSide := if connects l p d up then .side else .none
+  connectionShape s (c .north) (c .east) (c .south) (c .west)
+
+/-- `getStateForPlacement`: the state of dust placed at `p` by a player,
+`getConnectionState(level, crossState, pos)`. -/
+def stateForPlacement (p : Pos) : M RedstoneWire := connectionState (crossState 0) p
+
+/-- `updateShape`: the reaction of the dust `s` at `p` to a shape update from direction `d`,
+where the neighbour at `neighborPos` now is `neighbor`. -/
+def updateShape (s : RedstoneWire) (p : Pos) (d : Direction) (neighborPos : Pos)
+    (neighbor : Block) : M Block := do
+  let l ← get
   match d with
-  | .down => if !canSurviveOn l (p.step .down) neighbor then .AIR else .redstoneWire s
-  | .up => .redstoneWire (connectionState l s p)
+  | .down =>
+    let some ok := canSurviveOn l neighborPos neighbor | outOfSubset
+    return if ok then .redstoneWire s else .AIR
+  | .up => return .redstoneWire (← connectionState s p)
   | _ =>
-    let c := connectingSide l p d (canConnectUp l p)
-    if isConnected c == isConnected (side s d) && !isCross s then .redstoneWire (setSide s d c)
-    else .redstoneWire (connectionState l (setSide (crossState s.power) d c) p)
+    let some c := connectingSide? l p d (canConnectUp l p) | outOfSubset
+    if isConnected c == isConnected (side s d) && !isCross s then
+      return .redstoneWire (setSide s d c)
+    else return .redstoneWire (← connectionState (setSide (crossState s.power) d c) p)
 
 /-- `updateIndirectNeighbourShapes`: shape updates for the dust one level down or up from each
 connected side, unless there is dust right next to that side. -/
@@ -206,9 +285,10 @@ def updateIndirectNeighbourShapes (s : RedstoneWire) (p : Pos) (flags limit : Na
           Level.Core.neighborShapeChanged Level.runUpdates d.opposite q neighborPos
             (← Level.getBlock neighborPos) flags limit
 
-/-- The environment as it is while `RedstoneWireBlock.shouldSignal` is false: `getSignal` and
-`getDirectSignal` of dust return 0. (`isSignalSource` is false as well in the game; it is not
-part of the environment, and `getBestNeighborSignal` does not read it.) -/
+/-! ### Power -/
+
+/-- The environment as it is while `RedStoneWireBlock.shouldSignal` is false: `getSignal` and
+`getDirectSignal` of dust return 0. -/
 def muted (env : Env) : Env :=
   { env with
     block := fun b =>
@@ -217,8 +297,8 @@ def muted (env : Env) : Env :=
         { env.block b with signal := fun _ _ _ => 0, directSignal := fun _ _ _ => 0 }
       | _ => env.block b }
 
-/-- `RedstoneWireBlock.getBlockSignal(level, pos)`: the strongest signal `p` receives from its
-neighbours when dust gives none. -/
+/-- `getBlockSignal(level, pos)`: the strongest signal `p` receives from its neighbours when
+dust gives none. -/
 def blockSignal (env : Env) (l : Level) (p : Pos) : Nat := l.bestNeighborSignalAt (muted env) p
 
 /-- `getWireSignal(pos, state)`: the power of `b` if it is dust. -/
@@ -230,15 +310,15 @@ def wireSignal : Block → Nat
 `p`, on top of a neighbouring conductor (unless a conductor covers `p`), or below a neighbour
 that is not a conductor. -/
 def incomingWireSignal (l : Level) (p : Pos) : Nat :=
+  let aboveConducts := (l.blockAt (p.step .up)).isConductor
   let best := Direction.horizontals.foldl
     (fun best d =>
       let neighborPos := p.step d
       let neighbor := l.blockAt neighborPos
       let best := max best (wireSignal neighbor)
-      if isConductorAt l neighborPos neighbor &&
-          !isConductorAt l (p.step .up) (l.blockAt (p.step .up)) then
+      if neighbor.isConductor && !aboveConducts then
         max best (wireSignal (l.blockAt (neighborPos.step .up)))
-      else if !isConductorAt l neighborPos neighbor then
+      else if !neighbor.isConductor then
         max best (wireSignal (l.blockAt (neighborPos.step .down)))
       else best) 0
   best - 1
@@ -288,6 +368,8 @@ def updateNeighborsOfNeighboringWires (p : Pos) : M Unit := do
     if ← Level.isRedstoneConductorAt target then checkCornerChangeAt (target.step .up)
     else checkCornerChangeAt (target.step .down)
 
+/-! ### Reactions -/
+
 /-- `onPlace`: when dust replaces another block, its power is updated, then come neighbour
 updates around the positions above and below it (`Direction.Plane.VERTICAL` is up, down), then
 `updateNeighborsOfNeighboringWires`. -/
@@ -310,7 +392,8 @@ def affectNeighborsAfterRemoval (s : RedstoneWire) (p : Pos) (movedByPiston : Bo
 /-- `neighborChanged`: dust that lost its support drops (`dropResources`) and is removed;
 otherwise its power is updated. -/
 def neighborChanged (s : RedstoneWire) (p : Pos) : M Unit := do
-  if canSurvive (← get) p then updatePowerStrength p s
+  let some ok := canSurvive (← get) p | outOfSubset
+  if ok then updatePowerStrength p s
   else
     Level.dropResources (.redstoneWire s) p
     discard <| Level.removeBlock p false
@@ -318,11 +401,11 @@ def neighborChanged (s : RedstoneWire) (p : Pos) : M Unit := do
 /-- `getSignal`: dust gives its power to the block below it and to the neighbours its sides are
 connected to, and nothing to the block above it. `d` points from the neighbour that asks to the
 dust, so the block below asks with `up`. The connections are computed again from the level, not
-read from the state. -/
+read from the state (`connectedSides`). -/
 def signal (s : RedstoneWire) (l : Level) (p : Pos) (d : Direction) : Nat :=
   if d = .down then 0
   else if s.power.val = 0 then 0
-  else if d ≠ .up && !isConnected (side (connectionState l s p) d.opposite) then 0
+  else if d ≠ .up && !isConnected (side (connectedSides l s p) d.opposite) then 0
   else s.power
 
 /-- `updatesOnShapeChange(level, pos, oldState, newState)`: after a click changed the shape,
@@ -334,14 +417,14 @@ def updatesOnShapeChange (p : Pos) (old new : RedstoneWire) : M Unit :=
         (← Level.isRedstoneConductorAt relPos) then
       Level.updateNeighborsAtExceptFromFacing relPos .redstone_wire (some d.opposite)
 
-/-- `useWithoutItem`: a click turns a cross into a dot and a dot into a cross, when the
-surroundings allow it. The player may build. The new shape is written out (`Strict.wire`)
-before it is compared with the old one. -/
+/-- `useWithoutItem`: a click with an empty hand turns a cross into a dot and a dot into a
+cross, when the surroundings allow it. The player may build. The new shape is written out
+(`Strict.wire`) before it is compared with the old one. -/
 def useWithoutItem (s : RedstoneWire) (p : Pos) : M Bool := do
   if isCross s || isDot s then
     let new := if isCross s then dotState s.power else crossState s.power
-    let l ← get
-    Strict.wire (connectionState l new p) fun new => do
+    let new ← connectionState new p
+    Strict.wire new fun new => do
       if new ≠ s then
         discard <| Level.setBlock p (.redstoneWire new) 3
         updatesOnShapeChange p s new
@@ -349,21 +432,18 @@ def useWithoutItem (s : RedstoneWire) (p : Pos) : M Bool := do
       else return false
   else return false
 
-/-- The behaviour of the blocks of this component. -/
-def behaviour (self : Block) : Behaviour :=
-  match self with
-  | .redstoneWire s =>
-    { Behaviour.inert self with
-      signal := signal s
-      ownSignal := fun _ _ => s.power
-      directSignal := signal s
-      canSurvive := canSurvive
-      updateShape := fun p d _ neighbor => return updateShape s (← get) p d neighbor
-      updateIndirectNeighbourShapes := updateIndirectNeighbourShapes s
-      onPlace := fun p old _ => onPlace s p old
-      affectNeighborsAfterRemoval := affectNeighborsAfterRemoval s
-      neighborChanged := fun p _ _ => neighborChanged s p
-      useWithoutItem := fun p _ => useWithoutItem s p }
-  | _ => .inert self
+/-- The behaviour of redstone dust (`RedStoneWireBlock`). -/
+def behaviour (s : Blocks.RedstoneWire) : Behaviour :=
+  { Behaviour.inert (.redstoneWire s) with
+    signal := signal s
+    ownSignal := fun _ _ => s.power
+    directSignal := signal s
+    canSurvive := canSurvive
+    updateShape := fun p d q neighbor => updateShape s p d q neighbor
+    updateIndirectNeighbourShapes := updateIndirectNeighbourShapes s
+    onPlace := fun p old _ => onPlace s p old
+    affectNeighborsAfterRemoval := affectNeighborsAfterRemoval s
+    neighborChanged := fun p _ _ => neighborChanged s p
+    useWithoutItem := fun p _ => useWithoutItem s p }
 
 end Redstone.Component.Dust

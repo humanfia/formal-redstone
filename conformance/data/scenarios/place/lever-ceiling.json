@@ -1,0 +1,14 @@
+{
+  "name": "lever-ceiling",
+  "ticks": 8,
+  "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [6, 0, 6], "state": "minecraft:stone"}
+  ],
+  "blocks": [
+    {"pos": [3, 3, 3], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "place", "pos": [3, 3, 3], "face": "down", "block": "minecraft:lever", "look": ["up", "north", "east", "west", "south", "down"], "upper": false, "sneak": false}
+  ]
+}

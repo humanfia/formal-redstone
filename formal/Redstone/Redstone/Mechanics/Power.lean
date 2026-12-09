@@ -33,8 +33,8 @@ def directSignalTo (env : Env) (l : Level) (p : Pos) : Nat :=
     (fun best d => if best ≥ 15 then best else max best (l.directSignalAt env (p.step d) d)) 0
 
 /-- `getSignal(pos, direction)`: the signal the block at `p` gives towards `direction.opposite`:
-its own signal and, if it is a conductor (`isRedstoneConductor(level, pos)`, which for a shulker
-box depends on its lid: `Level.isRedstoneConductor`), the direct signal it receives. -/
+its own signal and, if it is a conductor (`isRedstoneConductor(level, pos)`), the direct signal
+it receives. -/
 def signalAt (env : Env) (l : Level) (p : Pos) (d : Direction) : Nat :=
   let b := l.blockAt p
   let s := (env.block b).signal l p d

@@ -1,4 +1,5 @@
 {
+ "expect": "outOfSubset",
  "name": "support-base-lever-west-1",
  "ticks": 14,
  "box": {

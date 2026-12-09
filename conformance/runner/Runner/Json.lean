@@ -1,38 +1,12 @@
-import Redstone.Basic.Direction
-import Redstone.Basic.Pos
-import Redstone.Basic.Signal
-import Redstone.Basic.Float32
-import Redstone.Basic.Box
-import Redstone.Basic.PosMap
-import Redstone.Basic.Nbt
-import Redstone.Basic.Random
-import Redstone.Basic.Xoroshiro
-import Redstone.Basic.Loot
-import Redstone.Block.Basic
-import Redstone.Block.Fluid
-import Redstone.Block.Weathering
-import Redstone.World.Basic
-import Redstone.World.Level
-import Redstone.World.Light
-import Redstone.Entity.Basic
-import Redstone.Mechanics.Behaviour
-import Redstone.Mechanics.Update
-import Redstone.Mechanics.Power
-import Redstone.Mechanics.Fluid
-import Redstone.Mechanics.RandomTick
-import Redstone.Mechanics.Tick
 import Redstone.Mechanics.Input
-import Redstone.Mechanics.PistonMotion
-import Redstone.Mechanics.Dispatch
-import Lean.Data.Json
+import Runner.Nbt
 
 /-!
 # Reading the JSON of scenarios and traces
 
 The values the scenarios and traces of `conformance/data` are made of
-(`conformance/data/FORMAT.md`): positions, directions, block states, doubles written as the
-hexadecimal of their bits, and the typed JSON encoding of NBT. This file imports the whole model, so
-the other files of the runner need not.
+(`conformance/data/FORMAT.md`): positions, directions, block states, and the typed JSON encoding
+of NBT. This file imports the whole model, so the other files of the runner need not.
 -/
 
 open Lean (Json)
@@ -63,15 +37,17 @@ def parseDirection (s : String) : Except String Direction :=
   | some d => return d
   | none => throw s!"not a direction: {s}"
 
+/-- A block state of the subset. A state outside it is an error: the scenario is not one of
+the subset. -/
 def parseBlock (s : String) : Except String Block :=
   match Block.parse? s with
   | some b => return b
-  | none => throw s!"not a block state: {s}"
+  | none => throw s!"not a block state of the subset: {s}"
 
 def parseBlockId (s : String) : Except String BlockId :=
   match BlockId.ofName? s with
   | some b => return b
-  | none => throw s!"not a block: {s}"
+  | none => throw s!"not a block of the subset: {s}"
 
 def hexToNat (s : String) : Except String Nat :=
   s.foldl (init := pure 0) fun acc c => do
@@ -80,14 +56,6 @@ def hexToNat (s : String) : Except String Nat :=
     else if 'a' ≤ c && c ≤ 'f' then return 16 * n + (c.toNat - 'a'.toNat + 10)
     else if 'A' ≤ c && c ≤ 'F' then return 16 * n + (c.toNat - 'A'.toNat + 10)
     else throw s!"not hexadecimal: {s}"
-
-def parseDouble (j : Json) : Except String Float := do
-  return Float.ofBits (UInt64.ofNat (← hexToNat (← j.getStr?)))
-
-def parseVec3 (j : Json) : Except String Vec3 := do
-  match ← j.getArr? with
-  | #[x, y, z] => return ⟨← parseDouble x, ← parseDouble y, ← parseDouble z⟩
-  | _ => throw s!"not a vector: {j.compress}"
 
 def objEntries (j : Json) : Except String (List (String × Json)) :=
   match j with
@@ -119,5 +87,51 @@ partial def parseNbt (j : Json) : Except String Nbt := do
       return .compound (← (← objEntries v).mapM fun (k, x) => return (k, ← parseNbt x))
     | _ => throw s!"not an NBT tag: {j.compress}"
   | _ => throw s!"not an NBT tag: {j.compress}"
+
+/-- The progress of a moving block, saved as a float, in halves: 0, 0.5 and 1 are the only
+values a piston produces. -/
+def progressOfBits (bits : Nat) : Except String Nat :=
+  match bits with
+  | 0x00000000 => return 0
+  | 0x3f000000 => return 1
+  | 0x3f800000 => return 2
+  | _ => throw s!"a progress that is not 0, 0.5 or 1: {bits}"
+
+/-- A block state saved as `{Name|id, Properties|properties}`, or as its name alone when it is
+the default state of its block (`Block.default`). -/
+def blockOfNbt (t : Nbt) : Except String Block := do
+  if let .string s := t then return Block.default (← parseBlockId s)
+  let name ← match (t.get? "Name" <|> t.get? "id").bind Nbt.toString? with
+    | some n => pure n
+    | none => throw "a saved block state without a name"
+  let props := match t.get? "Properties" <|> t.get? "properties" with
+    | some (.compound kvs) => kvs.filterMap fun ((k, v) : String × Nbt) => v.toString?.map (k, ·)
+    | _ => ([] : List (String × String))
+  let sorted := props.mergeSort (fun (a b : String × String) => decide (a.1 ≤ b.1))
+  let s := if sorted.isEmpty then name
+    else name ++ "[" ++ ",".intercalate (sorted.map fun (k, v) => k ++ "=" ++ v) ++ "]"
+  parseBlock s
+
+/-- A block entity of the subset, from its type and saved data. -/
+def blockEntityOfNbt (type : String) (t : Nbt) : Except String BlockEntity := do
+  match type with
+  | "minecraft:comparator" =>
+    let out := t.intD "OutputSignal" 0
+    -- A comparator only ever stores a signal from 0 to 15; anything else was written by hand.
+    if out < 0 || out > 15 then throw s!"a comparator output outside 0..15: {out}"
+    return .comparator ⟨out.toNat⟩
+  | "minecraft:piston" =>
+    let some state := t.get? "blockState" | throw "a moving block without its block state"
+    let progress ← match t.get? "progress" with
+      | some (.float bits) => progressOfBits bits
+      | _ => pure 0
+    return .piston {
+      movedState := ← blockOfNbt state
+      direction := Direction.from3DDataValue (t.intD "facing" 0)
+      extending := t.boolD "extending" false
+      isSourcePiston := t.boolD "source" false
+      progress
+      progressO := progress }
+  | _ => throw s!"not a block entity of the subset: {type}"
 
 end Runner

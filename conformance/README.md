@@ -2,11 +2,11 @@
 
 Everything that relates the model in `formal/Redstone` to the real Minecraft 26.3 server: the
 reference environment, the recorder that runs scenarios on the server, the runner and driver that
-run them on the model, the scenario generators and the data. Paths below are relative to this
-directory, except those under `formal/`, which are relative to the repository root. The first
-lines of each script say how it is run and what it reads and writes; this index only says what
-it is for. Anything that starts a JVM or builds Lean is heavy: on a cluster, run it through
-Slurm (`recorder/record.sh` does so itself).
+run them on the model, and the data. Paths below are relative to this directory, except those
+under `formal/`, which are relative to the repository root. The first lines of each script say how
+it is run and what it reads and writes; this index only says what it is for. Anything that starts
+a JVM or builds Lean is heavy: on a cluster, run it through Slurm (`recorder/record.sh` does so
+itself).
 
 | Directory | What it holds |
 |---|---|
@@ -14,72 +14,98 @@ Slurm (`recorder/record.sh` does so itself).
 | `recorder/` | A Java program that runs scenarios on the real server and writes traces. |
 | `runner/` | A Lean program that runs scenarios on the model and compares them with the traces. |
 | `driver/` | Runs the runner over the scenario directories and sums up the result. |
-| `extract/` | Generators of the model files that are read off the game, and of a few scenario sets. |
-| `fuzz/` | Random and adversarial scenario generators. |
-| `data/` | Scenarios, traces, pending scenarios and palettes; the format is in [data/FORMAT.md](data/FORMAT.md). |
+| `data/` | Scenarios and traces; the format is in [data/FORMAT.md](data/FORMAT.md). |
 
-## Environment
+## What is checked
+
+The model is a sound but incomplete subset of the game (`formal/Redstone/DESIGN.md`): where it
+answers, its answer must be the game's; where the game does something it does not reproduce
+exactly, it refuses to answer (it *leaves the subset*). The suite checks exactly this contract,
+(S) of `formal/Redstone/TRUST.md`, and nothing more. Its principles (DESIGN.md, §6):
+
+* **One mechanism per scenario**, as small as possible. Whole doors and other complex
+  contraptions are not in the suite: when one disagrees nothing tells which mechanism is wrong,
+  and each of its mechanisms has scenarios of its own.
+* **Compare only where the model answers.** A scenario on which the model leaves the subset is
+  counted separately.
+* **Check the refusals too.** A scenario that says `"expect": "outOfSubset"` checks that the model
+  leaves the subset where it must (a drop while drops are forbidden, a torch burning out, a write
+  outside the region): it agrees when the runner reports `outOfSubset`, and fails if the model
+  answers.
+
+## The suite
+
+`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1790
+scenarios in ten units, `button` (83), `comparator` (328), `dust` (33), `lever` (25), `observer`
+(180), `piston` (735), `repeater` (234), `torch` (94), `place` (70) and `oob` (8). Of these, 101
+expect the model to leave the subset: 99 piston scenarios in which a lever or the dust asks about
+the faces of a moving block, and two torch burn-out clocks.
+
+They were selected from the 13933 scenarios recorded for the full model that this one replaced
+(git history keeps it), by this rule:
+
+* every block is in the palette of the subset (`Redstone.BlockId`), and there are no entities;
+* default settings (no game rule or other setting changed);
+* the actions are `use`, `set` and `destroy` without drops;
+* at most 40 blocks and at most 100 game ticks;
+* the scenario belongs to one of the single-mechanism units `dust`, `torch`, `repeater`,
+  `comparator`, `observer`, `lever`, `button` and `piston`.
+
+New scenarios come from the list of mechanisms of DESIGN.md (§6.2), not from history: placing and
+breaking blocks as a survival player (the actions `place` and `break`) and the refusals
+(`"expect": "outOfSubset"`).
+
+## The runner and the driver
+
+The runner (`runner/`, a Lake package that requires `formal/Redstone`; executable `runner`)
+runs each scenario through the model and prints one JSON line per scenario, with its status:
+
+| Status | Meaning |
+|---|---|
+| `pass` | the model reproduces every frame of the trace |
+| `diverged` | the model answers, and its answer differs from the trace: a bug of the model |
+| `outOfSubset` | an action or a game tick of the scenario leaves the subset; `tick` says which |
+| `error` | the scenario or its trace cannot be read, or there is no trace |
+
+`driver/driver.py` runs the runner on batches of scenarios in parallel and compares each status
+with the expected one (`pass`, or `outOfSubset` when the scenario says so). It prints `FAIL` lines
+for the scenarios whose outcome is not the expected one, then
+
+```
+K of N scenarios agree with the server (M of them leave the subset, as expected)
+```
+
+and exits with 0 when every scenario has its expected outcome, 1 otherwise. With
+`--allow-out-of-subset` a scenario that leaves the subset although it expects to pass is accepted
+too, and the line ends with `; U more leave the subset unexpectedly (allowed)`: only `diverged`,
+`error`, and an `"expect": "outOfSubset"` scenario that passes fail. It is meant for work in
+progress on a component; CI runs the driver without it. `--json FILE` writes every result.
+
+```sh
+(cd runner && lake build)
+python3 -I driver/driver.py                          # the whole suite
+python3 -I driver/driver.py data/scenarios/lever     # one unit
+python3 -I driver/driver.py --allow-out-of-subset    # as CI runs it
+```
+
+## Recording
 
 | Script | What it does |
 |---|---|
 | `minecraft/env.sh` | Sourced by the other scripts: the locations of the Minecraft reference environment (`MC_HOME`, the JDK, the server jar, the decompiled sources, the reports). Nothing under `MC_HOME` is committed. |
 | `minecraft/setup.sh` | Installs the reference environment under `MC_HOME`: a JDK, the official 26.3 server (checked against Mojang's sha1), the unpacked bundle, the data generator's reports and the decompiled sources (for reading only). |
-
-## The server, the model and the scenarios
-
-| Script | What it does |
-|---|---|
 | `recorder/record.sh` | Records scenarios on the real server through Slurm; the way to produce traces (`data/traces`). |
-| `recorder/run.sh` | Runs the recorder directly: `record` (traces) or `dump` (the block dump, `$MC_REPORTS/blockdump.json`). See [recorder/README.md](recorder/README.md). |
-| `recorder/build.sh` | Compiles the recorder (`recorder/src/redstone/recorder/*.java`) against the game jar into `$MC_HOME/recorder-build`; called by `run.sh`. |
-| `driver/driver.py` | Runs every scenario of `data/scenarios` on the model through `runner` and compares it with its trace (`--pending`: the pending scenarios). |
-| `fuzz/fuzz.py` | Random scenarios from a palette (`data/palettes/*.json`). |
-| `fuzz/fuzz_entities.py` | Adds random items and falling blocks to scenarios written by `fuzz.py` (`fuzzents-*`). |
-| `fuzz/fuzz_dispenser.py` | Random worlds of droppers and crafters that face each other, so that items stay in inventories. |
-| `fuzz/fuzz_dispenser_harsh.py` | The same with many more lever uses and `set` / `destroy` actions. |
-| `fuzz/fuzz_crafter_recipes.py` | One matching and one near-miss crafter grid for every crafting recipe of the data pack. |
-| `fuzz/fuzz_projectile.py` | The fixed list of `data/scenarios/projectile`: arrows, snowballs and eggs at every block that reacts to a hit. |
-| `fuzz/pressure-plate/add_entities.py` | Adds still entities (NoAI mobs, end crystals) and `kill` actions to fuzzed pressure plate scenarios. |
-| `fuzz/pressure-plate/scenarios.py` | The hand-made pressure plate scenarios. |
-| `fuzz/pressure-plate/adversarial.py` | The adversarial pressure plate scenarios (`sweep-*`): every still entity type at the edge of a touch box. |
+| `recorder/run.sh` | Runs the recorder directly. See [recorder/README.md](recorder/README.md). |
+| `recorder/build.sh` | Compiles the recorder (`recorder/src/redstone/recorder/*.java`) against the game jar; called by `run.sh`. |
 
-The scenario generators of single units live next to their palettes: the Python scripts in
-`data/palettes` (each says in its first lines which directory of `data/scenarios` it writes) and
-`data/scenarios/analog/generate*.py`. They write scenarios only; nothing under `data/` generates a
-file of the model. A few more scenario generators are in `extract/` (below).
+A scenario is written by hand in the format of [data/FORMAT.md](data/FORMAT.md) under
+`data/scenarios/<unit>/`, recorded, and replayed:
 
-## Generated model files (`extract/`)
+```sh
+source minecraft/env.sh
+recorder/record.sh data/scenarios/<unit>/<name>.json   # writes data/traces/<unit>/<name>.trace.json
+python3 -I driver/driver.py data/scenarios/<unit>/<name>.json
+```
 
-The files these write are marked "Generated by ..., do not edit" and are never edited by hand.
-
-| Script | What it does |
-|---|---|
-| `extract/gen_blocks.py` | The block inventory `formal/Redstone/Redstone/Block/Generated/*` (ids, properties, states, attributes, shapes, items, block entity types, `families.json`) from the block dump. |
-| `extract/ShapeGrids.java` | Writes `$MC_REPORTS/shapegrids.json`, the grids of all collision shapes, which `gen_blocks.py` reads. |
-| `extract/gen_fluid.py` | `formal/Redstone/Redstone/Block/Generated/Fluid.lean`: the fluid state of every block state and the tags fluid flow reads. |
-| `extract/gen_tags.py` | `formal/Redstone/Redstone/Block/Generated/Tags.lean`: block tags and block classes as predicates, from the server jar. |
-| `extract/gen_lava.py` | `formal/Redstone/Redstone/Block/Generated/LavaFire.lean`: which blocks lava sets on fire; runs `extract/LavaDump.java` (a JVM). |
-| `extract/LavaDump.java` | Writes the blocks for which `BlockState.ignitedByLava()` holds; run by `gen_lava.py`. |
-| `extract/gen_tnt.py` | `formal/Redstone/Redstone/Entity/Tnt/Tables.lean`: explosion resistance, speed factor, bounce, loot and voxel grids; runs `extract/TntDump.java` (a JVM). |
-| `extract/TntDump.java` | Writes `$MC_REPORTS/tntdump.json` for `gen_tnt.py`. |
-| `extract/gen_minecart_tables.py` | `formal/Redstone/Redstone/Entity/Minecart/Tables.lean`: the `Mth.atan2` tables and the collision grids the minecart needs, from the block dump, `extract/minecart-atan.txt` and `extract/minecart-grid.txt`. |
-| `extract/MinecartShapeGrid.java` | Writes `extract/minecart-grid.txt`, the grid planes of every collision shape, for `gen_minecart_tables.py`. |
-| `extract/gen_item_data.py` | `formal/Redstone/Redstone/Component/AnalogSource/ItemData.lean`: compostable items and jukebox songs, from the item component reports and the data pack. |
-| `extract/gen_items.py` | The fuel and cooking-recipe tables of `formal/Redstone/Redstone/Component/CookingTable.lean`. |
-| `extract/gen_dispenser_data.py` | The item and recipe tables of the dispenser, dropper and crafter (`formal/Redstone/Redstone/Component/Dispenser/Items.lean`, `formal/Redstone/Redstone/Component/Crafter/Data.lean`). |
-| `extract/gen_dispatch.py` | `formal/Redstone/Redstone/Mechanics/Dispatch.lean`: which component gives each block its behaviour, from `families.json` and `extract/components.json`. |
-| `extract/components.json` | The registry of components: which Java block classes and entity types each `Redstone.Component.*` / `Redstone.Entity.*` module owns. |
-| `extract/list_inert.py` | Lists the Java block classes no component covers (the inert blocks), optionally with the hooks they override. |
-
-Hand-designed scenarios written by scripts in `extract/`:
-
-| Script | What it does |
-|---|---|
-| `extract/gen_hopper_scenarios.py` | The hopper and container scenarios. |
-| `extract/gen_hopper_adversarial.py` | The adversarial hopper and container scenarios (`adv-*`). |
-| `extract/gen_lid_scenarios.py` | Shulker box lids and ender chests (`data/scenarios/lid`). |
-| `extract/gen_light_scenarios.py` | Light measured by daylight detectors and other light meters (`data/scenarios/light`). |
-| `extract/gen_lava_scenarios.py` | Lava that burns things, and a TNT minecart exploding in a water basin. |
-| `extract/gen_piston_entity_scenarios.py` | Pistons that move primed TNT, minecarts and experience orbs (`data/scenarios/piston-entity`). |
-| `extract/gen_recipe_scenarios.py` | Crafter recipes with code of their own and item data components. |
-
+Traces come from the server only and are never edited. When the model disagrees with a trace,
+the model is wrong.

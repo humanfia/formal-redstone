@@ -1,0 +1,17 @@
+{
+  "name": "torch-burnout-place",
+  "expect": "outOfSubset",
+  "ticks": 60,
+  "box": {"min": [0, 0, 0], "max": [4, 3, 4]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [4, 0, 4], "state": "minecraft:stone"}
+  ],
+  "blocks": [
+    {"pos": [2, 1, 2], "state": "minecraft:stone"},
+    {"pos": [3, 1, 2], "state": "minecraft:redstone_wall_torch[facing=east,lit=true]"},
+    {"pos": [3, 2, 2], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "place", "pos": [2, 1, 2], "face": "up", "block": "minecraft:redstone_wire", "look": ["down", "north", "east", "west", "south", "up"], "upper": true, "sneak": false}
+  ]
+}

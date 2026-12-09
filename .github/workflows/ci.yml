@@ -1,11 +1,16 @@
 name: CI
 
-# One job: it builds the model, `cd formal/Redstone && lake build`. The model depends on Lean
-# alone, so nothing is downloaded. No proposition is built and no scenario is replayed here.
+# One job. It builds the model (`cd formal/Redstone && lake build`), then the conformance runner
+# (`cd conformance/runner && lake build`, which requires the model and nothing else), and replays
+# every recorded scenario with `python3 -I conformance/driver/driver.py`.
+# Nothing is downloaded but the toolchain. No proposition is built here (that needs Mathlib).
 #
-# The build output is kept between runs under a key made of the toolchain, the lakefile and the
-# model's sources, falling back to the latest earlier one with the same toolchain and lakefile.
-# Lake rebuilds what changed since.
+# Every scenario must have its expected outcome: agree with the server, or leave the subset where
+# it says `"expect": "outOfSubset"`.
+#
+# The build outputs are kept between runs under keys made of the toolchain, the lakefile and the
+# sources, falling back to the latest earlier one with the same toolchain and lakefile. Lake
+# rebuilds what changed since.
 
 on:
   push:
@@ -22,12 +27,9 @@ concurrency:
 
 jobs:
   model:
-    name: Model
+    name: Model and conformance
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: formal/Redstone
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install elan
@@ -35,7 +37,7 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Restore the build
+      - name: Restore the build of the model
         id: lake
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -44,10 +46,30 @@ jobs:
           restore-keys: |
             lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('formal/Redstone/lean-toolchain', 'formal/Redstone/lake-manifest.json', 'formal/Redstone/lakefile.toml') }}-
       - name: Build the model
+        working-directory: formal/Redstone
         run: lake build
-      - name: Save the build
+      - name: Save the build of the model
         if: ${{ steps.lake.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: formal/Redstone/.lake
           key: ${{ steps.lake.outputs.cache-primary-key }}
+      - name: Restore the build of the runner
+        id: runner
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: conformance/runner/.lake
+          key: runner-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('conformance/runner/lean-toolchain', 'conformance/runner/lake-manifest.json', 'conformance/runner/lakefile.toml') }}-${{ hashFiles('conformance/runner/Main.lean', 'conformance/runner/Runner.lean', 'conformance/runner/Runner/**', 'formal/Redstone/Redstone/**') }}
+          restore-keys: |
+            runner-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('conformance/runner/lean-toolchain', 'conformance/runner/lake-manifest.json', 'conformance/runner/lakefile.toml') }}-
+      - name: Build the runner
+        working-directory: conformance/runner
+        run: lake build
+      - name: Save the build of the runner
+        if: ${{ steps.runner.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: conformance/runner/.lake
+          key: ${{ steps.runner.outputs.cache-primary-key }}
+      - name: Replay the scenarios
+        run: python3 -I conformance/driver/driver.py

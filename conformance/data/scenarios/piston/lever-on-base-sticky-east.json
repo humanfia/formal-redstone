@@ -1,4 +1,5 @@
 {
+  "expect": "outOfSubset",
   "name": "lever-on-base-sticky-east",
   "ticks": 24,
   "box": {"min": [4, 5, 5], "max": [12, 11, 11]},

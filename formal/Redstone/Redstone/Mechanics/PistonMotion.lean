@@ -3,14 +3,16 @@ module
 public import Redstone.Mechanics.Tick
 
 /-!
-# Piston motion
+# Which blocks a piston moves (`PistonStructureResolver`)
 
 Java classes: `PistonStructureResolver`, and `PistonBaseBlock.isPushable`.
 
 Which blocks a piston moves when it extends or retracts: the line of blocks in front of it, at
-most twelve, the blocks that slime and honey blocks drag along, the blocks that are destroyed
-instead of moved, and the order in which the game lists them (which is the order in which it
-then moves them and sends updates).
+most twelve, the blocks that slime and honey blocks drag along (slime and honey do not stick to
+each other), the blocks that are destroyed instead of moved (`PushReaction.DESTROY`), and the
+order in which the game lists them, which is the order in which it then moves them and sends
+updates. Obsidian, extended pistons and moving pistons do not move; glazed terracotta can be
+pushed but not pulled, and nothing sticks to it.
 
 The resolver only reads the level. Its two lists are kept in `Resolver`, and its methods are
 state transformers on it.
@@ -19,24 +21,19 @@ Also here: the iteration order of the `java.util.HashMap` in which `PistonBaseBl
 keeps the positions that the moved blocks leave empty. That order is observable, since the
 positions are cleared and updated in it.
 
-## What is left out
+## What is left out (each of these leaves the subset)
 
-* Custom or moving world borders. The default Overworld border is checked.
+* Custom or moving world borders: the default Overworld border is checked
+  (`Redstone.insideWorldBorder`), and the build height `minY .. maxY`.
 * A `HashMap` bin that is turned into a tree. This needs nine positions among at most twelve
-  whose hashes agree in their low six bits; `hashMapOrder` reports it instead of guessing.
+  whose hashes agree in their low six bits; `hashMapOrder` returns `none` instead of guessing.
+* The bounds on the recursion of the resolver, which are never reached (`resolveFuel`); reaching
+  one would make `resolve` return `none`.
 -/
 
 @[expose] public section
 
-namespace Redstone
-
-namespace PistonMotion
-
-/-- `Level.getMinY()` of the overworld. -/
-def minY : Int := -64
-
-/-- `Level.getMaxY()` of the overworld. -/
-def maxY : Int := 319
+namespace Redstone.PistonMotion
 
 /-- `MAX_PUSH_DEPTH`: the number of blocks a piston can move. -/
 def maxPushDepth : Nat := 12
@@ -46,14 +43,10 @@ def relative (p : Pos) (d : Direction) : Nat → Pos
   | 0 => p
   | n + 1 => relative (p.step d) d n
 
-/-- The default Java Overworld border. For a block position the lower edges are inclusive
-and the upper edges exclusive (`WorldBorder.isWithinBounds(BlockPos)`). -/
-def insideWorldBorder (p : Pos) : Bool :=
-  decide (-29999984 ≤ p.x ∧ p.x < 29999984 ∧ -29999984 ≤ p.z ∧ p.z < 29999984)
-
 /-- `PistonBaseBlock.isPushable(state, level, pos, direction, allowDestroyable,
-connectionDirection)`: the block `state` at `pos` can be moved in `direction`,
-using the default Overworld border. -/
+connectionDirection)`: the block `state` at `pos` can be moved in `direction`. Obsidian is
+`PushReaction.BLOCK` in `Block.attrs`, which gives the same answer as the game's explicit test
+for it. -/
 def isPushable (state : Block) (pos : Pos) (direction : Direction) (allowDestroyable : Bool)
     (connectionDirection : Direction) : Bool :=
   if pos.y < minY || pos.y > maxY || !insideWorldBorder pos then false
@@ -70,7 +63,7 @@ def isPushable (state : Block) (pos : Pos) (direction : Direction) (allowDestroy
         | .immoveable => false
         | .popped => allowDestroyable
         | .push => direction = connectionDirection
-        | _ => !state.hasBlockEntity
+        | .push_pull => !state.hasBlockEntity
 
 /-- `PistonStructureResolver.isSticky`. -/
 def isSticky (state : Block) : Bool := state.is .slime_block || state.is .honey_block
@@ -81,15 +74,17 @@ def canStickToEachOther (state1 state2 : Block) : Bool :=
   else if state1.is .slime_block && state2.is .honey_block then false
   else isSticky state1 || isSticky state2
 
-/-- The lists of a `PistonStructureResolver`. -/
+/-- The result of `PistonStructureResolver.resolve`. -/
 structure Resolver where
   /-- `toPush`: the positions of the blocks to move, in the order in which they were found. -/
   toPush : List Pos := []
   /-- `toDestroy`: the positions of the blocks to destroy. -/
   toDestroy : List Pos := []
-  /-- A bound of the model was reached. This does not happen; see `resolveFuel`. -/
-  overflow : Bool := false
   deriving Repr
+
+/-- The resolver's methods: state transformers on its lists that fail when a bound of the model
+is reached (which does not happen, see `resolveFuel`). -/
+abbrev ResolverM := StateT Resolver Option
 
 /-- The fixed data of a `PistonStructureResolver`. -/
 structure ResolverCtx where
@@ -104,7 +99,7 @@ namespace ResolverCtx
 
 /-- `reorderListAtCollision(blocksAdded, collisionPos)`: moves the last `blocksAdded` entries of
 `toPush` in front of the entry at `collisionPos`. -/
-def reorderListAtCollision (blocksAdded collisionPos : Nat) : StateM Resolver Unit :=
+def reorderListAtCollision (blocksAdded collisionPos : Nat) : ResolverM Unit :=
   modify fun r =>
     let n := r.toPush.length
     let head := r.toPush.take collisionPos
@@ -116,8 +111,8 @@ variable (c : ResolverCtx)
 
 /-- `addBranchingBlocks(fromPos)`, with `addBlockLine` given as `line`: starts a line at every
 neighbour, sideways to the push, that sticks to the block at `fromPos`. -/
-def addBranchingBlocks (line : Pos → Direction → StateM Resolver Bool) (fromPos : Pos) :
-    StateM Resolver Bool := do
+def addBranchingBlocks (line : Pos → Direction → ResolverM Bool) (fromPos : Pos) :
+    ResolverM Bool := do
   let fromState := c.level.blockAt fromPos
   for direction in Direction.values do
     if direction.axis ≠ c.pushDirection.axis then
@@ -129,13 +124,13 @@ def addBranchingBlocks (line : Pos → Direction → StateM Resolver Bool) (from
 
 /-- The first loop of `addBlockLine`: counts the blocks behind `start` that are dragged along,
 each sticking to the one before. `nextState` is the block `blockCount - 1` steps behind `start`.
-Returns `none` if the push limit is exceeded. The first argument bounds the number of steps;
-every step counts one more block and the limit is twelve, so thirteen steps are never used
-up. -/
-def countBehind (start : Pos) (pushed : Nat) : Nat → Block → Nat → Option Nat
-  | 0, _, blockCount => some blockCount
+Returns `none` inside `some` if the push limit is exceeded. The first argument bounds the number
+of steps; every step counts one more block and the limit is twelve, so thirteen steps are never
+used up. -/
+def countBehind (start : Pos) (pushed : Nat) : Nat → Block → Nat → Option (Option Nat)
+  | 0, _, _ => none
   | fuel + 1, nextState, blockCount =>
-    if !isSticky nextState then some blockCount
+    if !isSticky nextState then some (some blockCount)
     else
       let pos := relative start c.pushDirection.opposite blockCount
       let previousState := nextState
@@ -143,15 +138,15 @@ def countBehind (start : Pos) (pushed : Nat) : Nat → Block → Nat → Option 
       if nextState.isAir || !canStickToEachOther previousState nextState
           || !isPushable nextState pos c.pushDirection false c.pushDirection.opposite
           || pos = c.pistonPos then
-        some blockCount
-      else if blockCount + 1 + pushed > maxPushDepth then none
+        some (some blockCount)
+      else if blockCount + 1 + pushed > maxPushDepth then some none
       else countBehind start pushed fuel nextState (blockCount + 1)
 
 /-- The loop of `addBlockLine` that runs `addBranchingBlocks` on the entries `j .. last` of
 `toPush`. The list is read again at every step, because branching may reorder it. -/
-def branchUpTo (line : Pos → Direction → StateM Resolver Bool) (last : Nat) :
-    Nat → Nat → StateM Resolver Bool
-  | 0, _ => return true
+def branchUpTo (line : Pos → Direction → ResolverM Bool) (last : Nat) :
+    Nat → Nat → ResolverM Bool
+  | 0, _ => failure
   | fuel + 1, j => do
     if j > last then return true
     let some blockPos := (← get).toPush[j]? | return true
@@ -161,18 +156,16 @@ def branchUpTo (line : Pos → Direction → StateM Resolver Bool) (last : Nat) 
 
 /-- The second loop of `addBlockLine`: walks forward from `start`, adding the blocks in the way
 until it finds air, a block that is destroyed, a block already in the list, or an obstacle. -/
-def walkForward (line : Pos → Direction → StateM Resolver Bool) (start : Pos) :
-    Nat → Nat → Nat → StateM Resolver Bool
-  | 0, _, _ => do
-    modify fun r => { r with overflow := true }
-    return false
+def walkForward (line : Pos → Direction → ResolverM Bool) (start : Pos) :
+    Nat → Nat → Nat → ResolverM Bool
+  | 0, _, _ => failure
   | fuel + 1, blocksAdded, i => do
     let posx := relative start c.pushDirection i
     let r ← get
     let collisionPos := r.toPush.idxOf posx
     if collisionPos < r.toPush.length then
       reorderListAtCollision blocksAdded collisionPos
-      c.branchUpTo line (collisionPos + blocksAdded) (collisionPos + blocksAdded + 1) 0
+      c.branchUpTo line (collisionPos + blocksAdded) (collisionPos + blocksAdded + 2) 0
     else
       let nextState := c.level.blockAt posx
       if nextState.isAir then return true
@@ -188,10 +181,8 @@ def walkForward (line : Pos → Direction → StateM Resolver Bool) (start : Pos
 /-- `addBlockLine(start, direction)`: adds the block at `start`, the blocks it drags along
 behind it and the blocks in front of it. Returns false when the structure cannot move. The
 first argument bounds the nesting of lines started from sticky blocks. -/
-def addBlockLine : Nat → Pos → Direction → StateM Resolver Bool
-  | 0, _, _ => do
-    modify fun r => { r with overflow := true }
-    return false
+def addBlockLine : Nat → Pos → Direction → ResolverM Bool
+  | 0, _, _ => failure
   | fuel + 1, start, direction => do
     let nextState := c.level.blockAt start
     if nextState.isAir then return true
@@ -200,7 +191,8 @@ def addBlockLine : Nat → Pos → Direction → StateM Resolver Bool
     let r ← get
     if r.toPush.contains start then return true
     if 1 + r.toPush.length > maxPushDepth then return false
-    let some blockCount := c.countBehind start r.toPush.length (maxPushDepth + 1) nextState 1
+    let some blockCount ← liftM (m := Option)
+        (c.countBehind start r.toPush.length (maxPushDepth + 1) nextState 1)
       | return false
     let line := (List.range blockCount).reverse.map (relative start c.pushDirection.opposite)
     modify fun r => { r with toPush := r.toPush ++ line }
@@ -212,10 +204,8 @@ positions, so the nesting never exceeds thirteen. -/
 def resolveFuel : Nat := maxPushDepth + 4
 
 /-- The loop of `resolve` over `toPush`, which grows while it runs. -/
-def resolveBranches : Nat → Nat → StateM Resolver Bool
-  | 0, _ => do
-    modify fun r => { r with overflow := true }
-    return false
+def resolveBranches : Nat → Nat → ResolverM Bool
+  | 0, _ => failure
   | fuel + 1, i => do
     let some pos := (← get).toPush[i]? | return true
     if isSticky (c.level.blockAt pos) then
@@ -225,18 +215,19 @@ def resolveBranches : Nat → Nat → StateM Resolver Bool
 end ResolverCtx
 
 /-- `new PistonStructureResolver(level, pistonPos, direction, extending).resolve()`: whether
-the piston at `pistonPos` facing `direction` can move, and the blocks it moves and destroys. -/
+the piston at `pistonPos` facing `direction` can move, and the blocks it moves and destroys.
+`none` when a bound of the model is reached, which does not happen (`resolveFuel`). -/
 def resolve (level : Level) (pistonPos : Pos) (direction : Direction) (extending : Bool) :
-    Bool × Resolver :=
+    Option (Bool × Resolver) :=
   let pushDirection := if extending then direction else direction.opposite
   let startPos := if extending then pistonPos.step direction else relative pistonPos direction 2
   let c : ResolverCtx := ⟨level, pistonPos, pushDirection⟩
   let nextState := level.blockAt startPos
   if !isPushable nextState startPos pushDirection false direction then
-    if extending && nextState.attrs.push = .popped then (true, { toDestroy := [startPos] })
-    else (false, {})
+    if extending && nextState.attrs.push = .popped then some (true, { toDestroy := [startPos] })
+    else some (false, {})
   else
-    let run : StateM Resolver Bool := do
+    let run : ResolverM Bool := do
       if !(← c.addBlockLine ResolverCtx.resolveFuel startPos pushDirection) then return false
       c.resolveBranches (maxPushDepth + 2) 0
     run.run {}
@@ -271,6 +262,4 @@ def hashMapOrder (keys : List Pos) : Option (List Pos) := do
   let n ← hashMapCapacity keys
   pure <| (List.range n).flatMap fun b => keys.filter fun k => javaHash k % n = b
 
-end PistonMotion
-
-end Redstone
+end Redstone.PistonMotion

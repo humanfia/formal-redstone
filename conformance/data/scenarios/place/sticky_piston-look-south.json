@@ -1,0 +1,11 @@
+{
+  "name": "sticky_piston-look-south",
+  "ticks": 8,
+  "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [6, 0, 6], "state": "minecraft:stone"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "place", "pos": [3, 0, 3], "face": "up", "block": "minecraft:sticky_piston", "look": ["south", "down", "west", "east", "up", "north"], "upper": true, "sneak": false}
+  ]
+}

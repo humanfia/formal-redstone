@@ -8,21 +8,32 @@ with their proofs missing:
 
 | Module | Statement |
 |---|---|
-| `RedstoneProps.SmallestSemiSeamless3x3Door` | `smallest_noEntities`: in the real game such a door fits in a box of fewer than 56 blocks, the record (§4.2, "SMALLEST") |
-| `RedstoneProps.FastestSemiSeamless3x3Door` | `fastest_noEntities`: in the real game such a door opens in fewer than 6 game ticks, so it beats the record (0 ticks closing, 3 redstone ticks opening) on rank 1 (§4.3, "FASTEST") |
+| `RedstoneProps.SmallestSemiSeamless3x3Door` | `smallest_noEntities`: in `core` such a door fits in a box of fewer than 56 blocks, the record (§4.2, "SMALLEST") |
+| `RedstoneProps.FastestSemiSeamless3x3Door` | `fastest_noEntities`: in `core` such a door opens in fewer than 6 game ticks, so it beats the record (0 ticks closing, 3 redstone ticks opening) on rank 1 (§4.3, "FASTEST") |
 
-Each says that a door beats the known record.
+Each says that a door beats the known record. `core` is the sound but incomplete subset of Java
+Edition 26.3 that the model covers. Under the trust assumption of the subset
+(`formal/Redstone/TRUST.md`) a door of `core` is a door of the real game, so a proof of either
+statement shows a door of the real game that beats the record. Lower bounds proved in `core`
+(`ExactMinimum`, `ExactFastest`) are about the subset only.
 
 The definitions they are written in are in `RedstoneProps/Spec/`:
 
 | File | Contents |
 |---|---|
-| `Spec/SemiSeamless3x3.lean` | the hallway, the box and its volume, the interpretation of the game (`Java26_3`), what a working door is (`Works`, `Built`, `Admissible`) and the volume record (`ExactMinimum`) |
+| `Spec/SemiSeamless3x3.lean` | the hallway, the box and its volume, the harnesses at the input, what an interpretation of the game is (`Game`), what a working door is (`Works`, `Built`, `Admissible`) and the volume record (`ExactMinimum`) |
 | `Spec/SemiSeamless3x3Speed.lean` | the six ranks of the speed rule (`Times`, `Timed`) and the speed record (`ExactFastest`) |
-| `Spec/Vanilla.lean` | `vanilla`, the interpretation of unmodified Java Edition 26.3 that the records are about. It is not constructed: it stands on `sorryAx` |
+| `Spec/Core.lean` | `core : Game`, the interpretation built from the model: computable, without `sorry` |
 | `Spec/Mathlib.lean` | Mathlib for the specifications |
 
 The definitions say what they leave out of the rules in their docstrings.
+
+Two more modules check the definitions:
+
+| Module | Check |
+|---|---|
+| `RedstoneProps.AxiomCheck` | no declaration but the two open problems depends on `sorryAx` (`#check_sorry_free`); the build fails otherwise |
+| `RedstoneProps.Test.Core` | small facts about `core`, by evaluation: the view outside the subset, the enclosure, the harnesses |
 
 ## Building
 
@@ -31,7 +42,7 @@ There is no default target, so a bare `lake build` builds nothing: name what to 
 ```sh
 cd formal/RedstoneProps
 lake exe cache get                               # a prebuilt Mathlib, instead of compiling it
-lake build RedstoneProps                         # every module
+lake build RedstoneProps                         # every module, with the axiom check
 ```
 
-Lean reports the missing proofs as warnings (`declaration uses 'sorry'`).
+Lean reports the two missing proofs as warnings (`declaration uses 'sorry'`).

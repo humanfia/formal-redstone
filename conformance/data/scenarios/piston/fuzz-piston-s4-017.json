@@ -1,4 +1,5 @@
 {
+  "expect": "outOfSubset",
   "name": "fuzz-piston-s4-017",
   "ticks": 50,
   "box": {"min": [-8, -8, -8], "max": [10, 13, 10]},

@@ -21,8 +21,8 @@ case "$mode" in
   *) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
 esac
 
-"$here/build.sh"
-classpath="$(cat "$MC_HOME/recorder-build/classpath")"
+build="$("$here/build.sh")"
+classpath="$(cat "$build/classpath")"
 
 mkdir -p "$MC_HOME/run"
 run="$(mktemp -d "$MC_HOME/run/$mode.XXXXXXXX")"
@@ -79,9 +79,9 @@ cp "$here/server.properties" "$run/server.properties"
 cd "$run"
 status=0
 if [ -n "${RECORDER_VERBOSE:-}" ]; then
-  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/recorder-build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null >&2 || status=$?
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null >&2 || status=$?
 else
-  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$MC_HOME/recorder-build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null > "$run/server.log" || status=$?
+  java -Xmx2500m -XX:ActiveProcessorCount=2 -Djava.awt.headless=true -javaagent:"$build/agent.jar" -cp "$classpath" redstone.recorder.Main "${args[@]}" < /dev/null > "$run/server.log" || status=$?
   if [ "$status" -ge 2 ]; then
     echo "recorder: the server failed (exit $status); end of its log:" >&2
     tail -n 60 "$run/server.log" >&2

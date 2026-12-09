@@ -23,8 +23,9 @@ written), and 3 when the server itself failed.
 Each invocation works in a fresh directory `$MC_HOME/run/<mode>.XXXXXXXX` (world, `eula.txt`,
 `server.properties`, logs) and deletes it afterwards, so any number can run at the same time; the
 server listens on an ephemeral port of 127.0.0.1. `RECORDER_KEEP=1` keeps the directory,
-`RECORDER_VERBOSE=1` shows the server log. Compiled classes go to `$MC_HOME/recorder-build`
-(`build.sh`, plain `javac` against the game jar and its libraries, rebuilt when a source changes).
+`RECORDER_VERBOSE=1` shows the server log. Compiled classes go to `$MC_HOME/recorder-build/<hash of the sources>`
+(`build.sh`, plain `javac` against the game jar and its libraries; one build per version of the
+sources, so checkouts with different recorders can record at the same time).
 
 ## How the server is driven
 
@@ -100,7 +101,8 @@ scenarios were byte-identical across runs and across different batches).
 
 * A box must lie within x, z = -96 .. 223 and y = -64 .. 319, and hold at most 16 million blocks.
 * Things that leave the loaded region (x, z = -128 .. 255) reach chunks that do not tick.
-* The player of `use` is not in the world; a container it opens is never closed by it.
+* The player of `use`, `place` and `break` is not in the world; a container it opens is never
+  closed by it. For `place` and `break` it is switched to survival mode for the action only.
 * No players are online, so nothing that needs a nearby player happens (natural spawning,
   lightning, sounds and packets are irrelevant here). Fire spreads only with
   `settings.fireSpreadRadiusAroundPlayer` -1.

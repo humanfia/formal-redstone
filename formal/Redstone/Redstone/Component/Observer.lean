@@ -3,7 +3,7 @@ module
 public import Redstone.Mechanics.Tick
 
 /-!
-# Observer
+# Observers
 
 Java class: `ObserverBlock` (with `DirectionalBlock`).
 
@@ -14,11 +14,19 @@ off again. While it is on, the observer gives a signal of 15, as strong power, t
 behind it only. Each switch sends neighbour updates to the block behind and to that block's
 neighbours.
 
-Everything `ObserverBlock` overrides on the server is modelled: `tick`, `updateShape`,
-`ownSignal`, `getSignal`, `getDirectSignal`, `onPlace` and `affectNeighborsAfterRemoval`.
-`isSignalSource` is an attribute of the generated block states. Left out: `rotate`, `mirror`
-and `getStateForPlacement`, which only matter to structures and to players placing the block,
-and `shouldRedstoneWireConnectTo`, which belongs to the redstone wire.
+Everything `ObserverBlock` overrides on the server is modelled exactly, and no reaction of an
+observer leaves the subset by itself: `tick`, `updateShape`, `getSignal`, `getDirectSignal`,
+`onPlace` (which also covers an observer moved in powered by a piston) and
+`affectNeighborsAfterRemoval`. `isSignalSource` is an attribute of the block states
+(`Block.attrs`). An observer always survives (`canSurvive` of `BlockBehaviour`).
+
+## What is left out (each of these leaves the subset)
+
+Nothing of `ObserverBlock` itself. The reactions it causes run through the level and the
+behaviours of other blocks, which leave the subset where they do. The methods that do not act
+on a level are not part of the model: `rotate`, `mirror` and `getStateForPlacement` (placement
+is `Redstone.Mechanics.PlaceAction`), and `shouldRedstoneWireConnectTo`, which belongs to the
+redstone wire.
 -/
 
 @[expose] public section
@@ -50,12 +58,14 @@ def tick (s : Blocks.Observer) (p : Pos) : M Unit := do
 /-- `ownSignal`: 15 while the observer is powered. -/
 def ownSignal (s : Blocks.Observer) : Nat := if s.powered then 15 else 0
 
-/-- `getSignal(state, level, pos, direction)`: the own signal, towards the block behind only.
-`direction` points from the block that asks to the observer. -/
+/-- `getSignal(state, level, pos, direction)` and `getDirectSignal`: the own signal, towards the
+block behind only. `direction` points from the block that asks to the observer. -/
 def signal (s : Blocks.Observer) (d : Direction) : Nat := if s.facing = d then ownSignal s else 0
 
-/-- `onPlace`: an observer placed powered, where another block was and with no tick waiting,
-is switched off at once, without shape updates, and tells the blocks behind. -/
+/-- `onPlace`: an observer placed powered where another block was (in particular, a powered
+observer moved by a piston and placed by its moving block entity), with no tick of its own
+waiting, is switched off at once, without shape updates (flags 18), and tells the blocks
+behind. -/
 def onPlace (s : Blocks.Observer) (p : Pos) (oldState : Block) : M Unit := do
   if !oldState.is .observer then
     if s.powered && !(← get).hasScheduledTick p .observer then
@@ -69,8 +79,8 @@ def affectNeighborsAfterRemoval (s : Blocks.Observer) (p : Pos) : M Unit := do
   if s.powered && (← get).hasScheduledTick p .observer then
     updateNeighborsInFront { s with powered := false } p
 
-/-- The behaviour of an observer. -/
-def observer (s : Blocks.Observer) : Behaviour :=
+/-- The behaviour of an observer (`ObserverBlock`). -/
+def behaviour (s : Blocks.Observer) : Behaviour :=
   let self : Block := .observer s
   { Behaviour.inert self with
     signal := fun _ _ d => signal s d
@@ -82,11 +92,5 @@ def observer (s : Blocks.Observer) : Behaviour :=
       return self
     onPlace := fun p oldState _ => onPlace s p oldState
     affectNeighborsAfterRemoval := fun p _ => affectNeighborsAfterRemoval s p }
-
-/-- The behaviour of the blocks of this component. -/
-def behaviour (self : Block) : Behaviour :=
-  match self with
-  | .observer s => observer s
-  | _ => .inert self
 
 end Redstone.Component.Observer
