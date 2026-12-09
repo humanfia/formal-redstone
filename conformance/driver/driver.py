@@ -18,8 +18,14 @@ something the subset does not reproduce (`formal/Redstone/DESIGN.md`, §1.2): it
 runner reports `outOfSubset`. A scenario that leaves the subset without saying so fails, and so
 does one that says so and passes.
 
-The exit code is 0 when every scenario has its expected outcome, 1 otherwise, and 2 when the
-runner cannot be run.
+With `--allow-out-of-subset`, a scenario that leaves the subset without saying so is accepted
+too: only a scenario that diverges, one that cannot be run, and one that says
+`"expect": "outOfSubset"` and passes fail. The summary line then also counts the scenarios that
+left the subset unexpectedly. This is for CI while the components of the model are being
+completed.
+
+The exit code is 0 when every scenario has its expected (or, with `--allow-out-of-subset`, an
+accepted) outcome, 1 otherwise, and 2 when the runner cannot be run.
 
 Options:
 
@@ -28,6 +34,8 @@ Options:
   --max-diffs N    the differences shown for a failing scenario (default 8)
   --json FILE      also write every result to FILE, as {"results": [...]}, one result per
                    scenario as the runner prints it, with the expected status added
+  --allow-out-of-subset
+                   accept a scenario that leaves the subset although it expects to pass
 
 The standard library only; `python3 -I` runs it.
 """
@@ -136,6 +144,7 @@ def main(argv=None):
     ap.add_argument("--runner", default=str(RUNNER))
     ap.add_argument("--max-diffs", type=int, default=8)
     ap.add_argument("--json", dest="json_out")
+    ap.add_argument("--allow-out-of-subset", action="store_true")
     a = ap.parse_args(argv)
 
     runner = pathlib.Path(a.runner)
@@ -172,16 +181,24 @@ def main(argv=None):
         r["expect"] = expected_status(r["scenario"])
     agree = [r for r in results if r["status"] == r["expect"]]
     refused = [r for r in agree if r["status"] == "outOfSubset"]
+    unexpected = [r for r in results if r["status"] == "outOfSubset" and r["expect"] == "pass"]
+
+    def accepted(r):
+        return r["status"] == r["expect"] or (
+            a.allow_out_of_subset and r["status"] == "outOfSubset" and r["expect"] == "pass")
     if a.json_out:
         with open(a.json_out, "w") as f:
             json.dump({"results": results}, f, indent=1)
             f.write("\n")
     for r in results:
-        if r["status"] != r["expect"]:
+        if not accepted(r):
             print("\n".join(failure_lines(r)))
-    print(f"{len(agree)} of {len(results)} scenarios agree with the server "
-          f"({len(refused)} of them leave the subset, as expected)")
-    return 0 if len(agree) == len(results) else 1
+    summary = (f"{len(agree)} of {len(results)} scenarios agree with the server "
+               f"({len(refused)} of them leave the subset, as expected)")
+    if a.allow_out_of_subset:
+        summary += f"; {len(unexpected)} more leave the subset unexpectedly (allowed)"
+    print(summary)
+    return 0 if all(accepted(r) for r in results) else 1
 
 if __name__ == "__main__":
     sys.exit(main())

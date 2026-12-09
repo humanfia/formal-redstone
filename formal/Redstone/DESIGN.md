@@ -1,342 +1,359 @@
-# RedstoneCore 详细设计（草案）
+# The redstone subset: design
 
-状态：设计稿，wave 0 骨架已落地（分支 `redstone-core`）。
+Status: the skeleton is in place (wave 0, branch `redstone-core`); the components are being
+completed (wave 1, §8). The trust assumptions are stated precisely in [TRUST.md](TRUST.md).
 
-> **2026-12-09 已拍板的决定（覆盖下文中与之冲突的内容）**
-> - Q1/Q2/Q6：`Choice := Unit`；调色板只服务 3×3 门；模块文档用英文。
-> - Q3：repeater 输入 = 在 `d.input` 放一个朝向 `d.support` 的 1 档中继器，由其背后放置/移除红石块驱动。
-> - Q4：社区规则要求生存建造历史，所以 `survivalStep` = 生存放置 / 生存破坏 / 游戏刻。建造期间不限制实体：
->   掉落用 `DropMode.ignore`（物品不影响调色板方块，且 6000 刻后消失）；门运行期间掉落仍是越界（`DropMode.forbid`）。
-> - Q5：完整模型与完整 conformance **直接删除**（git 历史保留）；`formal/Redstone` 本身就是新的子集模型。
->   因此 §6 的 bridge 不做；§7 的最小套件即 `conformance/data/scenarios` 现有内容。目标：用一个**可靠但不完备**的"原版红石子集"取代 `vanilla := sorry`，
-让 `RedstoneProps` 中的命题成为可证明的数学陈述；同时把 conformance 收缩到子集所需的最小范围。
+> **Decisions (2026-12-09; they override anything below that disagrees)**
+> - `Choice := Unit` (§5.3). The palette serves 3×3 piston doors only (§2). Module docstrings and
+>   documentation are in English and follow the game's class names.
+> - Repeater input device: a delay-1 repeater at `d.input`, facing `d.support`, driven by placing
+>   and removing a block of redstone behind it (§5.5).
+> - The community rules require a survival construction history, so a construction step is a
+>   survival placement, a survival break, or a game tick. Entities are not restricted during
+>   construction: drops run with `DropMode.ignore` (items do not affect the blocks of the palette
+>   and despawn after 6000 game ticks). While the door works, a drop leaves the subset
+>   (`DropMode.forbid`).
+> - The full model and the full conformance suite are deleted (git history keeps them);
+>   `formal/Redstone` itself is the subset model. There is therefore no bridge to a full model,
+>   and the minimal suite of §7 is the content of `conformance/data/scenarios`.
+> - The region of a level is a predicate `Pos → Bool`, not a box, so that the filled exterior of
+>   a door can leave it (§3.3).
+
+The goal: replace `vanilla := sorry` by a *sound but incomplete* "vanilla redstone subset", so
+that the propositions of `formal/RedstoneProps` become provable mathematical statements; and
+shrink conformance to what the subset needs.
 
 ---
 
-## 0. 结论先行
+## 0. Summary
 
-| 决策 | 内容 |
+| Decision | Content |
 |---|---|
-| D1 新包 | `formal/RedstoneCore`：只依赖 Lean，与 `formal/Redstone` 无代码依赖 |
-| D2 语义 | 部分函数：`step : Level → Option Level`。`some` = 保证与游戏一致；`none` = 越出子集，不做猜测 |
-| D3 调色板 | 约 25 种方块，见 §2；只服务"无实体的活塞门"一类问题，每加一种须写理由 |
-| D4 状态 | 时间平移不变（计划刻存剩余延迟，而非绝对时刻），静止的门是 `step` 的不动点 |
-| D5 世界 | 有限覆盖层 + 背景函数 + 声明的活动区域；写到区域外 → `none` |
-| D6 规格 | `Java26_3` 泛化为 `Game`；**删除 `vanilla`**；构造 `core : Game` |
-| D7 环境 | `Choice := Unit`，理由放在调色板上（§5.3） |
-| D8 建造 | 只允许"生存放置"动作序列，要实现放置逻辑；破坏方块暂不允许（§5.4） |
-| D9 Conformance | 新建最小套件 `conformance/core/`：按机制的小场景，复杂机构不进 CI（§7） |
-| D10 第一个里程碑 | 不含 sorry 地证明 `Achievable core .record .noEntities 56`（现有纪录门） |
+| D1 Package | `formal/Redstone` is the subset model; it depends on Lean alone |
+| D2 Semantics | Partial: every reaction runs in `M := ReaderT Env (StateT Level Option)`; `Level.step : Level → Option Level`. `some` = guaranteed to agree with the game; `none` = out of the subset, no guess |
+| D3 Palette | 25 blocks (§2), for entity-free piston doors only; every addition needs a reason |
+| D4 State | Time-invariant: scheduled ticks store their remaining delay, not an absolute time; a door at rest is a fixed point of `Level.step` |
+| D5 World | A finite map of blocks inside a region (a predicate), a read-only background outside; a write outside the region is `none` |
+| D6 Specification | `Java26_3` generalised to `Game`; `vanilla` deleted; a computable `core : Game` built from the model |
+| D7 Environment | `Choice := Unit`, justified by the palette (§5.3) |
+| D8 Construction | Survival placement, survival break and game ticks; drops ignored during construction, forbidden during operation (§5.4) |
+| D9 Conformance | A minimal suite of small single-mechanism scenarios (§7); complex contraptions are not in CI |
+| D10 First milestone | Prove, without `sorry`, `Achievable core .record .noEntities 56` (the record door) |
 
 ---
 
-## 1. 可靠性契约（整套设计的地基）
+## 1. The soundness contract (the foundation of the design)
 
-对子集内任意状态 `l`：
+For every level `l` of the subset:
 
-> **(S)** `Core.step l = some l'` ⇒ 原版 Java 26.3 生存世界中，从 `l` 对应的世界经过一个游戏刻，恰好得到 `l'` 对应的世界
-> （只比较调色板可观测的部分：方块状态、移动活塞的方块实体、计划刻、方块事件）。
+> **(S)** `Level.step l = some l'` ⇒ in vanilla Java 26.3 survival, one game tick from the world
+> that `l` stands for yields exactly the world that `l'` stands for (compared on the part the
+> palette can observe: block states, the block entities of moving pistons and comparators,
+> scheduled ticks, block events). The same holds for `Level.input`.
 
-(S) 不是 Lean 定理（游戏不在 Lean 里），而是**唯一的信任假设**，写在 `TRUST.md` 中，由 §7 的最小
-conformance 支撑。所有 Lean 定理都关于 `core`；"在真实游戏中也成立"是 (S) 下的推论。
+(S) is not a Lean theorem (the game is not in Lean). It is the central trust assumption, written
+in [TRUST.md](TRUST.md) together with the others, and supported by the minimal conformance suite
+of §7. Every Lean theorem is about `core`; "it also holds in the real game" is a consequence
+under (S).
 
-### 1.1 哪些命题能从 core 搬到游戏
+### 1.1 Which statements transfer from `core` to the game
 
-| 规格中的形状 | 在 core 上成立 ⇒ 在游戏中成立？ |
+| Shape in the specification | Holds in `core` ⇒ holds in the game? |
 |---|---|
-| `∃ 门/盒子/建造`（`Achievable`、`Attains`、两个开放问题） | ✅ 能 |
-| `∀ l, ready s l → …`（`ready` 由证明者选） | ✅ 能 |
-| `∀ cs : List Choice` | ✅ 能，前提是 §5.3 的论证成立 |
-| 下界：`ExactMinimum`、`ExactFastest` 的 `∀ u, …` | ❌ 不能，只能叫"子集内极值" |
+| `∃ door / box / construction` (`Achievable`, `Attains`, the two open problems) | yes |
+| `∀ l, ready s l → …` (`ready` chosen by the prover) | yes |
+| `∀ cs : List Choice` | yes, given the argument of §5.3 |
+| Lower bounds: the `∀ u, …` of `ExactMinimum`, `ExactFastest` | no: they are extrema within the subset only |
 
-两个开放问题都是"打破纪录"的存在命题，方向正确。规格文档要明写：下界只在子集内有意义。
+Both open problems are existence statements ("a door beats the record"), so they go in the right
+direction. The specification states that lower bounds are meaningful within the subset only.
 
-### 1.2 什么时候返回 `none`（越界清单）
+### 1.2 When the model answers `none` (the out-of-subset list)
 
-凡是游戏会做、而 core 不打算精确建模的事，一律返回 `none`，绝不近似。初版清单：
+Whatever the game does that the model does not reproduce exactly answers `none`, never an
+approximation:
 
-1. 读到或写入调色板外的方块状态；
-2. 任何会生成实体的路径：方块被破坏并掉落（生存默认 `block_drops = true`），活塞推动
-   `pushReaction = destroy` 的方块，等等；
-3. 写入活动区域之外（§3.3），或超出建筑高度 y ∈ [-64, 319]；
-4. 资源界限：嵌套深度 512、连锁更新 1,000,000、每刻计划刻 65,536；
-5. 红石火把烧毁：60 刻内切换 ≥ 8 次就返回 `none`，不建模烧毁本身；
-6. 移动活塞（`moving_piston`）的支撑形状被查询时（例如附着在移动方块上的拉杆、火把、
-   红石线要检查 `canSurvive`）。初版直接返回 `none`，之后可按 `progress ∈ {0, ½, 1}` 精化；
-7. 被推动的方块在移动中碰到实体：子集内没有实体，所以不会发生。
+1. reading or writing a block state outside the palette;
+2. any path that creates an entity while drops are forbidden: a block broken with drops, a
+   piston pushing a block whose push reaction is `destroy`, and so on;
+3. writing outside the region of the level (§3.3), or outside the build height y ∈ [-64, 319];
+4. resource bounds: nesting depth 512, 1,000,000 chained neighbour updates, 65,536 scheduled
+   ticks per game tick, 1,000,000 block events per game tick;
+5. redstone torch burnout: a torch toggled too often within 60 game ticks answers `none`; burnout
+   itself is not modelled;
+6. asking for the support shape of a `moving_piston` (a lever, torch or dust on a moving block
+   checking `canSurvive`). It could later be refined by progress ∈ {0, ½, 1};
+7. a moved block meeting an entity: there are no entities in the subset, so this does not arise.
 
-`none` 的语义作用：状态取 `Option Level`，`none` 使 `Mounted`/`Fits`/`Appears` 全部为假。
-于是任何会越界的设计都**自动不合格**，而不会被错误模拟。
+The role of `none`: the states of `core` are `Option Level`, and `none` makes `Mounted`, `Fits`
+and `Appears` false. A design that leaves the subset is therefore **rejected automatically**,
+never simulated wrongly.
 
 ---
 
-## 2. 调色板（初版）
+## 2. The palette
 
-| 类别 | 方块 | 理由 |
+`Redstone.BlockId` lists the 25 blocks; `Redstone.Block` is a state of one of them.
+
+| Kind | Blocks | Reason |
 |---|---|---|
-| 背景 | `air`、`stone`、`quartz_block` | 门板与墙必须是石英；石头作外部填充（`Exterior`） |
-| 结构 | `glass`、`obsidian`、`stone_slab`（上/下/双）、`white_glazed_terracotta` | 透明不导电、不可推、红石线可放的半砖、不被粘的可推方块 |
-| 导线 | `redstone_wire`、`redstone_block`、`target` | `target` 会让线强制连接 |
-| 元件 | `redstone_torch`、`redstone_wall_torch`、`repeater`、`comparator`、`observer` | 门电路的全部逻辑元件；比较器只用于读其他元件的信号（不放容器） |
-| 活塞 | `piston`、`sticky_piston`、`piston_head`、`moving_piston`、`slime_block`、`honey_block` | 包括 B36、粘连、黏液与蜂蜜互不粘 |
-| 输入 | `lever`、`stone_button`、`oak_button` | 记录用输入；木按钮无实体时只是 30 刻的按钮 |
-| 探针 | `redstone_lamp` | 现有 conformance 场景大量用它作输出探针；无随机刻，光照不影响子集 |
+| Background | `air`, `stone`, `quartz_block` | Door panels and walls must be quartz; stone fills the exterior (`Exterior`) |
+| Structure | `glass`, `obsidian`, `stone_slab` (top, bottom, double), `white_glazed_terracotta` | Transparent non-conductor, immovable, a slab that dust can sit on, a pushable block that does not stick |
+| Wiring | `redstone_wire`, `redstone_block`, `target` | `target` forces wire to connect |
+| Components | `redstone_torch`, `redstone_wall_torch`, `repeater`, `comparator`, `observer` | All the logic of door circuits; comparators only read other components (no containers) |
+| Pistons | `piston`, `sticky_piston`, `piston_head`, `moving_piston`, `slime_block`, `honey_block` | Including B36, sticking, slime and honey not sticking to each other |
+| Inputs | `lever`, `stone_button`, `oak_button` | The input devices; without entities an oak button is a 30-tick button |
+| Probe | `redstone_lamp` | Used as an output probe by many scenarios; no random ticks, light affects nothing in the subset |
 
-**明确排除**（及原因）：
+**Excluded** (and why):
 
-- 压力板、绊线、侦测铁轨、幽匿感测体：对实体敏感，会破坏 §5.3 的论证；
-- 容器、漏斗、发射器：涉及物品与方块实体；
-- 流体、火、重力方块；
-- 会被活塞破坏的方块。
+- pressure plates, tripwire, detector rails, sculk sensors: they react to entities and would break
+  the argument of §5.3;
+- containers, hoppers, dispensers: items and block entities;
+- fluids, fire, gravity blocks;
+- blocks that pistons destroy.
 
-**必须保留且精确**（门的纪录正是靠这些"怪异"特性）：
+**Kept, and exact** (door records depend on these quirks):
 
-- 准连接（QC）与 BUD；
-- 邻居更新顺序与形状更新；
-- 方块事件顺序，0 刻脉冲，活塞短脉冲"吐块"；
-- 计划刻优先级；
-- 侦测器的 2 刻延迟与链式反应；
-- 中继器锁存。
+- quasi-connectivity and BUDs;
+- the order of neighbour updates, shape updates;
+- the order of block events, 0-tick pulses, sticky pistons spitting blocks on short pulses;
+- the priority of scheduled ticks;
+- the 2-tick delay of observers and observer chains;
+- repeater locking.
 
-"怪异但不需要"与"怪异且必需"的分界，是每次扩展调色板时要做的判断。
+Deciding which quirks are "strange but unneeded" and which are "strange and needed" is part of
+every extension of the palette.
 
-**需要在 Lean 中验证的调色板事实**（放在 §6 的 bridge 里，用 `decide` 对完整模型的生成表求值）：
-
-- 调色板内没有随机刻方块（`attrs.randomlyTicks = false`）；
-- 推动反应（`push`）、导体性（`conductor`）、面坚固性与完整模型一致。
-
----
-
-## 3. 状态与世界
-
-### 3.1 方块
-
-`Core.Block` 是一个小归纳类型，每个构造子带上该方块需要的属性。例如：
-
-```lean
-inductive Block
-  | air | stone | quartz | glass | obsidian | terracotta (f : Horizontal)
-  | slab (t : SlabType) | redstoneBlock | target (power : Fin 16) | lamp (lit : Bool)
-  | wire (n e s w : Side) (power : Fin 16)
-  | torch (lit : Bool) | wallTorch (f : Horizontal) (lit : Bool)
-  | repeater (f : Horizontal) (delay : Fin 4) (locked powered : Bool)
-  | comparator (f : Horizontal) (mode : CompMode) (powered : Bool)
-  | observer (f : Direction) (powered : Bool)
-  | piston (sticky : Bool) (f : Direction) (extended : Bool)
-  | head (sticky : Bool) (f : Direction) (short : Bool)
-  | moving (sticky : Bool) (f : Direction)
-  | slime | honey
-  | lever (face : AttachFace) (f : Horizontal) (powered : Bool)
-  | button (wood : Bool) (face : AttachFace) (f : Horizontal) (powered : Bool)
-```
-
-属性（导体、推动反应、面坚固）是 `Block` 上的 `def`。用 `match` 而不是生成表，kernel 求值成本低。
-
-### 3.2 Level（时间平移不变）
-
-```lean
-structure Level where
-  world       : World                       -- §3.3
-  movers      : PosMap MovingPiston         -- 仅 moving_piston 的方块实体
-  ticks       : List SchedTick              -- 剩余延迟 `delay`，不是绝对时刻
-  blockEvents : List BlockEvent
-  comparators : PosMap (Fin 16)             -- 比较器输出信号（方块实体里唯一需要的字段）
-  torchLog    : List (Pos × Nat)            -- 火把熄灭记录的"年龄"，只用于触发 §1.2-5 的 none
-  -- 一刻之内的工作状态（刻与刻之间恒为空）：
-  updateStack : List NeighborUpdate
-  ...
-```
-
-- **没有** `gameTime`、RNG、实体、光照、天气、日夜、流体刻、掉落开关。
-- 活塞发声时会抽 RNG（`nextFloat`），它只影响 RNG 自身，子集里没有任何东西读 RNG，所以略去。
-  这一条要写进 `TRUST.md`。
-- 计划刻的排序计数器 `subTickCount` 在刻边界规范化（按现有顺序重编号为 0..n-1）。
-  于是**静止状态在字面上是不动点**：`step l = some l`。这是 D10 能用 `decide` 证明的关键。
-- `MovingPiston.progress` 用 `Fin 3`（0、½、1 三档），不用 `Rat`。
-
-### 3.3 World
-
-```lean
-structure World where
-  region     : Box               -- 活动区域
-  cells      : PosMap Block      -- 区域内的方块
-  background : Pos → Block       -- 区域外，只读
-```
-
-- 在区域外写入 → `none`；在区域外读取 → `background p`。
-- 引理（结构上显然）：`step l = some l'` ⇒ 区域外 `blockAt` 不变。
-- 有了它，`Fits` 中 contained 模式的 `∀ p, Exterior … p = some block → …` 就拆成两部分：
-  区域内有限检查（`decide`），区域外由上面的引理得到。`Exterior` 天然就是一个可计算的 `background`。
+The facts about the palette that the engine relies on are stated in `Redstone.Block.Attrs`,
+whose table was read off the generated tables of the full model for every one of the 1563 states
+of the palette: no state ticks randomly, none has an analog output, and the push reaction,
+conductivity and sturdy faces of each.
 
 ---
 
-## 4. 引擎
+## 3. State and world
 
-从 `formal/Redstone` **精简复制**，保留游戏类名与方法名，方便与 Java 源码对照：
+### 3.1 Blocks
 
-| Core 模块 | 来源 | 处理方式 |
-|---|---|---|
-| `Core.Monad` | `Mechanics/Behaviour` | `M := ReaderT Env (StateT Level Option)`，失败即 `none`；`Behaviour` 只保留 signal、directSignal、analogSignal、canSurvive、neighborChanged、onPlace、affectNeighborsAfterRemoval、updateShape、tick、triggerEvent、useWithoutItem、getStateForPlacement、setPlacedBy |
-| `Core.Update` | `Mechanics/Update` | 保留 setBlock、邻居更新器（栈 + `multi`）、形状更新、updateNeighbourForOutputSignal；删除掉落、经验、实体、战利品（约 1216 → 约 450 行） |
-| `Core.Power` | `Mechanics/Power` | 基本原样 |
-| `Core.PistonMotion` + `Core.Piston` | 同名模块 | 删除实体推动和 Float；`progress` 用 `Fin 3` |
-| `Core.Dust/Torch/Diode/Repeater/Comparator/Observer/Lever/Button/Lamp/Target` | 同名组件 | 删去调色板外的分支 |
-| `Core.Tick` | `Mechanics/Tick` | 阶段：计划刻 → 方块事件 → 方块实体（移动活塞）；删除流体、随机刻、实体阶段 |
-| `Core.Place` | **新写** | 生存放置（§5.4） |
+`Redstone.BlockId` is an inductive type of the 25 blocks; `Redstone.Block` (in
+`Redstone.Block.State`) is a block state: an inductive type whose constructors carry the
+properties of each block (`Redstone.Block.Props`), keeping the names of the full model this one
+replaced. A state the palette does not contain (a waterlogged slab, say) cannot be written.
+Attributes (conductor, push reaction, sturdy faces) are functions on `Block`
+(`Redstone.Block.Attrs`), defined by `match` so that the kernel evaluates them cheaply.
 
-粗估：引擎约 3–4k 行，加上放置约 0.5k 行，规格适配约 0.5k 行。对比现在的 `formal/Redstone`
-约 9.2 万行（其中生成表约 4.5 万行）。
+### 3.2 `Level` (time-invariant)
 
-每刻还要输出规格需要的两样东西：
+`Redstone.Level` (`Redstone.World.Level`) holds the blocks inside the region, the background, the
+block entities (moving pistons and comparators), the scheduled ticks with their remaining delay,
+the block events, the recent torch toggles with their age, the drop mode, and the working state
+of the neighbour updater and of the game tick (empty between ticks), plus the observations the
+specification needs: `observed` (the blocks after every block event) and `pistonLoads` (the moving
+blocks registered this game tick).
 
-- `during`：每个方块事件之后的视图快照；
-- `pistonLoads`：本刻成功登记的移动活塞方块实体。
+- **No** game time, random number generator, entities, light, weather, daylight or fluid ticks.
+- Pistons draw from the random number generator for the pitch of their sound; nothing in the
+  subset reads it, so it is left out ([TRUST.md](TRUST.md), (R)).
+- The ordering counter of scheduled ticks (`subTickCount`) is renumbered at the end of every game
+  tick. So **a level at rest is literally a fixed point**: `Level.step l = some l`. This is what
+  makes D10 provable by evaluation.
+- The progress of a moving block is counted in halves (0, ½, 1), not as a float.
+
+### 3.3 World and region
+
+- `world : World` is a finite map of the blocks inside the region; `region : Pos → Bool` is a
+  decidable predicate (by default `inBuildRegion`); `background : Pos → Block` gives the blocks
+  outside it, which no reaction changes.
+- Reading outside the region reads `background`; writing there answers `none`.
+- Lemma (structurally obvious): `Level.step l = some l'` ⇒ the blocks outside the region do not
+  change.
+- With it, the contained mode of `Fits` (`∀ p, Exterior … p = some block → …`) splits in two: a
+  finite check inside the region (by `decide`), and the lemma outside. For the filled-cavity
+  experiment the cells of the filled exterior leave the region and become background, while the
+  cavity and the input device stay in it; this is why the region is a predicate, not a box.
 
 ---
 
-## 5. 规格改写（`RedstoneProps`）
+## 4. The engine
 
-### 5.1 泛化与删除
+Pared down from the full model, keeping the game's class and method names so that it can be read
+side by side with the Java sources.
 
-- `Java26_3` 改名为 `Game`，字段不变，文档改为"一个解释"。
-- **删除 `Spec/Vanilla.lean`**。
-- 新增 `Spec/Core.lean`：`def core : Game := …`，是完全可计算的定义。
-- `RedstoneProps` 改为依赖 `RedstoneCore`，不再依赖 `Redstone`。`View`、`mountFace`、
-  `resolvedTransport`、`decodeMove` 改用 Core 的类型。
-- 两个开放问题改为关于 `core`：
+| Module | Contents |
+|---|---|
+| `Redstone.Mechanics.Behaviour` | the monad `M`, `Behaviour` (signal, direct signal, analog signal, `canSurvive`, `neighborChanged`, `onPlace`, `affectNeighborsAfterRemoval`, `updateShape`, `tick`, `triggerEvent`, `useWithoutItem`, `getStateForPlacement`, `setPlacedBy`), `Rules` |
+| `Redstone.Mechanics.Update` | `setBlock` and its flags, the neighbour updater (stack and `multi`), shape updates, `updateNeighbourForOutputSignal`, scheduling ticks and block events, drops (`DropMode`) |
+| `Redstone.Mechanics.Power` | strong and weak power, conductors |
+| `Redstone.Mechanics.Tick` | the phases of a game tick: scheduled ticks, block events, block entities (moving pistons) |
+| `Redstone.Mechanics.PistonMotion` | `PistonStructureResolver` |
+| `Redstone.Mechanics.Dispatch` | the behaviour of every block state; `Level.step`, `Level.steps` |
+| `Redstone.Mechanics.Input` | the actions from outside (`use`, `set`, `destroy`, `place`, `break`); `Level.input`, `Level.runSchedule` |
+| `Redstone.Mechanics.PlaceAction` | what a survival player chooses when placing a block (`BlockPlaceContext`) |
+| `Redstone.Component.*` | `Dust`, `Torch`, `Simple` (block of redstone, target, lamp), `Diode`, `Repeater`, `Comparator`, `Observer`, `Lever`, `Button`, `Piston`, `Place` (survival placing and breaking) |
+
+---
+
+## 5. The specification (`RedstoneProps`)
+
+### 5.1 Generalisation
+
+- `Java26_3` becomes `Game`, with the same fields, documented as "an interpretation".
+- `Spec/Vanilla.lean` (`vanilla := sorry`) is deleted.
+- `def core : Game := …` is a fully computable definition built from the model.
+- The two open problems are about `core`:
 
   ```lean
   theorem smallest_noEntities : ∃ n < 56, Achievable core .record .noEntities n := sorry
   ```
 
-  这里剩下的 `sorry` 是"证明缺失"（开放问题本身），而不是"定义缺失"。
-  CI 检查：`#print axioms` 中，除这两个定理外不允许出现 `sorryAx`；`core` 及其依赖必须干净。
+  The remaining missing proof is the open problem itself, not a missing definition. `#print
+  axioms` of `core` and of everything it depends on shows no `sorryAx`.
 
-### 5.2 `core` 的各字段
+### 5.2 The fields of `core`
 
-| 字段 | 定义 |
+| Field | Definition |
 |---|---|
-| `State` | `Option Core.Level` |
+| `State` | `Option Redstone.Level` |
 | `Choice` | `Unit` |
-| `survivalStart` | 空区域；背景为空气（地面也可以是石头，待定） |
-| `survivalStep` | 一个放置动作（§5.4）或一个游戏刻 |
-| `enclose s ext` | 把 `background` 换成 `ext`（`none` 处保留原背景）；区域内不变 |
-| `view` | 方块来自 world；`entities := []`；`wiringCell` 由方块种类决定（非空气、非背景石英） |
-| `tick d h act () s` | 若 `act`，先施加输入（§5.5），再走一个 `Core.step` |
+| `survivalStart` | an empty world |
+| `survivalStep` | a survival placement, a survival break (§5.4), or a game tick |
+| `enclose s ext` | the cells of `ext` leave the region and become background; the region keeps the rest |
+| `view` | the blocks from the world; `entities := []` |
+| `tick d h act () s` | if `act`, first apply the input (§5.5), then one `Level.step` |
 
-### 5.3 为什么 `Choice := Unit` 可以接受
+### 5.3 Why `Choice := Unit` is acceptable
 
-原规格要求门在"任意合法环境选择"下都能工作，包括玩家走过通道、外部激活。在子集中：
+The original specification requires a door to work for every admissible choice of the
+environment, including a player walking through the hallway or external activation. In the
+subset:
 
-1. 调色板中没有对实体敏感的方块，所以玩家的位置不影响任何方块的演化；
-2. Java 中活塞推玩家不会改变方块结果；
-3. 雷击生火、生物破坏等"环境事件"连原规格也必须排除，否则任何门都不合格
-   （通道里出现一团火，`Clear` 就不成立）。
+1. no block of the palette is sensitive to entities, so the position of a player does not affect
+   the evolution of any block;
+2. in Java, a piston pushing a player does not change the outcome for blocks;
+3. environmental events such as lightning starting a fire or a mob breaking a block must be
+   excluded by the original specification too, or no door would qualify (a fire in the hallway
+   breaks `Clear`).
 
-因此 `Unit` 不是额外的弱化，而是把原规格没有写清的部分写死。这一条写进 `TRUST.md`，作为第二个信任点。
+So `Unit` is not an extra weakening: it writes down what the original specification left
+implicit. See [TRUST.md](TRUST.md), (C).
 
-### 5.4 生存可建造性
+### 5.4 Survival constructibility
 
-- **不能**用"所有方块都是可放置状态、且世界静止"的静态判据：它不可靠。
-  例如一个伸出但未充能的活塞是静止的，但生存中造它需要先充能再撤掉能源，撤能源的那一下就会触发收回。
-- 采用动态判据：从 `survivalStart` 出发，执行"放置"与"游戏刻"组成的序列。
-  - 放置 = `getStateForPlacement`（参数：点击面、玩家水平朝向、俯仰决定的六向朝向、点击高度）
-    + `setBlock(flags=11)` + `setPlacedBy`（活塞在这里会调用 `checkIfExtend`）。
-  - 放置的位置必须可替换（空气）。
-- **初版不允许破坏方块**：生存中破坏会掉出物品实体，有 10 刻拾取延迟，期间可能被活塞推动。
-  如果某扇门的建造必须拆临时方块，再扩展（例如要求拆除点周围 N 刻内无活塞运动，或者最小化地建模物品实体）。
-- 放置逻辑在现有完整模型中也**没有**实现（`useItemOn` 不放方块），所以 conformance 要新增 `place` 动作（§7.3）。
+- A static criterion ("every block is in a placeable state and the world is at rest") is
+  **unsound**: an extended, unpowered piston is at rest, but building it in survival needs power
+  that is then removed, and removing it retracts the piston.
+- So the criterion is dynamic: from `survivalStart`, a sequence of survival placements, survival
+  breaks and game ticks.
+  - Placing = `getStateForPlacement` (the clicked face, the player's horizontal facing, the
+    six-direction order of their view, the height of the click: `Redstone.Mechanics.PlaceAction`)
+    + `setBlock` with flags 11 + `setPlacedBy` (where a piston calls `checkIfExtend`). The target
+    cell must be replaceable.
+  - Breaking = `ServerPlayerGameMode.destroyBlock`. During construction drops run with
+    `DropMode.ignore`: an item entity affects no block of the palette and despawns after 6000
+    game ticks, and a door at rest is a fixed point, so waiting it out changes nothing
+    ([TRUST.md](TRUST.md), (D)).
+- While the door works, drops run with `DropMode.forbid`: an item in the hallway would be an
+  entity the model does not have.
+- The recorder has `place` and `break` actions, so that placement is checked against the server
+  like everything else (M13).
 
-### 5.5 输入装置（需要拍板，见 §9-Q3）
+### 5.5 Input devices
 
-- **direct**：对 `d.input` 执行 `use`（拉杆切换；按钮按下，20 或 30 刻后自动弹起）。
-- **repeater**：建议定义为"在 `d.input` 处放一个朝向 `d.support` 的 1 档中继器，由其后方一个外部红石块的放置/移除来驱动"。
-  这一层的具体化会影响时间常数，但对所有门相同，在比较中抵消（原规格 "The unit against a stopwatch" 已说明）。
+- **direct**: `use` on `d.input` (a lever toggles; a button is pressed and released 20 or 30
+  game ticks later).
+- **repeater**: a delay-1 repeater at `d.input` facing `d.support`, driven by placing and removing
+  a block of redstone behind it. This fixes a time constant, but the same one for every door, so
+  it cancels in comparisons (as the original specification says in "The unit against a
+  stopwatch").
 
 ---
 
-## 6. Core 与完整模型的关系（bridge）
+## 6. Conformance: the minimal suite
 
-完整模型 `formal/Redstone` **保留不删**，降为对拍的参照（oracle），不再承担证明的任务。
+### 6.1 Principles
 
-- 新建 `conformance/bridge`（Lake 包，依赖 `Redstone` 和 `RedstoneCore`）：
-  - `embed : Core.Level → Redstone.Level`；
-  - §2 末尾那些调色板事实的 `decide` 证明；
-  - 差分模糊测试：随机生成调色板内的小世界，比较 `embed (Core.step l)` 与
-    `Redstone.Rules.step (embed l)`；core 返回 `none` 的情况不比较。
-- 远期（可选）：在 Lean 中证明 refinement 定理
-  `Core.step l = some l' → Redstone.step (embed l) = embed l'`。
-  证出来以后，(S) 就退化为"完整模型在调色板上可靠"，可以借用完整模型的全部 conformance。
-  这是锦上添花，不在关键路径上。
+1. **The subset first, then the checks.** What is checked is the contract (S) of §1, not "as much
+   of the game as possible".
+2. **One mechanism per scenario**, as small as possible. Complex contraptions (whole doors,
+   computing circuits) are not in CI: when a door disagrees, nothing tells which mechanism is
+   wrong, and each of its mechanisms already has its own scenarios.
+3. **Compare only where the model answers.** A scenario on which the model answers `none` is
+   counted as out of the subset, separately. It is not a failure in itself, but dedicated
+   scenarios (`"expect": "outOfSubset"`) check that the model does leave the subset where it
+   should.
+4. **Scenarios come from the list of mechanisms, not from history.** Every mechanism is a row of
+   the list below, naming the scenarios that cover it; the list documents what the subset covers.
 
----
+### 6.2 Mechanisms
 
-## 7. Conformance 收缩（回应"现在管得太宽"）
-
-### 7.1 原则
-
-1. **先定子集，再定检查。** 检查的对象是 §1 的契约 (S)，不是"像游戏一样多"。
-2. **每个场景只测一个机制**，场景尽量小（通常不超过 4×4×4，不超过 40 刻）。
-   复杂机构（整扇门、计算电路）不进核心 CI：一扇门出错时无法定位是哪条机制错了，而其中的每条机制都已有单独的场景。
-3. **只在 core 返回 `some` 的部分比较。** 场景里出现 core 返回 `none` 的情况，算"越界"，单独统计；
-   越界不算失败，但要有专门的场景确认 core 确实在该越界的地方越界。
-4. **场景从机制清单生成，不从历史积累。** 每个机制对应清单里的一行，每行写明覆盖它的场景；
-   清单本身就是 core 覆盖了什么的文档。
-
-### 7.2 机制清单（初版骨架）
-
-| # | 机制 | 典型场景 |
+| # | Mechanism | Typical scenario |
 |---|---|---|
-| M1 | 红石线信号衰减、连接形状、上下坡、被方块切断 | 线 × 导体/玻璃/半砖 |
-| M2 | 强充能/弱充能、导体传递 | 拉杆→方块→线 / 灯 |
-| M3 | 火把熄灭/点亮的 2 刻延迟、更新顺序 | 火把 + 方块 + 线 |
-| M4 | 中继器延迟 1–4 档、锁存、脉冲延长 | |
-| M5 | 比较器比较/相减、侧面输入、1 刻延迟 | |
-| M6 | 侦测器检测形状/状态变化、2 刻脉冲、链式反应 | |
-| M7 | 活塞伸出/收回、QC、BUD | |
-| M8 | 粘性活塞 0 刻脉冲吐块、短脉冲 | |
-| M9 | 推动结构解析：12 方块上限、黏液/蜂蜜粘连、黑曜石阻挡、带釉陶瓦 | |
-| M10 | B36 移动方块的落位时机、`finalTick` | |
-| M11 | 计划刻优先级与同刻顺序、方块事件顺序 | |
-| M12 | 按钮（石 20 刻/木 30 刻）、拉杆 | |
-| M13 | 放置逻辑：每种方块的朝向与初始状态、放置后的反应 | 新动作 `place` |
-| M14 | 越界：掉落、火把烧毁、写出区域 | 确认返回 `none` |
+| M1 | Dust: signal decay, connection shape, up and down steps, cut by blocks | dust × conductor / glass / slab |
+| M2 | Strong and weak power, conductors | lever → block → dust / lamp |
+| M3 | Torches: 2-tick delay, update order | torch + block + dust |
+| M4 | Repeaters: delays 1–4, locking, pulse extension | |
+| M5 | Comparators: compare and subtract, side inputs, 1-tick delay | |
+| M6 | Observers: shape and state changes, 2-tick pulse, chains | |
+| M7 | Pistons: extending, retracting, QC, BUDs | |
+| M8 | Sticky pistons: 0-tick pulses, spitting blocks, short pulses | |
+| M9 | Push structure: 12-block limit, slime and honey, obsidian, glazed terracotta | |
+| M10 | B36: when moving blocks land, `finalTick` | |
+| M11 | Scheduled tick priority and order, block event order | |
+| M12 | Buttons (stone 20 ticks, oak 30 ticks), levers | |
+| M13 | Placement: orientation and initial state of every block, reactions after placing; breaking | actions `place`, `break` |
+| M14 | Out of the subset: drops, torch burnout, writes outside the region | `"expect": "outOfSubset"` |
 
-### 7.3 来源与工作量
+### 6.3 Source
 
-- 现有 13933 个场景中，只用 §2 调色板、无实体、无特殊设置、只用 `use/set/destroy` 的有 **2422** 个。
-  分布：`piston` 793、`comparator` 407、`repeater` 406、`observer` 262、`torch` 253、`dust` 130、
-  `button` 93、`lever` 61，以及 `piston-door` 6 个等。
-  从中按 §7.1-2 挑出小而单一的场景，作为初始的 core 套件即可，不需要全部纳入。
-- 其中 `destroy` 一律带 `drop=false`，而生存中破坏会掉落：在 core 里 `destroy` 只作为场景布置动作，不作为生存动作。
-- 新增：`place` 动作（recorder 要用假玩家执行 `BlockItem.useOn`），对应 M13；以及 M14 的越界场景。
-- 新建 `conformance/core/`：自己的 runner（复用 `Runner/Json`、`Trace`、`Compare` 的格式代码）。
-  CI 只跑这一套。
-- 现有完整套件与 `formal/Redstone` 一起冻结为参照，不再要求随核心演进。是否最终删除，之后再定。
+The initial suite was selected in wave 0 from the 13933 recorded scenarios of the full model:
+palette-only, no entities, default settings, actions `use` / `set` / `destroy` without drops, at
+most 40 blocks, at most 100 game ticks, in the single-mechanism units `dust`, `torch`, `repeater`,
+`comparator`, `observer`, `lever`, `button` and `piston`. That leaves 1782 scenarios with their
+traces, in `conformance/data/scenarios` and `conformance/data/traces`. `destroy` there is a
+harness action (without drops), not a survival action. M13 and M14 come with new scenarios
+recorded with the `place` and `break` actions of the recorder.
 
 ---
 
-## 8. 里程碑
+## 7. Units of wave 1
 
-| 阶段 | 产出 | 验收 |
+The components are completed in parallel; until a component is done, its blocks answer `none`
+(`Behaviour.unmodelled`), and the signatures other modules use are fixed.
+
+| Unit | Scope |
+|---|---|
+| 1 | Dust (`Redstone.Component.Dust`) |
+| 2 | Torches (`Redstone.Component.Torch`) |
+| 3 | Diodes: repeaters and comparators (`Diode`, `Repeater`, `Comparator`) |
+| 4 | Observers (`Redstone.Component.Observer`) |
+| 5 | Pistons (`Redstone.Component.Piston`, `Redstone.Mechanics.PistonMotion`) |
+| 6 | Survival placing and breaking (`Redstone.Component.Place`) |
+| 7 | Recorder actions `place` and `break`, and their scenarios |
+| 8 | `core : Game` in `formal/RedstoneProps`, replacing `vanilla` |
+| 9 | Documentation and CI |
+
+---
+
+## 8. Milestones
+
+| Stage | Output | Acceptance |
 |---|---|---|
-| P0 | `RedstoneCore` 骨架：Block、Level、World、M、Update、Power | `lake build` 通过 |
-| P1 | 组件 M1–M12 + Tick | core 套件中从现有场景挑出的部分全部一致 |
-| P2 | `Place` + recorder 的 `place` 动作 + M13/M14 | 新场景一致 |
-| P3 | 规格改写：`Game`、`core`、删除 `vanilla`、更新两个开放问题 | CI 中 `#print axioms` 检查通过 |
-| P4 | **D10**：把 SacredRedstone 的 56 格门编码出来，证明 `Achievable core .record .noEntities 56` | 不含 sorry；证明过程主要是 `decide`/`rfl` |
-| P5 | bridge 差分模糊测试；可选的 refinement 定理 | |
+| P0 | Skeleton: blocks, `Level`, world, `M`, update, power, tick, levers, buttons, block of redstone, target, lamp (wave 0, done) | `lake build` passes; lever and button scenarios agree |
+| P1 | Components M1–M12 | the scenarios of §6.3 agree or leave the subset only where they should |
+| P2 | Placing and breaking, the recorder's `place` / `break`, M13 / M14 | the new scenarios agree |
+| P3 | The specification: `Game`, `core`, `vanilla` deleted, the open problems about `core` | `#print axioms` of `core` shows no `sorryAx` |
+| P4 | **D10**: encode the 56-block record door and prove `Achievable core .record .noEntities 56` | no `sorry`; the proof is mostly `decide` / `rfl` |
 
-P4 是对规格本身的检验：如果现有纪录门在 core 上都证不出合格，说明规格（或 core 的越界清单）过严，要先修。
+P4 tests the specification itself: if the record door cannot be shown to qualify in `core`, the
+specification (or the out-of-subset list) is too strict and must be fixed first.
 
 ---
 
-## 9. 待拍板的问题
+## 9. Open questions
 
-- **Q1** `Choice := Unit` 加上 §5.3 的论证，是否接受？
-- **Q2** 调色板范围：只服务 3×3 门（§2），还是留出更广的扩展口？
-  建议先只做门；`Block` 用归纳类型，扩展只需要加构造子。
-- **Q3** repeater 输入装置按 §5.5 的建议具体化，是否可以？
-- **Q4** 建造初版不允许破坏方块，是否可以？会不会排除掉 56 格纪录门？需要先看它的建造过程。
-- **Q5** 完整模型 `formal/Redstone` 与现有完整 conformance 是冻结为参照，还是直接移出主分支？
-- **Q6** 文档语言：本稿为中文讨论稿；落地时模块文档沿用仓库惯例（英文、Java 类名）？
+- Whether `survivalStart` has a ground of stone or of air.
+- Whether the support shape of a moving block should be refined by progress (§1.2, item 6), if
+  a door needs a component attached to a moving block.
+- Which further quirks a record door needs that the palette does not yet cover (§2): each answer
+  extends the palette with a reason.
