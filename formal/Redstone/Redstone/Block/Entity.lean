@@ -60,6 +60,13 @@ def new? : BlockId → Option BlockEntity
   | .comparator => some (.comparator {})
   | _ => none
 
+/-- `BlockEntityType.isValid(state)`: the block entity is of the type the block `id` has. -/
+def validFor (be : BlockEntity) (id : BlockId) : Bool :=
+  match be, id with
+  | .piston _, .moving_piston => true
+  | .comparator _, .comparator => true
+  | _, _ => false
+
 /-- The registry name of the type, as a trace writes it. -/
 def typeName : BlockEntity → String
   | .piston _ => "minecraft:piston"

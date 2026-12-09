@@ -98,9 +98,15 @@ def tickBlockEntities : M Unit := do
   let tickers := (← get).blockEntityTickers
   tickers.forM fun p => do
     let l ← get
-    if l.blockEntityTickers.contains p && (l.blockEntities p).isSome then
-      modify fun l => { l with tickedBlockEntities := p :: l.tickedBlockEntities }
-      (← behaviour (← getBlock p)).blockEntityTick p
+    -- `BoundTickingBlockEntity.tick`: the ticker runs only while the block there is of the
+    -- block entity's type (`BlockEntityType.isValid`); only then does a moving block record
+    -- the time of its tick (`lastTicked`).
+    if l.blockEntityTickers.contains p then
+      if let some be := l.blockEntities p then
+        let state := l.blockAt p
+        if be.validFor state.id then
+          modify fun l => { l with tickedBlockEntities := p :: l.tickedBlockEntities }
+          (← behaviour state).blockEntityTick p
   modify fun l => { l with tickingBlockEntities := false }
 
 /-- One game tick. -/

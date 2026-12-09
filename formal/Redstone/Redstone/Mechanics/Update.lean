@@ -380,8 +380,7 @@ def setBlockInChunk (p : Pos) (state : Block) (flags : Nat) : M (Option Block) :
   if !flags.testBit UpdateFlag.skipOnPlace then newB.onPlace p old moved
   if state.hasBlockEntity && (← getBlock p).is state.id then
     -- `blockEntity.isValidBlockState(state)`: the block entity is of the type of the block's.
-    let valid (be : BlockEntity) := (BlockEntity.new? state.id).any (·.typeName == be.typeName)
-    if ((← peekBlockEntity p).any valid) then
+    if ((← peekBlockEntity p).any (·.validFor state.id)) then
       if newB.ticksBlockEntity then addBlockEntityTicker p else removeBlockEntityTicker p
     else
       removeBlockEntity p
