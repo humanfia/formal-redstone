@@ -1,8 +1,0 @@
-{
-  "name": "observer-clock--circuit--settle-idle",
-  "ticks": 30,
-  "box": {"min": [-14, -13, -14], "max": [14, 15, 14]},
-  "blocks": [
-    {"pos": [0, 1, 0], "state": "minecraft:observer[facing=east,powered=false]"}
-  ]
-}

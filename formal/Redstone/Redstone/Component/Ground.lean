@@ -111,9 +111,7 @@ Each entry gives the Java class, its blocks, what it overrides, and why inert is
   dispenser's bone meal reaches `growCrop` of this file through `Redstone.Component.BoneMeal`
   and sets `Level.overflow` (a world-generation feature). Bone meal from a player's hand is
   `ItemStack.useOn`, which only the blocks of a component can answer (`Growth.withBoneMeal`):
-  on these blocks it does nothing in the model. They stay inert because the lemmas of
-  `formal/RedstoneProps/RedstoneProps/ShiftInvariance` take moss and netherrack as blocks whose
-  behaviour is `Behaviour.inert`.
+  on these blocks it does nothing in the model, and their behaviour is `Behaviour.inert`.
 * `NetherrackBlock` (netherrack). Bone meal only: from a dispenser it is modelled
   (`growCrop`), from a player's hand it does nothing, as above.
 * `StructureVoidBlock` (structure_void). `getShape`, `getRenderShape`, `getShadeBrightness`:

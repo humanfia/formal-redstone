@@ -6,11 +6,10 @@ This project formalizes Minecraft redstone in [Lean 4](https://lean-lang.org). I
 repository with two parts:
 
 * `formal/`: pure Lean. `formal/Redstone` is the model, a Lake project that depends on Lean
-  alone; `formal/RedstoneProps` holds the propositions about it and their proofs, a Lake project
-  that requires the model and [Mathlib](https://github.com/leanprover-community/mathlib4).
+  alone; `formal/RedstoneProps` holds propositions about it, a Lake project that requires the
+  model and [Mathlib](https://github.com/leanprover-community/mathlib4).
 * `conformance/`: everything that relates the model to the real server: the server environment,
-  the recorder, the extraction of the game's data, the runner, the export of theorems as
-  scenarios, the driver, the fuzzers, and the recorded scenarios and traces.
+  the recorder, the extraction of the game's data, the runner, the driver, the fuzzers, and the recorded scenarios and traces.
 
 The work has three parts:
 
@@ -20,11 +19,10 @@ The work has three parts:
    them: power, neighbour and shape updates, scheduled block and fluid ticks, block events,
    random ticks, light, drops, and the phases of a game tick in the game's order.
 2. **The conformance tests.** The model is executable and is compared with the real server,
-   game tick by game tick, on 15282 recorded scenarios.
-3. **The theorems.** Statements about concrete circuits (gates, latches, clocks, adders,
-   piston doors, item sorters, ...) proved against the model by letting the Lean kernel
-   evaluate it, with no axiom beyond Lean's standard three. A statement that is not proved
-   yet may be written as a theorem whose proof is missing (`sorry`).
+   game tick by game tick, on 13933 recorded scenarios.
+3. **The propositions.** Today two open problems: a regular semi-seamless 3×3 piston door
+   without entities smaller, and one faster, than the records, stated as theorems whose proofs are missing
+   (`sorry`).
 
 The reference is **Minecraft: Java Edition 26.3**. Definitions follow the game's code and carry
 its names, so that they can be read side by side with it.
@@ -48,8 +46,7 @@ default target, so a bare `lake build` there builds nothing: name what to build.
 ```sh
 cd formal/RedstoneProps
 lake exe cache get                               # a prebuilt Mathlib, instead of compiling it
-lake build RedstoneProps.AndGateTruthTable       # one proposition, and what it imports
-lake build RedstoneProps                         # every proposition (hours: see below)
+lake build RedstoneProps                         # every module
 ```
 
 To compare the model with the recorded server traces, build the runner and run the driver from
@@ -60,7 +57,7 @@ the root of the repository; neither needs Minecraft:
 python3 conformance/driver/driver.py             # every scenario under conformance/data/scenarios
 ```
 
-Its last line is `15282 of 15282 scenarios agree with the server` on `main` today.
+Its last line is `13933 of 13933 scenarios agree with the server` on `main` today.
 
 ## Usage
 
@@ -80,32 +77,24 @@ rev = "main"
 subDir = "formal/Redstone"
 ```
 
-To prove something about a circuit, add an entry to `formal/RedstoneProps`, start it with
-`import RedstoneProps.QuiescentLevelStaysForever.Circuit`, and follow
-[formal/RedstoneProps/README.md](formal/RedstoneProps/README.md).
-
 ## Layout
 
 ```
 formal/Redstone/          the model: the game (Basic, Block, Component, Entity, World,
                           Mechanics), modules `Redstone.*`; Lean alone
-formal/RedstoneProps/     the propositions: every file or directory directly under
-                          RedstoneProps/ is one entry, named after what it states
-                          (`RedstoneProps.AndGateTruthTable`); proof tools, specifications
-                          and observations live in the entry that first needs them (the
-                          foundation is `QuiescentLevelStaysForever`)
+formal/RedstoneProps/     the propositions: one file each directly under RedstoneProps/,
+                          the definitions they use under RedstoneProps/Spec/
 conformance/data/         scenarios, traces, pending scenarios, palettes (FORMAT.md)
 conformance/runner/       the Lean runner: runs scenarios through the model (Lake package)
 conformance/driver/       driver.py: runs the runner over many scenarios and sums up
-conformance/export/       turns the theorems into scenarios (Lake package and scripts)
 conformance/recorder/     records traces on the real server
 conformance/extract/      generates the model's tables from the server's data
 conformance/minecraft/    the reference environment of the server
 conformance/fuzz/         random scenarios
 ```
 
-Namespaces do not follow the directories: a model declaration is in `Redstone`, a theorem in
-`Redstone.Theorems.…`.
+Namespaces do not follow the directories: a model declaration is in `Redstone`, a definition
+of a specification in `Redstone.Spec.…`, an open problem in `Redstone.Problems.…`.
 
 ## What is modelled
 
@@ -172,17 +161,14 @@ work ("Testing against the server" below).
 
 ### Propositions
 
-The entries of `formal/RedstoneProps`, modules `RedstoneProps.<Entry>`; the table of
-[formal/RedstoneProps/README.md](formal/RedstoneProps/README.md) groups them by topic.
+The modules of `formal/RedstoneProps`; [formal/RedstoneProps/README.md](formal/RedstoneProps/README.md)
+says more.
 
-| Entries | Contents |
+| Module | Contents |
 |---|---|
-| `QuiescentLevelStaysForever` and its parts | the proof foundation: levels from lists of blocks, checkpoints and the command `checkpoints`, `circuit_decide`, rest for ever, cycle certificates, `assert_standard_axioms`, what is observed of a level; `KernelRunsSmokeCircuits` is the regression guard of the model, `RestingHoppersStayForever` rest with hoppers, `FrameRuleFailsAtDistanceTwo` the frame rule stated and refuted at distance 2 |
-| lemma entries | generic lemmas about single components and parts of the engine, among them time-shift invariance of a tick for three classes of levels (`ShiftInvariance`, `ShiftInvarianceWithHoppers`, `ShiftInvarianceHoppersBesideRedstone`) and the rest states of a dust line and a repeater chain of any length (`DustLineSettlesFifteenMinusDistance`, `RepeaterChainOfAnyLengthDelays`) |
-| specifications | what it means for a contraption to be a working piston door (`Simple2x2DoorIsPistonDoor/PistonDoor.lean`), a regular semi-seamless 3×3 door and its volume and speed categories (in `SemiSeamless3x3MinimumCriterion` and `FastestSemiSeamless3x3DoorExists`) |
-| circuit entries | concrete circuits: gates, latches, clocks, adders, piston doors, item sorters, ...; every proof is complete |
-| `SmallestSemiSeamless3x3DoorVolumes`, `FastestSemiSeamless3x3DoorExists` | open problems: statements about the specifications whose proofs are missing, the only place where a missing proof is allowed. Today the three piston door records and `vanilla`, the interpretation of the real game they are about |
-| `FourBitAdderAddsAllInputs`, `ItemSorterSortsUntilChestFull`, `DropperTFlipFlopToggles2048Pulses`, `HopperClockKeepsPeriodTenThousandTicks` | theorems that take hours of kernel time: the 4-bit adder for all 512 inputs, the item sorter, the dropper T flip-flop, Etho's hopper clock |
+| `RedstoneProps.Spec.*` | what a regular semi-seamless 3×3 piston door is, after the community rules for piston doors, and its volume and speed records; `vanilla`, the interpretation of the real game, not constructed yet |
+| `RedstoneProps.SmallestSemiSeamless3x3Door` | open problem: such a door without entities fits in fewer than 56 blocks, the record |
+| `RedstoneProps.FastestSemiSeamless3x3Door` | open problem: such a door without entities opens in fewer than 6 game ticks, faster than the record |
 
 ## What is left out
 
@@ -200,7 +186,7 @@ codes, the chunks of the test world, and item data whose effect is given by comp
 than by the item.
 
 Where the model meets any of this it sets `Level.overflow` instead of going on with a wrong
-state, the runner fails the scenario, and every theorem states `overflow = false`. Each
+state, and the runner fails the scenario. Each
 module lists what it leaves out, and why, in its docstring.
 
 ## Testing against the server
@@ -210,11 +196,7 @@ actions applied to it) is run on the server, which records a *trace* of every ga
 the model must reproduce the trace exactly.
 
 * `conformance/data/scenarios/<unit>/*.json` and `conformance/data/traces/<unit>/*.trace.json`:
-  15282 scenarios in 55 units, all replayed by `conformance/driver/driver.py`. They include
-  `conformance/data/scenarios/theorems`, a scenario for every run a theorem talks about, so
-  that the circuits that are proved are also checked on the real server
-  ([conformance/data/scenarios/theorems/README.md](conformance/data/scenarios/theorems/README.md),
-  written by `conformance/export`).
+  13933 scenarios in 53 units, all replayed by `conformance/driver/driver.py`.
 * `conformance/data/pending`: 26 recorded scenarios the model does not reproduce. Every one of
   them waits for something left out by decision (a mob, the player's inventory or menu,
   `ItemStack.useOn`, a boat or armour stand in motion, a portal, a loot table), and each is
@@ -248,85 +230,11 @@ python3 conformance/driver/driver.py --pending conformance/data/pending/scenario
 
 ### On a cluster
 
-Building the proofs and recording need more than a login node. With Slurm:
+Recording needs more than a login node. With Slurm:
 
 ```sh
 export SLURM_PARTITION=<partition>     # conformance/recorder/record.sh submits its own jobs
-mkdir -p .lake/logs
-printf 'cd formal/RedstoneProps\nLEAN_NUM_THREADS=16 lake build RedstoneProps\n' > .lake/logs/job.sh
-srun -c 16 --mem 96G bash .lake/logs/job.sh > .lake/logs/job.log 2>&1
 ```
-
-`lake build RedstoneProps` checks about 320 proof files and, with them, the four exhaustive
-entries, which need a node of their own for hours; to leave those out, name the other entries
-(`conformance/export/check_coverage.py --list` prints the circuit entries). Give every file
-checked at once about 6 GB (`formal/RedstoneProps/README.md`, "What it costs").
-
-## What is proved
-
-A theorem here is about a **concrete circuit**: a fixed level, written down block by block, and
-a fixed schedule of inputs. It states what the circuit shows after given game ticks (a lamp, a
-piston, the items in a chest, a signal strength), and that the model never reached one of its
-bounds (`overflow = false`), under the real rules of the game (`rules`). The kernel checks it by
-evaluating the model one game tick at a time between written-out checkpoints; nothing is
-trusted but the kernel. `assert_standard_axioms` after a theorem fails the build unless it
-depends on nothing but `propext`, `Classical.choice` and `Quot.sound`. 1701 of the 1725
-theorems of the circuit entries, the specifications and the open problems are followed by one. Of
-the other 24, 21 are helpers stated next to them (for instance the sixteen cases of
-`Analog/Encoder.lean`), and 3 are the piston door records of the open problems, whose
-proofs are missing. Most generic lemmas have none of their own. The
-method, its cost and its limits are in
-[formal/RedstoneProps/README.md](formal/RedstoneProps/README.md).
-
-| Topic | What is proved there |
-|---|---|
-| `Basics` | the eight worked examples: lever and lamp, torch inverter, repeater delay, dust decay, RS latch, sticky piston, hopper pair, repeater clock |
-| `Wire` | signal transport: dust range, redirection, diagonal cuts, repeater chains, slab staircase, torch ladder and tower, dot and cross, two-way repeater |
-| `Logic` | every two-input gate, three-input gates, majority, multiplexer, comparator XOR, piston gates; full truth tables |
-| `Pulse` | pulse generators, limiters, extenders, edge detectors |
-| `Clock` | repeater, torch, comparator and rapid clocks, burnout; all but the rapid clock proved to run for ever |
-| `Memory` | latches, D, JK and T flip-flops (also of torches and dust only), piston memory, analog memory, ripple counter, shift register, a 2×2 RAM |
-| `Analog` | comparator modes, subtraction, maxima, the signal ladder and thermometer over all sixteen strengths, a strength-to-binary encoder, analog sources |
-| `Arithmetic` | half, full, 2-bit and 4-bit adders, a comparator full adder, the analog adder, a line decoder, 7-segment decoders for two bits and for the digits 0 to 9 |
-| `PistonBasic`, `PistonStructure` | single pistons (push limit, quasi-connectivity, BUD, block dropping, clocks, instant wire); slime and honey structures, zero-tick pulses, the flying machine (one stroke, with a certificate) |
-| `PistonDoor` (with the specification `Simple2x2DoorIsPistonDoor/PistonDoor.lean`) | doors that satisfy `Spec.PistonDoor.Works`: 2×2, flush 2×2, hidden 1×2 and 2×1, two 3×3 doors; iron doors, trapdoors, gates, double door, airlock |
-| `Observer` | pulses, chains, clocks, update detection, observers and pistons, doorbell, pulse multiplier |
-| `Hopper`, `ContainerSignal`, `Dropper` | item transfer, hopper clocks and rings (for ever), comparators on containers, item counter, item sorter, Etho's hopper clock, dropper elevator and T flip-flop, randomizer |
-| `RailMisc`, `Misc` | powered and activator rails, the remaining components; ABBA circuit, sequencer, combination lock, delay line |
-
-The table in [formal/RedstoneProps/README.md](formal/RedstoneProps/README.md) says more of each
-topic; the main file of each entry says what it proves and what it does not.
-
-**For ever.** Where a circuit comes to rest, the statement holds for every later game tick
-(`Quiescent`, `QuiescentBE`). Clocks have a cycle certificate (after one period the level is
-itself shifted in time), and for levels of plain blocks, redstone components and pistons, of
-hoppers and containers among inert blocks, and of hoppers, chests and barrels beside reacting
-redstone components, a game tick is proved to commute with the time shift
-(`ShiftInvariance` and the entries next to it), so those clocks are proved periodic for ever.
-
-**Exhaustive.** The exhaustive entries prove the 4-bit ripple-carry adder correct for all 512
-inputs (and every single lever flip between them), the item sorter for every item until its
-chest is full, the dropper T flip-flop for its first 2048 pulses and Etho's hopper clock for
-hundreds of periods with one, two and three items.
-
-**What is not proved**, and why:
-
-* **No frame rule.** "Blocks far away do not matter" is stated (`FrameRuleFailsAtDistanceTwo`),
-  proved **false at distance 2** (dust sends neighbour updates two blocks away) and open beyond.
-  So every theorem is about a complete level, and a circuit built of proved parts is evaluated
-  as a whole: there are no statements "for every length n" about a run, and the 4-bit adder is
-  not composed from full adders.
-* **Whole-delay lemmas** about a component over an arbitrary level exist only as
-  characterisations of rest states (`DustLineSettlesFifteenMinusDistance`, `RepeaterChainOfAnyLengthDelays`); the delay of a chain as a
-  statement about a run is proved for concrete chains.
-* **Bounded runs where "for ever" is not reached**: Etho's hopper clock, which has a piston next
-  to a container, and the dropper T flip-flop are proved for the runs above, not for ever; the
-  item sorter is proved up to a full chest; the flying machine has a one-period certificate,
-  and its flight for ever is conditional on translation invariance, which is not proved.
-* **Not built**: the letters A to F of a hexadecimal 7-segment display.
-* **Circuits whose evaluation moves an entity** (dropped items, minecarts, primed TNT,
-  projectiles) are out of reach of the kernel: entity motion is computed in `Float`, which the
-  kernel cannot evaluate. They are modelled and tested against the server, not proved.
 
 ## Contributing
 
@@ -345,10 +253,9 @@ welcome. Please follow the project conventions:
 * What the model cannot represent calls `Level.setOverflow` and is listed in the module
   docstring under what is left out.
 * Traces come from the server only (`conformance/recorder/record.sh`).
-* A proved theorem depends on Lean's three standard axioms only: `assert_standard_axioms`
-  after it fails the build otherwise. A statement that is not proved yet may be written as a
-  theorem whose proof is missing (`sorry`), without `assert_standard_axioms`, and only in
-  the open-problem entries. No `admit`, `native_decide` or new axiom.
+* A proved theorem depends on Lean's three standard axioms only. A statement that is not
+  proved yet may be written as a theorem whose proof is missing (`sorry`). No `admit`,
+  `native_decide` or new axiom.
 * In a `.lean` file the word `sorry` stands only where a proof is missing, never in a comment
   or a docstring (write `sorryAx` or "a missing proof" there), so that a search for it finds
   real gaps only. The tactic `stop` and `sorryAx` used by name leave a proof out as well.

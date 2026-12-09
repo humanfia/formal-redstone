@@ -614,8 +614,6 @@ def gen_items(g):
     size, which is what a reader checks against the game, and as a binary search tree on
     `Redstone.itemKey` of those names, which is what the model evaluates (see
     `formal/Redstone/Redstone/Basic/ItemKey.lean`).
-    `formal/RedstoneProps/RedstoneProps/ItemStackSizeTableMatchesList.lean` proves that the tree
-    finds exactly what a scan of the list finds, so the two cannot drift apart.
     """
     o = [g.header("Items", ["Redstone.Basic.ItemKey"])]
     sizes = {item["id"]: item["maxStackSize"] for item in g.dump["items"]}

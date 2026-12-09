@@ -4,9 +4,8 @@ module
 # Iterating a function
 
 `iterate f n` applies `f` `n` times. It is defined as `Nat.iterate` of Mathlib (`f^[n]`), which
-the model does not import: the two functions are equal (`iterate_eq_nat_iterate`, in
-`formal/RedstoneProps/RedstoneProps/QuiescentLevelStaysForever/Base.lean`), and the kernel evaluates
-them in the same steps.
+the model does not import: the two functions are equal, and the kernel evaluates them in the
+same steps.
 -/
 
 @[expose] public section
