@@ -5,7 +5,7 @@ import RedstoneProps.Spec.SemiSeamless3x3
 
 The speed category of the community rules (§4.3, "FASTEST") for the doors of
 `Spec/SemiSeamless3x3.lean`: the same hallway, the same interpretation of the game
-(`Java26_3`), the same input standards and entity policies, and the same doors (`Admissible`).
+(`Game`), the same input standards and entity policies, and the same doors (`Admissible`).
 
 The rule counts time in game ticks from the input, which is given by a repeater (a record door
 has to work with the input of a player as well). Two doors are compared rank by rank, and the
@@ -28,9 +28,10 @@ first rank on which they differ decides:
   and no door of the category attains a tuple that is smaller in the lexicographic order**
   (`Times.rank`, rank 1 most significant). This is the statement for an arbitrary
   interpretation `g`, as `ExactMinimum` is for the volume.
-* **`fastest_noEntities`: in the real game (`vanilla`), with the record input standard and
-  without entities, some door attains deadlines whose opening time is below the record's**, and
-  so beats the record on rank 1. It is an open statement, with its proof missing, and lives in
+* **`fastest_noEntities`: in `core`, the subset of the real game that `formal/Redstone` models,
+  with the record input standard and without entities, some door attains deadlines whose
+  opening time is below the record's**, and so beats the record on rank 1. It is an open
+  statement, with its proof missing, and lives in
   `formal/RedstoneProps/RedstoneProps/FastestSemiSeamless3x3Door.lean`.
 
 `Times` is six numbers of game ticks. `Timed` says that they are deadlines of one door, from
@@ -56,7 +57,8 @@ starts ends in the invariant `ready` of the working door, within the deadline `b
 door itself. From there the door works as before.
 
 `Attains g std pol t` says that a door is `Admissible g std pol`, that one of the builds which
-make it admissible (`Built`) also works with a repeater as built, and that this build is `Timed`
+make it admissible (`Built`) also works with a repeater as built (with the repeater harness
+equipped, `installed`), and that this build is `Timed`
 by `t`. The doors compared here are therefore doors that the volume statements count. For the
 record standard the repeater is asked for by `Admissible` already. For the benchmark standard it
 is an extra condition, since the rule times with it.
@@ -83,10 +85,13 @@ the record value.
 
 * **The whole record tuple.** Only the opening and closing times of the record are known, so
   `fastest_noEntities` compares rank 1 only. The record itself is
-  `ExactFastest vanilla .record .noEntities t` for the tuple `t` of the fastest door, and this
-  file does not name that tuple.
-* **Anything about the real game.** `vanilla` is a placeholder without a definition. Before it
-  is defined, only what holds in every interpretation can be proved about it.
+  `ExactFastest g .record .noEntities t` in an interpretation `g` of the whole game, for the
+  tuple `t` of the fastest door; this file does not name that tuple.
+* **A lower bound in the real game.** The interpretation the open problem is about is `core`,
+  a sound but incomplete subset of the game (`Spec/Core.lean`). A door that `core` times is a
+  door of the real game with those times, under the trust assumption of the subset
+  (`formal/Redstone/TRUST.md`). `ExactFastest core` is not the record of the real game: its
+  lower bound ranges over the doors of the subset only.
 * **The end of the last movement in rank 1.** `Clear` reads block states. A block that a piston
   starts to move, or the head of a piston that starts to retract, leaves air in its cell at
   once and travels for up to two more game ticks. So what leaves the passage sideways stops
@@ -122,7 +127,7 @@ the record value.
   for the closed door the front only. A movement behind the walls that shows through them (the
   rule counts z-fighting) is not seen by a `View`.
 * **The unit against a stopwatch.** Whether the deadline `n` is `n` game ticks of the rule or
-  differs from it by a constant depends on where `vanilla.tick` puts the activation in its
+  differs from it by a constant depends on where `g.tick` puts the activation in its
   tick. The constant is the same for every door, and cancels in the two reset times.
 
 This file has the definitions only.
@@ -142,7 +147,7 @@ def Shut (d : Layout) (v : View) : Prop := ∀ p, d.panel p → v.blockAt p = qu
 
 /-- `n` game ticks after the tick of the activation, `P` holds, and it holds at every later
 observation for as long as no input follows, whatever the environment does. -/
-def SettledBy (g : Java26_3) (d : Layout) (h : Harness) (P : View → Prop) (l : g.State)
+def SettledBy (g : Game) (d : Layout) (h : Harness) (P : View → Prop) (l : g.State)
     (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, cs.length = n + 1 →
     let r := operate g d h l true cs
@@ -152,7 +157,7 @@ def SettledBy (g : Java26_3) (d : Layout) (h : Harness) (P : View → Prop) (l :
 /-- After the tick of the activation and `n` more game ticks, a second activation in any later
 game tick brings the door back to `ready back` within `bound back`. Returning to the invariant
 is what "properly" asks for: the door remains functional. -/
-def RearmedBy (g : Java26_3) (d : Layout) (h : Harness) (ready : Phase → g.State → Prop)
+def RearmedBy (g : Game) (d : Layout) (h : Harness) (ready : Phase → g.State → Prop)
     (bound : Phase → ℕ) (back : Phase) (l : g.State) (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, n + 1 ≤ cs.length →
     ∀ cs' : List g.Choice, cs'.length = bound back + 1 →
@@ -193,7 +198,7 @@ def Times.ruleRank (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℤ ×�
 
 /-- The six deadlines of `t` hold for the door, from every state of its invariant `ready`:
 the three of the opening from a closed door, the three of the closing from an open door. -/
-structure Timed (g : Java26_3) (d : Layout) (b : Box) (h : Harness)
+structure Timed (g : Game) (d : Layout) (b : Box) (h : Harness)
     (ready : Phase → g.State → Prop) (bound : Phase → ℕ) (t : Times) : Prop where
   opening : ∀ l, ready .closed l → SettledBy g d h (Clear d b) l t.opening
   openingVisible : ∀ l, ready .closed l →
@@ -207,15 +212,16 @@ structure Timed (g : Java26_3) (d : Layout) (b : Box) (h : Harness)
 /-- Some door of the category has the deadlines `t`. The door is `Admissible`, `w` and `bound`
 are one of the builds that make it so (`Built`), and the times are those of this build as it
 stands, driven by a repeater. -/
-def Attains (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
+def Attains (g : Game) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
   ∃ (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ),
     Admissible g std pol d b ∧ Built g std pol d b w bound ∧
-    ∃ ready, Works g d b pol .repeater .ordinary bound .opened w ready ∧
+    ∃ ready, Works g d b pol .repeater .ordinary bound .opened
+        (installed g d b .repeater w .ordinary) ready ∧
       Timed g d b .repeater ready bound t
 
 /-- Attainment and a universal lower bound in the same fixed game and record category: no door
 attains a tuple that is lexicographically smaller. -/
-def ExactFastest (g : Java26_3) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
+def ExactFastest (g : Game) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
   Attains g std pol t ∧ ∀ u, Attains g std pol u → t.rank ≤ u.rank
 
 end Redstone.Spec.SemiSeamless3x3
