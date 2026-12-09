@@ -8,26 +8,26 @@ directory CONFORMANCE_DATA names, relative to the root of the repository). It ca
 (conformance/runner/.lake/build/bin/runner; build it with `cd conformance/runner && lake build`)
 on batches of scenarios in parallel processes, and prints:
 
-* `FAIL <path>: ...` for every scenario on which the model differs from the server, with the
-  first differences, or that could not be run;
-* `container signal: N of M cases agree with Float32`, the self-check of the runner
-  (`runner --self-check`);
-* last, `K of N scenarios agree with the server`.
+* `FAIL <path>: ...` for every scenario whose outcome is not the expected one, with the first
+  differences, or that could not be run;
+* last, `K of N scenarios agree with the server (M of them leave the subset, as expected)`.
 
-The exit code is 0 when every scenario agrees and the self-check is clean, 1 otherwise, and 2
-when the runner cannot be run.
+A scenario is expected to pass: the model agrees with every frame of its trace. A scenario that
+says `"expect": "outOfSubset"` checks that the model refuses to answer where the game does
+something the subset does not reproduce (`formal/Redstone/DESIGN.md`, §1.2): it agrees when the
+runner reports `outOfSubset`. A scenario that leaves the subset without saying so fails, and so
+does one that says so and passes.
+
+The exit code is 0 when every scenario has its expected outcome, 1 otherwise, and 2 when the
+runner cannot be run.
 
 Options:
 
   -j N             processes at once (default: the number of processors)
   --runner PATH    the runner executable
   --max-diffs N    the differences shown for a failing scenario (default 8)
-  --json FILE      also write every result to FILE, as {"selfCheck": ..., "results": [...]},
-                   one result per scenario as the runner prints it
-  --pending        run the scenarios on which the model and the server are known to disagree
-                   (conformance/data/pending/scenarios, unless paths are given) and list those
-                   that agree now; the exit code is then 0 whatever they do
-  --no-self-check  leave out the self-check
+  --json FILE      also write every result to FILE, as {"results": [...]}, one result per
+                   scenario as the runner prints it, with the expected status added
 
 The standard library only; `python3 -I` runs it.
 """
@@ -43,7 +43,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RUNNER = ROOT / "conformance" / "runner" / ".lake" / "build" / "bin" / "runner"
 DATA = ROOT / os.environ.get("CONFORMANCE_DATA", "conformance/data")
 SCENARIOS = DATA / "scenarios"
-PENDING = DATA / "pending" / "scenarios"
 
 
 class RunnerError(Exception):
@@ -92,6 +91,18 @@ def run_batch(runner, max_diffs, batch):
     return results
 
 
+def expected_status(path):
+    """The outcome a scenario expects: `pass`, or `outOfSubset` if it says so."""
+    p = pathlib.Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
+    try:
+        with open(p) as f:
+            return json.load(f).get("expect", "pass")
+    except (OSError, ValueError):
+        return "pass"
+
+
 def describe(d):
     where = ""
     if d.get("pos") is not None:
@@ -105,9 +116,10 @@ def failure_lines(r):
     status = r["status"]
     if status == "error":
         return [f"FAIL {r['scenario']}: {r['error']}"]
-    if status == "overflow":
-        head = (f"FAIL {r['scenario']}: the model reached one of its bounds (Level.overflow) "
-                f"at tick {r['tick']}")
+    if status == "outOfSubset":
+        return [f"FAIL {r['scenario']}: leaves the subset at tick {r['tick']}"]
+    if status == "pass":
+        return [f"FAIL {r['scenario']}: agrees with the server, but should leave the subset"]
     else:
         head = f"FAIL {r['scenario']}: first difference at tick {r['tick']}"
     lines = [head] + [f"  {describe(d)}" for d in r["divergences"]]
@@ -124,8 +136,6 @@ def main(argv=None):
     ap.add_argument("--runner", default=str(RUNNER))
     ap.add_argument("--max-diffs", type=int, default=8)
     ap.add_argument("--json", dest="json_out")
-    ap.add_argument("--pending", action="store_true")
-    ap.add_argument("--no-self-check", action="store_true")
     a = ap.parse_args(argv)
 
     runner = pathlib.Path(a.runner)
@@ -134,7 +144,7 @@ def main(argv=None):
               file=sys.stderr)
         return 2
     try:
-        files = discover(a.paths or [PENDING if a.pending else SCENARIOS])
+        files = discover(a.paths or [SCENARIOS])
     except RunnerError as e:
         print(e, file=sys.stderr)
         return 2
@@ -145,47 +155,33 @@ def main(argv=None):
     jobs = max(1, a.jobs)
     size = max(1, min(200, -(-len(names) // (jobs * 4))))
     batches = [names[i:i + size] for i in range(0, len(names), size)]
-    self_check = not a.pending and not a.no_self_check
 
     results = [None] * len(batches)
-    check = None
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            check_future = pool.submit(run_runner, runner, ["--self-check"]) if self_check else None
             futures = {pool.submit(run_batch, runner, a.max_diffs, b): i
                        for i, b in enumerate(batches)}
             for fut in concurrent.futures.as_completed(futures):
                 results[futures[fut]] = fut.result()
-            if check_future is not None:
-                check = check_future.result()[0]
     except RunnerError as e:
         print(e, file=sys.stderr)
         return 2
     results = [r for batch in results for r in batch]
 
-    passed = [r for r in results if r["status"] == "pass"]
+    for r in results:
+        r["expect"] = expected_status(r["scenario"])
+    agree = [r for r in results if r["status"] == r["expect"]]
+    refused = [r for r in agree if r["status"] == "outOfSubset"]
     if a.json_out:
         with open(a.json_out, "w") as f:
-            json.dump({"selfCheck": check, "results": results}, f, indent=1)
+            json.dump({"results": results}, f, indent=1)
             f.write("\n")
-    if a.pending:
-        for r in passed:
-            print(f"agrees now: {r['scenario']}")
-        print(f"{len(passed)} of {len(results)} pending scenarios agree with the server")
-        return 0
     for r in results:
-        if r["status"] != "pass":
+        if r["status"] != r["expect"]:
             print("\n".join(failure_lines(r)))
-    bad = []
-    if check is not None:
-        bad = check["bad"]
-        for b in bad[:8]:
-            print(f"FAIL container signal: {b}")
-        print(f"container signal: {check['cases'] - len(bad)} of {check['cases']} cases "
-              "agree with Float32")
-    print(f"{len(passed)} of {len(results)} scenarios agree with the server")
-    return 0 if len(passed) == len(results) and not bad else 1
-
+    print(f"{len(agree)} of {len(results)} scenarios agree with the server "
+          f"({len(refused)} of them leave the subset, as expected)")
+    return 0 if len(agree) == len(results) else 1
 
 if __name__ == "__main__":
     sys.exit(main())

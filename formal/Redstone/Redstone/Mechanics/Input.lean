@@ -1,15 +1,15 @@
 module
 
-public import Redstone.Mechanics.Tick
-public import Redstone.Entity.Hanging
+public import Redstone.Mechanics.Dispatch
+public import Redstone.Component.Place
 
 /-!
 # Inputs
 
-What reaches the world from outside between two game ticks: a player using a block, a block
-being set or destroyed, an entity appearing or disappearing. These are the actions of the
-scenarios that the test harness plays on the real server (`conformance/data/FORMAT.md`), and the
-inputs of the circuits that theorems are about.
+What reaches the world from outside between two game ticks: a player using a block, placing or
+breaking one, or a block being set or destroyed by the test harness. These are the actions of
+the scenarios that the test harness plays on the real server (`conformance/data/FORMAT.md`), and
+the inputs of the circuits that the specifications talk about.
 
 A `Schedule` says which inputs arrive before which tick. `Rules.runSchedule` plays it: the
 inputs of a tick are applied in order, then the game tick runs, exactly as the harness does.
@@ -24,65 +24,25 @@ inductive Input
   /-- A player uses the block at `p` with an empty hand on the face `face`
   (`BlockState.useWithoutItem`). -/
   | use (p : Pos) (face : Direction)
-  /-- A player uses the item named `item` on the face `face` of the block at `p`
-  (`ServerPlayerGameMode.useItemOn`, as far as `Level.useItemOn` models it). -/
-  | useItem (p : Pos) (face : Direction) (item : String)
-  /-- `Level.setBlock(p, b, flags)`. -/
+  /-- `Level.setBlock(p, b, flags)`: the harness sets a block. -/
   | set (p : Pos) (b : Block) (flags : Nat := UpdateFlag.all)
-  /-- `Level.destroyBlock(p, drop)`. -/
+  /-- `Level.destroyBlock(p, drop)`: the harness destroys a block. -/
   | destroy (p : Pos) (drop : Bool := false)
-  /-- The entity with the given index is discarded. -/
-  | kill (index : Nat)
-  /-- An entity of the type named `type` is added at `pos`, as `/summon` does, with the saved
-  data `nbt` (`EntityType.loadEntityRecursive`, then `addFreshEntity`). -/
-  | summon (type : String) (pos : Vec3) (nbt : Nbt := .compound [])
+  /-- A survival player places a block (`Component.Place.place`). -/
+  | place (a : PlaceAction)
+  /-- A survival player breaks the block at `p` (`Component.Place.playerBreak`). -/
+  | «break» (p : Pos)
+  deriving Repr
 
 namespace Input
 
-/-- The vector saved as a list of three doubles, such as `Motion`. -/
-def vec3? (t : Nbt) : Option Vec3 :=
-  match t with
-  | .list [.double x, .double y, .double z] =>
-    some ⟨.ofBits (.ofNat x), .ofBits (.ofNat y), .ofBits (.ofNat z)⟩
-  | _ => none
-
-/-- Applies an input to the level.
-
-A summoned entity takes its velocity and its `OnGround` flag from `nbt` (`Motion`, `OnGround`,
-as `Entity.load` reads them); without them it is at rest and not on the ground. Data of the
-entity that the game sets when it is summoned and that is not in `nbt` (the private random
-numbers of a lightning bolt, for instance) is not modelled; an entity whose data cannot be read
-sets `Level.overflow`.
-
-An item frame hangs in the block its saved data names (`block_pos`), or, when the data does not
-name one, in the block that holds `pos` (`BlockAttachedEntity.setPos`, which `Entity.load`
-calls before `readAdditionalSaveData`), and is then moved to its place on the face of that
-block (`HangingEntity.setDirection`, `recalculateBoundingBox`). -/
+/-- Applies an input to the level. -/
 def apply : Input → M Unit
   | .use p face => discard <| Level.useWithoutItem p face
-  | .useItem p face item => discard <| Level.useItemOn p face item
   | .set p b flags => discard <| Level.setBlock p b flags
   | .destroy p drop => discard <| Level.destroyBlock p drop
-  | .kill index => Level.removeEntity index
-  | .summon type pos nbt =>
-    let frame := type == "minecraft:item_frame" || type == "minecraft:glow_item_frame"
-    let nbt :=
-      match nbt with
-      | .compound fields =>
-        if frame && (nbt.get? "block_pos").isNone then
-          .compound (("block_pos",
-            .intArray [Phys.floor pos.x, Phys.floor pos.y, Phys.floor pos.z]) :: fields)
-        else nbt
-      | _ => nbt
-    match EntityData.ofNbt? type nbt with
-    | some data =>
-      let motion := ((nbt.get? "Motion").bind vec3?).getD ⟨0, 0, 0⟩
-      let pos :=
-        match data with
-        | .itemFrame _ d => Entity.Hanging.position d
-        | _ => pos
-      discard <| Level.addEntity ⟨pos, motion, nbt.boolD "OnGround" false⟩ data
-    | none => Level.setOverflow
+  | .place a => discard <| Component.Place.place a
+  | .«break» p => discard <| Component.Place.playerBreak p
 
 end Input
 
@@ -103,19 +63,20 @@ def first (is : List Input) (n : Nat := 1) : Schedule :=
 
 end Schedule
 
-namespace Rules
+namespace Level
 
-/-- The level after an input. -/
-def input (r : Rules) (i : Input) (l : Level) : Level := (r.run i.apply l).2
+/-- The level after an input; `none` when it leaves the subset. -/
+def input (i : Input) (l : Level) : Option Level := (rules.run i.apply l).map (·.2)
 
-/-- The level after the inputs `is`, in order, and then one game tick. -/
-def stepWith (r : Rules) (is : List Input) (l : Level) : Level :=
-  r.step (is.foldl (fun l i => r.input i l) l)
+/-- The level after the inputs, in order. -/
+def inputs (is : List Input) (l : Level) : Option Level :=
+  is.foldlM (fun l i => l.input i) l
 
-/-- The level after a schedule: for each entry, its inputs and then one game tick. -/
-def runSchedule (r : Rules) (s : Schedule) (l : Level) : Level :=
-  s.foldl (fun l is => r.stepWith is l) l
+/-- Plays a schedule: before each game tick, its inputs. -/
+def runSchedule : Schedule → Level → Option Level
+  | [], l => some l
+  | is :: rest, l => (l.inputs is >>= Level.step) >>= runSchedule rest
 
-end Rules
+end Level
 
 end Redstone

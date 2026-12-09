@@ -3,19 +3,21 @@ module
 public import Redstone.World.Level
 
 /-!
-# Block and entity behaviours
+# Block behaviours
 
 In the game every block class overrides some of the methods of `BlockBehaviour`: what signal the
 block emits, how it reacts when a neighbour changes, what it does on a scheduled tick, and so
-on. `Behaviour` is the record of these methods for one block state. Each component of the
-formalization defines the behaviour of its blocks, and `Redstone.Mechanics.Dispatch` collects
-them into one table.
+on. `Behaviour` is the record of these methods for one block state. Each component of the model
+defines the behaviour of its blocks, and `Redstone.Mechanics.Dispatch` collects them into one
+table.
 
-The reactions run in the monad `M`: they read and change the `Level`, and they can reach every
-other block's behaviour through the environment `Env`. This is how the mutual recursion of the
-game is expressed: placing a block calls the reactions of its neighbours, which may place
-blocks themselves. The environment holds the behaviours already closed over a smaller
-environment, so the nesting depth is bounded; see `Redstone.Mechanics.Dispatch`.
+The reactions run in the monad `M`: they read and change the `Level`, they can reach every
+other block's behaviour through the environment `Env`, and they can fail. Failing means *out of
+the subset* (`Redstone.World.Level`, "Partiality"): a reaction fails exactly where the game would
+do something the model does not reproduce exactly. The mutual recursion of the game (placing a
+block calls the reactions of its neighbours, which may place blocks themselves) goes through
+`Env`, whose behaviours are closed over a smaller environment, so the nesting depth is bounded;
+reaching the bound fails too.
 
 The `orientation` argument that the game passes with neighbour updates is omitted. It is only
 used by the experimental redstone wire, which is not enabled.
@@ -25,122 +27,76 @@ used by the experimental redstone wire, which is not enabled.
 
 namespace Redstone
 
-/-- The methods of `BlockBehaviour` (and of `Block` and `EntityBlock`) that matter here, for one
-block state, with reactions running in the monad `m`. Positions are always the position of the
-block itself. -/
+/-- The methods of `BlockBehaviour` (and of `Block` and `EntityBlock`) that the subset uses, for
+one block state, with reactions running in the monad `m`. Positions are always the position of
+the block itself. -/
 structure BehaviourOf (m : Type → Type) where
   /-- `getSignal(state, level, pos, direction)`: the signal the block gives to its neighbour in
   direction `direction.opposite`; `direction` points from that neighbour to the block. -/
   signal : Level → Pos → Direction → Nat
-  /-- `ownSignal(state, level, pos)`: the signal of the block as a source, whatever the
-  direction. `BlockBehaviour.getSignal` returns it by default. -/
+  /-- The signal of the block as a source, whatever the direction (what
+  `getBestOwnOrNeighbourSignal` adds for a signal source). -/
   ownSignal : Level → Pos → Nat
   /-- `getDirectSignal`: as `signal`, but only the strong power, which conductors pass on. -/
   directSignal : Level → Pos → Direction → Nat
-  /-- `getAnalogOutputSignal`: what a comparator reads from the block. -/
-  analogSignal : Level → Pos → Direction → Nat
-  /-- `canSurvive`: the block can stay where it is. -/
-  canSurvive : Level → Pos → Bool
+  /-- `canSurvive`: the block can stay where it is. `none` when the answer depends on what the
+  subset does not model (the faces of a moving block). -/
+  canSurvive : Level → Pos → Option Bool
   /-- `newBlockEntity`: the block entity created with the block, if it has one. -/
   newBlockEntity : Option BlockEntity
-  /-- `shouldChangedStateKeepBlockEntity(oldState)`: when the block replaces `oldState`, a block
-  of another kind, the block entity that was there is kept. -/
+  /-- `shouldChangedStateKeepBlockEntity(oldState)`. -/
   keepsBlockEntity : Block → Bool
   /-- `getTicker` is not null: the block's block entity is ticked every game tick. -/
   ticksBlockEntity : Bool
-  /-- `neighborChanged(state, level, pos, block, orientation, movedByPiston)`: a neighbour update.
-  `block` is the block that changed. -/
+  /-- `neighborChanged(state, level, pos, block, orientation, movedByPiston)`. -/
   neighborChanged : Pos → BlockId → Bool → m Unit
   /-- `onPlace(state, level, pos, oldState, movedByPiston)`. -/
   onPlace : Pos → Block → Bool → m Unit
   /-- `affectNeighborsAfterRemoval(state, level, pos, movedByPiston)`. -/
   affectNeighborsAfterRemoval : Pos → Bool → m Unit
-  /-- `updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random)`: a
-  shape update. Returns the state the block should take. -/
+  /-- `updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random)`:
+  returns the state the block should take. -/
   updateShape : Pos → Direction → Pos → Block → m Block
   /-- `updateIndirectNeighbourShapes(state, level, pos, flags, limit)`. -/
   updateIndirectNeighbourShapes : Pos → Nat → Nat → m Unit
   /-- `tick(state, level, pos, random)`: a scheduled tick. -/
   tick : Pos → m Unit
-  /-- `randomTick(state, level, pos, random)`: a random tick. The game only gives random ticks
-  to states with `isRandomlyTicking` (`Attrs.randomlyTicks`). -/
-  randomTick : Pos → m Unit
   /-- `triggerEvent(state, level, pos, a, b)`: a block event. -/
   triggerEvent : Pos → Int → Int → m Bool
   /-- `useWithoutItem(state, level, pos, player, hit)`: a player uses the block with an empty
   hand on the given face. Returns whether the block reacted. -/
   useWithoutItem : Pos → Direction → m Bool
-  /-- `useItemOn`: a player uses the item with the given name on the block. Returns whether the
-  block consumed the action. -/
-  useItemOn : Pos → Direction → String → m Bool
-  /-- Whether `useItemOn` with this item on this face, when it does not consume the action,
-  answers `TRY_WITH_EMPTY_HAND` (as `BlockBehaviour.useItemOn` does) rather than `PASS`: the
-  game then tries `useWithoutItem`. -/
-  tryEmptyHand : Direction → String → Bool
-  /-- `entityInside(state, level, pos, entity, ...)`: the entity with the given index touches
-  the inside of the block. -/
-  entityInside : Pos → Nat → m Unit
-  /-- `stepOn(level, pos, state, entity)`: the entity walks on the block. -/
-  stepOn : Pos → Nat → m Unit
-  /-- `onProjectileHit(level, state, hit, projectile)`: the projectile with the given index hits
-  the given face at the given point (`BlockHitResult.getLocation`). -/
-  onProjectileHit : Pos → Direction → Vec3 → Nat → m Unit
-  /-- `onExplosionHit(state, level, pos, explosion, ...)`. -/
-  onExplosionHit : Pos → m Unit
-  /-- `BlockEntity.preRemoveSideEffects(pos, state)`: called before the block entity is removed
-  because the block was replaced. -/
+  /-- `BlockEntity.preRemoveSideEffects(pos, state)`. -/
   preRemoveSideEffects : Pos → m Unit
   /-- The block entity's ticker (`BlockEntityTicker.tick`), run once per game tick when
   `ticksBlockEntity` holds. -/
   blockEntityTick : Pos → m Unit
 
-/-- `GameEvent.Context`: what comes with a game event. -/
-structure GameEventContext where
-  /-- `sourceEntity`: the entity that caused the event. -/
-  sourceEntity : Option GameEventSource := none
-  /-- `affectedState`: the block state the event is about. -/
-  affectedState : Option Block := none
-
-/-- The methods of `Entity` that matter here, for one entity. -/
-structure EntityBehaviourOf (m : Type → Type) where
-  /-- `tick()`: what the entity with the given index does in a game tick. -/
-  tick : Nat → m Unit
-
-/-- What a reaction can reach besides the level: the behaviour of every block and entity, with
-the reactions given as plain state transformers. -/
+/-- What a reaction can reach besides the level: the behaviour of every block, with the
+reactions given as partial state transformers. -/
 structure Env where
-  /-- The behaviour of a block state. -/
-  block : Block → BehaviourOf (StateM Level)
-  /-- The behaviour of an entity. -/
-  entity : Entity → EntityBehaviourOf (StateM Level)
-  /-- `Level.gameEvent`: something happened at a position that vibration listeners may hear. The
-  event is given by its registry name. -/
-  gameEvent : String → Pos → GameEventContext → StateM Level Unit
+  block : Block → BehaviourOf (StateT Level Option)
 
-/-- The monad of reactions: a reader of the environment over a state of the level. -/
-abbrev M := ReaderT Env (StateM Level)
+/-- The monad of reactions: a reader of the environment over a state of the level that can
+fail. Failure means out of the subset. -/
+abbrev M := ReaderT Env (StateT Level Option)
 
 /-- The behaviour of a block state, as components define it. -/
 abbrev Behaviour := BehaviourOf M
 
-/-- The behaviour of an entity, as components define it. -/
-abbrev EntityBehaviour := EntityBehaviourOf M
+/-- Leaves the subset: the game does something here that the model does not reproduce. -/
+def outOfSubset {α : Type} : M α := failure
 
 namespace Behaviour
 
 /-- The behaviour of a block that does nothing: no signal, no reaction, and the block entity
 the game creates for the block. It is the behaviour of `BlockBehaviour` itself, and the base
-that components override.
-
-A random tick is the exception: it sets `Level.overflow`. The game only gives random ticks to
-the states that do something with them (`isRandomlyTicking`), so a block that gets one and has
-no `randomTick` of its own here is a block whose random tick is not modelled. -/
+that components override. -/
 def inert (self : Block) : Behaviour where
   signal _ _ _ := 0
   ownSignal _ _ := 0
   directSignal _ _ _ := 0
-  analogSignal _ _ _ := 0
-  canSurvive _ _ := true
+  canSurvive _ _ := some true
   newBlockEntity := BlockEntity.new? self.id
   keepsBlockEntity _ := false
   ticksBlockEntity := false
@@ -150,24 +106,32 @@ def inert (self : Block) : Behaviour where
   updateShape _ _ _ _ := pure self
   updateIndirectNeighbourShapes _ _ _ := pure ()
   tick _ := pure ()
-  randomTick _ := modify fun l => { l with overflow := true }
   triggerEvent _ _ _ := pure false
   useWithoutItem _ _ := pure false
-  useItemOn _ _ _ := pure false
-  tryEmptyHand _ _ := true
-  entityInside _ _ := pure ()
-  stepOn _ _ := pure ()
-  onProjectileHit _ _ _ _ := pure ()
-  onExplosionHit _ := pure ()
   preRemoveSideEffects _ := pure ()
   blockEntityTick _ := pure ()
 
+/-- A behaviour that is not modelled yet: every reaction leaves the subset, and so does a
+question about survival. Signals are those of `inert`. -/
+def unmodelled (self : Block) : Behaviour :=
+  { inert self with
+    canSurvive := fun _ _ => none
+    neighborChanged := fun _ _ _ => outOfSubset
+    onPlace := fun _ _ _ => outOfSubset
+    affectNeighborsAfterRemoval := fun _ _ => outOfSubset
+    updateShape := fun _ _ _ _ => outOfSubset
+    updateIndirectNeighbourShapes := fun _ _ _ => outOfSubset
+    tick := fun _ => outOfSubset
+    triggerEvent := fun _ _ _ => outOfSubset
+    useWithoutItem := fun _ _ => outOfSubset
+    preRemoveSideEffects := fun _ => outOfSubset
+    blockEntityTick := fun _ => outOfSubset }
+
 /-- Closes a behaviour over an environment. -/
-def close (b : Behaviour) (env : Env) : BehaviourOf (StateM Level) where
+def close (b : Behaviour) (env : Env) : BehaviourOf (StateT Level Option) where
   signal := b.signal
   ownSignal := b.ownSignal
   directSignal := b.directSignal
-  analogSignal := b.analogSignal
   canSurvive := b.canSurvive
   newBlockEntity := b.newBlockEntity
   keepsBlockEntity := b.keepsBlockEntity
@@ -178,94 +142,45 @@ def close (b : Behaviour) (env : Env) : BehaviourOf (StateM Level) where
   updateShape p d q s := (b.updateShape p d q s).run env
   updateIndirectNeighbourShapes p f n := (b.updateIndirectNeighbourShapes p f n).run env
   tick p := (b.tick p).run env
-  randomTick p := (b.randomTick p).run env
   triggerEvent p x y := (b.triggerEvent p x y).run env
   useWithoutItem p d := (b.useWithoutItem p d).run env
-  useItemOn p d i := (b.useItemOn p d i).run env
-  tryEmptyHand := b.tryEmptyHand
-  entityInside p e := (b.entityInside p e).run env
-  stepOn p e := (b.stepOn p e).run env
-  onProjectileHit p d v e := (b.onProjectileHit p d v e).run env
-  onExplosionHit p := (b.onExplosionHit p).run env
   preRemoveSideEffects p := (b.preRemoveSideEffects p).run env
   blockEntityTick p := (b.blockEntityTick p).run env
 
-/-- A behaviour whose reactions do nothing but record that the nesting bound was reached. Its
-signals are those of `b`, since reading a signal never nests. A shape update answers with the
-block that is at the position, so that the level keeps its blocks: `updateShape` returns the
-state the block should take, and its last argument is the state of the neighbour, not of the
-block itself. -/
-def exhausted (b : Behaviour) : BehaviourOf (StateM Level) :=
-  let stop {α : Type} (a : α) : StateM Level α := do
-    modify fun l => { l with overflow := true }
-    pure a
+/-- A behaviour whose reactions fail: the nesting bound was reached. Its signals are those of
+`b`, since reading a signal never nests. -/
+def exhausted (b : Behaviour) : BehaviourOf (StateT Level Option) :=
   { signal := b.signal
     ownSignal := b.ownSignal
     directSignal := b.directSignal
-    analogSignal := b.analogSignal
     canSurvive := b.canSurvive
     newBlockEntity := b.newBlockEntity
     keepsBlockEntity := b.keepsBlockEntity
     ticksBlockEntity := b.ticksBlockEntity
-    neighborChanged := fun _ _ _ => stop ()
-    onPlace := fun _ _ _ => stop ()
-    affectNeighborsAfterRemoval := fun _ _ => stop ()
-    updateShape := fun p _ _ _ => do
-      let l ← get
-      set { l with overflow := true }
-      pure (l.blockAt p)
-    updateIndirectNeighbourShapes := fun _ _ _ => stop ()
-    tick := fun _ => stop ()
-    randomTick := fun _ => stop ()
-    triggerEvent := fun _ _ _ => stop false
-    useWithoutItem := fun _ _ => stop false
-    useItemOn := fun _ _ _ => stop false
-    tryEmptyHand := b.tryEmptyHand
-    entityInside := fun _ _ => stop ()
-    stepOn := fun _ _ => stop ()
-    onProjectileHit := fun _ _ _ _ => stop ()
-    onExplosionHit := fun _ => stop ()
-    preRemoveSideEffects := fun _ => stop ()
-    blockEntityTick := fun _ => stop () }
+    neighborChanged := fun _ _ _ => failure
+    onPlace := fun _ _ _ => failure
+    affectNeighborsAfterRemoval := fun _ _ => failure
+    updateShape := fun _ _ _ _ => failure
+    updateIndirectNeighbourShapes := fun _ _ _ => failure
+    tick := fun _ => failure
+    triggerEvent := fun _ _ _ => failure
+    useWithoutItem := fun _ _ => failure
+    preRemoveSideEffects := fun _ => failure
+    blockEntityTick := fun _ => failure }
 
 end Behaviour
 
-namespace EntityBehaviour
-
-/-- The behaviour of an entity that does nothing. -/
-def inert : EntityBehaviour := ⟨fun _ => pure ()⟩
-
-/-- Closes an entity behaviour over an environment. -/
-def close (b : EntityBehaviour) (env : Env) : EntityBehaviourOf (StateM Level) :=
-  ⟨fun i => (b.tick i).run env⟩
-
-end EntityBehaviour
-
-/-- The tables that components fill in: the behaviour of every block state and entity, and the
-reaction to game events. -/
+/-- The table that components fill in: the behaviour of every block state. -/
 structure Rules where
   block : Block → Behaviour
-  entity : Entity → EntityBehaviour
-  gameEvent : String → Pos → GameEventContext → M Unit
 
 namespace Rules
 
 /-- The environment in which reactions may nest `depth` deep. At depth zero every reaction
-stops and sets `Level.overflow`.
-
-The behaviour of a block is looked up through `Block.pinned`, which changes nothing
-(`Block.pinned_eq`) but lets the kernel look up the behaviour of air, or of stone, once in an
-evaluation and not once for every cell that holds it: the lookup was a quarter of the kernel's
-time in a neighbour update of redstone dust. -/
+fails. The behaviour of a block is looked up through `Block.pinned` (see there). -/
 def env (r : Rules) : Nat → Env
-  | 0 =>
-    { block := fun b => (r.block b).exhausted
-      entity := fun _ => ⟨fun _ => modify fun l => { l with overflow := true }⟩
-      gameEvent := fun _ _ _ => modify fun l => { l with overflow := true } }
-  | depth + 1 =>
-    { block := fun b => b.pinned fun b => (r.block b).close (r.env depth)
-      entity := fun e => (r.entity e).close (r.env depth)
-      gameEvent := fun n p c => (r.gameEvent n p c).run (r.env depth) }
+  | 0 => { block := fun b => (r.block b).exhausted }
+  | depth + 1 => { block := fun b => b.pinned fun b => (r.block b).close (r.env depth) }
 
 end Rules
 

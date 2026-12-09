@@ -1,4 +1,4 @@
-import Runner.Snbt
+import Runner.Json
 
 /-!
 # Scenarios and traces
@@ -7,6 +7,9 @@ A scenario (`conformance/data/scenarios/<unit>/<name>.json`) says what is built 
 done to it, game tick by game tick; its trace (`conformance/data/traces/<unit>/<name>.trace.json`)
 is what the real server did, one frame per game tick (`conformance/data/FORMAT.md`). This file
 reads both.
+
+Only scenarios of the subset are read: blocks of the palette, no entities, and the default
+settings. Anything else is an error.
 -/
 
 open Lean (Json)
@@ -23,20 +26,20 @@ structure Scenario where
   lo : Pos
   hi : Pos
   actions : List (Nat × Action)
-  /-- The entities of the setup (`entities`), in order: the type of each, and whether it
-  discards itself as it is loaded (an item whose stack is empty), so that it takes an entity id
-  and is in no frame. -/
-  setup : List (String × Bool)
-  dayTime : Nat
-  advanceTime : Bool
-  weather : Weather
-  randomTickSpeed : Nat
-  blockDrops : Bool
-  fireSpreadRadiusAroundPlayer : Int
 
-/-- A coordinate of an entity in a scenario: a JSON number. -/
-def parseCoordinate (j : Json) : Except String Float := do
-  return (← j.getNum?).toFloat
+/-- A placing action (`conformance/data/FORMAT.md`, "place"). -/
+def parsePlace (j : Json) : Except String PlaceAction := do
+  let look ← (← (← j.getObjVal? "look").getArr?).toList.mapM fun d => do
+    parseDirection (← d.getStr?)
+  let a : PlaceAction := {
+    item := ← parseBlockId (← (← j.getObjVal? "block").getStr?)
+    clicked := ← parsePos (← j.getObjVal? "pos")
+    face := ← parseDirection (← (← j.getObjVal? "face").getStr?)
+    upperHalf := (j.getObjValAs? Bool "upper").toOption.getD false
+    look
+    secondaryUse := (j.getObjValAs? Bool "sneak").toOption.getD false }
+  if !decide a.Valid then throw s!"a look order no player can have: {j.compress}"
+  return a
 
 def parseAction (j : Json) : Except String (Nat × Action) := do
   let tick ← (← j.getObjVal? "tick").getNat?
@@ -45,94 +48,48 @@ def parseAction (j : Json) : Except String (Nat × Action) := do
   let face := j.getObjVal? "face" >>= (·.getStr?) >>= parseDirection
   match type with
   | "use" => return (tick, .use (← pos) (← face))
-  | "use_item" => return (tick, .useItem (← pos) (← face) (← (← j.getObjVal? "item").getStr?))
   | "set" =>
     let flags := (j.getObjValAs? Nat "flags").toOption.getD 3
     return (tick, .set (← pos) (← parseBlock (← (← j.getObjVal? "state").getStr?)) flags)
   | "destroy" => return (tick, .destroy (← pos) ((j.getObjValAs? Bool "drop").toOption.getD false))
-  | "kill" => return (tick, .kill (← (← j.getObjVal? "entity").getNat?))
-  | "summon" =>
-    let e ← j.getObjVal? "entity"
-    let pos ← match ← (← e.getObjVal? "pos").getArr? with
-      | #[x, y, z] => pure (⟨← parseCoordinate x, ← parseCoordinate y, ← parseCoordinate z⟩ : Vec3)
-      | _ => throw s!"not a position: {e.compress}"
-    let nbt ← match e.getObjVal? "nbt" with
-      | .ok v => Snbt.parse (← v.getStr?)
-      | .error _ => pure (.compound [])
-    return (tick, .summon (← (← e.getObjVal? "type").getStr?) pos nbt)
-  | _ => throw s!"the Lean runner does not support the action `{type}`"
+  | "place" => return (tick, .place (← parsePlace j))
+  | "break" => return (tick, .«break» (← pos))
+  | _ => throw s!"not an action of the subset: `{type}`"
 
 def parseScenario (j : Json) : Except String Scenario := do
   let box ← j.getObjVal? "box"
   let actions := (j.getObjVal? "actions" >>= (·.getArr?)).toOption.getD #[]
-  let settings := (j.getObjVal? "settings").toOption.getD (Json.mkObj [])
-  -- A setting that is absent has its default value; one that is present must be well formed.
-  let setting (α : Type) [Lean.FromJson α] (key : String) (default : α) : Except String α :=
-    match settings.getObjVal? key with
-    | .ok v => Lean.fromJson? v
-    | .error _ => pure default
-  let weather ← match ← setting String "weather" "clear" with
-    | "clear" => pure Weather.clear
-    | "rain" => pure Weather.rain
-    | "thunder" => pure Weather.thunder
-    | w => throw s!"not a weather: {w}"
-  let fireSpreadRadiusAroundPlayer ← setting Int "fireSpreadRadiusAroundPlayer" 128
-  if fireSpreadRadiusAroundPlayer < -1 then
-    throw s!"settings.fireSpreadRadiusAroundPlayer must be >= -1: {fireSpreadRadiusAroundPlayer}"
+  if let .ok (.arr es) := j.getObjVal? "entities" then
+    if !es.isEmpty then throw "a scenario with entities is not one of the subset"
+  if let .ok (.obj kvs) := j.getObjVal? "settings" then
+    if !kvs.isEmpty then throw "a scenario with settings is not one of the subset"
   return {
     name := ← (← j.getObjVal? "name").getStr?
     ticks := ← (← j.getObjVal? "ticks").getNat?
     lo := ← parsePos (← box.getObjVal? "min")
     hi := ← parsePos (← box.getObjVal? "max")
-    actions := ← actions.toList.mapM parseAction
-    setup := ← ((j.getObjVal? "entities" >>= (·.getArr?)).toOption.getD #[]).toList.mapM
-      fun e => do
-        let type ← (← e.getObjVal? "type").getStr?
-        let nbt : Nbt :=
-          match e.getObjVal? "nbt" >>= (·.getStr?) >>= Snbt.parse with
-          | .ok v => v
-          | .error _ => .compound []
-        let emptyItem := type == "minecraft:item" &&
-          match Entities.Item.ofNbt? nbt with
-          | some d => d.count == 0 || d.item == "minecraft:air"
-          | none => false
-        return (type, emptyItem)
-    dayTime := ← setting Nat "dayTime" 6000
-    advanceTime := ← setting Bool "advanceTime" false
-    weather
-    randomTickSpeed := ← setting Nat "randomTickSpeed" 0
-    blockDrops := ← setting Bool "blockDrops" false
-    fireSpreadRadiusAroundPlayer }
+    actions := ← actions.toList.mapM parseAction }
 
 structure Frame where
   gameTime : Nat
   blocks : List (Pos × Block)
   blockEntities : List (Pos × Option BlockEntity)
   tickers : List Pos
+  /-- Position, block, delay (due time minus game time) and priority. -/
   scheduled : List (Pos × BlockId × Int × Int)
-  fluidTicks : List (Pos × Fluid × Int × Int)
   blockEvents : List BlockEvent
-  entities : List Entity
+  /-- The number of entities. The subset has none. -/
+  entityCount : Nat
 
 def parseBlockEntity (j : Json) : Except String (Option BlockEntity) := do
   if j.isNull then return none
   let type ← (← j.getObjVal? "type").getStr?
-  match BlockEntity.ofNbt? type (← parseNbt (← j.getObjVal? "nbt")) with
-  | some be => return some be
-  | none => throw s!"cannot read the block entity {j.compress}"
-
-def parseEntity (j : Json) : Except String Entity := do
-  let type ← (← j.getObjVal? "type").getStr?
-  let nbt ← parseNbt (← j.getObjVal? "nbt")
-  let base := Entities.Base.ofTrace? (← parseVec3 (← j.getObjVal? "pos"))
-    (← parseVec3 (← j.getObjVal? "motion")) (← (← j.getObjVal? "onGround").getBool?) nbt
-  match base, EntityData.ofNbt? type nbt with
-  | some base, some data => return ⟨← (← j.getObjVal? "index").getNat?, base, data⟩
-  | _, _ => throw s!"cannot read the entity {j.compress}"
+  return some (← blockEntityOfNbt type (← parseNbt (← j.getObjVal? "nbt")))
 
 def parseFrame (j : Json) : Except String Frame := do
   let arr (k : String) := (j.getObjVal? k >>= (·.getArr?)).toOption.getD #[]
   let obj (k : String) := (j.getObjVal? k >>= objEntries).toOption.getD []
+  if !(arr "fluidTicks").isEmpty then throw "a trace with fluid ticks is not one of the subset"
   return {
     gameTime := ← (← j.getObjVal? "gameTime").getNat?
     blocks := ← (obj "blocks").mapM fun (k, v) =>
@@ -144,16 +101,11 @@ def parseFrame (j : Json) : Except String Frame := do
       return (← parsePos (← t.getObjVal? "pos"),
         ← parseBlockId (← (← t.getObjVal? "block").getStr?),
         ← (← t.getObjVal? "delay").getInt?, ← (← t.getObjVal? "priority").getInt?)
-    fluidTicks := ← (arr "fluidTicks").toList.mapM fun t => do
-      let name ← (← t.getObjVal? "fluid").getStr?
-      let some fluid := Fluid.ofName? name | throw s!"not a fluid: {name}"
-      return (← parsePos (← t.getObjVal? "pos"), fluid,
-        ← (← t.getObjVal? "delay").getInt?, ← (← t.getObjVal? "priority").getInt?)
     blockEvents := ← (arr "blockEvents").toList.mapM fun e =>
       return ⟨← parsePos (← e.getObjVal? "pos"),
         ← parseBlockId (← (← e.getObjVal? "block").getStr?),
         ← (← e.getObjVal? "a").getInt?, ← (← e.getObjVal? "b").getInt?⟩
-    entities := ← (arr "entities").toList.mapM parseEntity }
+    entityCount := (arr "entities").size }
 
 /-- The frames of a trace. -/
 def parseTrace (j : Json) : Except String (List Frame) := do

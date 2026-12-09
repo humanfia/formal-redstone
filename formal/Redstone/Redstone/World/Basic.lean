@@ -1,7 +1,7 @@
 module
 
 public import Redstone.Basic.PosMap
-public import Redstone.Block.Basic
+public import Redstone.Block.Attrs
 
 /-!
 # Worlds

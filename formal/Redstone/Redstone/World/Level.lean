@@ -1,44 +1,61 @@
 module
 
-public import Redstone.Basic.Random
-public import Redstone.Basic.Loot
+public import Redstone.Basic.Box
+public import Redstone.Basic.Iterate
+public import Redstone.Block.Entity
 public import Redstone.World.Basic
-public import Redstone.Entity.Basic
 
 /-!
 # Levels
 
-The full state of a world between two moments of the game (`ServerLevel`): the blocks, the
-block entities, the scheduled ticks, the pending block events, the entities, the clock and the
-random number generator, together with the working state of the neighbour updater.
+The state of a world of the subset between two moments of the game (`ServerLevel`): the blocks,
+the block entities, the scheduled ticks, the pending block events, and the working state of the
+neighbour updater.
 
-Only one dimension is modelled, the overworld, and every chunk is loaded and ticking.
+## Partiality
 
-Positions are unbounded (`Pos`): `Level.setBlock` writes and `blockAt` reads at any position,
-where the game refuses to set a block outside the build height and reads void air there
-(`Level.isInValidBounds`). Where the game's code checks the build height itself, the model
-checks the overworld's, y from -64 to 319. For example: a piston does not move a block out of
-it (`PistonMotion.isPushable`); an explosion does not reach a position outside the world's
-bounds, which also end 30 000 000 blocks from the origin to the east, west, south and north
-(`Entity.Tnt.isInWorldBounds`; a dispenser empties a bucket of powder snow only inside them);
-plants, roots and dripstone grow only inside it (`Growth.isInsideBuildHeight`); a block does
-not start to fall below it; a falling block that has fallen for more than 100 game ticks is
-removed at y -64 or below or above 319; random ticks are drawn from its sections
-(`Redstone.Mechanics.RandomTick`); a wind charge explodes when it is more than 30 blocks above
-it. Where the game relies on `setBlock` and `getBlockState` to stop at the build height, the
-model does not stop: a lightning bolt, a fluid or a chain of block updates reaches beyond it as
-anywhere else. The world border is not modelled.
+The model is partial. Every reaction runs in a monad that can fail (`Redstone.M`, over
+`Option`), and failing means *out of the subset*: the game would do something here that the
+model does not reproduce exactly, so the model says nothing (`formal/Redstone/DESIGN.md`, §1).
+When the model answers, its answer is the game's. A level therefore carries no flag for
+"something went wrong": a step that leaves the subset has no result at all.
 
-The level also has the state of the parts of the game that most circuits never use: the
-scheduled fluid ticks (`Redstone.Mechanics.Fluid`), the generators of the random ticks and the
-game rules `random_tick_speed` (`Redstone.Mechanics.RandomTick`) and `block_drops`
-(`Level.dropResources`). With their default values (no fluid tick, speed zero, no drops) these
-parts do nothing.
+## Time
+
+The level has no clock. A scheduled tick stores how many game ticks remain until it is due
+(`ScheduledTick.due`), a recent toggle of a redstone torch how long ago it happened, and the
+counter that orders scheduled ticks is renumbered at the end of every game tick. So two levels
+that differ only by when they are observed are the same term, and a circuit at rest is a fixed
+point of the game tick.
+
+## The region
+
+Blocks are read and written inside a box, `region`. Outside it the level reads `background`,
+which no reaction can change: a write outside the region leaves the subset. The region of a
+test is the whole build space of the overworld (`buildRegion`), the region of a door the cavity
+it is built in, with the stone of the filled-cavity experiment as background.
+
+Only the overworld is modelled, with every chunk loaded and ticking.
 -/
 
 @[expose] public section
 
 namespace Redstone
+
+/-- `Level.getMinY()` of the overworld. -/
+def minY : Int := -64
+
+/-- `Level.getMaxY()` of the overworld. -/
+def maxY : Int := 319
+
+/-- `WorldBorder.isWithinBounds(pos)` for the default world border: the block lies within
+29999984 blocks of the origin along x and z. -/
+def insideWorldBorder (p : Pos) : Bool :=
+  decide (-29999984 ≤ p.x ∧ p.x < 29999984 ∧ -29999984 ≤ p.z ∧ p.z < 29999984)
+
+/-- The blocks of the overworld that can hold a block: inside the world border and the build
+height. -/
+def buildRegion : Box := ⟨⟨-29999984, minY, -29999984⟩, ⟨29999983, maxY, 29999983⟩⟩
 
 /-- The priority of a scheduled tick (`TickPriority`). Higher priorities run first. -/
 inductive TickPriority
@@ -70,49 +87,96 @@ def ofValue (v : Int) : TickPriority :=
 
 end TickPriority
 
-/-- A scheduled tick (`ScheduledTick<T>`) of a block (`T` is `Block`) or of a fluid (`T` is
-`Fluid`). -/
-structure ScheduledTickOf (α : Type) where
+/-- A scheduled block tick (`ScheduledTick<Block>`). -/
+structure ScheduledTick where
   pos : Pos
-  /-- `type`: the block or the fluid that asked for the tick. The tick does nothing if another
-  one is there when it runs. -/
-  type : α
-  /-- The game time at which the tick is due. -/
-  trigger : Nat
+  /-- `type`: the block that asked for the tick. The tick does nothing if another block is
+  there when it runs. -/
+  block : BlockId
+  /-- The game time at which the tick is due, minus the current game time: how many game ticks
+  have to start before it is due. A tick is due in the game tick in which this is at most 0 once
+  the clock has advanced. A tick scheduled with delay 0 is due in the next game tick and then
+  has `due = -1`: it is overdue by one tick, as in the game. -/
+  due : Int
   priority : TickPriority
-  /-- A counter that orders ticks of equal time and priority by when they were scheduled. The
-  block ticks and the fluid ticks of a level draw it from the same counter. -/
+  /-- A counter that orders ticks of equal due time and priority by when they were scheduled.
+  It is renumbered at the end of every game tick, keeping the order (`Level.renumberTicks`). -/
   order : Nat
   deriving DecidableEq, Repr
 
-/-- A scheduled block tick (`ScheduledTick<Block>`). -/
-abbrev ScheduledTick := ScheduledTickOf BlockId
-
-/-- A scheduled fluid tick (`ScheduledTick<Fluid>`). -/
-abbrev ScheduledFluidTick := ScheduledTickOf Fluid
-
-namespace ScheduledTickOf
-
-variable {α : Type}
-
-/-- The block that asked for a block tick. -/
-abbrev block (t : ScheduledTick) : BlockId := t.type
-
-/-- The fluid that asked for a fluid tick. -/
-abbrev fluid (t : ScheduledFluidTick) : Fluid := t.type
+namespace ScheduledTick
 
 /-- `INTRA_TICK_DRAIN_ORDER`: by priority, then by scheduling order. -/
-def intraLE (a b : ScheduledTickOf α) : Bool :=
+def intraLE (a b : ScheduledTick) : Bool :=
   a.priority.value < b.priority.value || (a.priority.value == b.priority.value && a.order ≤ b.order)
 
 /-- `DRAIN_ORDER`: by due time, then by priority, then by scheduling order. -/
-def drainLE (a b : ScheduledTickOf α) : Bool :=
-  a.trigger < b.trigger || (a.trigger == b.trigger && a.intraLE b)
+def drainLE (a b : ScheduledTick) : Bool :=
+  a.due < b.due || (a.due == b.due && a.intraLE b)
 
 /-- The chunk a tick belongs to. Ticks are queued per chunk. -/
-def chunk (t : ScheduledTickOf α) : Int × Int := (t.pos.x / 16, t.pos.z / 16)
+def chunk (t : ScheduledTick) : Int × Int := (t.pos.x / 16, t.pos.z / 16)
 
-end ScheduledTickOf
+/-- Inserts a tick into a queue sorted by `drainLE`. -/
+def insertSorted (t : ScheduledTick) : List ScheduledTick → List ScheduledTick
+  | [] => [t]
+  | u :: us => if t.drainLE u then t :: u :: us else u :: insertSorted t us
+
+/-- The ticks in `DRAIN_ORDER`: the order in which a trace lists the scheduled ticks. -/
+def sortTicks (ts : List ScheduledTick) : List ScheduledTick :=
+  ts.foldl (fun acc t => insertSorted t acc) []
+
+/-- Adds a tick to the queue of its chunk, creating the queue if needed. -/
+def addToQueues (t : ScheduledTick) :
+    List ((Int × Int) × List ScheduledTick) → List ((Int × Int) × List ScheduledTick)
+  | [] => [(t.chunk, [t])]
+  | (c, q) :: qs => if c = t.chunk then (c, insertSorted t q) :: qs else (c, q) :: addToQueues t qs
+
+/-- The queue whose first tick comes first in `intraLE`, and the other queues. Empty queues are
+dropped. -/
+def pickQueue : List (List ScheduledTick) → Option (List ScheduledTick × List (List ScheduledTick))
+  | [] => none
+  | [] :: qs => pickQueue qs
+  | (t :: ts) :: qs =>
+    match pickQueue qs with
+    | none => some (t :: ts, [])
+    | some ([], rest) => some (t :: ts, rest)
+    | some (u :: us, rest) =>
+      if t.intraLE u then some (t :: ts, (u :: us) :: rest) else some (u :: us, (t :: ts) :: rest)
+
+/-- Splits a queue into its longest prefix of ticks that come no later than `bound`. -/
+def takeUpTo (bound : Option ScheduledTick) :
+    List ScheduledTick → List ScheduledTick × List ScheduledTick
+  | [] => ([], [])
+  | t :: ts =>
+    if bound.all t.intraLE then
+      let (a, b) := takeUpTo bound ts
+      (t :: a, b)
+    else ([], t :: ts)
+
+/-- Merges the per-chunk queues of due ticks as `LevelTicks.drainContainers` does: take the
+queue whose head comes first, drain it for as long as its head does not come after the head of
+the next best queue, and repeat. -/
+def mergeQueues : Nat → List (List ScheduledTick) → List ScheduledTick
+  | 0, _ => []
+  | fuel + 1, qs =>
+    match pickQueue qs with
+    | none => []
+    | some ([], _) => []
+    | some (t :: ts, rest) =>
+      let bound := (pickQueue rest).bind fun (q, _) => q.head?
+      let (taken, left) := takeUpTo bound ts
+      t :: taken ++ mergeQueues fuel (left :: rest)
+
+/-- The ticks among `ticks` that are due, in the order in which the game runs them. When every
+due tick is due exactly now this is the order of `intraLE`; ticks that are overdue are favoured
+only within their own chunk. -/
+def dueInOrder (ticks : List ScheduledTick) : List ScheduledTick :=
+  let due := ticks.filter (·.due ≤ 0)
+  let queues := due.foldl (fun qs t => addToQueues t qs) []
+  mergeQueues due.length (queues.map (·.2))
+
+end ScheduledTick
 
 /-- A pending block event (`BlockEventData`), such as a piston's order to extend. -/
 structure BlockEvent where
@@ -136,198 +200,101 @@ inductive NeighborUpdate
   | multi (source : Pos) (block : BlockId) (skip : Option Direction) (idx : Nat)
   deriving DecidableEq, Repr
 
-/-- The weather of the overworld. Only the three settled states are modelled: the rain level and
-the thunder level of the game are `0` or `1`, never in between. -/
-inductive Weather
-  | clear
-  | rain
-  | thunder
+/-- What happens to the drops of a broken block.
+
+* `ignore`: nothing is tracked. This is exact when nothing drops (the game rule `block_drops`
+  off, as in the recorded tests), and it is the reading of a survival construction, in which a
+  dropped item is collected or despawns and no block of the subset reacts to it
+  (`formal/Redstone/TRUST.md`).
+* `forbid`: a drop leaves the subset. This is the reading of a door at work in survival: an item
+  in the hallway would be an entity the model does not have. -/
+inductive DropMode
+  | ignore
+  | forbid
   deriving DecidableEq, Repr
 
-/-- The state of a world. -/
+/-- The state of a world of the subset. -/
 structure Level where
-  /-- The block at each position. -/
+  /-- The blocks inside `region`. -/
   world : World
-  /-- The block entity at each position: a finite map, read as a function
-  (`l.blockEntities p`). -/
-  blockEntities : PosMap BlockEntity
+  /-- The box inside which blocks are read from `world` and written. -/
+  region : Box := buildRegion
+  /-- The blocks outside `region`. No reaction changes them. -/
+  background : Pos → Block := fun _ => .AIR
+  /-- The block entity at each position. -/
+  blockEntities : PosMap BlockEntity := .empty
   /-- The positions of the block entities that are ticked, in ticking order. -/
-  blockEntityTickers : List Pos
+  blockEntityTickers : List Pos := []
   /-- Tickers added while block entities are being ticked; they join the list on the next tick. -/
-  pendingBlockEntityTickers : List Pos
+  pendingBlockEntityTickers : List Pos := []
   /-- Block entities are being ticked right now. -/
-  tickingBlockEntities : Bool
-  /-- `ServerLevel.isHandlingTick()`: the level is in the first part of a game tick, in which
-  scheduled ticks and block events run. It is false while entities and block entities are
-  ticked, and between game ticks. -/
+  tickingBlockEntities : Bool := false
+  /-- `ServerLevel.isHandlingTick()`: scheduled ticks and block events are running. -/
   handlingTick : Bool := false
   /-- The positions of the block entities ticked in the current game tick, or in the last one
-  when no game tick is running. It is emptied when `handlingTick` ends, just before entities
-  and block entities are ticked. When `handlingTick` is false, a block entity that records the
-  time of its last tick (`PistonMovingBlockEntity.lastTicked`) was last ticked at the current
-  game time exactly when its position is in this list. -/
+  when no game tick is running; emptied when `handlingTick` ends. When `handlingTick` is false,
+  a moving block was last ticked at the current game time exactly when its position is in this
+  list (`PistonMovingBlockEntity.lastTicked`). -/
   tickedBlockEntities : List Pos := []
-  /-- The scheduled ticks that are waiting. No two have the same position and block. -/
-  ticks : List ScheduledTick
+  /-- The scheduled ticks that are waiting, in the order in which they were scheduled. No two
+  have the same position and block. -/
+  ticks : List ScheduledTick := []
   /-- The scheduled ticks collected for the current game tick that have not run yet. -/
-  ticksToRun : List ScheduledTick
+  ticksToRun : List ScheduledTick := []
   /-- The counter from which `ScheduledTick.order` is drawn. -/
-  subTickCount : Nat
+  subTickCount : Nat := 0
   /-- The pending block events, in order, without repetition. -/
-  blockEvents : List BlockEvent
-  /-- The living entities, in the order in which they are ticked. -/
-  entities : List Entity
-  /-- The index the next entity will get. -/
-  nextEntityIndex : Nat
-  /-- The game time: the number of game ticks the level has run. -/
-  gameTime : Nat
-  /-- The level's random number generator. -/
-  random : JavaRandom
-  /-- The server's random sequences (`RandomSequences`) that have been used, by key: the
-  generator each loot table draws from. A sequence that is not in the list has not been used
-  yet, and starts from the world seed and its key (`ChanceLoot.newSequence`). -/
-  lootSequences : List (String × Xoroshiro) := []
+  blockEvents : List BlockEvent := []
   /-- The neighbour updater's stack; the head is the top. -/
-  updateStack : List NeighborUpdate
+  updateStack : List NeighborUpdate := []
   /-- The updates added while the top of the stack was running. -/
-  updatesAdded : List NeighborUpdate
+  updatesAdded : List NeighborUpdate := []
   /-- The number of updates added since the updater started running; zero when it is idle. -/
-  updateCount : Nat
-  /-- Set when a computation was cut short because a bound of the model was reached: the
-  nesting depth of block reactions or the length of a loop. A level with this flag is not a
-  faithful image of the game any more. -/
-  overflow : Bool
-  /-- `RedstoneTorchBlock.RECENT_TOGGLES` for this level: the position and game time of the
-  recent times a redstone torch was switched off, oldest first. It decides when a torch burns
-  out. The game keeps it outside the level and does not save it. -/
+  updateCount : Nat := 0
+  /-- `RedstoneTorchBlock.RECENT_TOGGLES`: the positions at which a redstone torch was switched
+  off recently, oldest first, each with how many game ticks ago (`age`). Entries older than 60
+  game ticks, which the game ignores, are dropped at the start of every game tick. -/
   recentTorchToggles : List (Pos × Nat) := []
-  /-- The overworld clock (`WorldClocks.OVERWORLD`, `totalTicks`): the time of day is this value
-  modulo 24000. -/
-  dayTime : Nat := 6000
-  /-- The game rule `advance_time`: the overworld clock advances by one every game tick. -/
-  advanceTime : Bool := false
-  /-- The weather. It does not change. -/
-  weather : Weather := .clear
-  /-- The blocks as the light engine last saw them. The light engine runs between two game
-  ticks, so light read during a game tick is the light of the world as it was when the tick
-  began. `Level.tick` copies `world` here; a level that is built by hand and used before its
-  first tick has to set both. -/
-  lightWorld : World := world
-  /-- The containers whose menu the player of the `use` actions has open (`containerMenu`): the
-  positions of the chests or the barrel on which closing the menu will call `stopOpen`. Empty
-  when the player has no menu open, or one whose container does not count its viewers. -/
-  playerMenu : List Pos := []
-  /-- The scheduled fluid ticks that are waiting (`ServerLevel.fluidTicks`). No two have the same
-  position and fluid. -/
-  fluidTicks : List ScheduledFluidTick := []
-  /-- The scheduled fluid ticks collected for the current game tick that have not run yet. -/
-  fluidTicksToRun : List ScheduledFluidTick := []
-  /-- `Level.randValue`, as an unsigned 32-bit number: the seed from which `getBlockRandomPos`
-  draws the positions of the random ticks. -/
-  randValue : Nat := 0
-  /-- The game rule `random_tick_speed`: how many blocks of every chunk section get a random
-  tick in a game tick. With zero there are no random ticks. -/
-  randomTickSpeed : Nat := 0
-  /-- The game rule `block_drops`: a block that is broken drops its loot and its experience
-  (`Level.dropResources` and `Level.popResource`, the drops of a broken block and of an exploded
-  one). With the rule off nothing drops, and only the random numbers the game draws on the way
-  are modelled. -/
-  blockDrops : Bool := false
-  /-- The corners of a box that contains every block that can get a random tick. The game goes
-  through the sections of the loaded chunks; the model has no chunks, so a level in which
-  random ticks are to run has to name the region. Without it no block gets a random tick. -/
-  randomTickBox : Option (Pos × Pos) := none
-  /-- How many times `RandomSource.create()` has been called since the level was loaded. The
-  game gives every such generator a seed that depends on how many were made before; entities
-  with a generator of their own are seeded this way (`Level.createRandomSource`). -/
-  randomSourceCount : Nat := 0
-  /-- The game rule `fire_spread_radius_around_player`: fire spreads, burns blocks and goes out
-  only within this distance of a player, and everywhere if the value is -1
-  (`ServerLevel.canSpreadFireAround`). There is no player in the model, so fire is active only
-  with -1; with the default of the game it burns for ever and does nothing else. -/
-  fireSpreadRadiusAroundPlayer : Int := 128
-  /-- The block state for which the game bound the ticker of a block entity, where that is not
-  the state at its position any more (`LevelChunk.updateBlockEntityTicker` binds the ticker
-  when the block entity is added, and a ticker keeps running after the block changed to
-  another state of the same block). Positions that are not listed tick with the state that is
-  there. Potent sulfur, whose ticker depends on its state, writes and reads this field
-  (`Redstone.Component.Extra.boundTickerState`); every other block entity ticks with the state
-  at its position. -/
-  blockEntityTickerStates : List (Pos × Block) := []
-  deriving Repr
+  /-- What happens to drops. -/
+  drops : DropMode := .ignore
+  /-- The blocks after every block event run since the observations were last taken
+  (`Level.takeObservations`): the intermediate states of a game tick. -/
+  observed : List World := []
+  /-- The moving blocks a piston installed since the observations were last taken, at their
+  positions, in order (`Level.notePistonLoad`). -/
+  pistonLoads : List (Pos × BlockEntities.Piston) := []
 
 namespace Level
 
-/-- The level with no blocks, no entities and nothing pending, at game time zero. -/
-def empty : Level where
-  world := .empty
-  blockEntities := .empty
-  blockEntityTickers := []
-  pendingBlockEntityTickers := []
-  tickingBlockEntities := false
-  ticks := []
-  ticksToRun := []
-  subTickCount := 0
-  blockEvents := []
-  entities := []
-  nextEntityIndex := 0
-  gameTime := 0
-  random := .ofSeed 0
-  updateStack := []
-  updatesAdded := []
-  updateCount := 0
-  overflow := false
+/-- A level with the given blocks and nothing pending, in the whole build space with air
+around it. -/
+def ofWorld (w : World) : Level := { world := w }
+
+/-- The level with no blocks. -/
+def empty : Level := ofWorld .empty
 
 instance : Inhabited Level := ⟨empty⟩
 
 /-- The block at `p` (`getBlockState`). -/
-def blockAt (l : Level) (p : Pos) : Block := l.world.blockAt p
+def blockAt (l : Level) (p : Pos) : Block :=
+  if l.region.Contains p then l.world.blockAt p else l.background p
 
-/-- The attributes that decide what the block at `p` can support (`BlockState.isFaceSturdy`,
-which reads `getBlockSupportShape(level, pos)`). They are the attributes of the block state,
-except for a `moving_piston`, whose shape comes from its block entity
-(`PistonMovingBlockEntity.getCollisionShape`): the faces it supports are those of the moved
-block where it is on its way, together with the extended base for a piston that is retracting
-(`BlockEntities.Piston.supportMasks`). A `moving_piston` without its block entity has no shape
-and supports nothing, as its block state says.
+/-- `BlockState.isRedstoneConductor(level, pos)`. No block of the subset depends on the level
+for this. -/
+def isRedstoneConductor (l : Level) (p : Pos) : Bool := (l.blockAt p).isConductor
 
-A shulker box has the collision shape of its block entity. While that is larger than a block
-(`ShulkerBox.isFullBlock` is false: the lid is up) the box is no conductor
-(`isCollisionShapeFullBlock`). While its lid is not closed (`ShulkerBoxBlockEntity.isClosed`),
-which begins a little earlier and ends a little later, its support shape is the plate under the
-box (`ShulkerBoxBlock.getBlockSupportShape`): only the face opposite to its lid is sturdy. The
-index of the collision shape is left as it is. -/
-def supportAttrs (l : Level) (p : Pos) : Attrs :=
-  let b := l.blockAt p
-  match b, l.blockEntities p with
-  | .shulkerBox _ s, some (.shulkerBox e) =>
-    if e.isClosed && e.isFullBlock then b.attrs
-    else
-      let a := if e.isFullBlock then b.attrs else { b.attrs with conductor := false }
-      if e.isClosed then a
-      else
-        let face := 2 ^ s.facing.opposite.bit
-        { a with sturdyFull := face, sturdyCenter := face, sturdyRigid := face }
-  | .movingPiston _, some (.piston e) =>
-    match e.supportMasks with
-    | (full, center, rigid) =>
-      { b.attrs with sturdyFull := full, sturdyCenter := center, sturdyRigid := rigid }
-  | _, _ => b.attrs
+/-- The attributes that decide what the block at `p` can support (`isFaceSturdy`, which reads
+`getBlockSupportShape(level, pos)`). For a `moving_piston` with its block entity these depend on
+the block entity and the progress, which the subset does not model: there is no answer. -/
+def supportAttrs? (l : Level) (p : Pos) : Option Attrs :=
+  match l.blockAt p, l.blockEntities p with
+  | .movingPiston _, some _ => none
+  | b, _ => some b.attrs
 
-/-- `BlockState.isRedstoneConductor(level, pos)`: the block at `p` passes on the power it
-receives. For every block but a shulker box this is the attribute of the block state
-(`Block.isConductor`); a shulker box conducts while it has the collision shape of a block, which
-its block entity says (`supportAttrs`). The block state is asked first, and the level only for a
-shulker box, so that a signal query costs no more than before where there is none. -/
-def isRedstoneConductor (l : Level) (p : Pos) : Bool :=
-  let b := l.blockAt p
-  b.isConductor &&
-    match b with
-    | .shulkerBox _ _ => (l.supportAttrs p).conductor
-    | _ => true
-
-/-- Replaces the block at `p` and nothing else: no reactions, no updates. -/
-def setBlockRaw (l : Level) (p : Pos) (b : Block) : Level := { l with world := l.world.set p b }
+/-- Replaces the block at `p` and nothing else: no reactions, no updates. Outside the region
+there is no result. -/
+def setBlockRaw? (l : Level) (p : Pos) (b : Block) : Option Level :=
+  if l.region.Contains p then some { l with world := l.world.set p b } else none
 
 /-- `hasScheduledTick`: a tick of `block` at `p` is waiting. Ticks collected for the current
 game tick do not count. -/
@@ -339,84 +306,26 @@ not run yet. -/
 def willTickThisTick (l : Level) (p : Pos) (block : BlockId) : Bool :=
   l.ticksToRun.any fun t => t.pos == p && t.block == block
 
-/-- `hasScheduledTick` for fluids: a tick of `fluid` at `p` is waiting. -/
-def hasScheduledFluidTick (l : Level) (p : Pos) (fluid : Fluid) : Bool :=
-  l.fluidTicks.any fun t => t.pos == p && t.fluid == fluid
+/-- Renumbers the scheduling order of the waiting ticks as `0, 1, ...`, keeping their order:
+only the order between ticks matters. -/
+def renumberTicks (l : Level) : Level :=
+  let sorted := (l.ticks.zipIdx.map fun (t, i) => (t.order, i)).mergeSort (fun a b => a.1 ≤ b.1)
+  let rank (i : Nat) : Nat := (sorted.findIdx? (·.2 == i)).getD 0
+  { l with
+    ticks := l.ticks.zipIdx.map fun (t, i) => { t with order := rank i }
+    subTickCount := l.ticks.length }
 
-/-- `BlockGetter.getFluidState(pos)`: the fluid held by the block at `p`. -/
-def fluidStateAt (l : Level) (p : Pos) : FluidState := (l.blockAt p).fluidState
+/-- What happened inside the game ticks since the observations were last taken. -/
+structure Observations where
+  /-- The blocks after each block event. -/
+  observed : List World
+  /-- The moving blocks a piston installed. -/
+  pistonLoads : List (Pos × BlockEntities.Piston)
 
-/-- The entity with the given index, if it is alive. -/
-def entity? (l : Level) (index : Nat) : Option Entity := l.entities.find? (·.index == index)
+/-- Takes the observations, and leaves the level without them. -/
+def takeObservations (l : Level) : Level × Observations :=
+  ({ l with observed := [], pistonLoads := [] }, ⟨l.observed, l.pistonLoads⟩)
 
 end Level
-
-/-! ### The order in which due ticks run -/
-
-namespace ScheduledTickOf
-
-variable {α : Type}
-
-/-- Inserts a tick into a queue sorted by `drainLE`. -/
-def insertSorted (t : ScheduledTickOf α) : List (ScheduledTickOf α) → List (ScheduledTickOf α)
-  | [] => [t]
-  | u :: us => if t.drainLE u then t :: u :: us else u :: insertSorted t us
-
-/-- The ticks in `DRAIN_ORDER`: the order in which a trace lists the scheduled ticks. -/
-def sortTicks (ts : List (ScheduledTickOf α)) : List (ScheduledTickOf α) :=
-  ts.foldl (fun acc t => insertSorted t acc) []
-
-/-- Adds a tick to the queue of its chunk, creating the queue if needed. -/
-def addToQueues (t : ScheduledTickOf α) :
-    List ((Int × Int) × List (ScheduledTickOf α)) → List ((Int × Int) × List (ScheduledTickOf α))
-  | [] => [(t.chunk, [t])]
-  | (c, q) :: qs => if c = t.chunk then (c, insertSorted t q) :: qs else (c, q) :: addToQueues t qs
-
-/-- The queue whose first tick comes first in `intraLE`, and the other queues. Empty queues are
-dropped. -/
-def pickQueue : List (List (ScheduledTickOf α)) →
-    Option (List (ScheduledTickOf α) × List (List (ScheduledTickOf α)))
-  | [] => none
-  | [] :: qs => pickQueue qs
-  | (t :: ts) :: qs =>
-    match pickQueue qs with
-    | none => some (t :: ts, [])
-    | some ([], rest) => some (t :: ts, rest)
-    | some (u :: us, rest) =>
-      if t.intraLE u then some (t :: ts, (u :: us) :: rest) else some (u :: us, (t :: ts) :: rest)
-
-/-- Splits a queue into its longest prefix of ticks that come no later than `bound`. -/
-def takeUpTo (bound : Option (ScheduledTickOf α)) :
-    List (ScheduledTickOf α) → List (ScheduledTickOf α) × List (ScheduledTickOf α)
-  | [] => ([], [])
-  | t :: ts =>
-    if bound.all t.intraLE then
-      let (a, b) := takeUpTo bound ts
-      (t :: a, b)
-    else ([], t :: ts)
-
-/-- Merges the per-chunk queues of due ticks as `LevelTicks.drainContainers` does: take the
-queue whose head comes first, drain it for as long as its head does not come after the head of
-the next best queue, and repeat. -/
-def mergeQueues : Nat → List (List (ScheduledTickOf α)) → List (ScheduledTickOf α)
-  | 0, _ => []
-  | fuel + 1, qs =>
-    match pickQueue qs with
-    | none => []
-    | some ([], _) => []
-    | some (t :: ts, rest) =>
-      let bound := (pickQueue rest).bind fun (q, _) => q.head?
-      let (taken, left) := takeUpTo bound ts
-      t :: taken ++ mergeQueues fuel (left :: rest)
-
-/-- The ticks among `ticks` that are due at time `now`, in the order in which the game runs
-them. When every due tick is due exactly at `now` this is the order of `intraLE`; ticks that
-are overdue are favoured only within their own chunk. -/
-def dueInOrder (now : Nat) (ticks : List (ScheduledTickOf α)) : List (ScheduledTickOf α) :=
-  let due := ticks.filter (·.trigger ≤ now)
-  let queues := due.foldl (fun qs t => addToQueues t qs) []
-  mergeQueues due.length (queues.map (·.2))
-
-end ScheduledTickOf
 
 end Redstone
