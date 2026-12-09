@@ -1,9 +1,0 @@
-{
-  "name": "hopper-pair-order--upper-first--settle-idle",
-  "ticks": 30,
-  "box": {"min": [-14, -13, -14], "max": [14, 16, 14]},
-  "blocks": [
-    {"pos": [0, 2, 0], "state": "minecraft:hopper[enabled=true,facing=down]", "nbt": "{Items:[{Slot:0b,id:\"minecraft:redstone\",count:4}],TransferCooldown:-1}"},
-    {"pos": [0, 1, 0], "state": "minecraft:hopper[enabled=true,facing=down]"}
-  ]
-}

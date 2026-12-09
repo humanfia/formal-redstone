@@ -318,20 +318,7 @@ It finds the scenarios, runs the runner on them in batches and in parallel, and 
   `python3 conformance/driver/driver.py --pending` runs them and lists those that now pass; move
   those to `conformance/data/scenarios` and `conformance/data/traces`.
 
-## Scenarios that come from the theorems
+## The frame rule
 
-Three directories of `conformance/data/scenarios` are written from the proofs rather than by
-hand or by a fuzzer, so that what is proved about the model is also checked against the server:
-
-* `conformance/data/scenarios/theorems`: a scenario for every run that a theorem in
-  `formal/RedstoneProps` talks about, written by `conformance/export/export.sh` (the initial level of the run as `blocks`,
-  its inputs as `actions`), and for every initial level two more that ask whether it is at rest
-  (`--settle-idle`, `--settle-poke`). `INDEX.tsv` maps each scenario to its theorem
-  modules; `NOT-EXPORTED.txt` lists the theorem files that state no run, with the reason;
-  `conformance/export/check_coverage.py` checks that every theorem file is in one of the two.
-  `README.md` there is written by `conformance/export/readme.py`.
-* `conformance/data/scenarios/exhaustive`: a sample of the runs of the exhaustive 4-bit adder
-  (`conformance/export/AdderScenarios.lean`).
-* `conformance/data/scenarios/frame`: the counterexample to the frame rule at distance 2 and the
-  level on which it is checked at distance 3
-  (`formal/RedstoneProps/RedstoneProps/FrameRuleFailsAtDistanceTwo.lean`).
+`conformance/data/scenarios/frame` holds the counterexample to the frame rule at distance 2 (dust
+sends neighbour updates two blocks away) and the level on which it is checked at distance 3.

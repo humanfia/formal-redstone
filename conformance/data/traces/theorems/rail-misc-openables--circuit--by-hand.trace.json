@@ -1,4 +1,0 @@
-{"scenario":"rail-misc-openables--circuit--by-hand","version":"26.3","frames":[
-{"tick":0,"gameTime":0,"blocks":{"-1,1,0":"minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]","0,0,0":"minecraft:stone","0,0,1":"minecraft:stone","0,1,0":"minecraft:lever[face=floor,facing=north,powered=false]","0,1,1":"minecraft:oak_fence_gate[facing=north,in_wall=false,open=false,powered=false]","1,0,0":"minecraft:stone","1,1,0":"minecraft:iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]","1,2,0":"minecraft:iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[],"blockEvents":[],"entities":[]},
-{"tick":1,"gameTime":1,"blocks":{"0,1,1":"minecraft:oak_fence_gate[facing=north,in_wall=false,open=true,powered=false]"},"blockEntities":{},"blockEntityTickers":[],"scheduled":[],"blockEvents":[],"entities":[]}
-]}

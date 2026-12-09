@@ -1,9 +1,0 @@
-{
-  "name": "piston-basic-bud-switch--circuit--settle-idle",
-  "ticks": 30,
-  "box": {"min": [-14, -13, -14], "max": [15, 15, 14]},
-  "blocks": [
-    {"pos": [0, 1, 0], "state": "minecraft:sticky_piston[extended=false,facing=east]"},
-    {"pos": [1, 1, 0], "state": "minecraft:stone"}
-  ]
-}

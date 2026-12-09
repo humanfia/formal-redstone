@@ -16,7 +16,6 @@ Slurm (`recorder/record.sh` does so itself).
 | `driver/` | Runs the runner over the scenario directories and sums up the result. |
 | `extract/` | Generators of the model files that are read off the game, and of a few scenario sets. |
 | `fuzz/` | Random and adversarial scenario generators. |
-| `export/` | Writes scenarios for the runs the theorems of `formal/RedstoneProps` talk about. |
 | `data/` | Scenarios, traces, pending scenarios and palettes; the format is in [data/FORMAT.md](data/FORMAT.md). |
 
 ## Environment
@@ -84,13 +83,3 @@ Hand-designed scenarios written by scripts in `extract/`:
 | `extract/gen_piston_entity_scenarios.py` | Pistons that move primed TNT, minecarts and experience orbs (`data/scenarios/piston-entity`). |
 | `extract/gen_recipe_scenarios.py` | Crafter recipes with code of their own and item data components. |
 
-## Theorem scenarios (`export/`)
-
-| Script | What it does |
-|---|---|
-| `export/export.sh` | Writes a scenario for every run a theorem in `formal/RedstoneProps` talks about (`data/scenarios/theorems`, `INDEX.tsv`); the work is done by `export/Export.lean`. |
-| `export/Export.lean` | The Lean program behind `export.sh`. |
-| `export/check_coverage.py` | Checks that every theorem file has a scenario on the server or is listed in `NOT-EXPORTED.txt`. |
-| `export/readme.py` | Writes `data/scenarios/theorems/README.md` from `INDEX.tsv`, the driver's output and `export/notes.tsv`. |
-| `export/notes.tsv` | Notes on single theorem runs, read by `readme.py`. |
-| `export/AdderScenarios.lean` | Writes a sample of the exhaustive adder's runs as scenarios (`data/scenarios/exhaustive`). |

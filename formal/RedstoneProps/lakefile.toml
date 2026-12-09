@@ -1,9 +1,8 @@
 name = "RedstoneProps"
 version = "0.1.0"
 keywords = ["math"]
-# No default target: a bare `lake build` builds nothing. Name what to build: one entry, as in
-# `lake build RedstoneProps.AndGateTruthTable`, or `lake build RedstoneProps` for every entry
-# (the exhaustive entries among them take hours; see `README.md`, "Exhaustive theorems").
+# No default target: a bare `lake build` builds nothing. `lake build RedstoneProps` builds every
+# module (`README.md`).
 defaultTargets = []
 
 [leanOptions]
@@ -24,6 +23,4 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "RedstoneProps"
-# Every file or directory directly under `RedstoneProps/` is one proposition, an *entry*
-# (`README.md`).
 globs = ["RedstoneProps.+"]
