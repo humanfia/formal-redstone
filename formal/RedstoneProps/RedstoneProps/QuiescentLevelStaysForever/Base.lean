@@ -21,8 +21,13 @@ file. It adds to the model what Mathlib knows about its types:
 
 namespace Redstone
 
-deriving instance Fintype for Axis
-deriving instance Fintype for Direction
+instance : Fintype Axis where
+  elems := {.x, .y, .z}
+  complete a := by cases a <;> simp
+
+instance : Fintype Direction where
+  elems := {.west, .east, .down, .up, .north, .south}
+  complete d := by cases d <;> simp
 
 /-- The model's `iterate` is `Nat.iterate` of Mathlib. -/
 theorem iterate_eq_nat_iterate {α : Sort*} : @iterate α = @Nat.iterate α := by

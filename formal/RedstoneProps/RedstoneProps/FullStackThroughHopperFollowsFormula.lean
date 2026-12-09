@@ -115,7 +115,7 @@ theorem trace_table :
       (List.range' 1 520).map fun t => some (expected t) := by
   unfold_ticks 1 520
   simp only [after, List.map_cons, List.map_nil]
-  rw_runs state 1 520
+  simp_runs state 1 520
   circuit_decide
 
 assert_standard_axioms trace_table

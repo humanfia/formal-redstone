@@ -1789,6 +1789,10 @@ theorem hasNeighborSignal_inv (p : Pos) : InvM K m dt dc T (hasNeighborSignal p)
   fun _ henv _ g hl hg =>
     ⟨⟨(hasNeighborSignalAt_shiftR henv.sigOK hl g p).symm, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
 
+-- On Lean/Mathlib 4.36.0 (not on 4.37.0-rc1) the proof runs out of heartbeats unless
+-- `Level.bestNeighborSignalAt` is irreducible: matching the goal unfolds its fold over the six
+-- directions instead of the reaction.
+attribute [local irreducible] Level.bestNeighborSignalAt in
 theorem getBestNeighborSignal_inv (p : Pos) : InvM K m dt dc T (getBestNeighborSignal p) :=
   fun _ henv _ g hl hg =>
     ⟨⟨(bestNeighborSignalAt_shiftR henv.sigOK hl g p).symm, trivial⟩, ⟨g, hg, rfl⟩, hl⟩
