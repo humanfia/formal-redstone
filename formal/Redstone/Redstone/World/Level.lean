@@ -30,10 +30,12 @@ point of the game tick.
 
 ## The region
 
-Blocks are read and written inside a box, `region`. Outside it the level reads `background`,
-which no reaction can change: a write outside the region leaves the subset. The region of a
-test is the whole build space of the overworld (`buildRegion`), the region of a door the cavity
-it is built in, with the stone of the filled-cavity experiment as background.
+Blocks are read and written inside a set of positions, `region` (a decidable predicate). Outside
+it the level reads `background`, which no reaction can change: a write outside the region
+leaves the subset. The region of a test is the whole build space of the overworld
+(`inBuildRegion`). For the filled-cavity experiment of a door the cells of the filled exterior
+leave the region and become background, so that the door cannot change them; the cavity and
+the input device stay in it.
 
 Only the overworld is modelled, with every chunk loaded and ticking.
 -/
@@ -56,6 +58,9 @@ def insideWorldBorder (p : Pos) : Bool :=
 /-- The blocks of the overworld that can hold a block: inside the world border and the build
 height. -/
 def buildRegion : Box := ⟨⟨-29999984, minY, -29999984⟩, ⟨29999983, maxY, 29999983⟩⟩
+
+/-- Membership in `buildRegion`, as a predicate. -/
+def inBuildRegion (p : Pos) : Bool := decide (buildRegion.Contains p)
 
 /-- The priority of a scheduled tick (`TickPriority`). Higher priorities run first. -/
 inductive TickPriority
@@ -217,8 +222,8 @@ inductive DropMode
 structure Level where
   /-- The blocks inside `region`. -/
   world : World
-  /-- The box inside which blocks are read from `world` and written. -/
-  region : Box := buildRegion
+  /-- The positions at which blocks are read from `world` and written. -/
+  region : Pos → Bool := inBuildRegion
   /-- The blocks outside `region`. No reaction changes them. -/
   background : Pos → Block := fun _ => .AIR
   /-- The block entity at each position. -/
@@ -277,7 +282,7 @@ instance : Inhabited Level := ⟨empty⟩
 
 /-- The block at `p` (`getBlockState`). -/
 def blockAt (l : Level) (p : Pos) : Block :=
-  if l.region.Contains p then l.world.blockAt p else l.background p
+  if l.region p then l.world.blockAt p else l.background p
 
 /-- `BlockState.isRedstoneConductor(level, pos)`. No block of the subset depends on the level
 for this. -/
@@ -294,7 +299,7 @@ def supportAttrs? (l : Level) (p : Pos) : Option Attrs :=
 /-- Replaces the block at `p` and nothing else: no reactions, no updates. Outside the region
 there is no result. -/
 def setBlockRaw? (l : Level) (p : Pos) (b : Block) : Option Level :=
-  if l.region.Contains p then some { l with world := l.world.set p b } else none
+  if l.region p then some { l with world := l.world.set p b } else none
 
 /-- `hasScheduledTick`: a tick of `block` at `p` is waiting. Ticks collected for the current
 game tick do not count. -/
