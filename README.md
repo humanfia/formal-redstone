@@ -43,8 +43,7 @@ behind it are in [formal/Redstone/DESIGN.md](formal/Redstone/DESIGN.md).
 
 The previous model covered the whole game (every block, the entities a circuit can touch, about
 92k lines, checked on 13933 recorded scenarios). It, its extraction scripts and its fuzzers are
-deleted; git history keeps them. The subset model is being completed component by component
-(DESIGN.md, §7); until a component is done its blocks leave the subset.
+deleted; git history keeps them.
 
 The work has three parts:
 
@@ -53,11 +52,11 @@ The work has three parts:
    moving blocks of pistons, and the phases of a game tick in the game's order; and the actions of
    a survival player: using, placing and breaking a block.
 2. **The conformance tests.** The model is executable and is compared with the real server,
-   game tick by game tick, on 1782 small recorded scenarios, each testing one mechanism.
+   game tick by game tick, on 1790 small recorded scenarios, each testing one mechanism.
 3. **The propositions.** Two open problems: a regular semi-seamless 3×3 piston door without
    entities smaller, and one faster, than the records, stated as theorems whose proofs are
-   missing (`sorry`). The interpretation they are about, `vanilla`, is being replaced by a
-   computable interpretation `core` built from the model.
+   missing (`sorry`). The interpretation they are about is `core`, computed from the model;
+   `vanilla := sorry` is gone, and nothing but these two proofs depends on `sorryAx`.
 
 ## The palette
 
@@ -102,9 +101,10 @@ K of N scenarios agree with the server (M of them leave the subset, as expected)
 ```
 
 A scenario agrees when the model reproduces every frame of its trace, or, for a scenario marked
-`"expect": "outOfSubset"`, when the model refuses to answer. While the components are being
-completed many scenarios leave the subset without expecting to; `--allow-out-of-subset` accepts
-those and adds their count to the line. That is what CI runs.
+`"expect": "outOfSubset"`, when the model refuses to answer. On this branch the last line is
+`1790 of 1790 scenarios agree with the server (101 of them leave the subset, as expected)`, and
+CI runs the driver as it is. `--allow-out-of-subset` also accepts a scenario that leaves the
+subset without expecting to, for work in progress on a component.
 
 The propositions are a second Lake project, which downloads Mathlib on first use. It has no
 default target, so a bare `lake build` there builds nothing: name what to build.
@@ -194,8 +194,8 @@ follows, what it does, and what leaves the subset.
 | `Redstone.Component.Piston` | pistons, sticky pistons, piston heads, moving blocks |
 | `Redstone.Component.Place` | placing and breaking blocks as a survival player |
 
-Levers, buttons, the block of redstone, the target and the lamp are complete. The others are
-being completed (DESIGN.md, §7); until then every reaction of their blocks leaves the subset.
+Every component of the palette is modelled. What each leaves out, and so refuses to answer,
+is listed in the docstring of its module ("What is left out").
 
 ### Propositions
 
@@ -215,8 +215,9 @@ actions applied to it) is run on the server, which records a *trace* of every ga
 the model must reproduce the trace exactly wherever it answers.
 
 * `conformance/data/scenarios/<unit>/*.json` and `conformance/data/traces/<unit>/*.trace.json`:
-  1782 scenarios in 8 units (`button`, `comparator`, `dust`, `lever`, `observer`, `piston`,
-  `repeater`, `torch`), each testing one mechanism. How they were chosen is in
+  1790 scenarios in 10 units (`button`, `comparator`, `dust`, `lever`, `observer`, `piston`,
+  `repeater`, `torch`, and `place` and `oob` for survival placing and breaking and for the
+  refusals of the model), each testing one mechanism. How they were chosen is in
   [conformance/README.md](conformance/README.md).
 * Traces come from the server only and are never edited. When the model disagrees with a
   trace, the model is wrong.

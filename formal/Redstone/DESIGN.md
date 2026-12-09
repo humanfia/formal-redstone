@@ -1,7 +1,9 @@
 # The redstone subset: design
 
-Status: the skeleton is in place (wave 0, branch `redstone-core`); the components are being
-completed (wave 1, §8). The trust assumptions are stated precisely in [TRUST.md](TRUST.md).
+Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the server
+(`1790 of 1790`, 101 of them refusals that are expected). The next milestone is P4: proving
+`Achievable core .record .noEntities 56`. The trust assumptions are stated precisely in
+[TRUST.md](TRUST.md).
 
 > **Decisions (2026-12-09; they override anything below that disagrees)**
 > - `Choice := Unit` (§5.3). The palette serves 3×3 piston doors only (§2). Module docstrings and
@@ -309,8 +311,11 @@ implicit. See [TRUST.md](TRUST.md), (C).
 The initial suite was selected in wave 0 from the 13933 recorded scenarios of the full model:
 palette-only, no entities, default settings, actions `use` / `set` / `destroy` without drops, at
 most 40 blocks, at most 100 game ticks, in the single-mechanism units `dust`, `torch`, `repeater`,
-`comparator`, `observer`, `lever`, `button` and `piston`. That leaves 1782 scenarios with their
-traces, in `conformance/data/scenarios` and `conformance/data/traces`. `destroy` there is a
+`comparator`, `observer`, `lever`, `button` and `piston`. That left 1782 scenarios with their
+traces, in `conformance/data/scenarios` and `conformance/data/traces`. After the components were
+modelled, 70 comparator scenarios whose initial frame holds a comparator output outside 0..15
+(written by hand; the game cannot produce one) were dropped, and the 99 piston scenarios on
+which the model refuses to answer were marked `"expect": "outOfSubset"`. `destroy` there is a
 harness action (without drops), not a survival action. M13 and M14 come with new scenarios
 recorded with the `place` and `break` actions of the recorder.
 

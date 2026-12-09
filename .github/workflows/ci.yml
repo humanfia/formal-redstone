@@ -2,13 +2,11 @@ name: CI
 
 # One job. It builds the model (`cd formal/Redstone && lake build`), then the conformance runner
 # (`cd conformance/runner && lake build`, which requires the model and nothing else), and replays
-# every recorded scenario with `python3 -I conformance/driver/driver.py --allow-out-of-subset`.
+# every recorded scenario with `python3 -I conformance/driver/driver.py`.
 # Nothing is downloaded but the toolchain. No proposition is built here (that needs Mathlib).
 #
-# `--allow-out-of-subset`: while the components of the model are being completed, a scenario
-# that leaves the subset without expecting to is accepted. A scenario on which the model answers
-# differently from the server (`diverged`), one that cannot be run (`error`), and one that
-# expects to leave the subset but passes still fail the job.
+# Every scenario must have its expected outcome: agree with the server, or leave the subset where
+# it says `"expect": "outOfSubset"`.
 #
 # The build outputs are kept between runs under keys made of the toolchain, the lakefile and the
 # sources, falling back to the latest earlier one with the same toolchain and lakefile. Lake
@@ -74,4 +72,4 @@ jobs:
           path: conformance/runner/.lake
           key: ${{ steps.runner.outputs.cache-primary-key }}
       - name: Replay the scenarios
-        run: python3 -I conformance/driver/driver.py --allow-out-of-subset
+        run: python3 -I conformance/driver/driver.py

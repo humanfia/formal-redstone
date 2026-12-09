@@ -1,6 +1,5 @@
 {
   "name": "torch-on-pushed-block",
-  "expect": "outOfSubset",
   "ticks": 20,
   "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
   "fill": [

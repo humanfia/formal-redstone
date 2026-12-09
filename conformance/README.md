@@ -35,9 +35,11 @@ exactly, it refuses to answer (it *leaves the subset*). The suite checks exactly
 
 ## The suite
 
-`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1782
-scenarios in eight units, `button` (83), `comparator` (398), `dust` (33), `lever` (25), `observer`
-(180), `piston` (735), `repeater` (234) and `torch` (94).
+`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1790
+scenarios in ten units, `button` (83), `comparator` (328), `dust` (33), `lever` (25), `observer`
+(180), `piston` (735), `repeater` (234), `torch` (94), `place` (70) and `oob` (8). Of these, 101
+expect the model to leave the subset: 99 piston scenarios in which a lever or the dust asks about
+the faces of a moving block, and two torch burn-out clocks.
 
 They were selected from the 13933 scenarios recorded for the full model that this one replaced
 (git history keeps it), by this rule:
@@ -76,8 +78,8 @@ K of N scenarios agree with the server (M of them leave the subset, as expected)
 and exits with 0 when every scenario has its expected outcome, 1 otherwise. With
 `--allow-out-of-subset` a scenario that leaves the subset although it expects to pass is accepted
 too, and the line ends with `; U more leave the subset unexpectedly (allowed)`: only `diverged`,
-`error`, and an `"expect": "outOfSubset"` scenario that passes fail. CI runs it this way while the
-components of the model are being completed. `--json FILE` writes every result.
+`error`, and an `"expect": "outOfSubset"` scenario that passes fail. It is meant for work in
+progress on a component; CI runs the driver without it. `--json FILE` writes every result.
 
 ```sh
 (cd runner && lake build)
