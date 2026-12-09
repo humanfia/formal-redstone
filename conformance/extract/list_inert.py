@@ -12,7 +12,7 @@ are grouped by their own class (the first of the chain). The table of inert clas
 `formal/Redstone/Redstone/Component/Ground.lean` is written from this list; run the script again after a change
 to `components.json` or to the game version and compare.
 
-With `--hooks` the decompiled sources are read (`$MC_SRC`, see conformance/env/env.sh), and every method
+With `--hooks` the decompiled sources are read (`$MC_SRC`, see conformance/minecraft/env.sh), and every method
 that a class of the chain other than `Block` and `BlockBehaviour` declares is printed, with the
 class that declares it. Methods of `BlockBehaviour` that only the client or the world generator
 calls are left out of the print (see `QUIET`).
@@ -51,7 +51,7 @@ def module_of(classes):
 def source_of(cls):
     src = os.environ.get("MC_SRC")
     if not src:
-        sys.exit("MC_SRC is not set: source conformance/env/env.sh")
+        sys.exit("MC_SRC is not set: source conformance/minecraft/env.sh")
     for sub in ("", "piston", "entity"):
         path = os.path.join(src, "net/minecraft/world/level/block", sub, cls + ".java")
         if os.path.exists(path):

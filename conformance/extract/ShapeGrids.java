@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * how a box that overlaps the shape collides with it.
  *
  * <pre>
- *   source conformance/env/env.sh
+ *   source conformance/minecraft/env.sh
  *   srun -c 2 --mem 4G java -cp "$MC_GAME_JAR:$(find "$MC_LIBS" -name '*.jar' | tr '\n' ':')" \
  *       conformance/extract/ShapeGrids.java "$MC_REPORTS/shapegrids.json"
  * </pre>

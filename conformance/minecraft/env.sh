@@ -1,4 +1,4 @@
-# Source this file: `source conformance/env/env.sh`.
+# Source this file: `source conformance/minecraft/env.sh`.
 # Locations of the Minecraft reference environment. Nothing under MC_HOME is committed.
 
 export MC_VERSION="26.3"

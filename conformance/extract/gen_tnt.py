@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates the block tables of the TNT model.
 
-    source conformance/env/env.sh
+    source conformance/minecraft/env.sh
     srun -c 2 --mem 4G python3 conformance/extract/gen_tnt.py formal/Redstone/Redstone/Entity/Tnt/Tables.lean
 
 Runs `conformance/extract/TntDump.java` on the game jar (a JVM, hence Slurm), which writes

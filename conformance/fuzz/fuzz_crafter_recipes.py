@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates crafter scenarios from the crafting recipes of the server's data pack.
 
-    source conformance/env/env.sh && conformance/fuzz/fuzz_crafter_recipes.py --out <dir> [--seed N]
+    source conformance/minecraft/env.sh && conformance/fuzz/fuzz_crafter_recipes.py --out <dir> [--seed N]
         [--variants pos,neg] [--types shaped,shapeless,other] [--only name,name,...]
 
 For every crafting recipe one grid that should match it (`pos`: a random item of each tag, a
@@ -26,7 +26,7 @@ import sys
 
 MC = os.environ.get("MC_HOME")
 if not MC:
-    sys.exit("source conformance/env/env.sh first")
+    sys.exit("source conformance/minecraft/env.sh first")
 DATA = os.path.join(MC, "src", "data", "minecraft")
 with open(os.path.join(MC, "reports", "blockdump.json")) as f:
     STACK = {i["id"]: i["maxStackSize"] for i in json.load(f)["items"]}

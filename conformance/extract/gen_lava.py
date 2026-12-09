@@ -2,7 +2,7 @@
 """Generates `formal/Redstone/Redstone/Block/Generated/LavaFire.lean`: what the random tick of lava asks of a
 block.
 
-    source conformance/env/env.sh
+    source conformance/minecraft/env.sh
     srun -c 2 --mem 4G python3 conformance/extract/gen_lava.py
 
 Runs `conformance/extract/LavaDump.java` on the game jar (a JVM, hence Slurm) for the blocks that lava

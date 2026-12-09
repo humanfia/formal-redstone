@@ -10,7 +10,7 @@ Slurm (`recorder/record.sh` does so itself).
 
 | Directory | What it holds |
 |---|---|
-| `env/` | The Minecraft reference environment: where it is (`env.sh`) and how to install it (`setup.sh`). |
+| `minecraft/` | The Minecraft reference environment: where it is (`env.sh`) and how to install it (`setup.sh`). |
 | `recorder/` | A Java program that runs scenarios on the real server and writes traces. |
 | `runner/` | A Lean program that runs scenarios on the model and compares them with the traces. |
 | `driver/` | Runs the runner over the scenario directories and sums up the result. |
@@ -23,8 +23,8 @@ Slurm (`recorder/record.sh` does so itself).
 
 | Script | What it does |
 |---|---|
-| `env/env.sh` | Sourced by the other scripts: the locations of the Minecraft reference environment (`MC_HOME`, the JDK, the server jar, the decompiled sources, the reports). Nothing under `MC_HOME` is committed. |
-| `env/setup.sh` | Installs the reference environment under `MC_HOME`: a JDK, the official 26.3 server (checked against Mojang's sha1), the unpacked bundle, the data generator's reports and the decompiled sources (for reading only). |
+| `minecraft/env.sh` | Sourced by the other scripts: the locations of the Minecraft reference environment (`MC_HOME`, the JDK, the server jar, the decompiled sources, the reports). Nothing under `MC_HOME` is committed. |
+| `minecraft/setup.sh` | Installs the reference environment under `MC_HOME`: a JDK, the official 26.3 server (checked against Mojang's sha1), the unpacked bundle, the data generator's reports and the decompiled sources (for reading only). |
 
 ## The server, the model and the scenarios
 

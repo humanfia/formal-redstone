@@ -3,7 +3,7 @@
 # (never into the repository). Rebuilds only when a source file is newer than the last build.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$here/../env/env.sh"
+source "$here/../minecraft/env.sh"
 
 out="$MC_HOME/recorder-build"
 stamp="$out/.stamp"
