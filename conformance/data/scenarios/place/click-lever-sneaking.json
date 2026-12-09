@@ -1,0 +1,14 @@
+{
+  "name": "click-lever-sneaking",
+  "ticks": 8,
+  "box": {"min": [0, 0, 0], "max": [6, 4, 6]},
+  "fill": [
+    {"min": [0, 0, 0], "max": [6, 0, 6], "state": "minecraft:stone"}
+  ],
+  "blocks": [
+    {"pos": [3, 1, 3], "state": "minecraft:lever[face=floor,facing=north,powered=false]"}
+  ],
+  "actions": [
+    {"tick": 2, "type": "place", "pos": [3, 1, 3], "face": "up", "block": "minecraft:stone", "look": ["down", "north", "east", "west", "south", "up"], "upper": true, "sneak": true}
+  ]
+}
