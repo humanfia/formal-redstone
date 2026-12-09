@@ -4,24 +4,30 @@ import Redstone.Mechanics.PistonMotion
 /-!
 # Regular semi-seamless 3×3 piston doors
 
-The vertical quartz category of §§2.1, 3 and 4.2 of the community rules. The interpretation of
-the game (`Game`) is fixed *before* quantifying over builds. Its boundary is specified in
-`Game`: in particular a build cannot supply its own physics, survival steps, list of visible
-parts or piston events. Every definition here is stated for an arbitrary interpretation `g`;
-`ExactMinimum g std pol n` is the volume record in `g`. This file is a specification: it defines
-what the records mean. The interpretation the open problems are about is `core`
-(`Spec/Core.lean`), the sound but incomplete subset of the real game that `formal/Redstone`
-models; the statement is in `formal/RedstoneProps/RedstoneProps/SmallestSemiSeamless3x3Door.lean`.
-A theorem about every `g` would be false, because an interpretation in which nothing can be
-built has no admissible door. The speed category of §4.3 is in `Spec/SemiSeamless3x3Speed.lean`.
+The vertical quartz category of §§2.1, 3 and 4.2 of the community rules, in the lightest form
+that keeps the records meaningful. The interpretation of the game (`Game`) is fixed *before*
+quantifying over builds; every definition here is stated for an arbitrary interpretation `g`,
+and `ExactMinimum g n` is the volume record in `g`. The interpretation the open problems are
+about is `core` (`Spec/Core.lean`), the sound but incomplete subset of the real game that
+`formal/Redstone` models; the statements are in `SmallestSemiSeamless3x3Door.lean` and
+`FastestSemiSeamless3x3Door.lean`. A theorem about every `g` would be false, because an
+interpretation in which nothing can be built has no admissible door. The speed category of §4.3
+is in `Spec/SemiSeamless3x3Speed.lean`.
 
-**Harnesses.** A door is operated through a harness at its input (`Harness`). With `direct` the
-player uses the input device of the layout (a lever or a button at `Layout.input`, hanging on
-`Layout.support`). With `repeater` the device is replaced, for the whole run, by a repeater of
-delay 1 at `Layout.input` whose output points into the support, driven by a redstone block that
-is placed and removed behind it, at `Layout.driver` (`Game.equip`). So the cells of the input,
-which the box need not contain and the filled exterior leaves open, depend on the harness
-(`Layout.harnessCell`), and so does what is mounted at the input (`Mounted`).
+## No players
+
+Nothing here is about players.
+
+* **Building.** A build is any state the interpretation offers as buildable
+  (`Game.buildable`); in `core` that is any world written directly, as `/setblock` would write it.
+  How a player could have placed it is not asked.
+* **Input.** A door has one input cell (`Layout.input`). An activation is a signal that arrives
+  there from a mechanism far away (`Game.tick` with `true`): in `core` a block of redstone appears
+  in the input cell, or disappears from it. The input cell belongs to the experiment, not to the
+  door: the box need not contain it, the filled exterior leaves it open, and it is not circuitry.
+  It must touch the box. There is no device to mount, no reach, and no record input standard.
+* **Entities.** The views have no entities: the interpretations these records are stated in
+  (`core`) have none, so every door counts as a door without entities.
 -/
 
 namespace Redstone.Spec.SemiSeamless3x3
@@ -41,9 +47,8 @@ structure Layout where
   /-- Bottom corner with least lateral coordinate. Depth increases towards the front. -/
   origin : Pos
   front : HorizontalDirection
+  /-- The cell at which the signal of an activation arrives. -/
   input : Pos
-  support : Pos
-  device : BlockId
 
 def Layout.localPos (d : Layout) (p : Pos) : Pos :=
   let x := p.x - d.origin.x
@@ -94,39 +99,9 @@ instance (d : Layout) (b : Box) (p : Pos) : Decidable (d.lining b p) := by
   unfold Layout.lining
   infer_instance
 
-/-- How the door is operated. `direct`: the player uses the input device. `repeater`: a repeater
-of delay 1 at the input, pointing into the support, driven by a redstone block that is placed
-behind it and removed again. A repeater only points sideways, so a layout whose support is
-above or below the input cannot be driven by the repeater harness, and so cannot meet the
-record standard. -/
-inductive Harness | direct | repeater deriving DecidableEq
-
-/-- The cell behind the input, on the side away from the support: where the redstone block that
-drives the repeater harness is placed. -/
-def Layout.driver (d : Layout) : Pos :=
-  ⟨2 * d.input.x - d.support.x, 2 * d.input.y - d.support.y, 2 * d.input.z - d.support.z⟩
-
-/-- The cells the harness occupies: the input, and for the repeater harness also its driver.
-They belong to the experiment, not to the door: the box need not contain them, and the filled
-exterior leaves them open. -/
-def Layout.harnessCell (d : Layout) : Harness → Pos → Prop
-  | .direct, p => p = d.input
-  | .repeater, p => p = d.input ∨ p = d.driver
-
-instance (d : Layout) (h : Harness) (p : Pos) : Decidable (d.harnessCell h p) := by
-  cases h <;> unfold Layout.harnessCell <;> infer_instance
-
 inductive Phase | opened | closed deriving DecidableEq
 
 def Phase.other : Phase → Phase | .opened => .closed | .closed => .opened
-
-inductive EntityPolicy | allowed | noEntities deriving DecidableEq
-
-/-- Registry types of *used world entities*, including passengers. Block entities are stored
-separately in Java, so containers and their contents need no exception here. -/
-def EntityPolicy.admits : EntityPolicy → String → Prop
-  | .allowed, _ => True
-  | .noEntities, id => id = "minecraft:item" ∨ id = "minecraft:falling_block"
 
 structure Transport where
   src : Pos
@@ -157,100 +132,36 @@ def resolvedTransport (l : Level) (base : Pos) (dir : Direction) (extending : Bo
     result.toPush.map fun p => ⟨p, if extending then dir else dir.opposite, l.blockAt p⟩
   | _ => []
 
-/-- Exact endpoints of the Java hitbox along each world axis. Finite binary floating-point
-coordinates have exact rational representations. Boundary contact alone occupies no volume. -/
-structure EntityShape where
-  x : ℚ × ℚ
-  y : ℚ × ℚ
-  z : ℚ × ℚ
-  visible : Bool
-  impedesPlayer : Pos → Prop
-  /-- A block really can be placed by hand in this intersected cell (the §4.2 float exception). -/
-  floatSection : Pos → Prop
-
-def EntityShape.occupies (e : EntityShape) (p : Pos) : Prop :=
-  let overlaps := fun (v : ℚ × ℚ) (n : ℤ) => max v.1 (n : ℚ) < min v.2 ((n : ℚ) + 1)
-  overlaps e.x p.x ∧ overlaps e.y p.y ∧ overlaps e.z p.z
-
-/-- The cavity together with its one-block surrounding layer. -/
-def Box.withLining (b : Box) (p : Pos) : Prop :=
-  b.lo.x - 1 ≤ p.x ∧ p.x ≤ b.hi.x + 1 ∧ b.lo.y - 1 ≤ p.y ∧ p.y ≤ b.hi.y + 1 ∧
-    b.lo.z - 1 ≤ p.z ∧ p.z ≤ b.hi.z + 1
-
 structure View where
   blockAt : Pos → Block
-  /-- All installed and transient mechanism entities, including all passengers. -/
-  entities : List (String × EntityShape)
-  /-- The cells of the installation: every cell that holds a part of the build, including
-  supports and moved blocks. Background (terrain that is not part of the build, such as the
-  filled exterior) is excluded. The fixed quartz lining of the hallway and the harness at the
-  input are cells of the installation too: which cells they are depends on the layout and the
-  harness, which a view does not know, and `Fits` exempts them. A lining cell that holds
-  anything but quartz (a block in motion, say) is circuitry. -/
+  /-- The cells of the installation: every cell that holds a part of the build, including moved
+  blocks. Background (terrain that is not part of the build, such as the filled exterior) is
+  excluded. The fixed quartz lining of the hallway and the input cell are cells of the
+  installation too: which cells they are depends on the layout, which a view does not know, and
+  `Fits` exempts them. A lining cell that holds anything but quartz (a block in motion, say) is
+  circuitry. -/
   wiringCell : Pos → Prop
-  sturdy : Pos → Direction → Bool
-
-def View.visibleOrImpedingEntity (v : View) (p : Pos) : Prop :=
-  ∃ e ∈ v.entities, e.2.occupies p ∧ (e.2.visible = true ∨ e.2.impedesPlayer p)
-
-/-- The direction from the support of a lever or button to the device. -/
-def mountFace : Block → Option Direction
-  | .lever s => some s.connectedDirection
-  | .button _ s => some s.connectedDirection
-  | _ => none
-
-/-- The repeater of the repeater harness: delay 1, not locked, its back (`facing`, the side it
-reads, `DiodeBlock`) towards the driver and its output into the support. -/
-def RepeaterInto (d : Layout) : Block → Prop
-  | .repeater s => s.delay = 0 ∧ s.locked = false ∧ d.input.step s.facing.toDirection = d.driver ∧
-      d.input.step s.facing.toDirection.opposite = d.support
-  | _ => False
-
-instance (d : Layout) (b : Block) : Decidable (RepeaterInto d b) := by
-  cases b <;> unfold RepeaterInto <;> infer_instance
-
-/-- The input of the harness is in place. `direct`: the device of the layout at the input,
-hanging on a sturdy face of the support. `repeater`: the repeater of the harness. -/
-def Mounted (d : Layout) (h : Harness) (v : View) : Prop :=
-  match h with
-  | .direct =>
-    (v.blockAt d.input).id = d.device ∧
-    ∃ face, mountFace (v.blockAt d.input) = some face ∧ d.support.step face = d.input ∧
-      v.sturdy d.support face = true
-  | .repeater => RepeaterInto d (v.blockAt d.input)
-
-/-- A surface input can sit in a recess connected by air to the exterior. The cells of the
-harness (the driver of the repeater harness) count as open: they belong to the experiment. -/
-def Exposed (d : Layout) (b : Box) (h : Harness) (v : View) : Prop :=
-  let «open» := fun q => v.blockAt q = .AIR ∨ d.harnessCell h q
-  ∃ first last, d.input.Adjacent first ∧ «open» first ∧ ¬ b.Contains last ∧
-    Relation.ReflTransGen (fun p q => p.Adjacent q ∧ «open» q) first last
 
 def quartz : Block := .plain .quartz_block
 
 /-- Positive depths are the front approach. During a transition there is no appearance test. -/
 def Appears (d : Layout) (b : Box) (s : Phase) (v : View) : Prop :=
   (∀ p, d.panel p → s = .closed → v.blockAt p = quartz) ∧
-  (∀ p, d.passage p → (s = .opened ∨ 0 < (d.localPos p).z) → ¬ v.visibleOrImpedingEntity p) ∧
   ∀ p, d.inDepth b p → (s = .opened ∨ 0 < (d.localPos p).z) →
     (d.passage p → v.blockAt p = .AIR) ∧
     (d.wall p → v.blockAt p = quartz)
 
 /-- The filled-cavity experiment inserts ordinary stone outside the box, with the two rooms
-joined by the passage, the fixed quartz lining, and the cells of the harness (the input device,
-or the repeater and its driver) left accessible. Only default-Overworld build positions are
-affected. -/
-def Exterior (d : Layout) (b : Box) (h : Harness) (p : Pos) : Option Block := by
-  exact if b.Contains p ∨ d.harnessCell h p ∨ insideWorldBorder p = false ∨
+joined by the passage, the fixed quartz lining, and the input cell left open. Only
+default-Overworld build positions are affected. -/
+def Exterior (d : Layout) (b : Box) (p : Pos) : Option Block := by
+  exact if b.Contains p ∨ p = d.input ∨ insideWorldBorder p = false ∨
       p.y < minY ∨ maxY < p.y then none
     else if d.passage p then some .AIR
     else if d.inDepth b p ∧ d.wall p then some quartz
     else some (.plain .stone)
 
 inductive Installation | ordinary | contained deriving DecidableEq
-inductive InputStandard | benchmark | record deriving DecidableEq
-
-def InputStandard.requires (s : InputStandard) (h : Harness) : Prop := s = .record ∨ h = .direct
 
 /-- Each tick includes all intermediate block-event observations and successful piston transfers,
 including those created and completed between successive end-of-tick snapshots. -/
@@ -265,42 +176,32 @@ def Tick.moves {S : Type} (t : Tick S) : List Transport :=
 
 /-- An interpretation of the game: of Java Edition 26.3, default Overworld, or of a part of it.
 The records are statements about an interpretation; `core` (`Spec/Core.lean`) is the one the
-open problems are about. In an interpretation of the whole game `State` would include the
-entire causal state (inventories, entities/passengers, clocks, scheduled events and RNG), and
-`Choice` the legal environmental/timing choices, including ordinary player movement in the
-passage and external activation of non-isolated components. No choice may repair the door,
-replenish it or operate a second input. `survivalStep` is a legal build action or game tick.
-`enclose` changes only the specified exterior terrain, preserving the installation's parts,
-block entities and entities. `equip` installs a harness at the input of a layout: for `direct`
-it is the device itself and changes nothing; for `repeater` the device is replaced by the
-repeater and its driver. `tick` with `true` applies one physical activation of the chosen
-harness. With `false` only normal gameplay elapses. -/
+open problems are about.
+
+* `buildable`: the states a build may start from.
+* `Choice`: what the environment may choose in a game tick; nothing may repair the door,
+  replenish it or operate a second input.
+* `enclose`: changes only the given exterior terrain, preserving the installation.
+* `view`: what a state shows.
+* `tick d act c s`: one game tick; with `act` the signal of an activation first arrives at the
+  input of `d`, with `false` only normal gameplay elapses. -/
 structure Game where
   State : Type
   Choice : Type
   ordinaryChoice : Choice
-  survivalStart : State → Prop
-  survivalStep : State → State → Prop
+  buildable : State → Prop
   enclose : State → (Pos → Option Block) → State
-  equip : Layout → Harness → State → State
   view : State → View
-  tick : Layout → Harness → Bool → Choice → State → Tick State
+  tick : Layout → Bool → Choice → State → Tick State
 
-def Constructible (g : Game) (s : g.State) : Prop :=
-  ∃ w, g.survivalStart w ∧ Relation.ReflTransGen g.survivalStep w s
-
-/-- For a settled opening every entity contribution counts; §4.2 exempts the region inside
-the passage during closing, opening and while closed. The stable quartz lining and the cells of
-the harness never enlarge the box just by existing. -/
-def Fits (d : Layout) (b : Box) (h : Harness) (pol : EntityPolicy) (mode : Installation)
-    (phase : Option Phase) (v : View) : Prop :=
-  Mounted d h v ∧ (∀ e ∈ v.entities, pol.admits e.1) ∧
+/-- A cell of the box holds every part of the circuitry, except the input cell and the quartz
+of the fixed lining; §4.2 exempts the passage while the door is not settled open. In the
+filled-cavity experiment the exterior must also stay as it was filled. -/
+def Fits (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) (v : View) : Prop :=
   (mode = .contained →
-    (∀ p block, Exterior d b h p = some block →
+    ∀ p block, Exterior d b p = some block →
       (phase = some .opened ∨ ¬ d.passage p) → v.blockAt p = block) ∧
-    (∀ e ∈ v.entities, ∀ p, e.2.occupies p → (phase = some .opened ∨ ¬ d.passage p) →
-      b.withLining p ∨ e.2.floatSection p)) ∧
-  ∀ p, v.wiringCell p → ¬ d.harnessCell h p → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
+  ∀ p, v.wiringCell p → p ≠ d.input → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
     (phase = some .opened ∨ ¬ d.passage p) → b.Contains p
 
 /-- A tick is observed at its intermediate events as well as its end. -/
@@ -313,12 +214,11 @@ structure Run (S : Type) where
 
 /-- Exactly one activation on the first tick; all later ticks in the operation are idle.
 The caller supplies every environmental choice, not a preferred sample. -/
-def operate (g : Game) (d : Layout) (h : Harness) (s : g.State)
-    (first : Bool) : List g.Choice → Run g.State
+def operate (g : Game) (d : Layout) (s : g.State) (first : Bool) : List g.Choice → Run g.State
   | [] => ⟨s, [], []⟩
   | c :: cs =>
-    let t := g.tick d h first c s
-    let tail := operate g d h t.after false cs
+    let t := g.tick d first c s
+    let tail := operate g d t.after false cs
     ⟨tail.last, observations g t ++ tail.seen, t.moves ++ tail.moved⟩
 
 def CarriesPanel (d : Layout) (target : Phase) (moves : List Transport) : Prop :=
@@ -327,56 +227,45 @@ def CarriesPanel (d : Layout) (target : Phase) (moves : List Transport) : Prop :
 
 /-- A stable invariant for each side, closed under every idle tick and re-entered by the
 opposite operation. The same resulting state continues into the next operation, however many
-times the player interacts. `bound` is uniform in history, dwell and legal environment. -/
-structure Works (g : Game) (d : Layout) (b : Box) (pol : EntityPolicy) (h : Harness)
-    (mode : Installation) (bound : Phase → ℕ) (initial : Phase) (w : g.State)
-    (ready : Phase → g.State → Prop) : Prop where
+times the door is operated. `bound` is uniform in history, dwell and legal environment. -/
+structure Works (g : Game) (d : Layout) (b : Box) (mode : Installation) (bound : Phase → ℕ)
+    (initial : Phase) (w : g.State) (ready : Phase → g.State → Prop) : Prop where
   start : ready initial w
-  stable : ∀ s l, ready s l →
-    Appears d b s (g.view l) ∧ Fits d b h pol mode (some s) (g.view l) ∧
-    (mode = .ordinary → Exposed d b h (g.view l))
+  stable : ∀ s l, ready s l → Appears d b s (g.view l) ∧ Fits d b mode (some s) (g.view l)
   wait : ∀ s l c, ready s l →
-    let t := g.tick d h false c l
-    ready s t.after ∧ ∀ v ∈ observations g t, Appears d b s v ∧ Fits d b h pol mode (some s) v
+    let t := g.tick d false c l
+    ready s t.after ∧ ∀ v ∈ observations g t, Appears d b s v ∧ Fits d b mode (some s) v
   toggle : ∀ s l (cs : List g.Choice), ready s l → cs.length = bound s.other + 1 →
-    let r := operate g d h l true cs
-    ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧
-      ∀ v ∈ r.seen, Fits d b h pol mode none v
+    let r := operate g d l true cs
+    ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧ ∀ v ∈ r.seen, Fits d b mode none v
 
-/-- The installation of the build `w` for the harness `h` and the experiment `mode`: the harness
-is equipped, and for the filled-cavity experiment the exterior is then filled. -/
-def installed (g : Game) (d : Layout) (b : Box) (h : Harness) (w : g.State) :
-    Installation → g.State
-  | .ordinary => g.equip d h w
-  | .contained => g.enclose (g.equip d h w) (Exterior d b h)
+/-- The installation of the build `w` for the experiment `mode`: as built, or with the exterior
+filled. -/
+def installed (g : Game) (d : Layout) (b : Box) (w : g.State) : Installation → g.State
+  | .ordinary => w
+  | .contained => g.enclose w (Exterior d b)
 
-/-- The survival build `w` is the door `d` in the box `b`, with the deadlines `bound`. Both
-experiments start with this same build: for every harness of the input standard it works as
-built and enclosed in the filled exterior, with the harness equipped (`installed`). This is the
-part of `Admissible` that is about one build; the speed statements of
-`SemiSeamless3x3Speed.lean` time the build that it names. -/
-def Built (g : Game) (std : InputStandard) (pol : EntityPolicy) (d : Layout) (b : Box)
-    (w : g.State) (bound : Phase → ℕ) : Prop :=
-  Constructible g w ∧
-    ∀ h, std.requires h → ∀ mode : Installation,
-      ∃ ready, Works g d b pol h mode bound .opened (installed g d b h w mode) ready
+/-- The build `w` is the door `d` in the box `b`, with the deadlines `bound`: it can be built,
+and it works both as built and enclosed in the filled exterior. This is the part of
+`Admissible` that is about one build; the speed statements of `SemiSeamless3x3Speed.lean` time
+the build that it names. -/
+def Built (g : Game) (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ) : Prop :=
+  g.buildable w ∧ ∀ mode : Installation, ∃ ready, Works g d b mode bound .opened (installed g d b w mode) ready
 
-/-- Both experiments start with the same survival build. A single cavity encloses all moves
-and waits. The enclosure is fitted while open. Fixed frame and exempt hallway cells can
-lie outside it; the complete doorway plane is still checked. -/
-def Admissible (g : Game) (std : InputStandard) (pol : EntityPolicy) (d : Layout)
-    (b : Box) : Prop :=
+/-- A single cavity encloses all moves and waits. The input cell touches it. Fixed frame and
+exempt hallway cells can lie outside it; the complete doorway plane is still checked. -/
+def Admissible (g : Game) (d : Layout) (b : Box) : Prop :=
   (∀ p, b.Contains p → insideWorldBorder p = true ∧ minY ≤ p.y ∧ p.y ≤ maxY) ∧
-  b.Contains d.support ∧ d.input.Adjacent d.support ∧
-  ∃ (w : g.State) (bound : Phase → ℕ), Built g std pol d b w bound
+  (∃ q, b.Contains q ∧ d.input.Adjacent q) ∧
+  ∃ (w : g.State) (bound : Phase → ℕ), Built g d b w bound
 
-def Achievable (g : Game) (std : InputStandard) (pol : EntityPolicy) (n : ℕ) : Prop :=
-  ∃ d b, Admissible g std pol d b ∧ b.volume = n
+def Achievable (g : Game) (n : ℕ) : Prop :=
+  ∃ d b, Admissible g d b ∧ b.volume = n
 
-/-- Attainment and a universal lower bound in the same fixed game and record category. In an
-interpretation of a part of the game, such as `core`, the lower bound is about that part only:
-a smaller door may exist in the real game outside it. -/
-def ExactMinimum (g : Game) (std : InputStandard) (pol : EntityPolicy) (n : ℕ) : Prop :=
-  IsLeast {v | Achievable g std pol v} n
+/-- Attainment and a universal lower bound in the same fixed game. In an interpretation of a
+part of the game, such as `core`, the lower bound is about that part only: a smaller door may
+exist in the real game outside it. -/
+def ExactMinimum (g : Game) (n : ℕ) : Prop :=
+  IsLeast {v | Achievable g v} n
 
 end Redstone.Spec.SemiSeamless3x3

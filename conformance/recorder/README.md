@@ -101,8 +101,7 @@ scenarios were byte-identical across runs and across different batches).
 
 * A box must lie within x, z = -96 .. 223 and y = -64 .. 319, and hold at most 16 million blocks.
 * Things that leave the loaded region (x, z = -128 .. 255) reach chunks that do not tick.
-* The player of `use`, `place` and `break` is not in the world; a container it opens is never
-  closed by it. For `place` and `break` it is switched to survival mode for the action only.
+* The player of `use` is not in the world; a container it opens is never closed by it.
 * No players are online, so nothing that needs a nearby player happens (natural spawning,
   lightning, sounds and packets are irrelevant here). Fire spreads only with
   `settings.fireSpreadRadiusAroundPlayer` -1.

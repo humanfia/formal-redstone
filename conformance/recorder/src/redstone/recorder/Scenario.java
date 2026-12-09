@@ -21,11 +21,8 @@ final class Scenario {
    record EntitySpec(String type, double[] pos, String nbt) {
    }
 
-   record Action(int tick, String type, int[] pos, String face, String item, String state, int flags, boolean drop, EntitySpec entity, int entityIndex,
-      String[] look, boolean upper, boolean sneak) {
+   record Action(int tick, String type, int[] pos, String face, String item, String state, int flags, boolean drop, EntitySpec entity, int entityIndex) {
    }
-
-   static final Set<String> DIRECTIONS = Set.of("down", "up", "north", "south", "west", "east");
 
    String name;
    int ticks;
@@ -142,9 +139,6 @@ final class Scenario {
          boolean drop = false;
          EntitySpec entity = null;
          int entityIndex = -1;
-         String[] look = null;
-         boolean upper = false;
-         boolean sneak = false;
          switch (type) {
             case "use" -> {
                checkKeys(o, "use action", Set.of("tick", "type", "pos", "face"));
@@ -178,45 +172,12 @@ final class Scenario {
                checkKeys(o, "kill action", Set.of("tick", "type", "entity"));
                entityIndex = o.get("entity").getAsInt();
             }
-            case "place" -> {
-               checkKeys(o, "place action", Set.of("tick", "type", "pos", "face", "block", "look", "upper", "sneak"));
-               for (String key : List.of("pos", "face", "block", "look")) {
-                  if (!o.has(key)) {
-                     throw new IllegalArgumentException("place action without \"" + key + "\"");
-                  }
-               }
-               pos = ints3(o.get("pos"));
-               face = direction(o.get("face").getAsString());
-               item = o.get("block").getAsString();
-               JsonArray l = o.getAsJsonArray("look");
-               if (l.size() != 6) {
-                  throw new IllegalArgumentException("place: look must list six directions");
-               }
-               look = new String[6];
-               for (int i = 0; i < 6; i++) {
-                  look[i] = direction(l.get(i).getAsString());
-               }
-               // On the up and down faces the click is on the face plane, so upper is fixed.
-               boolean vertical = face.equals("up") || face.equals("down");
-               upper = o.has("upper") ? o.get("upper").getAsBoolean() : face.equals("up");
-               if (vertical && upper != face.equals("up")) {
-                  throw new IllegalArgumentException("place: a click on the " + face + " face has upper " + face.equals("up"));
-               }
-               sneak = o.has("sneak") && o.get("sneak").getAsBoolean();
-            }
-            case "break" -> {
-               checkKeys(o, "break action", Set.of("tick", "type", "pos"));
-               if (!o.has("pos")) {
-                  throw new IllegalArgumentException("break action without \"pos\"");
-               }
-               pos = ints3(o.get("pos"));
-            }
             default -> throw new IllegalArgumentException("unknown action type " + type);
          }
          if (pos != null) {
             s.requireInBox(pos, type + ".pos");
          }
-         s.actions.add(new Action(tick, type, pos, face, item, state, flags, drop, entity, entityIndex, look, upper, sneak));
+         s.actions.add(new Action(tick, type, pos, face, item, state, flags, drop, entity, entityIndex));
       }
 
       return s;
@@ -238,13 +199,6 @@ final class Scenario {
             throw new IllegalArgumentException(what + " " + pos[0] + "," + pos[1] + "," + pos[2] + " is outside the box");
          }
       }
-   }
-
-   private static String direction(final String name) {
-      if (!DIRECTIONS.contains(name)) {
-         throw new IllegalArgumentException("unknown direction " + name);
-      }
-      return name;
    }
 
    private static void checkKeys(final JsonObject o, final String what, final Set<String> allowed) {

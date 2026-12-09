@@ -4,8 +4,8 @@ import RedstoneProps.Spec.Core
 # Sanity checks of `core`
 
 Small facts about the interpretation `core`, checked by evaluation (`decide`, `rfl`) or by a
-short proof: what the view of a state outside the subset shows, what the enclosure keeps and
-replaces, and how the repeater harness is equipped.
+short proof: what the view of a state outside the subset shows, what a build written directly
+is, what the enclosure keeps and replaces, and how an activation sets the input.
 -/
 
 namespace Redstone.Spec.SemiSeamless3x3.Test
@@ -14,16 +14,32 @@ open Redstone.Spec.SemiSeamless3x3
 
 /-! ### Outside the subset nothing holds -/
 
-example (d : Layout) (h : Harness) : ¬ Mounted d h (core.view none) := by
-  cases h <;> simp [Mounted, core, Core.view, Core.outside, RepeaterInto, mountFace]
-
-example (d : Layout) (b : Box) (h : Harness) (pol : EntityPolicy) (mode : Installation)
-    (phase : Option Phase) : ¬ Fits d b h pol mode phase (core.view none) := by
-  intro hf
-  cases h <;> simp [Fits, Mounted, core, Core.view, Core.outside, RepeaterInto, mountFace] at hf
+/-- No box holds the circuitry of the view of a state outside the subset. -/
+example (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) :
+    ¬ Fits d b mode phase (core.view none) := by
+  intro ⟨_, hbox⟩
+  -- a cell east of the box and of the input, below the passage
+  let p : Pos := ⟨|b.hi.x| + |d.input.x| + 1, d.origin.y - 5, 0⟩
+  have hp : ¬ b.Contains p := by
+    simp only [p, Box.Contains]
+    intro h
+    have := abs_nonneg d.input.x
+    have := le_abs_self b.hi.x
+    omega
+  have hne : p ≠ d.input := by
+    intro h
+    have hx := congrArg Pos.x h
+    simp only [p] at hx
+    have := abs_nonneg b.hi.x
+    have := le_abs_self d.input.x
+    omega
+  have hpass : ¬ d.passage p := by
+    simp only [Layout.passage, Layout.localPos, span3, p]
+    cases d.front <;> simp <;> omega
+  exact hp (hbox p trivial hne (by simp [core, Core.view, Core.outside, quartz]) (Or.inr hpass))
 
 example (d : Layout) (b : Box) (s : Phase) : ¬ Appears d b s (core.view none) := by
-  intro ⟨hpanel, _, hdepth⟩
+  intro ⟨hpanel, hdepth⟩
   -- the origin is a cell of the panel, at depth 0, so in the measured depth
   let p : Pos := d.origin
   have hp : d.panel p ∧ d.inDepth b p := by
@@ -37,23 +53,24 @@ example (d : Layout) (b : Box) (s : Phase) : ¬ Appears d b s (core.view none) :
     have := (hdepth p hp.2 (Or.inl rfl)).1 hp.1.1
     simp [core, Core.view, Core.outside, Block.AIR] at this
 
-/-! ### The empty overworld -/
-
-example : core.survivalStart (some Core.start) := rfl
-
-example : (core.view (some Core.start)).blockAt ⟨3, 0, 7⟩ = .AIR := by decide
-
--- the ground is stone, and background: not part of any build
-example : (core.view (some Core.start)).blockAt ⟨3, -1, 7⟩ = .plain .stone := by decide
-
-example : ¬ (core.view (some Core.start)).wiringCell ⟨3, -1, 7⟩ :=
-  fun ⟨h, _⟩ => absurd h (by decide)
-
-example : ¬ (core.view (some Core.start)).wiringCell ⟨3, 0, 7⟩ :=
-  fun ⟨_, h⟩ => h (by decide)
-
 /-- Nothing comes after a state outside the subset. -/
-example (d : Layout) (h : Harness) (act : Bool) : (core.tick d h act () none).after = none := rfl
+example (d : Layout) (act : Bool) : (core.tick d act () none).after = none := rfl
+
+/-! ### A build written directly -/
+
+/-- A concrete door frame: hallway facing south at the origin, input at `(5, 1, 1)`, in the box
+from `(-1, -1, 0)` to `(4, 3, 2)`. -/
+def layout : Layout := ⟨⟨0, 0, 0⟩, .south, ⟨5, 1, 1⟩⟩
+
+def box : Box := ⟨⟨-1, -1, 0⟩, ⟨4, 3, 2⟩, by decide⟩
+
+/-- The build: two quartz blocks, written directly. -/
+def world : World := World.ofList [(⟨-1, 1, 1⟩, quartz), (⟨4, 1, 1⟩, quartz)]
+
+example : core.buildable (some (Core.build world)) := ⟨world, rfl⟩
+
+example : (core.view (some (Core.build world))).blockAt ⟨4, 1, 1⟩ = quartz := by decide
+example : (core.view (some (Core.build world))).blockAt ⟨5, 1, 1⟩ = .AIR := by decide
 
 /-! ### The enclosure replaces the exterior and keeps everything else -/
 
@@ -70,57 +87,25 @@ example (l : Level) (ext : Pos → Option Block) (p : Pos) (b : Block) (h : ext 
     ¬ (core.view (core.enclose (some l) ext)).wiringCell p := by
   simp [core, Core.enclose, Core.view, Core.viewOf, h]
 
-/-- A concrete door: hallway facing south at the origin, lever at `(5, 1, 1)` on the east face
-of its support at `(4, 1, 1)`, in the box from `(-1, -1, 0)` to `(4, 3, 2)`. -/
-def layout : Layout := ⟨⟨0, 0, 0⟩, .south, ⟨5, 1, 1⟩, ⟨4, 1, 1⟩, .lever⟩
-
-def box : Box := ⟨⟨-1, -1, 0⟩, ⟨4, 3, 2⟩, by decide⟩
-
-/-- The lever of the layout, on the east face of its support, switched off. -/
-def lever : Block := .lever ⟨.wall, .east, false⟩
-
-/-- The build: a quartz block in the box, the support, and the lever. -/
-def build : Level :=
-  { Core.start with
-    world := World.ofList [(⟨-1, 1, 1⟩, quartz), (⟨4, 1, 1⟩, quartz), (⟨5, 1, 1⟩, lever)] }
-
-def enclosed (h : Harness) : Option Level :=
-  core.enclose (core.equip layout h (some build)) (Exterior layout box h)
+def enclosed : Option Level :=
+  core.enclose (some (Core.build world)) (Exterior layout box)
 
 -- the cavity keeps the installation
-example : (core.view (enclosed .direct)).blockAt ⟨-1, 1, 1⟩ = quartz := by decide
-example : (core.view (enclosed .direct)).blockAt ⟨4, 1, 1⟩ = quartz := by decide
--- the input device stays, and in the region
-example : (core.view (enclosed .direct)).blockAt ⟨5, 1, 1⟩ = lever := by decide
+example : (core.view enclosed).blockAt ⟨-1, 1, 1⟩ = quartz := by decide
+example : (core.view enclosed).blockAt ⟨4, 1, 1⟩ = quartz := by decide
+-- the input cell stays open, in the region
+example : (core.view enclosed).blockAt ⟨5, 1, 1⟩ = .AIR := by decide
 -- outside the box: stone, the passage of the hallway is air, its walls are quartz
-example : (core.view (enclosed .direct)).blockAt ⟨6, 1, 1⟩ = .plain .stone := by decide
-example : (core.view (enclosed .direct)).blockAt ⟨1, 1, 5⟩ = .AIR := by decide
-example : (core.view (enclosed .direct)).blockAt ⟨-1, 1, 3⟩ = .plain .stone := by decide
-example : (core.view (enclosed .direct)).blockAt ⟨-1, 1, -1⟩ = .plain .stone := by decide
-example : (core.view (enclosed .direct)).blockAt ⟨3, 1, 1⟩ = .AIR := by decide
+example : (core.view enclosed).blockAt ⟨6, 1, 1⟩ = .plain .stone := by decide
+example : (core.view enclosed).blockAt ⟨1, 1, 5⟩ = .AIR := by decide
+example : (core.view enclosed).blockAt ⟨-1, 1, -1⟩ = .plain .stone := by decide
 
--- the direct harness: the lever is mounted on a sturdy face of its support
-example : Mounted layout .direct (core.view (enclosed .direct)) :=
-  ⟨by decide, .east, by decide, by decide, by decide⟩
+/-! ### An activation sets and clears the signal at the input -/
 
-/-! ### The repeater harness -/
+example : ((Core.activate layout (Core.build world)).map (·.blockAt ⟨5, 1, 1⟩)) =
+    some Core.signal := by decide
 
-example : layout.driver = ⟨6, 1, 1⟩ := rfl
-
-example : Core.repeaterFacing layout = some .east := rfl
-
--- the lever is replaced by a repeater that reads from the driver and outputs into the support
-example : (core.view (core.equip layout .repeater (some build))).blockAt ⟨5, 1, 1⟩ =
-    .repeater ⟨0, .east, false, false⟩ := by decide
-example : Mounted layout .repeater (core.view (enclosed .repeater)) :=
-  (by decide : RepeaterInto layout ((core.view (enclosed .repeater)).blockAt layout.input))
--- the driver cell stays open in the filled exterior
-example : Exterior layout box .repeater ⟨6, 1, 1⟩ = none := by decide
-example : Exterior layout box .direct ⟨6, 1, 1⟩ = some (.plain .stone) := by decide
-
-/-- A switched-on lever becomes a powered repeater with its redstone block behind it. -/
-example : (core.view (core.equip layout .repeater
-    (some { build with world := build.world.set ⟨5, 1, 1⟩ (.lever ⟨.wall, .east, true⟩) }))).blockAt
-      ⟨6, 1, 1⟩ = .plain .redstone_block := by decide
+example : (((Core.activate layout (Core.build world)).bind (Core.activate layout)).map
+    (·.blockAt ⟨5, 1, 1⟩)) = some .AIR := by decide
 
 end Redstone.Spec.SemiSeamless3x3.Test

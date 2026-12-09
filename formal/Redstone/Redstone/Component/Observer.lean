@@ -24,8 +24,8 @@ observer leaves the subset by itself: `tick`, `updateShape`, `getSignal`, `getDi
 
 Nothing of `ObserverBlock` itself. The reactions it causes run through the level and the
 behaviours of other blocks, which leave the subset where they do. The methods that do not act
-on a level are not part of the model: `rotate`, `mirror` and `getStateForPlacement` (placement
-is `Redstone.Mechanics.PlaceAction`), and `shouldRedstoneWireConnectTo`, which belongs to the
+on a level are not part of the model: `rotate`, `mirror` and `getStateForPlacement` (the
+model has no players: a build is written directly, as `/setblock` does), and `shouldRedstoneWireConnectTo`, which belongs to the
 redstone wire.
 -/
 

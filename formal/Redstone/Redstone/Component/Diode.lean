@@ -25,7 +25,7 @@ the behaviours of the two blocks from them.
   is not modelled (`Level.supportAttrs?`).
 
 Not part of this file: `getStateForPlacement` and `setPlacedBy`, which run when a player places
-the item (`Redstone.Component.Place`), and `animateTick` (particles, client only).
+the item (the model has no players: a build is written directly), and `animateTick` (particles, client only).
 -/
 
 @[expose] public section

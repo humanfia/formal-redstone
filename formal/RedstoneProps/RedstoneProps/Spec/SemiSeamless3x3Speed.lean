@@ -5,10 +5,10 @@ import RedstoneProps.Spec.SemiSeamless3x3
 
 The speed category of the community rules (§4.3, "FASTEST") for the doors of
 `Spec/SemiSeamless3x3.lean`: the same hallway, the same interpretation of the game
-(`Game`), the same input standards and entity policies, and the same doors (`Admissible`).
+(`Game`) and the same doors (`Admissible`).
 
-The rule counts time in game ticks from the input, which is given by a repeater (a record door
-has to work with the input of a player as well). Two doors are compared rank by rank, and the
+The rule counts time in game ticks from the input. Here the input is the signal of an activation
+arriving at the input cell (`Game.tick` with `true`). Two doors are compared rank by rank, and the
 first rank on which they differ decides:
 
 1. *opening time*: from the input to the end of the last block movement that leaves the hallway
@@ -24,12 +24,12 @@ first rank on which they differ decides:
 
 ## What is stated
 
-* **`ExactFastest g std pol t`: the six deadlines `t` are attained by a door of the category,
+* **`ExactFastest g t`: the six deadlines `t` are attained by a door of the category,
   and no door of the category attains a tuple that is smaller in the lexicographic order**
   (`Times.rank`, rank 1 most significant). This is the statement for an arbitrary
   interpretation `g`, as `ExactMinimum` is for the volume.
-* **`fastest_noEntities`: in `core`, the subset of the real game that `formal/Redstone` models,
-  with the record input standard and without entities, some door attains deadlines whose
+* **`fastest_noEntities`: in `core`, the subset of the real game that `formal/Redstone` models
+  (which has no entities), some door attains deadlines whose
   opening time is below the record's**, and so beats the record on rank 1. It is an open
   statement, with its proof missing, and lives in
   `formal/RedstoneProps/RedstoneProps/FastestSemiSeamless3x3Door.lean`.
@@ -39,7 +39,7 @@ every state of its invariant `ready` (the door at rest, after every history of u
 `Works` describes) and for every list of legal environment choices:
 
 * rank 1, `opening`: from a closed door, `SettledBy` for `Clear`. Every cell of the passage is
-  air and no entity shows or stands in it, from then on;
+  air, from then on;
 * rank 2, `openingVisible`: from a closed door, `SettledBy` for `Appears d b .opened`. The four
   quartz strips of the walls are in place as well;
 * rank 3, `closing`: from an open door, `SettledBy` for `Shut`. The nine cells of the panel hold
@@ -56,18 +56,14 @@ build has to remain functional. `RearmedBy` reads this as: the operation that th
 starts ends in the invariant `ready` of the working door, within the deadline `bound` of the
 door itself. From there the door works as before.
 
-`Attains g std pol t` says that a door is `Admissible g std pol`, that one of the builds which
-make it admissible (`Built`) also works with a repeater as built (with the repeater harness
-equipped, `installed`), and that this build is `Timed`
-by `t`. The doors compared here are therefore doors that the volume statements count. For the
-record standard the repeater is asked for by `Admissible` already. For the benchmark standard it
-is an extra condition, since the rule times with it.
+`Attains g t` says that a door is `Admissible g`, and that one of the builds which make it
+admissible (`Built`) is `Timed` by `t` as built. The doors compared here are therefore doors that
+the volume statements count.
 
 **The timing convention** is that of `Works.toggle`: a deadline `n` stands for the game tick of
 the activation and `n` more game ticks, a run of `n + 1` ticks. A pattern that is settled by
 `n` holds at the end of that run. A door that is rearmed by `n` takes its next input in any
-game tick after that run. All six times are measured with `Harness.repeater` on the build as
-it stands (`Installation.ordinary`, not the enclosed one), and each is the worst case over the
+game tick after that run. All six times are measured on the build as it stands (`Installation.ordinary`, not the enclosed one), and each is the worst case over the
 states of `ready` and over the environment.
 
 **Ranks 5 and 6** are kept as the game tick after which the door can be operated again, counted
@@ -85,7 +81,7 @@ the record value.
 
 * **The whole record tuple.** Only the opening and closing times of the record are known, so
   `fastest_noEntities` compares rank 1 only. The record itself is
-  `ExactFastest g .record .noEntities t` in an interpretation `g` of the whole game, for the
+  `ExactFastest g t` in an interpretation `g` of the whole game, for the
   tuple `t` of the fastest door; this file does not name that tuple.
 * **A lower bound in the real game.** The interpretation the open problem is about is `core`,
   a sound but incomplete subset of the game (`Spec/Core.lean`). A door that `core` times is a
@@ -100,8 +96,6 @@ the record value.
   movement can be cut short. Ranks 2 to 4 wait for the end: the cell that a block moves into
   holds a moving block until it arrives. To close this gap a `View` would have to show where
   the blocks in motion are.
-* **Entities in rank 1.** The rule speaks of the blocks in the hallway. `Clear` also asks that
-  no entity shows or stands in the passage, so an entity that leaves late delays rank 1 here.
 * **The rule for a door whose timing varies.** The rule takes, rank by rank, the slowest time
   among the runs that have the times already chosen for the earlier ranks. Here every rank is
   the slowest time over all runs from rest, which is never smaller, and is the same for a door
@@ -114,10 +108,9 @@ the record value.
   together with a short reset time. The stricter reading, in which every input that the door
   takes is timed and the reset time runs until the door is as fast as from rest, is not what
   is stated.
-* **The category during an early input.** `Works` tests the box and the entity policy (`Fits`),
-  the transport of the panel, the enclosed installation and the direct input on operations
-  that start at rest. The operation that an early input starts ends in `ready`, as built and
-  with a repeater. Nothing else is asked of it.
+* **The category during an early input.** `Works` tests the box (`Fits`), the transport of the
+  panel and the enclosed installation on operations that start at rest. The operation that an
+  early input starts ends in `ready`, as built. Nothing else is asked of it.
 * **Ties.** The rule gives the title to the door that was completed first. `ExactFastest` is
   about the tuple: several doors may attain it, and no date is expressed.
 * **Ranks 4 and 6 in the words of the rule.** The rule names them without defining them. They
@@ -135,11 +128,9 @@ This file has the definitions only.
 
 namespace Redstone.Spec.SemiSeamless3x3
 
-/-- The opened pattern of the hallway: no visible or impeding entity in the passage, and
-every passage cell within the measured depth is air. The walls are not tested (`Appears`
-tests them). A cell is air as soon as its block starts to move away. -/
+/-- The opened pattern of the hallway: every passage cell within the measured depth is air. The
+walls are not tested (`Appears` tests them). A cell is air as soon as its block starts to move away. -/
 def Clear (d : Layout) (b : Box) (v : View) : Prop :=
-  (∀ p, d.passage p → ¬ v.visibleOrImpedingEntity p) ∧
   ∀ p, d.inDepth b p → d.passage p → v.blockAt p = .AIR
 
 /-- Every cell of the panel holds its door block. -/
@@ -147,21 +138,21 @@ def Shut (d : Layout) (v : View) : Prop := ∀ p, d.panel p → v.blockAt p = qu
 
 /-- `n` game ticks after the tick of the activation, `P` holds, and it holds at every later
 observation for as long as no input follows, whatever the environment does. -/
-def SettledBy (g : Game) (d : Layout) (h : Harness) (P : View → Prop) (l : g.State)
+def SettledBy (g : Game) (d : Layout) (P : View → Prop) (l : g.State)
     (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, cs.length = n + 1 →
-    let r := operate g d h l true cs
+    let r := operate g d l true cs
     P (g.view r.last) ∧
-      ∀ rest : List g.Choice, ∀ v ∈ (operate g d h r.last false rest).seen, P v
+      ∀ rest : List g.Choice, ∀ v ∈ (operate g d r.last false rest).seen, P v
 
 /-- After the tick of the activation and `n` more game ticks, a second activation in any later
 game tick brings the door back to `ready back` within `bound back`. Returning to the invariant
 is what "properly" asks for: the door remains functional. -/
-def RearmedBy (g : Game) (d : Layout) (h : Harness) (ready : Phase → g.State → Prop)
+def RearmedBy (g : Game) (d : Layout) (ready : Phase → g.State → Prop)
     (bound : Phase → ℕ) (back : Phase) (l : g.State) (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, n + 1 ≤ cs.length →
     ∀ cs' : List g.Choice, cs'.length = bound back + 1 →
-      ready back (operate g d h (operate g d h l true cs).last true cs').last
+      ready back (operate g d (operate g d l true cs).last true cs').last
 
 /-- Six deadlines in game ticks, each counted from the tick of the activation. -/
 structure Times where
@@ -198,30 +189,28 @@ def Times.ruleRank (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℤ ×�
 
 /-- The six deadlines of `t` hold for the door, from every state of its invariant `ready`:
 the three of the opening from a closed door, the three of the closing from an open door. -/
-structure Timed (g : Game) (d : Layout) (b : Box) (h : Harness)
+structure Timed (g : Game) (d : Layout) (b : Box)
     (ready : Phase → g.State → Prop) (bound : Phase → ℕ) (t : Times) : Prop where
-  opening : ∀ l, ready .closed l → SettledBy g d h (Clear d b) l t.opening
+  opening : ∀ l, ready .closed l → SettledBy g d (Clear d b) l t.opening
   openingVisible : ∀ l, ready .closed l →
-    SettledBy g d h (Appears d b .opened) l t.openingVisible
-  closing : ∀ l, ready .opened l → SettledBy g d h (Shut d) l t.closing
+    SettledBy g d (Appears d b .opened) l t.openingVisible
+  closing : ∀ l, ready .opened l → SettledBy g d (Shut d) l t.closing
   closingVisible : ∀ l, ready .opened l →
-    SettledBy g d h (Appears d b .closed) l t.closingVisible
-  openingRearm : ∀ l, ready .closed l → RearmedBy g d h ready bound .closed l t.openingRearm
-  closingRearm : ∀ l, ready .opened l → RearmedBy g d h ready bound .opened l t.closingRearm
+    SettledBy g d (Appears d b .closed) l t.closingVisible
+  openingRearm : ∀ l, ready .closed l → RearmedBy g d ready bound .closed l t.openingRearm
+  closingRearm : ∀ l, ready .opened l → RearmedBy g d ready bound .opened l t.closingRearm
 
 /-- Some door of the category has the deadlines `t`. The door is `Admissible`, `w` and `bound`
 are one of the builds that make it so (`Built`), and the times are those of this build as it
-stands, driven by a repeater. -/
-def Attains (g : Game) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
+stands. -/
+def Attains (g : Game) (t : Times) : Prop :=
   ∃ (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ),
-    Admissible g std pol d b ∧ Built g std pol d b w bound ∧
-    ∃ ready, Works g d b pol .repeater .ordinary bound .opened
-        (installed g d b .repeater w .ordinary) ready ∧
-      Timed g d b .repeater ready bound t
+    Admissible g d b ∧ Built g d b w bound ∧
+    ∃ ready, Works g d b .ordinary bound .opened w ready ∧ Timed g d b ready bound t
 
 /-- Attainment and a universal lower bound in the same fixed game and record category: no door
 attains a tuple that is lexicographically smaller. -/
-def ExactFastest (g : Game) (std : InputStandard) (pol : EntityPolicy) (t : Times) : Prop :=
-  Attains g std pol t ∧ ∀ u, Attains g std pol u → t.rank ≤ u.rank
+def ExactFastest (g : Game) (t : Times) : Prop :=
+  Attains g t ∧ ∀ u, Attains g u → t.rank ≤ u.rank
 
 end Redstone.Spec.SemiSeamless3x3

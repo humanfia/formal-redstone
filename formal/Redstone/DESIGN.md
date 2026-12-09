@@ -1,27 +1,24 @@
 # The redstone subset: design
 
 Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the server
-(`1790 of 1790`, 101 of them refusals that are expected). The next milestone is P4: proving
-`Achievable core .record .noEntities 56`. The trust assumptions are stated precisely in
+(`1719 of 1719`, 100 of them refusals that are expected). The next milestone is P4: proving
+`Achievable core 56`. The trust assumptions are stated precisely in
 [TRUST.md](TRUST.md).
 
 > **Decisions (2026-12-09; they override anything below that disagrees)**
 > - `Choice := Unit` (§5.3). The palette serves 3×3 piston doors only (§2). Module docstrings and
 >   documentation are in English and follow the game's class names.
-> - Repeater input device: a delay-1 repeater at `d.input`, facing `d.support`, driven by placing
->   and removing a block of redstone behind it (§5.5).
-> - Construction. The community rules do not ask for survival: the only rule on how a door is
->   built is §3.5, "It does not use non-vanilla behavior and does not require cheats to be enabled
->   to be built or to function". A door therefore needs a construction history without commands,
->   but a state written directly (as `/setblock` would) is not one: it may be a state no player
->   can reach without cheats. A construction step is a placement, a break, or a game tick. The
->   model's placing follows a survival player, which for the palette places exactly what a
->   creative player places; a creative player can in addition break a piston head together with
->   its base without drops. Leaving out that move only makes the construction stricter, which is
->   sound for the record statements (they are existential). Entities are not restricted during
->   construction: drops run with `DropMode.ignore` (items do not affect the blocks of the palette
->   and despawn after 6000 game ticks). While the door works, a drop leaves the subset
->   (`DropMode.forbid`).
+> - **No players** (2026-12-10). Nothing in the model or the specification is about players.
+>   A build is any world written directly, as `/setblock` writes it; how it could be placed by
+>   hand is not asked. A door has one input cell, and an activation is a signal that a mechanism
+>   far away sends there: a block of redstone appears in the input cell or disappears from it
+>   (`Core.activate`). There is no input device to mount, no reach, no record input standard, no
+>   repeater harness, and no entity policy (the subset has no entities). The model has no
+>   placing or breaking by players; the `use` action that remains only serves the test harness,
+>   which pulls levers and presses buttons on the server.
+> - Drops: the levels of a door forbid them (`DropMode.forbid`): an item in the hallway would be
+>   an entity the model does not have. The recorded scenarios run with the game rule
+>   `block_drops` off, so the runner tracks none (`DropMode.ignore`).
 > - The full model and the full conformance suite are deleted (git history keeps them);
 >   `formal/Redstone` itself is the subset model. There is therefore no bridge to a full model,
 >   and the minimal suite of §7 is the content of `conformance/data/scenarios`.
@@ -32,9 +29,6 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   redstone dust onto a moving block, computes that block's top face exactly from its block
 >   entity (`Component.Dust.movingTopSturdy`, the port of the full model's `supportMasks`); every
 >   other question about the faces of a moving block leaves the subset.
-> - Placement reuses the components: `Component.Place` takes the state of placed dust from
->   `Component.Dust.stateForPlacement` and the decisions of diodes from `Component.Diode`,
->   `Repeater` and `Comparator`.
 
 The goal: replace `vanilla := sorry` by a *sound but incomplete* "vanilla redstone subset", so
 that the propositions of `formal/RedstoneProps` become provable mathematical statements; and
@@ -53,9 +47,9 @@ shrink conformance to what the subset needs.
 | D5 World | A finite map of blocks inside a region (a predicate), a read-only background outside; a write outside the region is `none` |
 | D6 Specification | `Java26_3` generalised to `Game`; `vanilla` deleted; a computable `core : Game` built from the model |
 | D7 Environment | `Choice := Unit`, justified by the palette (§5.3) |
-| D8 Construction | Survival placement, survival break and game ticks; drops ignored during construction, forbidden during operation (§5.4) |
+| D8 Construction | Any world written directly (`/setblock`); the input is a block of redstone set and removed in the input cell; drops forbidden (§5.4) |
 | D9 Conformance | A minimal suite of small single-mechanism scenarios (§7); complex contraptions are not in CI |
-| D10 First milestone | Prove, without `sorry`, `Achievable core .record .noEntities 56` (the record door) |
+| D10 First milestone | Prove, without `sorry`, `Achievable core 56` (the record door) |
 
 ---
 
@@ -63,7 +57,7 @@ shrink conformance to what the subset needs.
 
 For every level `l` of the subset:
 
-> **(S)** `Level.step l = some l'` ⇒ in vanilla Java 26.3 survival, one game tick from the world
+> **(S)** `Level.step l = some l'` ⇒ in vanilla Java 26.3, one game tick from the world
 > that `l` stands for yields exactly the world that `l'` stands for (compared on the part the
 > palette can observe: block states, the block entities of moving pistons and comparators,
 > scheduled ticks, block events). The same holds for `Level.input`.
@@ -102,7 +96,7 @@ approximation:
    checking `canSurvive`). It could later be refined by progress ∈ {0, ½, 1};
 7. a moved block meeting an entity: there are no entities in the subset, so this does not arise.
 
-The role of `none`: the states of `core` are `Option Level`, and `none` makes `Mounted`, `Fits`
+The role of `none`: the states of `core` are `Option Level`, and `none` makes `Fits`
 and `Appears` false. A design that leaves the subset is therefore **rejected automatically**,
 never simulated wrongly.
 
@@ -199,15 +193,14 @@ side by side with the Java sources.
 
 | Module | Contents |
 |---|---|
-| `Redstone.Mechanics.Behaviour` | the monad `M`, `Behaviour` (signal, direct signal, analog signal, `canSurvive`, `neighborChanged`, `onPlace`, `affectNeighborsAfterRemoval`, `updateShape`, `tick`, `triggerEvent`, `useWithoutItem`, `getStateForPlacement`, `setPlacedBy`), `Rules` |
+| `Redstone.Mechanics.Behaviour` | the monad `M`, `Behaviour` (signal, direct signal, analog signal, `canSurvive`, `neighborChanged`, `onPlace`, `affectNeighborsAfterRemoval`, `updateShape`, `tick`, `triggerEvent`, `useWithoutItem`), `Rules` |
 | `Redstone.Mechanics.Update` | `setBlock` and its flags, the neighbour updater (stack and `multi`), shape updates, `updateNeighbourForOutputSignal`, scheduling ticks and block events, drops (`DropMode`) |
 | `Redstone.Mechanics.Power` | strong and weak power, conductors |
 | `Redstone.Mechanics.Tick` | the phases of a game tick: scheduled ticks, block events, block entities (moving pistons) |
 | `Redstone.Mechanics.PistonMotion` | `PistonStructureResolver` |
 | `Redstone.Mechanics.Dispatch` | the behaviour of every block state; `Level.step`, `Level.steps` |
-| `Redstone.Mechanics.Input` | the actions from outside (`use`, `set`, `destroy`, `place`, `break`); `Level.input`, `Level.runSchedule` |
-| `Redstone.Mechanics.PlaceAction` | what a survival player chooses when placing a block (`BlockPlaceContext`) |
-| `Redstone.Component.*` | `Dust`, `Torch`, `Simple` (block of redstone, target, lamp), `Diode`, `Repeater`, `Comparator`, `Observer`, `Lever`, `Button`, `Piston`, `Place` (survival placing and breaking) |
+| `Redstone.Mechanics.Input` | the actions from outside (`use`, `set`, `destroy`); `Level.input`, `Level.runSchedule` |
+| `Redstone.Component.*` | `Dust`, `Torch`, `Simple` (block of redstone, target, lamp), `Diode`, `Repeater`, `Comparator`, `Observer`, `Lever`, `Button`, `Piston` |
 
 ---
 
@@ -221,7 +214,7 @@ side by side with the Java sources.
 - The two open problems are about `core`:
 
   ```lean
-  theorem smallest_noEntities : ∃ n < 56, Achievable core .record .noEntities n := sorry
+  theorem smallest_noEntities : ∃ n < 56, Achievable core n := sorry
   ```
 
   The remaining missing proof is the open problem itself, not a missing definition. `#print
@@ -233,11 +226,10 @@ side by side with the Java sources.
 |---|---|
 | `State` | `Option Redstone.Level` |
 | `Choice` | `Unit` |
-| `survivalStart` | an empty world |
-| `survivalStep` | a survival placement, a survival break (§5.4), or a game tick |
+| `buildable` | any world written directly (§5.4) |
 | `enclose s ext` | the cells of `ext` leave the region and become background; the region keeps the rest |
-| `view` | the blocks from the world; `entities := []` |
-| `tick d h act () s` | if `act`, first apply the input (§5.5), then one `Level.step` |
+| `view` | the blocks from the world; as circuitry, every cell of the region that is not air |
+| `tick d act () s` | if `act`, first the signal of the input (§5.5), then one `Level.step` |
 
 ### 5.3 Why `Choice := Unit` is acceptable
 
@@ -255,34 +247,25 @@ subset:
 So `Unit` is not an extra weakening: it writes down what the original specification left
 implicit. See [TRUST.md](TRUST.md), (C).
 
-### 5.4 Survival constructibility
+### 5.4 Construction
 
-- A static criterion ("every block is in a placeable state and the world is at rest") is
-  **unsound**: an extended, unpowered piston is at rest, but building it in survival needs power
-  that is then removed, and removing it retracts the piston.
-- So the criterion is dynamic: from `survivalStart`, a sequence of survival placements, survival
-  breaks and game ticks.
-  - Placing = `getStateForPlacement` (the clicked face, the player's horizontal facing, the
-    six-direction order of their view, the height of the click: `Redstone.Mechanics.PlaceAction`)
-    + `setBlock` with flags 11 + `setPlacedBy` (where a piston calls `checkIfExtend`). The target
-    cell must be replaceable.
-  - Breaking = `ServerPlayerGameMode.destroyBlock`. During construction drops run with
-    `DropMode.ignore`: an item entity affects no block of the palette and despawns after 6000
-    game ticks, and a door at rest is a fixed point, so waiting it out changes nothing
-    ([TRUST.md](TRUST.md), (D)).
-- While the door works, drops run with `DropMode.forbid`: an item in the hallway would be an
-  entity the model does not have.
-- The recorder has `place` and `break` actions, so that placement is checked against the server
-  like everything else (M13).
+A build is any world written directly, as `/setblock` writes it (`Core.build`): the blocks of a
+`World` in the build space, air around them, nothing pending. How a player could have placed it
+is not asked, and nothing about players is modelled. The rules of the community forbid a build
+that needs cheats (§3.5); this specification deliberately does not follow them there, in
+exchange for a model and a specification without players. A door of `core` is a door of the
+real game in the sense of (S): built with commands, it then works by itself.
 
-### 5.5 Input devices
+While a door works, drops run with `DropMode.forbid`: an item in the hallway would be an entity
+the model does not have.
 
-- **direct**: `use` on `d.input` (a lever toggles; a button is pressed and released 20 or 30
-  game ticks later).
-- **repeater**: a delay-1 repeater at `d.input` facing `d.support`, driven by placing and removing
-  a block of redstone behind it. This fixes a time constant, but the same one for every door, so
-  it cancels in comparisons (as the original specification says in "The unit against a
-  stopwatch").
+### 5.5 Input
+
+A door has one input cell, `Layout.input`, which must touch the box and is not part of it. An
+activation is a signal from a mechanism far away: a block of redstone is set in the input cell if
+it is empty, and removed if it is there (`Core.activate`, with `Level.setBlock` and the usual
+flags). So the input works like a lever: it stays on until the next activation. Anything else in
+the input cell leaves the subset.
 
 ---
 
@@ -318,7 +301,6 @@ implicit. See [TRUST.md](TRUST.md), (C).
 | M10 | B36: when moving blocks land, `finalTick` | |
 | M11 | Scheduled tick priority and order, block event order | |
 | M12 | Buttons (stone 20 ticks, oak 30 ticks), levers | |
-| M13 | Placement: orientation and initial state of every block, reactions after placing; breaking | actions `place`, `break` |
 | M14 | Out of the subset: drops, torch burnout, writes outside the region | `"expect": "outOfSubset"` |
 
 ### 6.3 Source
@@ -331,8 +313,9 @@ traces, in `conformance/data/scenarios` and `conformance/data/traces`. After the
 modelled, 70 comparator scenarios whose initial frame holds a comparator output outside 0..15
 (written by hand; the game cannot produce one) were dropped, and the 99 piston scenarios on
 which the model refuses to answer were marked `"expect": "outOfSubset"`. `destroy` there is a
-harness action (without drops), not a survival action. M13 and M14 come with new scenarios
-recorded with the `place` and `break` actions of the recorder.
+harness action without drops. M14 comes with the scenarios of `oob/`. Wave 1 also recorded
+survival placing and breaking scenarios (unit 7); they were removed with the players
+(2026-12-10).
 
 ---
 
@@ -348,8 +331,8 @@ The components are completed in parallel; until a component is done, its blocks 
 | 3 | Diodes: repeaters and comparators (`Diode`, `Repeater`, `Comparator`) |
 | 4 | Observers (`Redstone.Component.Observer`) |
 | 5 | Pistons (`Redstone.Component.Piston`, `Redstone.Mechanics.PistonMotion`) |
-| 6 | Survival placing and breaking (`Redstone.Component.Place`) |
-| 7 | Recorder actions `place` and `break`, and their scenarios |
+| 6 | Survival placing and breaking (removed with the players, 2026-12-10) |
+| 7 | Recorder actions `place` and `break` (removed with the players), the `oob/` scenarios |
 | 8 | `core : Game` in `formal/RedstoneProps`, replacing `vanilla` |
 | 9 | Documentation and CI |
 
@@ -361,9 +344,9 @@ The components are completed in parallel; until a component is done, its blocks 
 |---|---|---|
 | P0 | Skeleton: blocks, `Level`, world, `M`, update, power, tick, levers, buttons, block of redstone, target, lamp (wave 0, done) | `lake build` passes; lever and button scenarios agree |
 | P1 | Components M1–M12 | the scenarios of §6.3 agree or leave the subset only where they should |
-| P2 | Placing and breaking, the recorder's `place` / `break`, M13 / M14 | the new scenarios agree |
+| P2 | M14, the refusals of the model | the `oob/` scenarios agree |
 | P3 | The specification: `Game`, `core`, `vanilla` deleted, the open problems about `core` | `#print axioms` of `core` shows no `sorryAx` |
-| P4 | **D10**: encode the 56-block record door and prove `Achievable core .record .noEntities 56` | no `sorry`; the proof is mostly `decide` / `rfl` |
+| P4 | **D10**: encode the 56-block record door and prove `Achievable core 56` | no `sorry`; the proof is mostly `decide` / `rfl` |
 
 P4 tests the specification itself: if the record door cannot be shown to qualify in `core`, the
 specification (or the out-of-subset list) is too strict and must be fixed first.
@@ -372,7 +355,6 @@ specification (or the out-of-subset list) is too strict and must be fixed first.
 
 ## 9. Open questions
 
-- Whether `survivalStart` has a ground of stone or of air.
 - Whether the support shape of a moving block should be refined by progress (§1.2, item 6), if
   a door needs a component attached to a moving block.
 - Which further quirks a record door needs that the palette does not yet cover (§2): each answer
