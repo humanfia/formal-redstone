@@ -115,7 +115,11 @@ def blockOfNbt (t : Nbt) : Except String Block := do
 /-- A block entity of the subset, from its type and saved data. -/
 def blockEntityOfNbt (type : String) (t : Nbt) : Except String BlockEntity := do
   match type with
-  | "minecraft:comparator" => return .comparator ⟨(t.intD "OutputSignal" 0).toNat⟩
+  | "minecraft:comparator" =>
+    let out := t.intD "OutputSignal" 0
+    -- A comparator only ever stores a signal from 0 to 15; anything else was written by hand.
+    if out < 0 || out > 15 then throw s!"a comparator output outside 0..15: {out}"
+    return .comparator ⟨out.toNat⟩
   | "minecraft:piston" =>
     let some state := t.get? "blockState" | throw "a moving block without its block state"
     let progress ← match t.get? "progress" with
