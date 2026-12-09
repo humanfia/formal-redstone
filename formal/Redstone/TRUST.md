@@ -58,7 +58,8 @@ The specification lets the environment choose, at every game tick, what happens 
 
 ## (D) Drops during construction
 
-A door is built by a survival player: placing blocks, breaking blocks, and waiting game ticks.
+A door is built by a player without cheats (rule §3.5; survival or creative): placing blocks,
+breaking blocks, and waiting game ticks. The model follows a survival player.
 Breaking a block drops an item entity, which the model does not have. During construction the
 model runs with `DropMode.ignore` (`Redstone.World.Level`): drops are not tracked. This is
 faithful because:

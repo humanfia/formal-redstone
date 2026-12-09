@@ -10,8 +10,15 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   documentation are in English and follow the game's class names.
 > - Repeater input device: a delay-1 repeater at `d.input`, facing `d.support`, driven by placing
 >   and removing a block of redstone behind it (§5.5).
-> - The community rules require a survival construction history, so a construction step is a
->   survival placement, a survival break, or a game tick. Entities are not restricted during
+> - Construction. The community rules do not ask for survival: the only rule on how a door is
+>   built is §3.5, "It does not use non-vanilla behavior and does not require cheats to be enabled
+>   to be built or to function". A door therefore needs a construction history without commands,
+>   but a state written directly (as `/setblock` would) is not one: it may be a state no player
+>   can reach without cheats. A construction step is a placement, a break, or a game tick. The
+>   model's placing follows a survival player, which for the palette places exactly what a
+>   creative player places; a creative player can in addition break a piston head together with
+>   its base without drops. Leaving out that move only makes the construction stricter, which is
+>   sound for the record statements (they are existential). Entities are not restricted during
 >   construction: drops run with `DropMode.ignore` (items do not affect the blocks of the palette
 >   and despawn after 6000 game ticks). While the door works, a drop leaves the subset
 >   (`DropMode.forbid`).
@@ -20,6 +27,14 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   and the minimal suite of §7 is the content of `conformance/data/scenarios`.
 > - The region of a level is a predicate `Pos → Bool`, not a box, so that the filled exterior of
 >   a door can leave it (§3.3).
+> - Signals (`Behaviour.signal`, `directSignal`) stay plain numbers that cannot fail. The one
+>   signal that depends on something the subset otherwise refuses to look at, the climb of
+>   redstone dust onto a moving block, computes that block's top face exactly from its block
+>   entity (`Component.Dust.movingTopSturdy`, the port of the full model's `supportMasks`); every
+>   other question about the faces of a moving block leaves the subset.
+> - Placement reuses the components: `Component.Place` takes the state of placed dust from
+>   `Component.Dust.stateForPlacement` and the decisions of diodes from `Component.Diode`,
+>   `Repeater` and `Comparator`.
 
 The goal: replace `vanilla := sorry` by a *sound but incomplete* "vanilla redstone subset", so
 that the propositions of `formal/RedstoneProps` become provable mathematical statements; and

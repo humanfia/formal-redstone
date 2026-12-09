@@ -36,7 +36,10 @@ subset at any moment of its operation is not a door of `core`. Nothing is guesse
   (`DropMode.ignore`): during construction a dropped item is collected or despawns, and no block
   of the palette reacts to it.
 * `survivalStep`: a survival player places a block (`PlaceAction.Valid`), breaks one, or a game
-  tick passes (`Core.SurvivalStep`).
+  tick passes (`Core.SurvivalStep`). The rules do not ask for survival; they forbid a build that
+  needs cheats (§3.5), so a construction is a history of a player's actions, not states written
+  directly. A creative player places the same states; the one creative move left out (breaking a
+  piston head with its base) only makes the construction stricter.
 * `enclose s ext`: the cells where `ext` gives a block leave the region and read that block as
   background, which no reaction can change; every other cell is unchanged (`Core.enclose`).
 * `equip`: the direct harness is the device itself. The repeater harness replaces the device by

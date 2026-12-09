@@ -3,6 +3,9 @@ module
 public import Redstone.Mechanics.PlaceAction
 public import Redstone.Mechanics.Power
 public import Redstone.Component.Piston
+public import Redstone.Component.Dust
+public import Redstone.Component.Repeater
+public import Redstone.Component.Comparator
 
 /-!
 # Placing and breaking blocks as a survival player
@@ -129,125 +132,14 @@ def firstSurviving (p : Pos) : List Block → M (Option Block)
     if ← Level.canSurvive s p then return some s
     firstSurviving p ss
 
-/-! ### Redstone dust -/
-
-namespace Dust
-
-/-- `RedStoneWireBlock.shouldConnectTo(state, direction)`; `none` stands for Java's `null`. -/
-def shouldConnectTo (b : Block) (d : Option Direction) : Bool :=
-  match b with
-  | .redstoneWire _ => true
-  | .repeater s => d == some s.facing.toDirection || d == some s.facing.toDirection.opposite
-  | .observer s => d == some s.facing
-  | _ => b.attrs.signalSource && d.isSome
-
-/-- `canSurviveOn(level, pos, state)`: the top face of the block at `q` is sturdy (there are no
-hoppers in the palette). -/
-def canSurviveOn (q : Pos) : M Bool := return (← Level.getSupportAttrs q).isFaceSturdy .up
-
-/-- `getConnectingSide(level, pos, direction, canConnectUp)`. -/
-def connectingSide (p : Pos) (d : Direction) (canConnectUp : Bool) : M RedstoneSide := do
-  let rel := p.step d
-  let relState ← Level.getBlock rel
-  if canConnectUp then
-    -- there are no trapdoors in the palette
-    if (← canSurviveOn rel) && shouldConnectTo (← Level.getBlock (rel.step .up)) none then
-      if (← Level.getSupportAttrs rel).isFaceSturdy d.opposite then return .up
-      return .side
-  if !shouldConnectTo relState (some d) &&
-      (relState.isConductor || !shouldConnectTo (← Level.getBlock (rel.step .down)) none) then
-    return .none
-  return .side
-
-/-- The side of dust towards a horizontal direction. -/
-def side (s : Blocks.RedstoneWire) : HorizontalDirection → RedstoneSide
-  | .north => s.north
-  | .east => s.east
-  | .south => s.south
-  | .west => s.west
-
-/-- Sets the side of dust towards a horizontal direction. -/
-def setSide (s : Blocks.RedstoneWire) (v : RedstoneSide) : HorizontalDirection → Blocks.RedstoneWire
-  | .north => { s with north := v }
-  | .east => { s with east := v }
-  | .south => { s with south := v }
-  | .west => { s with west := v }
-
-/-- `getMissingConnections(level, state, pos)`: the sides of `s` that are not connected are
-computed, in the order of `Direction.Plane.HORIZONTAL`. -/
-def missingConnections (s : Blocks.RedstoneWire) (p : Pos) : M Blocks.RedstoneWire := do
-  let canConnectUp := !(← Level.getBlock (p.step .up)).isConductor
-  HorizontalDirection.all.foldlM (init := s) fun s d => do
-    if (side s d).isConnected then return s
-    return setSide s (← connectingSide p d.toDirection canConnectUp) d
-
-/-- `getStateForPlacement`, which is `getConnectionState(level, crossState, pos)`: the cross is
-not a dot, so the connections are computed from a dot of power 0, and then a line with one end is
-extended to the other side and dust with no connection becomes a cross. -/
-def stateForPlacement (p : Pos) : M Blocks.RedstoneWire := do
-  let s ← missingConnections ⟨.none, .none, 0, .none, .none⟩ p
-  let north := s.north.isConnected
-  let south := s.south.isConnected
-  let east := s.east.isConnected
-  let west := s.west.isConnected
-  let northSouthEmpty := !north && !south
-  let eastWestEmpty := !east && !west
-  let s := if !west && northSouthEmpty then { s with west := .side } else s
-  let s := if !east && northSouthEmpty then { s with east := .side } else s
-  let s := if !north && eastWestEmpty then { s with north := .side } else s
-  let s := if !south && eastWestEmpty then { s with south := .side } else s
-  return s
-
-end Dust
-
 /-! ### States for placement -/
 
-/-- `SignalGetter.getControlInputSignal(pos, direction, true)`, as a repeater reads its sides:
-the direct signal of a repeater or comparator at `q`, and 0 for anything else. -/
-def diodeControlInput (q : Pos) (d : Direction) : M Nat := do
-  let b ← Level.getBlock q
-  if b.is .repeater || b.is .comparator then Level.getDirectSignal q d else return 0
-
-/-- `RepeaterBlock.isLocked`: a repeater or comparator on either side powers the repeater with
-the given facing at `p` (`getAlternateSignal`). -/
-def repeaterLocked (facing : HorizontalDirection) (p : Pos) : M Bool := do
-  let cw := facing.clockWise.toDirection
-  let ccw := facing.counterClockWise.toDirection
-  return max (← diodeControlInput (p.step cw) cw) (← diodeControlInput (p.step ccw) ccw) > 0
-
-/-- `DiodeBlock.getInputSignal`: the signal a diode with the given facing at `p` receives at its
-back, where dust counts with its power. `ComparatorBlock.getInputSignal` reads the analog output
-of the block behind (or behind a conductor) and item frames instead when there are any; no block
-of the palette has an analog output and there are no entities, so for the comparator it is this
-too. -/
-def diodeInputSignal (facing : HorizontalDirection) (p : Pos) : M Nat := do
-  let d := facing.toDirection
-  let q := p.step d
-  let input ← Level.getSignal q d
-  if input ≥ 15 then return input
-  match ← Level.getBlock q with
-  | .redstoneWire s => return max input s.power.val
-  | _ => return input
-
-/-- `SignalGetter.getControlInputSignal(pos, direction, false)`, as a comparator reads its sides. -/
-def controlInput (q : Pos) (d : Direction) : M Nat := do
-  match ← Level.getBlock q with
-  | .plain .redstone_block => return 15
-  | .redstoneWire s => return s.power.val
-  | b => if b.attrs.signalSource then Level.getDirectSignal q d else return 0
-
-/-- `shouldTurnOn` of a diode just placed: `DiodeBlock.shouldTurnOn` for a repeater (a signal at
-its back) and `ComparatorBlock.shouldTurnOn` for a comparator (a signal at its back that beats
-the stronger side, or equals it in compare mode). Other blocks: `false`. -/
+/-- `shouldTurnOn` of a diode just placed (`DiodeBlock.setPlacedBy`): `DiodeBlock.shouldTurnOn`
+for a repeater (a signal at its back) and `ComparatorBlock.shouldTurnOn` for a comparator. Other
+blocks: `false`. -/
 def diodeShouldTurnOn (p : Pos) : Block → M Bool
-  | .repeater s => return (← diodeInputSignal s.facing p) > 0
-  | .comparator s => do
-    let input ← diodeInputSignal s.facing p
-    if input == 0 then return false
-    let cw := s.facing.clockWise.toDirection
-    let ccw := s.facing.counterClockWise.toDirection
-    let alternate := max (← controlInput (p.step cw) cw) (← controlInput (p.step ccw) ccw)
-    return input > alternate || (input == alternate && s.mode == .compare)
+  | .repeater s => return (← Diode.getInputSignal s.facing.toDirection p) > 0
+  | .comparator s => Comparator.shouldTurnOn s p
   | _ => return false
 
 /-- `FaceAttachedHorizontalDirectionalBlock.getStateForPlacement` for a lever or a button, given
@@ -273,10 +165,11 @@ def stateForPlacement (c : Context) : BlockId → M (Option Block)
     let top := c.action.face == .down || (c.action.face != .up && c.action.upperHalf)
     return some (.slab ⟨if top then .top else .bottom⟩)
   | .white_glazed_terracotta => return some (.glazedTerracotta ⟨c.horizontalDirection.opposite⟩)
-  | .redstone_wire => return some (.redstoneWire (← Dust.stateForPlacement c.pos))
+  | .redstone_wire => return some (.redstoneWire (← Component.Dust.stateForPlacement c.pos))
   | .repeater => do
     let facing := c.horizontalDirection.opposite
-    return some (.repeater ⟨0, facing, ← repeaterLocked facing c.pos, false⟩)
+    let s : Blocks.Repeater := ⟨0, facing, false, false⟩
+    return some (.repeater { s with locked := ← Repeater.isLocked s c.pos })
   | .comparator => return some (.comparator ⟨c.horizontalDirection.opposite, .compare, false⟩)
   | .observer => return some (.observer ⟨c.nearestLookingDirection, false⟩)
   | .piston => return some (.pistonBase .piston ⟨false, c.nearestLookingDirection.opposite⟩)
