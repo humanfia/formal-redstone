@@ -2,8 +2,7 @@
 
 Every theorem of this repository is about the Lean model in `formal/Redstone` (and, in
 `formal/RedstoneProps`, about the interpretation `core` built from it), and is checked by Lean's
-kernel. That such a theorem also says something about **Minecraft: Java Edition 26.3** in
-survival rests on the assumptions below, and on nothing else. None of them is a Lean axiom; each
+kernel. That such a theorem also says something about **Minecraft: Java Edition 26.3** rests on the assumptions below, and on nothing else. None of them is a Lean axiom; each
 is a claim about the game, with the reason we believe it. The design they belong to is in
 [DESIGN.md](DESIGN.md).
 
@@ -19,8 +18,8 @@ For every level `l` of the subset:
 * if `Level.step l = some l'`, then in the game, from the world that `l` stands for, one game tick
   (`ServerLevel.tick`) yields exactly the world that `l'` stands for;
 * if `Level.input i l = some l'`, then in the game, from the world that `l` stands for, the action
-  `i` between two game ticks (a player using, placing or breaking a block; the test harness
-  setting or destroying one) yields exactly the world that `l'` stands for.
+  `i` between two game ticks (a block set or destroyed, as a command or a mechanism far away
+  would do it; a lever pulled or a button pressed by the test harness) yields exactly the world that `l'` stands for.
 
 "The world that `l` stands for" is compared on the state the model keeps: the block states, the
 block entities of moving pistons and comparators, the scheduled block ticks (with their order and
@@ -56,25 +55,17 @@ The specification lets the environment choose, at every game tick, what happens 
    clear). Fixing `Choice` to `Unit` writes down what the rules leave implicit; it does not
    weaken them.
 
-## (D) Drops during construction
+## (D) Builds written directly, and drops
 
-A door is built by a player without cheats (rule §3.5; survival or creative): placing blocks,
-breaking blocks, and waiting game ticks. The model follows a survival player.
-Breaking a block drops an item entity, which the model does not have. During construction the
-model runs with `DropMode.ignore` (`Redstone.World.Level`): drops are not tracked. This is
-faithful because:
+There are no players. A build is a world written directly, as `/setblock` writes it, and an
+activation is a block of redstone set or removed in the input cell, as a mechanism far away would
+do it. Nothing is assumed about how a player could have built the door; the community rules ask
+that a door does not need cheats to be built (§3.5), and this specification deliberately does not
+ask that. What is claimed is (S): the door, once written, runs in the game as it runs in the
+model.
 
-1. **Items do not affect the blocks of the palette.** No block of the palette reacts to an item
-   entity (see (C)); a piston pushes an item without the item changing anything; an item does
-   not stop a block from being placed by a player once it is collected or gone.
-2. **Items disappear.** An item entity that is not collected despawns after 6000 game ticks
-   (`ItemEntity.LIFETIME`). The constructions of the specification may wait as many game ticks
-   as they like, and a quiescent door is a fixed point of `Level.step` (see (T)), so waiting
-   until every dropped item is gone changes nothing in the model.
-
-While the door works (the operation that the specification measures) drops are not ignored but
-forbidden: `DropMode.forbid`, under which a drop leaves the subset. An item in the hallway would
-be an entity the model does not have.
+A door at work forbids drops (`DropMode.forbid`, under which a drop leaves the subset): an item
+in the hallway would be an entity the model does not have.
 
 ## (R) Randomness
 
@@ -90,8 +81,8 @@ exact for the blocks.
 ## (L) Loaded chunks
 
 The model treats every chunk of the overworld as loaded and ticking, with the default world
-border (`Redstone.World.Level`, `inBuildRegion`). This is faithful for a door built and operated
-by a player standing near it: the chunks it occupies are within the player's simulation distance.
+border (`Redstone.World.Level`, `inBuildRegion`). This is faithful for a door in loaded, ticking
+chunks (near a player, in the spawn chunks, or kept loaded by any other means).
 A door that crosses into unloaded chunks is not what the specification measures.
 
 ## (T) No clock

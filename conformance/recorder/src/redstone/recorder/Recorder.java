@@ -49,7 +49,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
@@ -132,8 +131,6 @@ final class Recorder {
    private Map<Entity, Integer> entityIndex;
    private List<Entity> entitiesByIndex;
    private ServerPlayer player;
-   /** The game mode of the player: creative for `use`, survival while it places or breaks. */
-   private GameType playerMode = GameType.CREATIVE;
    private int nextAction;
 
    private Recorder(final List<Job> jobs, final Path dumpPath) {
@@ -559,7 +556,7 @@ final class Recorder {
       ServerPlayer mock = new ServerPlayer(server, this.level, profile, ClientInformation.createDefault()) {
          @Override
          public GameType gameMode() {
-            return Recorder.this.playerMode;
+            return GameType.CREATIVE;
          }
 
          @Override
@@ -684,8 +681,6 @@ final class Recorder {
             case "set" -> this.level.setBlock(pos, this.parseState(action.state()), action.flags());
             case "destroy" -> this.level.destroyBlock(pos, action.drop());
             case "summon" -> this.summon(action.entity());
-            case "place" -> this.place(pos, action);
-            case "break" -> this.breakBlock(pos);
             case "kill" -> {
                if (action.entityIndex() < 0 || action.entityIndex() >= this.entitiesByIndex.size()) {
                   throw new IllegalArgumentException("kill: there is no entity with index " + action.entityIndex());
@@ -696,117 +691,6 @@ final class Recorder {
          }
          this.registerNewEntities();
       }
-   }
-
-   /**
-    * A survival player places the item of a block: `ServerPlayerGameMode.useItemOn`, as for a
-    * use-item-on packet, with the player looking so that its `Direction.orderedByNearest` is `look`.
-    */
-   private void place(final BlockPos pos, final Scenario.Action action) {
-      Identifier blockId = Identifier.parse(action.item());
-      if (!BuiltInRegistries.BLOCK.containsKey(blockId)) {
-         throw new IllegalArgumentException("place: unknown block " + action.item());
-      }
-      Item item = BuiltInRegistries.BLOCK.getValue(blockId).asItem();
-      if (item == Items.AIR) {
-         throw new IllegalArgumentException("place: " + action.item() + " has no item");
-      }
-      Direction face = Direction.byName(action.face());
-      Direction[] look = new Direction[6];
-      for (int i = 0; i < 6; i++) {
-         look[i] = Direction.byName(action.look()[i]);
-      }
-      // y-fraction of the click: on the face plane for up and down, else 0.75 or 0.25.
-      double fy;
-      if (face == Direction.UP || face == Direction.DOWN) {
-         fy = face == Direction.UP ? 1.0 : 0.0; // Scenario.load checked that upper agrees
-      } else {
-         fy = action.upper() ? 0.75 : 0.25;
-      }
-      Vec3 click = new Vec3(
-         pos.getX() + 0.5 + 0.5 * face.getStepX(), pos.getY() + fy, pos.getZ() + 0.5 + 0.5 * face.getStepZ()
-      );
-      Vec3 view = viewFor(look);
-      // Pitch: xRot = asin(-view.y); yaw: view = (-sin(yRot) cos(xRot), .., cos(yRot) cos(xRot)).
-      float xRot = (float)Math.toDegrees(Math.asin(-view.y));
-      float yRot = (float)Math.toDegrees(Math.atan2(-view.x, view.z));
-      Vec3 eye = click.subtract(view.scale(2.0));
-      GameType previous = this.toSurvival();
-      try {
-         this.player.snapTo(eye.x, eye.y - this.player.getEyeHeight(), eye.z, yRot, xRot);
-         this.player.setYHeadRot(yRot);
-         this.player.setShiftKeyDown(action.sneak());
-         Direction[] actual = Direction.orderedByNearest(this.player);
-         if (!java.util.Arrays.equals(actual, look)) {
-            throw new IllegalStateException("place: the player looks " + java.util.Arrays.toString(actual) + ", not " + java.util.Arrays.toString(look));
-         }
-         if (this.player.isSecondaryUseActive() != action.sneak()) {
-            throw new IllegalStateException("place: the player does not sneak as asked");
-         }
-         InteractionHand hand = InteractionHand.MAIN_HAND;
-         this.player.setItemInHand(hand, new ItemStack(item));
-         InteractionResult result = this.player.gameMode.useItemOn(
-            this.player, this.level, this.player.getItemInHand(hand), hand, new BlockHitResult(click, face, pos, false)
-         );
-         this.player.setItemInHand(hand, ItemStack.EMPTY);
-         if (!result.consumesAction()) {
-            // Neither placed nor used anything: the scenario does not do what it says.
-            throw new IllegalArgumentException("place at " + pos.toShortString() + " " + face + " did nothing (" + result + ")");
-         }
-      } finally {
-         this.player.setShiftKeyDown(false);
-         this.restoreMode(previous);
-      }
-   }
-
-   /** A survival player breaks the block: `ServerPlayerGameMode.destroyBlock`. */
-   private void breakBlock(final BlockPos pos) {
-      GameType previous = this.toSurvival();
-      try {
-         this.player.snapTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0.0F, 90.0F);
-         this.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-         if (!this.player.gameMode.destroyBlock(pos)) {
-            throw new IllegalArgumentException("break at " + pos.toShortString() + " was refused");
-         }
-      } finally {
-         this.restoreMode(previous);
-      }
-   }
-
-   /** Switches the player to survival mode; returns the previous mode of its `ServerPlayerGameMode`. */
-   private GameType toSurvival() {
-      GameType previous = this.player.gameMode.getGameModeForPlayer();
-      this.playerMode = GameType.SURVIVAL;
-      this.player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-      GameType.SURVIVAL.updatePlayerAbilities(this.player.getAbilities());
-      return previous;
-   }
-
-   /** Back to the creative player of `use`, with its `ServerPlayerGameMode` as it was. */
-   private void restoreMode(final GameType previous) {
-      this.playerMode = GameType.CREATIVE;
-      this.player.gameMode.changeGameModeForPlayer(previous);
-      GameType.CREATIVE.updatePlayerAbilities(this.player.getAbilities());
-   }
-
-   /**
-    * A view vector whose components along look[0], look[1], look[2] (one direction per axis) have
-    * the magnitudes 3, 2, 1 (normalised): `Direction.orderedByNearest` then gives exactly `look`.
-    */
-   static Vec3 viewFor(final Direction[] look) {
-      double[] v = new double[3];
-      boolean[] seen = new boolean[3];
-      double[] mags = {3.0, 2.0, 1.0};
-      for (int i = 0; i < 3; i++) {
-         Direction d = look[i];
-         int axis = d.getAxis().ordinal();
-         if (seen[axis] || look[5 - i] != d.getOpposite()) {
-            throw new IllegalArgumentException("place: " + java.util.Arrays.toString(look) + " is not a look order [a, b, c, c', b', a']");
-         }
-         seen[axis] = true;
-         v[axis] = mags[i] * (axis == 0 ? d.getStepX() : axis == 1 ? d.getStepY() : d.getStepZ());
-      }
-      return new Vec3(v[0], v[1], v[2]).normalize();
    }
 
    /** Puts the player in front of the face it clicks and returns the hit (the centre of that face). */

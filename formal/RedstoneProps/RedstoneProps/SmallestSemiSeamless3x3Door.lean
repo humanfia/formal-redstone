@@ -4,7 +4,7 @@ import RedstoneProps.Spec.Core
 # Open problem: the smallest regular semi-seamless 3×3 piston door without entities
 
 The volume record (§4.2, "SMALLEST") of the community rules for the doors of
-`Spec/SemiSeamless3x3.lean`, for the record input standard and without entities, stated about
+`Spec/SemiSeamless3x3.lean`, without entities, stated about
 `core` (`Spec/Core.lean`): the sound but incomplete subset of Java Edition 26.3 that the model of
 `formal/Redstone` covers. The proof is missing.
 
@@ -30,9 +30,9 @@ known today: 56 blocks. -/
 def recordVolume : ℕ := 56
 
 /-- **In the subset `core` of the game a regular semi-seamless 3×3 piston door without entities
-fits in a box smaller than the record**, for the record input standard; by the trust assumption
+fits in a box smaller than the record** (`core` has no entities); by the trust assumption
 of the subset, so it does in the real game. Stated, not proved. -/
-theorem smallest_noEntities : ∃ n < recordVolume, Achievable core .record .noEntities n :=
+theorem smallest_noEntities : ∃ n < recordVolume, Achievable core n :=
   sorry
 
 end Redstone.Problems.SemiSeamless3x3

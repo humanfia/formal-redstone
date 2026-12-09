@@ -1,15 +1,15 @@
 module
 
 public import Redstone.Mechanics.Dispatch
-public import Redstone.Component.Place
 
 /-!
 # Inputs
 
-What reaches the world from outside between two game ticks: a player using a block, placing or
-breaking one, or a block being set or destroyed by the test harness. These are the actions of
-the scenarios that the test harness plays on the real server (`conformance/data/FORMAT.md`), and
-the inputs of the circuits that the specifications talk about.
+What reaches the world from outside between two game ticks: a block being set or destroyed, as
+a command or another mechanism far away would do it, and, for the test harness, a lever pulled or
+a button pressed. These are the actions of the scenarios that the test harness plays on the real
+server (`conformance/data/FORMAT.md`). The model has no players: nothing here checks reach,
+inventories or how a block could be placed by hand.
 
 A `Schedule` says which inputs arrive before which tick. `Rules.runSchedule` plays it: the
 inputs of a tick are applied in order, then the game tick runs, exactly as the harness does.
@@ -21,17 +21,14 @@ namespace Redstone
 
 /-- An action on the world from outside. -/
 inductive Input
-  /-- A player uses the block at `p` with an empty hand on the face `face`
-  (`BlockState.useWithoutItem`). -/
+  /-- The block at `p` is used on the face `face` (`BlockState.useWithoutItem`): a lever is
+  pulled, a button pressed. The test harness does this with a player that is never in the world;
+  for the model it is a mechanism far away. -/
   | use (p : Pos) (face : Direction)
   /-- `Level.setBlock(p, b, flags)`: the harness sets a block. -/
   | set (p : Pos) (b : Block) (flags : Nat := UpdateFlag.all)
   /-- `Level.destroyBlock(p, drop)`: the harness destroys a block. -/
   | destroy (p : Pos) (drop : Bool := false)
-  /-- A survival player places a block (`Component.Place.place`). -/
-  | place (a : PlaceAction)
-  /-- A survival player breaks the block at `p` (`Component.Place.playerBreak`). -/
-  | «break» (p : Pos)
   deriving Repr
 
 namespace Input
@@ -41,8 +38,6 @@ def apply : Input → M Unit
   | .use p face => discard <| Level.useWithoutItem p face
   | .set p b flags => discard <| Level.setBlock p b flags
   | .destroy p drop => discard <| Level.destroyBlock p drop
-  | .place a => discard <| Component.Place.place a
-  | .«break» p => discard <| Component.Place.playerBreak p
 
 end Input
 

@@ -41,9 +41,8 @@ Left out because the subset has nothing they would act on:
 * The random draw for the pitch of the piston's sound (`nextFloat`): the subset has no random
   source, and nothing in it reads one. Sounds and game events.
 * Waterlogging of a moved block: no state of the palette holds water.
-* Players: `PistonHeadBlock.playerWillDestroy` and `MovingPistonBlock.destroy` belong to
-  breaking blocks (`Redstone.Component.Place`), and `setPlacedBy` calls `checkIfExtend` from
-  there.
+* Players: `PistonHeadBlock.playerWillDestroy`, `MovingPistonBlock.destroy` and
+  `setPlacedBy`. The model has no players; a build is written directly, as `/setblock` does.
 -/
 
 @[expose] public section

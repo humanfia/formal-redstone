@@ -27,20 +27,6 @@ structure Scenario where
   hi : Pos
   actions : List (Nat × Action)
 
-/-- A placing action (`conformance/data/FORMAT.md`, "place"). -/
-def parsePlace (j : Json) : Except String PlaceAction := do
-  let look ← (← (← j.getObjVal? "look").getArr?).toList.mapM fun d => do
-    parseDirection (← d.getStr?)
-  let a : PlaceAction := {
-    item := ← parseBlockId (← (← j.getObjVal? "block").getStr?)
-    clicked := ← parsePos (← j.getObjVal? "pos")
-    face := ← parseDirection (← (← j.getObjVal? "face").getStr?)
-    upperHalf := (j.getObjValAs? Bool "upper").toOption.getD false
-    look
-    secondaryUse := (j.getObjValAs? Bool "sneak").toOption.getD false }
-  if !decide a.Valid then throw s!"a look order no player can have: {j.compress}"
-  return a
-
 def parseAction (j : Json) : Except String (Nat × Action) := do
   let tick ← (← j.getObjVal? "tick").getNat?
   let type ← (← j.getObjVal? "type").getStr?
@@ -52,8 +38,6 @@ def parseAction (j : Json) : Except String (Nat × Action) := do
     let flags := (j.getObjValAs? Nat "flags").toOption.getD 3
     return (tick, .set (← pos) (← parseBlock (← (← j.getObjVal? "state").getStr?)) flags)
   | "destroy" => return (tick, .destroy (← pos) ((j.getObjValAs? Bool "drop").toOption.getD false))
-  | "place" => return (tick, .place (← parsePlace j))
-  | "break" => return (tick, .«break» (← pos))
   | _ => throw s!"not an action of the subset: `{type}`"
 
 def parseScenario (j : Json) : Except String Scenario := do

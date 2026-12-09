@@ -21,7 +21,7 @@ The definitions they are written in are in `RedstoneProps/Spec/`:
 
 | File | Contents |
 |---|---|
-| `Spec/SemiSeamless3x3.lean` | the hallway, the box and its volume, the harnesses at the input, what an interpretation of the game is (`Game`), what a working door is (`Works`, `Built`, `Admissible`) and the volume record (`ExactMinimum`) |
+| `Spec/SemiSeamless3x3.lean` | the hallway, the box and its volume, the input cell, what an interpretation of the game is (`Game`), what a working door is (`Works`, `Built`, `Admissible`) and the volume record (`ExactMinimum`) |
 | `Spec/SemiSeamless3x3Speed.lean` | the six ranks of the speed rule (`Times`, `Timed`) and the speed record (`ExactFastest`) |
 | `Spec/Core.lean` | `core : Game`, the interpretation built from the model: computable, without `sorry` |
 | `Spec/Mathlib.lean` | Mathlib for the specifications |
@@ -33,7 +33,7 @@ Two more modules check the definitions:
 | Module | Check |
 |---|---|
 | `RedstoneProps.AxiomCheck` | no declaration but the two open problems depends on `sorryAx` (`#check_sorry_free`); the build fails otherwise |
-| `RedstoneProps.Test.Core` | small facts about `core`, by evaluation: the view outside the subset, the enclosure, the harnesses |
+| `RedstoneProps.Test.Core` | small facts about `core`, by evaluation: the view outside the subset, a build written directly, the enclosure, the activation of the input |
 
 ## Building
 

@@ -43,7 +43,7 @@ in the subset (`BlockEntities.Comparator.output` is a natural number): only
 
 * A comparator on a block that a piston is moving (`Diode.canSurviveOn`).
 
-Not part of this file: `setPlacedBy` (placement by a player, `Redstone.Component.Place`).
+Not part of this file: `setPlacedBy` (placement by a player; the model has no players).
 Sounds.
 -/
 

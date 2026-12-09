@@ -20,8 +20,8 @@ next delay.
 
 * A repeater on a block that a piston is moving (`Diode.canSurviveOn`).
 
-Not part of this file: `getStateForPlacement` and `setPlacedBy` (placement by a player,
-`Redstone.Component.Place`), `shouldRedstoneWireConnectTo` (it belongs to the redstone wire),
+Not part of this file: `getStateForPlacement` and `setPlacedBy` (the model has no players:
+a build is written directly, as `/setblock` does), `shouldRedstoneWireConnectTo` (it belongs to the redstone wire),
 and `animateTick` (particles, client only). Sounds.
 -/
 

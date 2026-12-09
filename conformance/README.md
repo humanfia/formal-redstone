@@ -35,11 +35,11 @@ exactly, it refuses to answer (it *leaves the subset*). The suite checks exactly
 
 ## The suite
 
-`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1790
-scenarios in ten units, `button` (83), `comparator` (328), `dust` (33), `lever` (25), `observer`
-(180), `piston` (735), `repeater` (234), `torch` (94), `place` (70) and `oob` (8). Of these, 101
+`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1719
+scenarios in nine units, `button` (83), `comparator` (328), `dust` (33), `lever` (25), `observer`
+(180), `piston` (735), `repeater` (234), `torch` (94) and `oob` (7). Of these, 100
 expect the model to leave the subset: 99 piston scenarios in which a lever or the dust asks about
-the faces of a moving block, and two torch burn-out clocks.
+the faces of a moving block, and a torch burn-out clock.
 
 They were selected from the 13933 scenarios recorded for the full model that this one replaced
 (git history keeps it), by this rule:
@@ -51,9 +51,9 @@ They were selected from the 13933 scenarios recorded for the full model that thi
 * the scenario belongs to one of the single-mechanism units `dust`, `torch`, `repeater`,
   `comparator`, `observer`, `lever`, `button` and `piston`.
 
-New scenarios come from the list of mechanisms of DESIGN.md (§6.2), not from history: placing and
-breaking blocks as a survival player (the actions `place` and `break`) and the refusals
-(`"expect": "outOfSubset"`).
+New scenarios come from the list of mechanisms of DESIGN.md (§6.2), not from history: so far the
+refusals (`"expect": "outOfSubset"`). There are no players in the model, so no scenario places or
+breaks blocks by hand.
 
 ## The runner and the driver
 
