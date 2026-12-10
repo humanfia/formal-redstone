@@ -57,9 +57,11 @@ The specification lets the environment choose, at every game tick, what happens 
 
 ## (D) Builds written directly, and drops
 
-There are no players. A build is a world written directly, as `/setblock` writes it, and an
-activation is a block of redstone set or removed in the input cell, as a mechanism far away would
-do it. Nothing is assumed about how a player could have built the door; the community rules ask
+There are no players in the world. A build is a world written directly, as `/setblock` writes
+it, and an activation is the use of its input device between two game ticks (`Input.use`, as the
+game handles a click): the device itself (player input) or the device that feeds a repeater or
+redstone dust on the input block (repeater input). The conformance suite tests `use` on levers
+and buttons in both positions. Nothing is assumed about how a player could have built the door; the community rules ask
 that a door does not need cheats to be built (§3.5), and this specification deliberately does not
 ask that. What is claimed is (S): the door, once written, runs in the game as it runs in the
 model.

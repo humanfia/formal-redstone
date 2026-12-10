@@ -26,8 +26,9 @@ within the deadline. A lower bound proved in `core` (`ExactFastest core`) would 
 it is about the doors of the subset only.
 
 **The unit.** A deadline `n` is the game tick of the activation and `n` more game ticks
-(`Spec/SemiSeamless3x3Speed.lean`, "The timing convention"). In `core` the activation (a block of
-redstone appearing in the input cell) comes before the game tick in which it is counted
+(`Spec/SemiSeamless3x3Speed.lean`, "The timing convention"). In `core` the activation (the use of the
+device that feeds the repeater input; speed is measured with repeater input) comes before the
+game tick in which it is counted
 (`Core.tick`); whether that `n` is the time of the rule or differs from it by
 a constant is a question about the rule's stopwatch. The record is written here as 9 and 2 in
 that unit.

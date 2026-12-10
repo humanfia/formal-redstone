@@ -32,12 +32,19 @@ guessed.
   start (`DropMode.forbid`): an item in the hallway would be an entity the model does not have.
 * `enclose s ext`: the cells where `ext` gives a block leave the region and read that block as
   background, which no reaction can change; every other cell is unchanged (`Core.enclose`).
+* `attach d m s`: the input device of `d` written into the level directly, as `/setblock` writes
+  it (`Core.attach`). With player input it is the device itself, attached to the input block.
+  With repeater input it is a repeater of one redstone tick pointing into the input block (a
+  device on its side) or redstone dust on it (a device on top), with the same kind of device
+  beside, on a block of stone, to feed it; a device under the input block has no repeater input
+  and leaves the subset.
 * `view`: the blocks of the level, and as circuitry every cell of the region that is not air
-  (`Core.viewOf`). The fixed quartz lining and the input cell are cells of the installation too;
-  `Fits` exempts them, since which cells they are depends on the layout.
-* `tick`: the observations left from earlier are dropped, the signal of an activation arrives if
-  asked (`Core.activate`: a block of redstone appears in the input cell, or disappears from it,
-  as a mechanism far away would set it), and one game tick runs. The views of `during` are the
+  (`Core.viewOf`). The fixed quartz lining and the cells of the input device are cells of the
+  installation too; `Fits` exempts them, since which cells they are depends on the layout.
+* `tick`: the observations left from earlier are dropped, the device is used if asked
+  (`Core.activate`: with player input the device, with repeater input the device that feeds the
+  repeater; `Input.use`, between two game ticks, as the game handles a click), and one game
+  tick runs. The views of `during` are the
   blocks after each block event; the moving blocks the pistons installed are `pistonLoads`; the
   level after the tick has its observations taken, so that a circuit at rest is a fixed point
   (`Core.tick`).
@@ -79,23 +86,66 @@ def enclose (s : Option Level) (ext : Pos → Option Block) : Option Level :=
     region := fun p => (ext p).isNone && l.region p
     background := fun p => (ext p).getD (l.background p) }
 
-/-- The block that carries the signal of the input. -/
-def signal : Block := .plain .redstone_block
+/-- An input device of kind `k` attached in the direction `f` (from the device to the block that
+supports it): on the floor (`down`), the ceiling (`up`) or a wall. -/
+def device (k : InputKind) (f : Direction) : Block :=
+  let (face, facing) : AttachFace × HorizontalDirection :=
+    match f with
+    | .down => (.floor, .north)
+    | .up => (.ceiling, .north)
+    | .north => (.wall, .south)
+    | .south => (.wall, .north)
+    | .west => (.wall, .east)
+    | .east => (.wall, .west)
+  match k with
+  | .lever => .lever ⟨face, facing, false⟩
+  | .stoneButton => .button .stone_button ⟨face, facing, false⟩
+  | .woodenButton => .button .oak_button ⟨face, facing, false⟩
 
-/-- The signal of an activation arrives at the input of `d`: a block of redstone is set in the
-input cell if it is empty, and removed if it is there (`Level.setBlock` with the usual flags).
-Anything else in the input cell leaves the subset. -/
-def activate (d : Layout) (l : Level) : Option Level :=
-  if l.blockAt d.input = signal then l.input (.set d.input .AIR)
-  else if l.blockAt d.input = .AIR then l.input (.set d.input signal)
-  else none
+/-- The blocks of the input device of `d` for the input mode `m`, as they are written; `none`
+for repeater input to a device under the input block. -/
+def inputBlocks (d : Layout) : InputMode → Option (List (Pos × Block))
+  | .player => some [(d.input.pos, device d.input.kind d.input.face)]
+  | .repeater =>
+    let i := d.input
+    let feed := [(i.feedPos, device i.kind i.feedDir), (i.supportPos, .plain .stone)]
+    match i.face, HorizontalDirection.ofDirection? i.feedDir with
+    | .up, _ | _, none => none
+    | .down, some h =>
+      -- dust on the input block, in a line towards the feeding device
+      let side (e : HorizontalDirection) : RedstoneSide :=
+        if e = h || e = h.opposite then .side else .none
+      some ((i.pos, .redstoneWire ⟨side .east, side .north, 0, side .south, side .west⟩) :: feed)
+    | _, some h =>
+      -- a repeater pointing into the input block: its `facing` is towards its input
+      some ((i.pos, .repeater ⟨0, h, false, false⟩) :: feed)
+
+/-- The input device of `d` set up on a level for the input mode `m`, written directly. -/
+def attach (d : Layout) (m : InputMode) : Option Level → Option Level
+  | none => none
+  | some l => do
+    let bs ← inputBlocks d m
+    bs.foldlM (fun l (p, b) => l.setBlockRaw? p b) l
+
+/-- The cell of the device that an activation uses. -/
+def usedCell (d : Layout) : InputMode → Pos
+  | .player => d.input.pos
+  | .repeater => d.input.feedPos
+
+/-- An activation: the device is used (`Input.use`), between two game ticks. Anything but a
+lever or button there leaves the subset. -/
+def activate (d : Layout) (m : InputMode) (l : Level) : Option Level :=
+  let p := usedCell d m
+  match l.blockAt p with
+  | .lever _ | .button _ _ => l.input (.use p .up)
+  | _ => none
 
 /-- One game tick of a door at work, with an activation first if `act`. -/
-def tick (d : Layout) (act : Bool) : Option Level → Tick (Option Level)
+def tick (d : Layout) (m : InputMode) (act : Bool) : Option Level → Tick (Option Level)
   | none => ⟨none, [], []⟩
   | some l =>
     let l := l.takeObservations.1
-    match (if act then activate d l else some l).bind Level.step with
+    match (if act then activate d m l else some l).bind Level.step with
     | none => ⟨none, [], []⟩
     | some l' =>
       let (rest, obs) := l'.takeObservations
@@ -112,7 +162,8 @@ def core : Game where
   ordinaryChoice := ()
   buildable := Core.buildable
   enclose := Core.enclose
+  attach := Core.attach
   view := Core.view
-  tick d act _ s := Core.tick d act s
+  tick d m act _ s := Core.tick d m act s
 
 end Redstone.Spec.SemiSeamless3x3

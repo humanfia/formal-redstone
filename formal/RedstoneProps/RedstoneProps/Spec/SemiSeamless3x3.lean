@@ -21,11 +21,21 @@ Nothing here is about players.
 * **Building.** A build is any state the interpretation offers as buildable
   (`Game.buildable`); in `core` that is any world written directly, as `/setblock` would write it.
   How a player could have placed it is not asked.
-* **Input.** A door has one input cell (`Layout.input`). An activation is a signal that arrives
-  there from a mechanism far away (`Game.tick` with `true`): in `core` a block of redstone appears
-  in the input cell, or disappears from it. The input cell belongs to the experiment, not to the
-  door: the box need not contain it, the filled exterior leaves it open, and it is not circuitry.
-  It must touch the box. There is no device to mount, no reach, and no record input standard.
+* **Input.** A door has one input device (`Layout.input`, `InputDevice`), as the community rules
+  allow it (§3, "valid input"): a lever, a stone button or a wooden button, on any face of a
+  block inside the box (the input block, `Layout.inputBlock`), which supports it. The device and
+  the cells of the repeater input below belong to the experiment, not to the door: they are not
+  circuitry, and the filled exterior leaves them open.
+* **Player and repeater input.** The rules ask that a door function both with *direct* input,
+  the device used by a player, and with *repeater* input, the input block powered from the face
+  the device is attached to (MC-172213: the two arrive at different points of a game tick).
+  `Built` asks both (`InputMode`). No player is in the world either way: the device is used
+  between game ticks, as the game handles a player's click (`Game.tick` with `true`). With
+  repeater input a device on a side of the input block is replaced by a repeater (one redstone
+  tick) pointing into it, fed by the same device one cell further out, and a device on top of it
+  by redstone dust, fed by the same device beside it (`InputDevice.feedDir`). A device under the
+  input block cannot be connected this way (nothing that is not inverted or a pulse powers a
+  block from below), so a door with one does not work with repeater input in `core`.
 * **Entities.** The views have no entities: the interpretations these records are stated in
   (`core`) have none, so every door counts as a door without entities.
 -/
@@ -43,12 +53,67 @@ def Box.Contains (b : Box) (p : Pos) : Prop :=
 def Box.volume (b : Box) : ℕ :=
   (b.hi.x - b.lo.x + 1).toNat * (b.hi.y - b.lo.y + 1).toNat * (b.hi.z - b.lo.z + 1).toNat
 
+/-- The input devices that the community rules allow (§3, "valid input"). -/
+inductive InputKind
+  | lever
+  | stoneButton
+  | woodenButton
+  deriving DecidableEq, Repr
+
+/-- The input device of a door: where it is, what it is, and the face of the input block it is
+attached to. -/
+structure InputDevice where
+  /-- The cell of the device. -/
+  pos : Pos
+  kind : InputKind
+  /-- The direction from the device to the input block: `down` for a device on top of the input
+  block, `up` for one under it, horizontal for one on its side. -/
+  face : Direction
+  /-- For a device on top of the input block: the side of the dust from which repeater input
+  feeds it. Unused otherwise. -/
+  feed : HorizontalDirection := .north
+
+/-- How an activation reaches the input block (`Built` asks both). -/
+inductive InputMode
+  /-- Direct input: the device is used. -/
+  | player
+  /-- Repeater input: the input block is powered from the face the device is attached to. -/
+  | repeater
+  deriving DecidableEq, Repr
+
+namespace InputDevice
+
+/-- The input block: the block of the door the device is attached to. -/
+def inputBlock (i : InputDevice) : Pos := i.pos.step i.face
+
+/-- With repeater input, the direction from the device's cell to the device that feeds it. -/
+def feedDir (i : InputDevice) : Direction :=
+  match i.face with
+  | .down => i.feed.toDirection
+  | f => f.opposite
+
+/-- With repeater input, the cell of the device that feeds the repeater or the dust. -/
+def feedPos (i : InputDevice) : Pos := i.pos.step i.feedDir
+
+/-- With repeater input, the cell of the block that supports the feeding device. -/
+def supportPos (i : InputDevice) : Pos := i.feedPos.step i.feedDir
+
+/-- The cells of the experiment: the device's, and those of repeater input. -/
+def Cell (i : InputDevice) (p : Pos) : Prop := p = i.pos ∨ p = i.feedPos ∨ p = i.supportPos
+
+instance (i : InputDevice) (p : Pos) : Decidable (i.Cell p) := by unfold Cell; infer_instance
+
+end InputDevice
+
 structure Layout where
   /-- Bottom corner with least lateral coordinate. Depth increases towards the front. -/
   origin : Pos
   front : HorizontalDirection
-  /-- The cell at which the signal of an activation arrives. -/
-  input : Pos
+  /-- The input device. -/
+  input : InputDevice
+
+/-- The input block of the door. -/
+def Layout.inputBlock (d : Layout) : Pos := d.input.inputBlock
 
 def Layout.localPos (d : Layout) (p : Pos) : Pos :=
   let x := p.x - d.origin.x
@@ -136,8 +201,8 @@ structure View where
   blockAt : Pos → Block
   /-- The cells of the installation: every cell that holds a part of the build, including moved
   blocks. Background (terrain that is not part of the build, such as the filled exterior) is
-  excluded. The fixed quartz lining of the hallway and the input cell are cells of the
-  installation too: which cells they are depends on the layout, which a view does not know, and
+  excluded. The fixed quartz lining of the hallway and the cells of the input device are cells
+  of the installation too: which cells they are depends on the layout, which a view does not know, and
   `Fits` exempts them. A lining cell that holds anything but quartz (a block in motion, say) is
   circuitry. -/
   wiringCell : Pos → Prop
@@ -152,10 +217,10 @@ def Appears (d : Layout) (b : Box) (s : Phase) (v : View) : Prop :=
     (d.wall p → v.blockAt p = quartz)
 
 /-- The filled-cavity experiment inserts ordinary stone outside the box, with the two rooms
-joined by the passage, the fixed quartz lining, and the input cell left open. Only
+joined by the passage, the fixed quartz lining, and the cells of the input device left open. Only
 default-Overworld build positions are affected. -/
 def Exterior (d : Layout) (b : Box) (p : Pos) : Option Block := by
-  exact if b.Contains p ∨ p = d.input ∨ insideWorldBorder p = false ∨
+  exact if b.Contains p ∨ d.input.Cell p ∨ insideWorldBorder p = false ∨
       p.y < minY ∨ maxY < p.y then none
     else if d.passage p then some .AIR
     else if d.inDepth b p ∧ d.wall p then some quartz
@@ -182,26 +247,28 @@ open problems are about.
 * `Choice`: what the environment may choose in a game tick; nothing may repair the door,
   replenish it or operate a second input.
 * `enclose`: changes only the given exterior terrain, preserving the installation.
+* `attach d m s`: the input device of `d` set up on the build `s` for the input mode `m`.
 * `view`: what a state shows.
-* `tick d act c s`: one game tick; with `act` the signal of an activation first arrives at the
-  input of `d`, with `false` only normal gameplay elapses. -/
+* `tick d m act c s`: one game tick; with `act` the input device of `d` is used first, with
+  input mode `m`; with `false` only normal gameplay elapses. -/
 structure Game where
   State : Type
   Choice : Type
   ordinaryChoice : Choice
   buildable : State → Prop
   enclose : State → (Pos → Option Block) → State
+  attach : Layout → InputMode → State → State
   view : State → View
-  tick : Layout → Bool → Choice → State → Tick State
+  tick : Layout → InputMode → Bool → Choice → State → Tick State
 
-/-- A cell of the box holds every part of the circuitry, except the input cell and the quartz
-of the fixed lining; §4.2 exempts the passage while the door is not settled open. In the
+/-- A cell of the box holds every part of the circuitry, except the cells of the input device
+and the quartz of the fixed lining; §4.2 exempts the passage while the door is not settled open. In the
 filled-cavity experiment the exterior must also stay as it was filled. -/
 def Fits (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) (v : View) : Prop :=
   (mode = .contained →
     ∀ p block, Exterior d b p = some block →
       (phase = some .opened ∨ ¬ d.passage p) → v.blockAt p = block) ∧
-  ∀ p, v.wiringCell p → p ≠ d.input → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
+  ∀ p, v.wiringCell p → ¬ d.input.Cell p → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
     (phase = some .opened ∨ ¬ d.passage p) → b.Contains p
 
 /-- A tick is observed at its intermediate events as well as its end. -/
@@ -214,11 +281,12 @@ structure Run (S : Type) where
 
 /-- Exactly one activation on the first tick; all later ticks in the operation are idle.
 The caller supplies every environmental choice, not a preferred sample. -/
-def operate (g : Game) (d : Layout) (s : g.State) (first : Bool) : List g.Choice → Run g.State
+def operate (g : Game) (d : Layout) (m : InputMode) (s : g.State) (first : Bool) :
+    List g.Choice → Run g.State
   | [] => ⟨s, [], []⟩
   | c :: cs =>
-    let t := g.tick d first c s
-    let tail := operate g d t.after false cs
+    let t := g.tick d m first c s
+    let tail := operate g d m t.after false cs
     ⟨tail.last, observations g t ++ tail.seen, t.moves ++ tail.moved⟩
 
 def CarriesPanel (d : Layout) (target : Phase) (moves : List Transport) : Prop :=
@@ -228,35 +296,40 @@ def CarriesPanel (d : Layout) (target : Phase) (moves : List Transport) : Prop :
 /-- A stable invariant for each side, closed under every idle tick and re-entered by the
 opposite operation. The same resulting state continues into the next operation, however many
 times the door is operated. `bound` is uniform in history, dwell and legal environment. -/
-structure Works (g : Game) (d : Layout) (b : Box) (mode : Installation) (bound : Phase → ℕ)
-    (initial : Phase) (w : g.State) (ready : Phase → g.State → Prop) : Prop where
+structure Works (g : Game) (d : Layout) (m : InputMode) (b : Box) (mode : Installation)
+    (bound : Phase → ℕ) (initial : Phase) (w : g.State) (ready : Phase → g.State → Prop) :
+    Prop where
   start : ready initial w
   stable : ∀ s l, ready s l → Appears d b s (g.view l) ∧ Fits d b mode (some s) (g.view l)
   wait : ∀ s l c, ready s l →
-    let t := g.tick d false c l
+    let t := g.tick d m false c l
     ready s t.after ∧ ∀ v ∈ observations g t, Appears d b s v ∧ Fits d b mode (some s) v
   toggle : ∀ s l (cs : List g.Choice), ready s l → cs.length = bound s.other + 1 →
-    let r := operate g d l true cs
+    let r := operate g d m l true cs
     ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧ ∀ v ∈ r.seen, Fits d b mode none v
 
-/-- The installation of the build `w` for the experiment `mode`: as built, or with the exterior
-filled. -/
-def installed (g : Game) (d : Layout) (b : Box) (w : g.State) : Installation → g.State
-  | .ordinary => w
-  | .contained => g.enclose w (Exterior d b)
+/-- The installation of the build `w` for the experiment `mode`, with its input device set up
+for the input mode `m`: as built, or with the exterior filled. -/
+def installed (g : Game) (d : Layout) (b : Box) (w : g.State) (m : InputMode) :
+    Installation → g.State
+  | .ordinary => g.attach d m w
+  | .contained => g.enclose (g.attach d m w) (Exterior d b)
 
 /-- The build `w` is the door `d` in the box `b`, with the deadlines `bound`: it can be built,
-and it works both as built and enclosed in the filled exterior. This is the part of
+and it works both as built and enclosed in the filled exterior, with player input and with
+repeater input. This is the part of
 `Admissible` that is about one build; the speed statements of `SemiSeamless3x3Speed.lean` time
 the build that it names. -/
 def Built (g : Game) (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ) : Prop :=
-  g.buildable w ∧ ∀ mode : Installation, ∃ ready, Works g d b mode bound .opened (installed g d b w mode) ready
+  g.buildable w ∧ ∀ (m : InputMode) (mode : Installation), ∃ ready,
+    Works g d m b mode bound .opened (installed g d b w m mode) ready
 
-/-- A single cavity encloses all moves and waits. The input cell touches it. Fixed frame and
-exempt hallway cells can lie outside it; the complete doorway plane is still checked. -/
+/-- A single cavity encloses all moves and waits. The input block is in it, so that the device
+has "constant block support by any block inside the volume" (rules, §3). Fixed frame and exempt
+hallway cells can lie outside it; the complete doorway plane is still checked. -/
 def Admissible (g : Game) (d : Layout) (b : Box) : Prop :=
   (∀ p, b.Contains p → insideWorldBorder p = true ∧ minY ≤ p.y ∧ p.y ≤ maxY) ∧
-  (∃ q, b.Contains q ∧ d.input.Adjacent q) ∧
+  b.Contains d.inputBlock ∧
   ∃ (w : g.State) (bound : Phase → ℕ), Built g d b w bound
 
 def Achievable (g : Game) (n : ℕ) : Prop :=

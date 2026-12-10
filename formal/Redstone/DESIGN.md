@@ -1,7 +1,7 @@
 # The redstone subset: design
 
 Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the server
-(`1719 of 1719`, 100 of them refusals that are expected). The next milestone is P4: proving
+(`1738 of 1738`, 102 of them refusals that are expected). The next milestone is P4: proving
 `Achievable core 56`. The trust assumptions are stated precisely in
 [TRUST.md](TRUST.md).
 
@@ -10,9 +10,9 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   documentation are in English and follow the game's class names.
 > - **No players** (2026-12-10). Nothing in the model or the specification is about players.
 >   A build is any world written directly, as `/setblock` writes it; how it could be placed by
->   hand is not asked. A door has one input cell, and an activation is a signal that a mechanism
->   far away sends there: a block of redstone appears in the input cell or disappears from it
->   (`Core.activate`). There is no input device to mount, no reach, no record input standard, no
+>   hand is not asked. **Input (revised 2026-12-10):** whatever the community rules allow (§5.5): a
+>   lever or a button on any face of an input block in the box, used between game ticks, and the
+>   door must work with player input and with repeater input (`Core.activate`). There is no reach, no
 >   repeater harness, and no entity policy (the subset has no entities). The model has no
 >   placing or breaking by players; the `use` action that remains only serves the test harness,
 >   which pulls levers and presses buttons on the server.
@@ -42,12 +42,12 @@ shrink conformance to what the subset needs.
 |---|---|
 | D1 Package | `formal/Redstone` is the subset model; it depends on Lean alone |
 | D2 Semantics | Partial: every reaction runs in `M := ReaderT Env (StateT Level Option)`; `Level.step : Level → Option Level`. `some` = guaranteed to agree with the game; `none` = out of the subset, no guess |
-| D3 Palette | 25 blocks (§2), for entity-free piston doors only; every addition needs a reason |
+| D3 Palette | 26 blocks (§2), for entity-free piston doors only; every addition needs a reason |
 | D4 State | Time-invariant: scheduled ticks store their remaining delay, not an absolute time; a door at rest is a fixed point of `Level.step` |
 | D5 World | A finite map of blocks inside a region (a predicate), a read-only background outside; a write outside the region is `none` |
 | D6 Specification | `Java26_3` generalised to `Game`; `vanilla` deleted; a computable `core : Game` built from the model |
 | D7 Environment | `Choice := Unit`, justified by the palette (§5.3) |
-| D8 Construction | Any world written directly (`/setblock`); the input is a block of redstone set and removed in the input cell; drops forbidden (§5.4) |
+| D8 Construction | Any world written directly (`/setblock`); the input is a lever or button the rules allow, with player and repeater input (§5.5); drops forbidden (§5.4) |
 | D9 Conformance | A minimal suite of small single-mechanism scenarios (§7); complex contraptions are not in CI |
 | D10 First milestone | Prove, without `sorry`, `Achievable core 56` (the record door) |
 
@@ -59,7 +59,8 @@ For every level `l` of the subset:
 
 > **(S)** `Level.step l = some l'` ⇒ in vanilla Java 26.3, one game tick from the world
 > that `l` stands for yields exactly the world that `l'` stands for (compared on the part the
-> palette can observe: block states, the block entities of moving pistons and comparators,
+> palette can observe: block states, the block entities of moving pistons, comparators and
+> droppers,
 > scheduled ticks, block events). The same holds for `Level.input`.
 
 (S) is not a Lean theorem (the game is not in Lean). It is the central trust assumption, written
@@ -104,7 +105,7 @@ never simulated wrongly.
 
 ## 2. The palette
 
-`Redstone.BlockId` lists the 25 blocks; `Redstone.Block` is a state of one of them.
+`Redstone.BlockId` lists the 26 blocks; `Redstone.Block` is a state of one of them.
 
 | Kind | Blocks | Reason |
 |---|---|---|
@@ -115,12 +116,13 @@ never simulated wrongly.
 | Pistons | `piston`, `sticky_piston`, `piston_head`, `moving_piston`, `slime_block`, `honey_block` | Including B36, sticking, slime and honey not sticking to each other |
 | Inputs | `lever`, `stone_button`, `oak_button` | The input devices; without entities an oak button is a 30-tick button |
 | Probe | `redstone_lamp` | Used as an output probe by many scenarios; no random ticks, light affects nothing in the subset |
+| Container | `dropper`, empty only | The 56-block record door (§8, P4) uses one: an observer watches its `triggered` state, and it is immovable and a conductor. Its inventory is not modelled; a trace with items in it, and a comparator that reads it, are outside the subset |
 
 **Excluded** (and why):
 
 - pressure plates, tripwire, detector rails, sculk sensors: they react to entities and would break
   the argument of §5.3;
-- containers, hoppers, dispensers: items and block entities;
+- containers, hoppers, dispensers, and droppers that hold items: items and block entities;
 - fluids, fire, gravity blocks;
 - blocks that pistons destroy.
 
@@ -261,11 +263,25 @@ the model does not have.
 
 ### 5.5 Input
 
-A door has one input cell, `Layout.input`, which must touch the box and is not part of it. An
-activation is a signal from a mechanism far away: a block of redstone is set in the input cell if
-it is empty, and removed if it is there (`Core.activate`, with `Level.setBlock` and the usual
-flags). So the input works like a lever: it stays on until the next activation. Anything else in
-the input cell leaves the subset.
+Whatever the community rules allow as a valid input (§3): a door has one input device,
+`Layout.input` (`InputDevice`): a lever, a stone button or a wooden button, attached to any face
+of an input block that lies in the box (`Admissible`), which supports it. The rules also ask that
+the door function with direct input and with repeater input (MC-172213: the two arrive at
+different points of a game tick), so `Built` asks both (`InputMode`):
+
+* *player input*: the device, used between two game ticks (`Input.use`), as the game handles a
+  click;
+* *repeater input*: the input block powered from the face the device is attached to. A device on
+  a side of the input block is replaced by a repeater (one redstone tick) pointing into it, fed
+  by the same device one cell further out on a block of stone; a device on top by redstone dust,
+  fed by the same device beside it (`InputDevice.feed`, the builder's choice). A device under the
+  input block has no repeater input (nothing that is not inverted or a pulse powers a block from
+  below), so it leaves the subset.
+
+The cells of the device and of its repeater input belong to the experiment: they are not
+circuitry (`Fits`) and the filled exterior leaves them open. Speed is measured with repeater
+input, as the rules say (§4.3). Until 2026-12-10 the input was a block of redstone appearing in
+an input cell; it gives no strong power, and could not operate the record door (§9).
 
 ---
 
@@ -359,3 +375,16 @@ specification (or the out-of-subset list) is too strict and must be fixed first.
   a door needs a component attached to a moving block.
 - Which further quirks a record door needs that the palette does not yet cover (§2): each answer
   extends the palette with a reason.
+  The record door needed one: an empty `dropper` (2026-12-10, §2).
+- **The input of the record door (P4, 2026-12-10).** The record door, as built (a slice of
+  7×8×1; the schematic of the Minecraft Wiki, "Tutorial:Piston door", corrected below), runs in
+  the model with the empty dropper and agrees with the server on every tick of several opening
+  and closing cycles. Its input is a lever *on top of* an ordinary block in the top row of the
+  slice, outside the box: the lever strongly powers that block, which powers its neighbours. The
+  wiki's schematic puts the lever in that cell instead; built that way the door closes once and
+  then fails to open, in the model and on the server alike. The input of the specification
+  (then a block of redstone appearing in an input cell) could not operate the corrected door: a
+  block of redstone gives no strong power. Decided the same day: the input is whatever the
+  community rules allow (§5.5). With it the door works in `core` with player and with repeater
+  input, as built and enclosed (`RedstoneProps/Test/Door56.lean`, by evaluation); what remains
+  of P4 is the proof of `Admissible core` for it (an invariant `ready` and `bound`).

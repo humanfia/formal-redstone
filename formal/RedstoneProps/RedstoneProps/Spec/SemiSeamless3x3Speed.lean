@@ -7,8 +7,9 @@ The speed category of the community rules (§4.3, "FASTEST") for the doors of
 `Spec/SemiSeamless3x3.lean`: the same hallway, the same interpretation of the game
 (`Game`) and the same doors (`Admissible`).
 
-The rule counts time in game ticks from the input. Here the input is the signal of an activation
-arriving at the input cell (`Game.tick` with `true`). Two doors are compared rank by rank, and the
+The rule counts time in game ticks from the input, and times with repeater input. Here the
+input is the use of the device that feeds the repeater input (`Game.tick` with `.repeater` and
+`true`). Two doors are compared rank by rank, and the
 first rank on which they differ decides:
 
 1. *opening time*: from the input to the end of the last block movement that leaves the hallway
@@ -138,21 +139,21 @@ def Shut (d : Layout) (v : View) : Prop := ∀ p, d.panel p → v.blockAt p = qu
 
 /-- `n` game ticks after the tick of the activation, `P` holds, and it holds at every later
 observation for as long as no input follows, whatever the environment does. -/
-def SettledBy (g : Game) (d : Layout) (P : View → Prop) (l : g.State)
+def SettledBy (g : Game) (d : Layout) (m : InputMode) (P : View → Prop) (l : g.State)
     (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, cs.length = n + 1 →
-    let r := operate g d l true cs
+    let r := operate g d m l true cs
     P (g.view r.last) ∧
-      ∀ rest : List g.Choice, ∀ v ∈ (operate g d r.last false rest).seen, P v
+      ∀ rest : List g.Choice, ∀ v ∈ (operate g d m r.last false rest).seen, P v
 
 /-- After the tick of the activation and `n` more game ticks, a second activation in any later
 game tick brings the door back to `ready back` within `bound back`. Returning to the invariant
 is what "properly" asks for: the door remains functional. -/
-def RearmedBy (g : Game) (d : Layout) (ready : Phase → g.State → Prop)
+def RearmedBy (g : Game) (d : Layout) (m : InputMode) (ready : Phase → g.State → Prop)
     (bound : Phase → ℕ) (back : Phase) (l : g.State) (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, n + 1 ≤ cs.length →
     ∀ cs' : List g.Choice, cs'.length = bound back + 1 →
-      ready back (operate g d (operate g d l true cs).last true cs').last
+      ready back (operate g d m (operate g d m l true cs).last true cs').last
 
 /-- Six deadlines in game ticks, each counted from the tick of the activation. -/
 structure Times where
@@ -187,26 +188,28 @@ def Times.ruleRank (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℤ ×�
   toLex (t.opening, toLex (t.openingVisible, toLex (t.closing, toLex (t.closingVisible,
     toLex (t.openingReset, t.closingReset)))))
 
-/-- The six deadlines of `t` hold for the door, from every state of its invariant `ready`:
-the three of the opening from a closed door, the three of the closing from an open door. -/
-structure Timed (g : Game) (d : Layout) (b : Box)
+/-- The six deadlines of `t` hold for the door with input mode `m`, from every state of its
+invariant `ready`: the three of the opening from a closed door, the three of the closing from an
+open door. -/
+structure Timed (g : Game) (d : Layout) (m : InputMode) (b : Box)
     (ready : Phase → g.State → Prop) (bound : Phase → ℕ) (t : Times) : Prop where
-  opening : ∀ l, ready .closed l → SettledBy g d (Clear d b) l t.opening
+  opening : ∀ l, ready .closed l → SettledBy g d m (Clear d b) l t.opening
   openingVisible : ∀ l, ready .closed l →
-    SettledBy g d (Appears d b .opened) l t.openingVisible
-  closing : ∀ l, ready .opened l → SettledBy g d (Shut d) l t.closing
+    SettledBy g d m (Appears d b .opened) l t.openingVisible
+  closing : ∀ l, ready .opened l → SettledBy g d m (Shut d) l t.closing
   closingVisible : ∀ l, ready .opened l →
-    SettledBy g d (Appears d b .closed) l t.closingVisible
-  openingRearm : ∀ l, ready .closed l → RearmedBy g d ready bound .closed l t.openingRearm
-  closingRearm : ∀ l, ready .opened l → RearmedBy g d ready bound .opened l t.closingRearm
+    SettledBy g d m (Appears d b .closed) l t.closingVisible
+  openingRearm : ∀ l, ready .closed l → RearmedBy g d m ready bound .closed l t.openingRearm
+  closingRearm : ∀ l, ready .opened l → RearmedBy g d m ready bound .opened l t.closingRearm
 
 /-- Some door of the category has the deadlines `t`. The door is `Admissible`, `w` and `bound`
 are one of the builds that make it so (`Built`), and the times are those of this build as it
-stands. -/
+stands, with repeater input: "Use repeater input when timing" (rules, §4.3). -/
 def Attains (g : Game) (t : Times) : Prop :=
   ∃ (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ),
     Admissible g d b ∧ Built g d b w bound ∧
-    ∃ ready, Works g d b .ordinary bound .opened w ready ∧ Timed g d b ready bound t
+    ∃ ready, Works g d .repeater b .ordinary bound .opened (installed g d b w .repeater .ordinary)
+      ready ∧ Timed g d .repeater b ready bound t
 
 /-- Attainment and a universal lower bound in the same fixed game and record category: no door
 attains a tuple that is lexicographically smaller. -/

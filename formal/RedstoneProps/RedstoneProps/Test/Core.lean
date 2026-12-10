@@ -18,21 +18,25 @@ open Redstone.Spec.SemiSeamless3x3
 example (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) :
     ¬ Fits d b mode phase (core.view none) := by
   intro ⟨_, hbox⟩
-  -- a cell east of the box and of the input, below the passage
-  let p : Pos := ⟨|b.hi.x| + |d.input.x| + 1, d.origin.y - 5, 0⟩
+  -- a cell east of the box and of the cells of the input device, below the passage
+  let p : Pos := ⟨|b.hi.x| + |d.input.pos.x| + 3, d.origin.y - 5, 0⟩
   have hp : ¬ b.Contains p := by
     simp only [p, Box.Contains]
     intro h
-    have := abs_nonneg d.input.x
+    have := abs_nonneg d.input.pos.x
     have := le_abs_self b.hi.x
     omega
-  have hne : p ≠ d.input := by
-    intro h
-    have hx := congrArg Pos.x h
-    simp only [p] at hx
+  have key : ∀ (i : InputDevice) (q : Pos), i.pos.x + 3 ≤ q.x → ¬ i.Cell q := by
+    rintro ⟨⟨x, y, z⟩, k, f, fd⟩ ⟨qx, qy, qz⟩ h
+    simp only [InputDevice.Cell, InputDevice.supportPos, InputDevice.feedPos,
+      InputDevice.feedDir] at *
+    cases f <;> cases fd <;>
+      simp [Pos.step, Direction.opposite, HorizontalDirection.toDirection] at * <;> omega
+  have hne : ¬ d.input.Cell p := key d.input p (by
+    simp only [p]
     have := abs_nonneg b.hi.x
-    have := le_abs_self d.input.x
-    omega
+    have := le_abs_self d.input.pos.x
+    omega)
   have hpass : ¬ d.passage p := by
     simp only [Layout.passage, Layout.localPos, span3, p]
     cases d.front <;> simp <;> omega
@@ -54,13 +58,14 @@ example (d : Layout) (b : Box) (s : Phase) : ¬ Appears d b s (core.view none) :
     simp [core, Core.view, Core.outside, Block.AIR] at this
 
 /-- Nothing comes after a state outside the subset. -/
-example (d : Layout) (act : Bool) : (core.tick d act () none).after = none := rfl
+example (d : Layout) (m : InputMode) (act : Bool) : (core.tick d m act () none).after = none :=
+  rfl
 
 /-! ### A build written directly -/
 
-/-- A concrete door frame: hallway facing south at the origin, input at `(5, 1, 1)`, in the box
-from `(-1, -1, 0)` to `(4, 3, 2)`. -/
-def layout : Layout := ⟨⟨0, 0, 0⟩, .south, ⟨5, 1, 1⟩⟩
+/-- A concrete door frame: hallway facing south at the origin, a lever at `(5, 1, 1)` on the west
+face of the input block `(4, 1, 1)`, in the box from `(-1, -1, 0)` to `(4, 3, 2)`. -/
+def layout : Layout := ⟨⟨0, 0, 0⟩, .south, ⟨⟨5, 1, 1⟩, .lever, .west, .north⟩⟩
 
 def box : Box := ⟨⟨-1, -1, 0⟩, ⟨4, 3, 2⟩, by decide⟩
 
@@ -93,19 +98,33 @@ def enclosed : Option Level :=
 -- the cavity keeps the installation
 example : (core.view enclosed).blockAt ⟨-1, 1, 1⟩ = quartz := by decide
 example : (core.view enclosed).blockAt ⟨4, 1, 1⟩ = quartz := by decide
--- the input cell stays open, in the region
+-- the cells of the input device stay open, in the region
 example : (core.view enclosed).blockAt ⟨5, 1, 1⟩ = .AIR := by decide
+example : (core.view enclosed).blockAt ⟨7, 1, 1⟩ = .AIR := by decide
 -- outside the box: stone, the passage of the hallway is air, its walls are quartz
-example : (core.view enclosed).blockAt ⟨6, 1, 1⟩ = .plain .stone := by decide
+example : (core.view enclosed).blockAt ⟨8, 1, 1⟩ = .plain .stone := by decide
 example : (core.view enclosed).blockAt ⟨1, 1, 5⟩ = .AIR := by decide
 example : (core.view enclosed).blockAt ⟨-1, 1, -1⟩ = .plain .stone := by decide
 
-/-! ### An activation sets and clears the signal at the input -/
+/-! ### The input device, with player and with repeater input -/
 
-example : ((Core.activate layout (Core.build world)).map (·.blockAt ⟨5, 1, 1⟩)) =
-    some Core.signal := by decide
+-- player input: the lever, on the input block
+example : ((core.attach layout .player (some (Core.build world))).map (·.blockAt ⟨5, 1, 1⟩)) =
+    some (.lever ⟨.wall, .east, false⟩) := by decide
 
-example : (((Core.activate layout (Core.build world)).bind (Core.activate layout)).map
-    (·.blockAt ⟨5, 1, 1⟩)) = some .AIR := by decide
+-- repeater input: a repeater pointing into the input block, a lever behind it on a stone
+example : ((core.attach layout .repeater (some (Core.build world))).map fun l =>
+    (l.blockAt ⟨5, 1, 1⟩, l.blockAt ⟨6, 1, 1⟩, l.blockAt ⟨7, 1, 1⟩)) =
+    some (.repeater ⟨0, .east, false, false⟩, .lever ⟨.wall, .west, false⟩, .plain .stone) := by
+  decide
+
+-- an activation pulls the lever, a second one pulls it back
+example : (((core.attach layout .player (some (Core.build world))).bind
+    (Core.activate layout .player)).map (·.blockAt ⟨5, 1, 1⟩)) =
+    some (.lever ⟨.wall, .east, true⟩) := by decide
+
+example : ((((core.attach layout .player (some (Core.build world))).bind
+    (Core.activate layout .player)).bind (Core.activate layout .player)).map
+    (·.blockAt ⟨5, 1, 1⟩)) = some (.lever ⟨.wall, .east, false⟩) := by decide
 
 end Redstone.Spec.SemiSeamless3x3.Test
