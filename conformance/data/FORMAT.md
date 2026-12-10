@@ -135,7 +135,7 @@ Files: `conformance/data/scenarios/<unit>/<name>.json` and `conformance/data/tra
 * `expect` (optional, `"pass"` or `"outOfSubset"`, default `"pass"`): what the Lean driver expects
   of the model on this scenario. With `"outOfSubset"` the scenario agrees when the model refuses
   to answer (the runner reports `outOfSubset`): it exercises something the game does that the
-  model documents as outside its subset (`model/DESIGN.md`, §1.2). The recorder ignores
+  model documents as outside its subset (`formal/DESIGN.md`, §1.2). The recorder ignores
   the field and records the scenario like any other.
 
 ## Trace
@@ -284,13 +284,13 @@ python3 conformance/driver/driver.py [scenario files or directories]   # default
 
 It finds the scenarios, runs the runner on them in batches and in parallel, and sums up.
 
-* The runner reads only scenarios of the subset (`model/DESIGN.md`): blocks of the
+* The runner reads only scenarios of the subset (`formal/DESIGN.md`): blocks of the
   palette, no entities, the default settings, and no fluid ticks in the trace. Anything else is
   an `error`, as is a saved state that the game cannot produce (a comparator output outside
   0..15).
 * The model takes its initial state from frame 0 of the trace, so it never reads `fill` or
   `blocks`. From the scenario it uses `ticks`, `box` and `actions`; every action of this format
-  is supported (`Redstone.Mechanics.Input`).
+  is supported (`RedstoneCore.Mechanics.Input`).
 * After every tick it compares the block state and the block entity of every position in the
   box, `blockEntityTickers`, `scheduled` and `blockEvents`, and that the trace has no entities.
   Block entities are compared as the game saves them (a moving block saves `progressO`).

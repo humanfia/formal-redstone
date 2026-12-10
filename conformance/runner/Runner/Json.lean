@@ -1,4 +1,4 @@
-import Redstone.Mechanics.Input
+import RedstoneCore.Mechanics.Input
 import Runner.Nbt
 
 /-!

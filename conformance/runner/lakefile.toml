@@ -1,16 +1,20 @@
 name = "runner"
 version = "0.1.0"
 defaultTargets = ["runner"]
+# Share the packages that `formal` resolves (Mathlib and its dependencies, which the runner does
+# not build), instead of cloning them a second time.
+packagesDir = "../../formal/.lake/packages"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 
-# The model, and nothing else: the runner does not depend on Mathlib.
+# The package `formal`. The runner imports `RedstoneCore` alone, which depends on Lean alone, so
+# Mathlib is resolved but never built here.
 [[require]]
-name = "Redstone"
-path = "../../model"
+name = "redstone"
+path = "../../formal"
 
 [[lean_lib]]
 name = "Runner"

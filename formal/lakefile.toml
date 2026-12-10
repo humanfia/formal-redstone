@@ -1,0 +1,46 @@
+name = "redstone"
+version = "0.1.0"
+keywords = ["math"]
+# A bare `lake build` builds the propositions, and with them everything they import (it needs
+# Mathlib: run `lake exe cache get` first). `lake build RedstoneCore` builds the model alone,
+# which imports nothing but Lean. `lake test` builds and runs the checks (`README.md`).
+defaultTargets = ["RedstoneTheorems"]
+testDriver = "RedstoneTest"
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false # no copyright headers in this project
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# The dependencies between the three libraries go one way only:
+# `RedstoneTheorems → RedstoneSpecs → RedstoneCore`. `RedstoneTest` checks it.
+
+[[lean_lib]]
+# The minimal complete definition of the redstone system: the model of the game, and `core`, the
+# interpretation of the game built from it. Lean alone, no Mathlib.
+name = "RedstoneCore"
+globs = ["RedstoneCore", "RedstoneCore.+"]
+
+[[lean_lib]]
+# Designs built on the redstone system (3×3 piston doors, ...), and their records. With Mathlib.
+name = "RedstoneSpecs"
+globs = ["RedstoneSpecs", "RedstoneSpecs.+"]
+
+[[lean_lib]]
+# The propositions: one per file, with its own lemmas in the directory of the same name.
+name = "RedstoneTheorems"
+globs = ["RedstoneTheorems", "RedstoneTheorems.+"]
+
+[[lean_lib]]
+# The checks, not part of the libraries above: the axioms they use, the direction of their
+# imports, and facts about `core` and the record door by evaluation. `lake test` builds this
+# library; a failed check fails the build.
+name = "RedstoneTest"
+globs = ["RedstoneTest.+"]
