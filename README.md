@@ -3,11 +3,11 @@
 > A formalization of Minecraft: Java Edition redstone in Lean 4.
 
 This project formalizes Minecraft redstone in [Lean 4](https://lean-lang.org). It is one
-repository with two parts:
+repository with three parts:
 
-* `formal/`: pure Lean. `formal/Redstone` is the model, a Lake project that depends on Lean
-  alone; `formal/RedstoneProps` holds propositions about it, a Lake project that requires the
-  model and [Mathlib](https://github.com/leanprover-community/mathlib4).
+* `model/`: the model, a Lake project in pure Lean that depends on Lean alone (`Redstone.*`).
+* `props/`: propositions about it, a Lake project that requires the model and
+  [Mathlib](https://github.com/leanprover-community/mathlib4) (`RedstoneProps.*`).
 * `conformance/`: everything that relates the model to the real server: the server environment,
   the recorder, the runner, the driver, and the recorded scenarios and traces.
 
@@ -23,7 +23,7 @@ not be proved: Lean knows nothing about an undefined term.
 
 The model is therefore a *vanilla redstone subset*, built to be **sound, not complete**:
 
-* **A palette.** It covers 25 blocks, the ones entity-free piston doors are made of (below), and
+* **A palette.** It covers 26 blocks, the ones entity-free piston doors are made of (below), and
   no entities. A state outside the palette cannot be written.
 * **Partial semantics.** Every reaction runs in a monad that can fail,
   `M := ReaderT Env (StateT Level Option)`; a game tick is `Level.step : Level → Option Level`,
@@ -38,8 +38,8 @@ The model is therefore a *vanilla redstone subset*, built to be **sound, not com
 A design that leaves the subset is rejected by the specification rather than simulated wrongly.
 In return, only some statements carry over to the real game: those that say a door *exists*
 transfer, lower bounds ("no door is smaller") hold within the subset only. What is assumed, and
-why, is in [formal/Redstone/TRUST.md](formal/Redstone/TRUST.md); the design and the decisions
-behind it are in [formal/Redstone/DESIGN.md](formal/Redstone/DESIGN.md).
+why, is in [model/TRUST.md](model/TRUST.md); the design and the decisions
+behind it are in [model/DESIGN.md](model/DESIGN.md).
 
 The previous model covered the whole game (every block, the entities a circuit can touch, about
 92k lines, checked on 13933 recorded scenarios). It, its extraction scripts and its fuzzers are
@@ -50,10 +50,11 @@ The work has three parts:
 1. **The model.** The blocks of the palette with their states, the redstone components, and the
    engine that runs them: power, neighbour and shape updates, scheduled ticks, block events, the
    moving blocks of pistons, and the phases of a game tick in the game's order. There are no
-   players: a build is written directly, as `/setblock` writes it, and an input is a signal from
-   a mechanism far away.
+   players in the world: a build is written directly, as `/setblock` writes it, and its input
+   device (a lever or a button, as the community rules allow) is used between game ticks, with
+   player input and with repeater input.
 2. **The conformance tests.** The model is executable and is compared with the real server,
-   game tick by game tick, on 1719 small recorded scenarios, each testing one mechanism.
+   game tick by game tick, on 1738 small recorded scenarios, each testing one mechanism.
 3. **The propositions.** Two open problems: a regular semi-seamless 3×3 piston door without
    entities smaller, and one faster, than the records, stated as theorems whose proofs are
    missing (`sorry`). The interpretation they are about is `core`, computed from the model;
@@ -66,13 +67,14 @@ The work has three parts:
 | Background | `air`, `stone`, `quartz_block` |
 | Structure | `glass`, `obsidian`, `stone_slab`, `white_glazed_terracotta` |
 | Wiring | `redstone_wire`, `redstone_block`, `target` |
-| Components | `redstone_torch`, `redstone_wall_torch`, `repeater`, `comparator`, `observer` |
+| Components | `redstone_torch`, `redstone_wall_torch`, `repeater`, `comparator`, `observer`, `dropper` (empty) |
 | Pistons | `piston`, `sticky_piston`, `piston_head`, `moving_piston`, `slime_block`, `honey_block` |
 | Inputs | `lever`, `stone_button`, `oak_button` |
 | Probe | `redstone_lamp` |
 
 Each is there for a reason (DESIGN.md, §2). Blocks that react to entities (pressure plates,
-tripwire, sculk sensors), containers, fluids, fire and falling blocks are left out on purpose.
+tripwire, sculk sensors), containers other than an empty dropper, fluids, fire and falling blocks
+are left out on purpose.
 
 ## Install
 
@@ -81,7 +83,7 @@ model:
 
 ```sh
 git clone https://github.com/humanfia/formal-redstone.git
-cd formal-redstone/formal/Redstone
+cd formal-redstone/model
 lake build
 ```
 
@@ -103,7 +105,7 @@ K of N scenarios agree with the server (M of them leave the subset, as expected)
 
 A scenario agrees when the model reproduces every frame of its trace, or, for a scenario marked
 `"expect": "outOfSubset"`, when the model refuses to answer. On this branch the last line is
-`1719 of 1719 scenarios agree with the server (100 of them leave the subset, as expected)`, and
+`1738 of 1738 scenarios agree with the server (102 of them leave the subset, as expected)`, and
 CI runs the driver as it is. `--allow-out-of-subset` also accepts a scenario that leaves the
 subset without expecting to, for work in progress on a component.
 
@@ -111,9 +113,10 @@ The propositions are a second Lake project, which downloads Mathlib on first use
 default target, so a bare `lake build` there builds nothing: name what to build.
 
 ```sh
-cd formal/RedstoneProps
+cd props
 lake exe cache get                               # a prebuilt Mathlib, instead of compiling it
 lake build RedstoneProps                         # every module
+lake test                                        # the checks: axioms, facts about `core`
 ```
 
 ## Usage
@@ -131,16 +134,17 @@ To use it from another Lake project, add it to that project's `lakefile.toml`:
 name = "Redstone"
 git = "https://github.com/humanfia/formal-redstone.git"
 rev = "main"
-subDir = "formal/Redstone"
+subDir = "model"
 ```
 
 ## Layout
 
 ```
-formal/Redstone/          the model: Basic, Block, World, Mechanics, Component, modules
+model/                    the model: Basic, Block, World, Mechanics, Component, modules
                           `Redstone.*`; Lean alone. DESIGN.md, TRUST.md
-formal/RedstoneProps/     the propositions: one file each directly under RedstoneProps/,
-                          the definitions they use under RedstoneProps/Spec/
+props/                    the propositions, by subject: RedstoneProps/Game.lean and Core.lean
+                          (what they are stated about), RedstoneProps/PistonDoor/… (definitions
+                          and statements of each kind of door); the checks under Checks/
 conformance/data/         scenarios and traces (FORMAT.md)
 conformance/runner/       the Lean runner: runs scenarios through the model (Lake package)
 conformance/driver/       driver.py: runs the runner over many scenarios and sums up
@@ -163,9 +167,9 @@ follows, what it does, and what leaves the subset.
 | `Redstone.Basic.*` | directions (`Direction`), positions (`Pos`), signal strength (`Signal`), boxes and their volume (`Box`), iteration (`Iterate`) |
 | `Redstone.Basic.PosMap` | finite maps on positions as a canonical trie that the kernel evaluates cheaply; the representation of worlds and of block entities |
 | `Redstone.Block.Props` | the values of the block state properties of the palette, with their names |
-| `Redstone.Block.State` | the 25 blocks of the palette (`BlockId`) and their states (`Block`), written and parsed as the game writes them |
+| `Redstone.Block.State` | the 26 blocks of the palette (`BlockId`) and their states (`Block`), written and parsed as the game writes them |
 | `Redstone.Block.Attrs` | what does not depend on the surroundings: air, conductor, push reaction, sturdy faces; read off the server's data for every state of the palette |
-| `Redstone.Block.Entity` | the block entities of the subset: moving pistons and comparators |
+| `Redstone.Block.Entity` | the block entities of the subset: moving pistons, comparators and empty droppers |
 | `Redstone.World.Basic` | worlds: finitely many blocks that are not air, compared as terms |
 | `Redstone.World.Level` | the level: blocks inside a region and a fixed background outside it, block entities, scheduled ticks with their remaining delay, block events, recent torch toggles, the drop mode; no clock |
 
@@ -187,7 +191,7 @@ follows, what it does, and what leaves the subset.
 |---|---|
 | `Redstone.Component.Dust` | redstone wire |
 | `Redstone.Component.Torch` | redstone torches and wall torches |
-| `Redstone.Component.Simple` | the block of redstone, the target, the redstone lamp |
+| `Redstone.Component.Simple` | the block of redstone, the target, the redstone lamp, the dropper |
 | `Redstone.Component.Diode`, `Repeater`, `Comparator` | what repeaters and comparators share; repeaters; comparators |
 | `Redstone.Component.Observer` | observers |
 | `Redstone.Component.Lever`, `Button` | levers; stone and oak buttons |
@@ -198,14 +202,15 @@ is listed in the docstring of its module ("What is left out").
 
 ### Propositions
 
-The modules of `formal/RedstoneProps`; [formal/RedstoneProps/README.md](formal/RedstoneProps/README.md)
+The modules of `props`; [props/README.md](props/README.md)
 says more.
 
 | Module | Contents |
 |---|---|
-| `RedstoneProps.Spec.*` | what a regular semi-seamless 3×3 piston door is, after the community rules for piston doors, and its volume and speed records; the interpretation of the game they are stated in |
-| `RedstoneProps.SmallestSemiSeamless3x3Door` | open problem: such a door without entities fits in fewer than 56 blocks, the record |
-| `RedstoneProps.FastestSemiSeamless3x3Door` | open problem: such a door without entities opens in fewer than 9 game ticks, faster than the record |
+| `RedstoneProps.Game`, `RedstoneProps.Core` | what an interpretation of the game is, with the input devices the community rules allow; `core`, the one built from the model |
+| `RedstoneProps.PistonDoor.SemiSeamless3x3.Basic`, `.Speed` | what a regular semi-seamless 3×3 piston door is, after the community rules for piston doors, and its volume and speed records |
+| `RedstoneProps.PistonDoor.SemiSeamless3x3.Smallest` | open problem: such a door without entities fits in fewer than 56 blocks, the record |
+| `RedstoneProps.PistonDoor.SemiSeamless3x3.Fastest` | open problem: such a door without entities opens in fewer than 9 game ticks, faster than the record |
 
 ## Testing against the server
 
@@ -214,8 +219,8 @@ actions applied to it) is run on the server, which records a *trace* of every ga
 the model must reproduce the trace exactly wherever it answers.
 
 * `conformance/data/scenarios/<unit>/*.json` and `conformance/data/traces/<unit>/*.trace.json`:
-  1719 scenarios in 9 units (`button`, `comparator`, `dust`, `lever`, `observer`, `piston`,
-  `repeater`, `torch`, and `oob` for the refusals of the model), each testing one mechanism. How they were chosen is in
+  1738 scenarios in 10 units (`button`, `comparator`, `dropper`, `dust`, `lever`, `observer`,
+  `piston`, `repeater`, `torch`, and `oob` for the refusals of the model), each testing one mechanism. How they were chosen is in
   [conformance/README.md](conformance/README.md).
 * Traces come from the server only and are never edited. When the model disagrees with a
   trace, the model is wrong.
