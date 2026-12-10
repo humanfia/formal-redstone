@@ -38,8 +38,8 @@ guessed.
   device on its side) or redstone dust on it (a device on top), with the same kind of device
   beside, on a block of stone, to feed it; a device under the input block has no repeater input
   and leaves the subset.
-* `view`: the blocks of the level, and as circuitry every cell of the region that is not air
-  (`Core.viewOf`). The fixed quartz lining and the cells of the input device are cells of the
+* `view`: the blocks of the level, as circuitry every cell of the region that is not air, and
+  the block entity of every `moving_piston` cell (`Core.viewOf`). The fixed quartz lining and the cells of the input device are cells of the
   installation too; `SemiSeamless3x3.Fits` exempts them, since which cells they are depends on
   the layout.
 * `tick`: the observations left from earlier are dropped, the device is used if asked
@@ -61,6 +61,12 @@ experiment, or the air around a build. -/
 def viewOf (l : Level) : View where
   blockAt := l.blockAt
   wiringCell := fun p => l.region p = true ∧ l.world.blockAt p ≠ .AIR
+  moving := fun p =>
+    if (l.blockAt p).is .moving_piston then
+      match l.blockEntities p with
+      | some (.piston d) => some d
+      | _ => none
+    else none
 
 /-- The view of a state outside the subset: solid stone, every cell of which is circuitry. No
 cell is air or quartz, so it satisfies none of `Fits`, `Appears`, `Clear` and `Shut`. -/

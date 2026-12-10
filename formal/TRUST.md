@@ -66,6 +66,15 @@ that a door does not need cheats to be built (§3.5), and this specification del
 ask that. What is claimed is (S): the door, once written, runs in the game as it runs in the
 model.
 
+"Written directly" means a world with nothing pending: no scheduled tick, block event or moving
+block. In 26.3 this is what `/setblock … strict` writes (flags 2 | 816: no neighbour or shape
+updates and no `onPlace`), block by block, or a structure placed without updates. The plain
+`/setblock` sends neighbour updates after each block, so an observer or a component placed next
+to a block written later may be left with a pending tick, which `Core.build` does not have.
+Block entities that a block of the palette creates with the block (a comparator with output 0,
+an empty dropper) are created by the model when they are first read (`Level.getBlockEntity`),
+with the same contents.
+
 A door at work forbids drops (`DropMode.forbid`, under which a drop leaves the subset): an item
 in the hallway would be an entity the model does not have.
 

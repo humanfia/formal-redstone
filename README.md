@@ -214,7 +214,7 @@ is listed in the docstring of its module ("What is left out").
 | `RedstoneCore.Game.Basic`, `RedstoneCore.Game.Core` | what an interpretation of the game is, with the input devices the community rules allow; `core`, the one built from the model |
 | `RedstoneSpecs.PistonDoor.SemiSeamless3x3.Basic`, `.Speed` | what a regular semi-seamless 3×3 piston door is, after the community rules for piston doors, and its volume and speed records |
 | `RedstoneTheorems.SemiSeamlessPistonDoor3x3InLessThan56BlocksExists` | open problem: such a door without entities fits in fewer than 56 blocks, the record |
-| `RedstoneTheorems.SemiSeamlessPistonDoor3x3OpeningInLessThan9TicksExists` | open problem: such a door without entities opens in fewer than 9 game ticks, faster than the record |
+| `RedstoneTheorems.SemiSeamlessPistonDoor3x3FasterThanRecordExists` | open problem: such a door without entities is faster than the record ("3gt + 6gt" opening, "0gt + 2gt" closing) on ranks 1 to 4 |
 
 ## Testing against the server
 

@@ -87,6 +87,31 @@ def Cell (i : InputDevice) (p : Pos) : Prop := p = i.pos ∨ p = i.feedPos ∨ p
 
 instance (i : InputDevice) (p : Pos) : Decidable (i.Cell p) := by unfold Cell; infer_instance
 
+/-- The cells that the experiment occupies with the input mode `m`: the device's with player
+input, and the three cells of repeater input with repeater input. Only these are exempt from
+the box (`SemiSeamless3x3.Fits`): with player input the two cells of repeater input are cells
+like any other. -/
+def UsedCell (i : InputDevice) : InputMode → Pos → Prop
+  | .player, p => p = i.pos
+  | .repeater, p => i.Cell p
+
+instance (i : InputDevice) (m : InputMode) (p : Pos) : Decidable (i.UsedCell m p) := by
+  cases m <;> unfold UsedCell <;> infer_instance
+
+/-- The game ticks between the activation and the moment the input block is powered, which the
+community rules do not count ("the delay of the repeater itself is not counted"). With player
+input the device powers the input block at once, between two game ticks. With repeater input on
+a side, the device schedules the repeater's tick with a delay of 2 when it is used between game
+ticks `T` and `T + 1` (`DiodeBlock.checkTickOnNeighbor`, due at `T + 2`), so the input block is
+powered one game tick later than with player input: in the second game tick of the run. With
+repeater input on top, the redstone dust is powered at once, like the device itself. -/
+def lag (i : InputDevice) : InputMode → Nat
+  | .player => 0
+  | .repeater =>
+    match i.face with
+    | .down => 0
+    | _ => 1
+
 end InputDevice
 
 structure Transport where
@@ -127,6 +152,12 @@ structure View where
   know, and the specification exempts them (`SemiSeamless3x3.Fits`). A lining cell that holds anything but quartz (a block in motion, say) is
   circuitry. -/
   wiringCell : Pos → Prop
+  /-- The block entity of each `moving_piston` cell: what moves there, in which direction, and
+  whether it is a piston's own head or base. A cell whose block is not moving has none. Taken at
+  the end of a game tick; the views between block events (`Tick.during`) take it from the end
+  of their tick, restricted to the cells that hold a `moving_piston` at that moment (a block that
+  arrives in the phase of block entities of that tick is then not seen as moving). -/
+  moving : Pos → Option BlockEntities.Piston := fun _ => none
 
 /-- Each tick includes all intermediate block-event observations and successful piston transfers,
 including those created and completed between successive end-of-tick snapshots. -/

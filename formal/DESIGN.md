@@ -284,8 +284,10 @@ different points of a game tick), so `Built` asks both (`InputMode`):
   input block has no repeater input (nothing that is not inverted or a pulse powers a block from
   below), so it leaves the subset.
 
-The cells of the device and of its repeater input belong to the experiment: they are not
-circuitry (`Fits`) and the filled exterior leaves them open. Speed is measured with repeater
+The cells that the experiment uses with the input mode at hand (the device's with player
+input, those of the repeater input with repeater input: `InputDevice.UsedCell`) are not
+circuitry (`Fits`), and the filled exterior leaves them open. The delay of the repeater input is
+not counted in the times (`InputDevice.lag`). Speed is measured with repeater
 input, as the rules say (§4.3). Until 2026-12-10 the input was a block of redstone appearing in
 an input cell; it gives no strong power, and could not operate the record door (§9).
 
