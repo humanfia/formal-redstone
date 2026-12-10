@@ -1,9 +1,11 @@
 name: CI
 
-# One job. It builds the model (`cd model && lake build`), then the conformance runner
-# (`cd conformance/runner && lake build`, which requires the model and nothing else), and replays
-# every recorded scenario with `python3 -I conformance/driver/driver.py`.
-# Nothing is downloaded but the toolchain. No proposition is built here (that needs Mathlib).
+# One job. It builds the model (`cd formal && lake build RedstoneCore`), then the conformance
+# runner (`cd conformance/runner && lake build`, which imports `RedstoneCore` and nothing else),
+# and replays every recorded scenario with `python3 -I conformance/driver/driver.py`.
+# Lake clones Mathlib, which the package `formal` requires, but nothing builds it: no proposition
+# is built here (`RedstoneSpecs` and `RedstoneTheorems` need Mathlib). The runner shares the
+# packages of `formal` (`packagesDir`).
 #
 # Every scenario must have its expected outcome: agree with the server, or leave the subset where
 # it says `"expect": "outOfSubset"`.
@@ -41,25 +43,25 @@ jobs:
         id: lake
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          path: model/.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain', 'model/lake-manifest.json', 'model/lakefile.toml') }}-${{ hashFiles('model/Redstone/**') }}
+          path: formal/.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json', 'formal/lakefile.toml') }}-${{ hashFiles('formal/RedstoneCore.lean', 'formal/RedstoneCore/**') }}
           restore-keys: |
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('model/lean-toolchain', 'model/lake-manifest.json', 'model/lakefile.toml') }}-
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('formal/lean-toolchain', 'formal/lake-manifest.json', 'formal/lakefile.toml') }}-
       - name: Build the model
-        working-directory: model
-        run: lake build
+        working-directory: formal
+        run: lake build RedstoneCore
       - name: Save the build of the model
         if: ${{ steps.lake.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          path: model/.lake
+          path: formal/.lake
           key: ${{ steps.lake.outputs.cache-primary-key }}
       - name: Restore the build of the runner
         id: runner
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: conformance/runner/.lake
-          key: runner-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('conformance/runner/lean-toolchain', 'conformance/runner/lake-manifest.json', 'conformance/runner/lakefile.toml') }}-${{ hashFiles('conformance/runner/Main.lean', 'conformance/runner/Runner.lean', 'conformance/runner/Runner/**', 'model/Redstone/**') }}
+          key: runner-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('conformance/runner/lean-toolchain', 'conformance/runner/lake-manifest.json', 'conformance/runner/lakefile.toml') }}-${{ hashFiles('conformance/runner/Main.lean', 'conformance/runner/Runner.lean', 'conformance/runner/Runner/**', 'formal/RedstoneCore.lean', 'formal/RedstoneCore/**') }}
           restore-keys: |
             runner-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('conformance/runner/lean-toolchain', 'conformance/runner/lake-manifest.json', 'conformance/runner/lakefile.toml') }}-
       - name: Build the runner
