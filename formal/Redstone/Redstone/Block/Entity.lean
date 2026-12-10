@@ -5,8 +5,9 @@ public import Redstone.Block.Attrs
 /-!
 # Block entities
 
-The two block entities of the subset: that of a `moving_piston` (`PistonMovingBlockEntity`) and
-that of a comparator (`ComparatorBlockEntity`).
+The block entities of the subset: that of a `moving_piston` (`PistonMovingBlockEntity`), that
+of a comparator (`ComparatorBlockEntity`) and that of a dropper (`DispenserBlockEntity`). Only an
+empty dropper is in the subset, so its block entity carries no data.
 
 The progress of a moving block is counted in halves: the game's `progress` is a float that a
 piston only ever sets to 0, 0.5 and 1 (it adds 0.5 per tick), on which float arithmetic is
@@ -49,6 +50,8 @@ end BlockEntities
 inductive BlockEntity
   | piston (d : BlockEntities.Piston)
   | comparator (d : BlockEntities.Comparator)
+  /-- The block entity of an empty dropper: its nine slots hold nothing. -/
+  | dropper
   deriving DecidableEq, Repr
 
 namespace BlockEntity
@@ -58,6 +61,7 @@ namespace BlockEntity
 block entity itself. -/
 def new? : BlockId → Option BlockEntity
   | .comparator => some (.comparator {})
+  | .dropper => some .dropper
   | _ => none
 
 /-- `BlockEntityType.isValid(state)`: the block entity is of the type the block `id` has. -/
@@ -65,12 +69,14 @@ def validFor (be : BlockEntity) (id : BlockId) : Bool :=
   match be, id with
   | .piston _, .moving_piston => true
   | .comparator _, .comparator => true
+  | .dropper, .dropper => true
   | _, _ => false
 
 /-- The registry name of the type, as a trace writes it. -/
 def typeName : BlockEntity → String
   | .piston _ => "minecraft:piston"
   | .comparator _ => "minecraft:comparator"
+  | .dropper => "minecraft:dropper"
 
 /-- The block entity as it is saved: what a trace shows. A moving block saves `progressO` as
 its `progress`, and loading sets both to it. -/

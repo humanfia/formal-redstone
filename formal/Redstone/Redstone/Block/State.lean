@@ -49,6 +49,7 @@ inductive BlockId
   | oak_button
   | target
   | redstone_lamp
+  | dropper
   deriving DecidableEq, Repr
 
 namespace BlockId
@@ -58,7 +59,7 @@ def all : List BlockId :=
   [air, stone, quartz_block, glass, obsidian, redstone_block, slime_block, honey_block,
     stone_slab, white_glazed_terracotta, redstone_wire, redstone_torch, redstone_wall_torch,
     repeater, comparator, observer, piston, sticky_piston, piston_head, moving_piston, lever,
-    stone_button, oak_button, target, redstone_lamp]
+    stone_button, oak_button, target, redstone_lamp, dropper]
 
 /-- The registry name, `minecraft:...`. -/
 def name : BlockId → String
@@ -87,6 +88,7 @@ def name : BlockId → String
   | oak_button => "minecraft:oak_button"
   | target => "minecraft:target"
   | redstone_lamp => "minecraft:redstone_lamp"
+  | dropper => "minecraft:dropper"
 
 /-- The block with the given registry name, if it is in the subset. -/
 def ofName? (s : String) : Option BlockId := all.find? (·.name == s)
@@ -258,6 +260,13 @@ structure RedstoneLamp where
   lit : Bool
   deriving DecidableEq, Repr
 
+/-- `minecraft:dropper`. Only an empty dropper is in the subset: its inventory is not
+modelled. -/
+structure Dropper where
+  facing : Direction
+  triggered : Bool
+  deriving DecidableEq, Repr
+
 /-- `FaceAttachedHorizontalDirectionalBlock.getConnectedDirection(state)`: the direction from
 a lever or button to the block it hangs on, reversed: `up` for a lever on the floor, `down` for
 one on the ceiling, its facing on a wall. The supporting block is at
@@ -293,6 +302,7 @@ inductive Block
   | button (id : Blocks.Button.Id) (s : Blocks.Button)
   | target (s : Blocks.Target)
   | redstoneLamp (s : Blocks.RedstoneLamp)
+  | dropper (s : Blocks.Dropper)
   deriving DecidableEq, Repr
 
 namespace Block
@@ -320,6 +330,7 @@ def id : Block → BlockId
   | .button i _ => i.toBlockId
   | .target _ => .target
   | .redstoneLamp _ => .redstone_lamp
+  | .dropper _ => .dropper
 
 /-- `state.is(block)`. -/
 def is (b : Block) (i : BlockId) : Bool := b.id == i
@@ -358,6 +369,7 @@ def default : BlockId → Block
   | .oak_button => .button .oak_button ⟨.wall, .north, false⟩
   | .target => .target ⟨0⟩
   | .redstone_lamp => .redstoneLamp ⟨false⟩
+  | .dropper => .dropper ⟨.north, false⟩
   | .air => .plain .air
   | .stone => .plain .stone
   | .quartz_block => .plain .quartz_block
@@ -391,6 +403,7 @@ def props : Block → List (String × String)
     [("face", s.face.name), ("facing", s.facing.name), ("powered", boolName s.powered)]
   | .target s => [("power", toString s.power.val)]
   | .redstoneLamp s => [("lit", boolName s.lit)]
+  | .dropper s => [("facing", s.facing.name), ("triggered", boolName s.triggered)]
 
 /-- The block state string, `minecraft:id[prop=value,...]`. -/
 def toString (b : Block) : String :=
@@ -443,6 +456,7 @@ def ofProps? (id : BlockId) (ps : List (String × String)) : Option Block := do
         ← bool "powered"⟩)
     | .target => pure (.target ⟨← get "power" >>= fin16?⟩)
     | .redstone_lamp => pure (.redstoneLamp ⟨← bool "lit"⟩)
+    | .dropper => pure (.dropper ⟨← dir "facing", ← bool "triggered"⟩)
     | i => pure (.plain (← Blocks.Plain.Id.ofBlockId? i))
   -- every property is one of the state's, and no property is missing or repeated
   if (b.props.map (·.1)).length == ps.length && ps.all (fun (k, _) => b.props.any (·.1 == k)) then

@@ -23,7 +23,7 @@ not be proved: Lean knows nothing about an undefined term.
 
 The model is therefore a *vanilla redstone subset*, built to be **sound, not complete**:
 
-* **A palette.** It covers 25 blocks, the ones entity-free piston doors are made of (below), and
+* **A palette.** It covers 26 blocks, the ones entity-free piston doors are made of (below), and
   no entities. A state outside the palette cannot be written.
 * **Partial semantics.** Every reaction runs in a monad that can fail,
   `M := ReaderT Env (StateT Level Option)`; a game tick is `Level.step : Level → Option Level`,
@@ -50,10 +50,11 @@ The work has three parts:
 1. **The model.** The blocks of the palette with their states, the redstone components, and the
    engine that runs them: power, neighbour and shape updates, scheduled ticks, block events, the
    moving blocks of pistons, and the phases of a game tick in the game's order. There are no
-   players: a build is written directly, as `/setblock` writes it, and an input is a signal from
-   a mechanism far away.
+   players in the world: a build is written directly, as `/setblock` writes it, and its input
+   device (a lever or a button, as the community rules allow) is used between game ticks, with
+   player input and with repeater input.
 2. **The conformance tests.** The model is executable and is compared with the real server,
-   game tick by game tick, on 1719 small recorded scenarios, each testing one mechanism.
+   game tick by game tick, on 1738 small recorded scenarios, each testing one mechanism.
 3. **The propositions.** Two open problems: a regular semi-seamless 3×3 piston door without
    entities smaller, and one faster, than the records, stated as theorems whose proofs are
    missing (`sorry`). The interpretation they are about is `core`, computed from the model;
@@ -66,13 +67,14 @@ The work has three parts:
 | Background | `air`, `stone`, `quartz_block` |
 | Structure | `glass`, `obsidian`, `stone_slab`, `white_glazed_terracotta` |
 | Wiring | `redstone_wire`, `redstone_block`, `target` |
-| Components | `redstone_torch`, `redstone_wall_torch`, `repeater`, `comparator`, `observer` |
+| Components | `redstone_torch`, `redstone_wall_torch`, `repeater`, `comparator`, `observer`, `dropper` (empty) |
 | Pistons | `piston`, `sticky_piston`, `piston_head`, `moving_piston`, `slime_block`, `honey_block` |
 | Inputs | `lever`, `stone_button`, `oak_button` |
 | Probe | `redstone_lamp` |
 
 Each is there for a reason (DESIGN.md, §2). Blocks that react to entities (pressure plates,
-tripwire, sculk sensors), containers, fluids, fire and falling blocks are left out on purpose.
+tripwire, sculk sensors), containers other than an empty dropper, fluids, fire and falling blocks
+are left out on purpose.
 
 ## Install
 
@@ -103,7 +105,7 @@ K of N scenarios agree with the server (M of them leave the subset, as expected)
 
 A scenario agrees when the model reproduces every frame of its trace, or, for a scenario marked
 `"expect": "outOfSubset"`, when the model refuses to answer. On this branch the last line is
-`1719 of 1719 scenarios agree with the server (100 of them leave the subset, as expected)`, and
+`1738 of 1738 scenarios agree with the server (102 of them leave the subset, as expected)`, and
 CI runs the driver as it is. `--allow-out-of-subset` also accepts a scenario that leaves the
 subset without expecting to, for work in progress on a component.
 
@@ -163,7 +165,7 @@ follows, what it does, and what leaves the subset.
 | `Redstone.Basic.*` | directions (`Direction`), positions (`Pos`), signal strength (`Signal`), boxes and their volume (`Box`), iteration (`Iterate`) |
 | `Redstone.Basic.PosMap` | finite maps on positions as a canonical trie that the kernel evaluates cheaply; the representation of worlds and of block entities |
 | `Redstone.Block.Props` | the values of the block state properties of the palette, with their names |
-| `Redstone.Block.State` | the 25 blocks of the palette (`BlockId`) and their states (`Block`), written and parsed as the game writes them |
+| `Redstone.Block.State` | the 26 blocks of the palette (`BlockId`) and their states (`Block`), written and parsed as the game writes them |
 | `Redstone.Block.Attrs` | what does not depend on the surroundings: air, conductor, push reaction, sturdy faces; read off the server's data for every state of the palette |
 | `Redstone.Block.Entity` | the block entities of the subset: moving pistons and comparators |
 | `Redstone.World.Basic` | worlds: finitely many blocks that are not air, compared as terms |
@@ -214,8 +216,8 @@ actions applied to it) is run on the server, which records a *trace* of every ga
 the model must reproduce the trace exactly wherever it answers.
 
 * `conformance/data/scenarios/<unit>/*.json` and `conformance/data/traces/<unit>/*.trace.json`:
-  1719 scenarios in 9 units (`button`, `comparator`, `dust`, `lever`, `observer`, `piston`,
-  `repeater`, `torch`, and `oob` for the refusals of the model), each testing one mechanism. How they were chosen is in
+  1738 scenarios in 10 units (`button`, `comparator`, `dropper`, `dust`, `lever`, `observer`,
+  `piston`, `repeater`, `torch`, and `oob` for the refusals of the model), each testing one mechanism. How they were chosen is in
   [conformance/README.md](conformance/README.md).
 * Traces come from the server only and are never edited. When the model disagrees with a
   trace, the model is wrong.

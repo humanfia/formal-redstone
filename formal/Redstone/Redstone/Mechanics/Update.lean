@@ -397,6 +397,7 @@ def setBlock (p : Pos) (state : Block) (flags : Nat := UpdateFlag.all) (limit : 
   if (← getBlock p) = state then
     if flags.testBit UpdateFlag.neighbors then
       updateNeighborsAt kick p old.id
+      if state.hasAnalogOutputSignal then updateNeighbourForOutputSignal kick p state.id
     if !flags.testBit UpdateFlag.knownShape && limit > 0 then
       -- `flags & ~(UPDATE_NEIGHBORS | UPDATE_SUPPRESS_DROPS)`
       let flags := flags &&& 0x3de

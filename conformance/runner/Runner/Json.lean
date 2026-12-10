@@ -132,6 +132,17 @@ def blockEntityOfNbt (type : String) (t : Nbt) : Except String BlockEntity := do
       isSourcePiston := t.boolD "source" false
       progress
       progressO := progress }
+  | "minecraft:dropper" =>
+    -- Only an empty dropper is in the subset: no items, no loot table, no custom name or lock.
+    let empty := match t.get? "Items" with
+      | none => true
+      | some (.list []) => true
+      | _ => false
+    let others := match t with
+      | .compound kvs => kvs.any fun (k, _) => k != "Items" && k != "components"
+      | _ => true
+    if !empty || others then throw "a dropper that is not empty"
+    return .dropper
   | _ => throw s!"not a block entity of the subset: {type}"
 
 end Runner

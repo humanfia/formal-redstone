@@ -37,7 +37,7 @@ def blockBehaviour (b : Block) : Behaviour :=
   | .pistonBase _ _ | .pistonHead _ | .movingPiston _ => Component.Piston.behaviour b
   | .lever s => Component.Lever.behaviour s
   | .button id s => Component.Button.behaviour id s
-  | .target _ | .redstoneLamp _ => Component.Simple.behaviour b
+  | .target _ | .redstoneLamp _ | .dropper _ => Component.Simple.behaviour b
 
 /-- The rules of the subset. -/
 def rules : Rules where

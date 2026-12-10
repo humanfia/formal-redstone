@@ -35,11 +35,11 @@ exactly, it refuses to answer (it *leaves the subset*). The suite checks exactly
 
 ## The suite
 
-`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1719
-scenarios in nine units, `button` (83), `comparator` (328), `dust` (33), `lever` (25), `observer`
-(180), `piston` (735), `repeater` (234), `torch` (94) and `oob` (7). Of these, 100
+`data/scenarios/<unit>/*.json`, with their traces in `data/traces/<unit>/*.trace.json`: 1738
+scenarios in ten units, `button` (83), `comparator` (328), `dropper` (19), `dust` (33), `lever` (25), `observer`
+(180), `piston` (735), `repeater` (234), `torch` (94) and `oob` (7). Of these, 102
 expect the model to leave the subset: 99 piston scenarios in which a lever or the dust asks about
-the faces of a moving block, and a torch burn-out clock.
+the faces of a moving block, a torch burn-out clock, and two comparators that read a dropper.
 
 They were selected from the 13933 scenarios recorded for the full model that this one replaced
 (git history keeps it), by this rule:

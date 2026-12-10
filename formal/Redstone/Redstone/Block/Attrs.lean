@@ -9,9 +9,11 @@ The attributes of a block state that do not depend on its surroundings: whether 
 conductor, how a piston reacts to it, which of its faces are sturdy. The table `Block.attrs`
 was read off the full model this one replaced, whose tables were generated from the server
 (`git show main:formal/Redstone/Redstone/Block/Generated/Attrs.lean`), for every one of the
-1563 states of the palette. In particular no state of the palette is randomly ticking
-(`BlockState.isRandomlyTicking`) and none has an analog output (`hasAnalogOutputSignal`), so
-random ticks and comparators reading blocks do not arise in the subset.
+1563 states of the palette it had then; the 12 states of the dropper, added later, were read off
+`DispenserBlock` and `BlockBehaviour` of the decompiled server. In particular no state of the
+palette is randomly ticking (`BlockState.isRandomlyTicking`), so random ticks do not arise in the
+subset. Only the dropper has an analog output (`hasAnalogOutputSignal`); a comparator that reads
+it leaves the subset (`Component.Comparator.getInputSignal`).
 
 The faces of a `moving_piston` depend on its block entity, not on its state; its attributes
 here say that it supports nothing, and `Level.supportAttrs?` refuses to answer for one.
@@ -49,6 +51,8 @@ structure Attrs where
   signalSource : Bool := false
   /-- `BlockState.hasBlockEntity`. -/
   hasBlockEntity : Bool := false
+  /-- `BlockState.hasAnalogOutputSignal`. -/
+  analogOutput : Bool := false
   /-- `BlockState.getPistonPushReaction`. -/
   push : PushReaction := .push_pull
   /-- Faces sturdy with `SupportType.FULL`, as a mask of `Direction.bit`. -/
@@ -126,6 +130,8 @@ def attrs : Block → Attrs
   | .movingPiston _ => { push := .immoveable, hasBlockEntity := true, unbreakable := true }
   | .target _ => { Attrs.cube true with signalSource := true }
   | .redstoneLamp _ => .cube true
+  -- `DispenserBlock`: `PushReaction.NORMAL`, but a block entity, so pistons cannot move it
+  | .dropper _ => { Attrs.cube true with hasBlockEntity := true, analogOutput := true }
 
 /-- `BlockState.isAir`. -/
 def isAir (b : Block) : Bool := b.attrs.air
@@ -135,6 +141,9 @@ def isConductor (b : Block) : Bool := b.pinned fun b => b.attrs.conductor
 
 /-- `BlockState.hasBlockEntity`. -/
 def hasBlockEntity (b : Block) : Bool := b.attrs.hasBlockEntity
+
+/-- `BlockState.hasAnalogOutputSignal`. -/
+def hasAnalogOutputSignal (b : Block) : Bool := b.attrs.analogOutput
 
 end Block
 

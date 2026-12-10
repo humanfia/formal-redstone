@@ -21,9 +21,10 @@ behind, or the power of redstone wire there). If the block behind has an analog 
 (`hasAnalogOutputSignal`), its measure replaces that input. Otherwise, if the input is below 15
 and the block behind is a conductor, the game looks one block further: at the analog output of
 the block there and at an item frame hanging in it that faces away from the comparator
-(`getItemFrame`), and the larger of the two replaces the input if either exists. No block of
-the palette has an analog output (`Redstone.Block.Attrs`) and the subset has no entities, so
-neither exists and the input is always the input of `DiodeBlock` (`getInputSignal`). The game
+(`getItemFrame`), and the larger of the two replaces the input if either exists. The only block
+of the palette with an analog output is the dropper (`Redstone.Block.Attrs`): a comparator that
+would read one, directly or through a conductor, leaves the subset. The subset has no entities,
+so otherwise the input is always the input of `DiodeBlock` (`getInputSignal`). The game
 reads the block two steps behind regardless; reading a block changes nothing, so nothing is
 lost.
 
@@ -42,6 +43,7 @@ in the subset (`BlockEntities.Comparator.output` is a natural number): only
 ## What is left out (each of these leaves the subset)
 
 * A comparator on a block that a piston is moving (`Diode.canSurviveOn`).
+* A comparator that reads a dropper, directly or through a conductor.
 
 Not part of this file: `setPlacedBy` (placement by a player; the model has no players).
 Sounds.
@@ -64,7 +66,12 @@ def outputSignal (l : Level) (p : Pos) : Nat :=
 /-- `ComparatorBlock.getInputSignal`, in the subset: the input of `DiodeBlock`. The branches for
 blocks with an analog output and for item frames behind a conductor never apply (see the module
 docstring). -/
-def getInputSignal (s : Blocks.Comparator) (p : Pos) : M Nat :=
+def getInputSignal (s : Blocks.Comparator) (p : Pos) : M Nat := do
+  -- the analog output of a dropper (`getRedstoneSignalFromBlockEntity`) is not modelled
+  let behind := p.step (facing s)
+  if (← Level.getBlock behind).is .dropper then outOfSubset
+  if (← Level.getBlock behind).isConductor && (← Level.getBlock (behind.step (facing s))).is .dropper then
+    outOfSubset
   Diode.getInputSignal (facing s) p
 
 /-- `DiodeBlock.getAlternateSignal` with `sideInputDiodesOnly` false: the stronger of the two
