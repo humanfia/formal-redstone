@@ -2,8 +2,9 @@ name = "RedstoneProps"
 version = "0.1.0"
 keywords = ["math"]
 # No default target: a bare `lake build` builds nothing. `lake build RedstoneProps` builds every
-# module (`README.md`).
+# module, `lake test` builds and runs the checks (`README.md`).
 defaultTargets = []
+testDriver = "Checks"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -14,7 +15,7 @@ maxSynthPendingDepth = 3
 
 [[require]]
 name = "Redstone"
-path = "../Redstone"
+path = "../model"
 
 [[require]]
 name = "mathlib"
@@ -23,4 +24,10 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "RedstoneProps"
-globs = ["RedstoneProps.+"]
+globs = ["RedstoneProps", "RedstoneProps.+"]
+
+[[lean_lib]]
+# The checks, not part of the propositions: the axioms they use, and facts about `core` and the
+# record door by evaluation. `lake test` builds this library; a failed check fails the build.
+name = "Checks"
+globs = ["Checks.+"]

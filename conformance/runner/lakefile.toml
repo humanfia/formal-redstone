@@ -10,7 +10,7 @@ maxSynthPendingDepth = 3
 # The model, and nothing else: the runner does not depend on Mathlib.
 [[require]]
 name = "Redstone"
-path = "../../formal/Redstone"
+path = "../../model"
 
 [[lean_lib]]
 name = "Runner"

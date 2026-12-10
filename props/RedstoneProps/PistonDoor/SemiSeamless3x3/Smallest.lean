@@ -1,12 +1,13 @@
-import RedstoneProps.Spec.Core
+import RedstoneProps.Core
+import RedstoneProps.PistonDoor.SemiSeamless3x3.Basic
 
 /-!
 # Open problem: the smallest regular semi-seamless 3×3 piston door without entities
 
 The volume record (§4.2, "SMALLEST") of the community rules for the doors of
-`Spec/SemiSeamless3x3.lean`, without entities, stated about
-`core` (`Spec/Core.lean`): the sound but incomplete subset of Java Edition 26.3 that the model of
-`formal/Redstone` covers. The proof is missing.
+`Basic.lean`, without entities, stated about
+`core` (`RedstoneProps/Core.lean`): the sound but incomplete subset of Java Edition 26.3 that the model of
+`model` covers. The proof is missing.
 
 **The record.** The smallest such door known is SacredRedstone's 3×3 door of 56 blocks, without
 entities; it held the size record among all 3×3 doors from 2017 to 2025, when a door of 55
@@ -15,7 +16,7 @@ that a door without entities beats it: one in a smaller box.
 
 **What a proof would show about the real game.** The statement is about the subset `core`. It
 says that a door exists, and its witness is a door built and run inside the subset; under the
-trust assumption of the subset (`formal/Redstone/TRUST.md`; `formal/Redstone/DESIGN.md`, §1)
+trust assumption of the subset (`model/TRUST.md`; `model/DESIGN.md`, §1)
 every such run is a run of the real game, so the witness is a door of the real game that beats
 the record. A lower bound proved in `core` (`ExactMinimum core`) would not carry over: it is
 about the doors of the subset only.
@@ -23,7 +24,7 @@ about the doors of the subset only.
 
 namespace Redstone.Problems.SemiSeamless3x3
 
-open Redstone.Spec.SemiSeamless3x3
+open Redstone.Spec Redstone.Spec.SemiSeamless3x3
 
 /-- The contained volume of the smallest regular semi-seamless 3×3 piston door without entities
 known today: 56 blocks. -/

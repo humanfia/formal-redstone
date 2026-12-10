@@ -1,9 +1,9 @@
 # Conformance
 
-Everything that relates the model in `formal/Redstone` to the real Minecraft 26.3 server: the
+Everything that relates the model in `model` to the real Minecraft 26.3 server: the
 reference environment, the recorder that runs scenarios on the server, the runner and driver that
 run them on the model, and the data. Paths below are relative to this directory, except those
-under `formal/`, which are relative to the repository root. The first lines of each script say how
+under `model/` and `props/`, which are relative to the repository root. The first lines of each script say how
 it is run and what it reads and writes; this index only says what it is for. Anything that starts
 a JVM or builds Lean is heavy: on a cluster, run it through Slurm (`recorder/record.sh` does so
 itself).
@@ -18,10 +18,10 @@ itself).
 
 ## What is checked
 
-The model is a sound but incomplete subset of the game (`formal/Redstone/DESIGN.md`): where it
+The model is a sound but incomplete subset of the game (`model/DESIGN.md`): where it
 answers, its answer must be the game's; where the game does something it does not reproduce
 exactly, it refuses to answer (it *leaves the subset*). The suite checks exactly this contract,
-(S) of `formal/Redstone/TRUST.md`, and nothing more. Its principles (DESIGN.md, §6):
+(S) of `model/TRUST.md`, and nothing more. Its principles (DESIGN.md, §6):
 
 * **One mechanism per scenario**, as small as possible. Whole doors and other complex
   contraptions are not in the suite: when one disagrees nothing tells which mechanism is wrong,
@@ -57,7 +57,7 @@ breaks blocks by hand.
 
 ## The runner and the driver
 
-The runner (`runner/`, a Lake package that requires `formal/Redstone`; executable `runner`)
+The runner (`runner/`, a Lake package that requires `model`; executable `runner`)
 runs each scenario through the model and prints one JSON line per scenario, with its status:
 
 | Status | Meaning |

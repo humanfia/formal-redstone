@@ -1,10 +1,11 @@
-import RedstoneProps.Spec.Core
+import RedstoneProps.Core
+import RedstoneProps.PistonDoor.SemiSeamless3x3.Basic
 
 /-!
 # The 56-block record door in the model
 
 SacredRedstone's regular semi-seamless 3×3 piston door without entities (2017), the record of
-`SmallestSemiSeamless3x3Door.lean`: a slice one block deep, 7 wide and 8 high. The blocks are
+`RedstoneProps/PistonDoor/SemiSeamless3x3/Smallest.lean`: a slice one block deep, 7 wide and 8 high. The blocks are
 those of the schematic of the Minecraft Wiki ("Tutorial:Piston door", "3×3 (56 blocks)
 seamless"), a front view. Seen from the front (south), the columns run west to east (`x` 0..6),
 the rows top to bottom (`y` 7..0), `z = 0`. Stationary blocks of the frame ring are quartz,
@@ -15,7 +16,7 @@ from (Commander Jendo, "Minecraft's Smallest 3x3 Piston Door", `hCJV7_vifkQ`) sh
 block there with the lever on top of it, outside the box, which the lever strongly powers. Built
 as the schematic says, the door closes once and then fails to open; corrected, it opens and
 closes for good. Both agree with the server on every tick (recorded on 26.3, not part of the
-suite: complex contraptions are not in CI, `formal/Redstone/DESIGN.md`, §7).
+suite: complex contraptions are not in CI, `model/DESIGN.md`, §7).
 
 **In `core`.** Its input device is the lever on top of the top block (`layout`). The checks below
 run it in `core` by evaluation (`#guard`), with player input and with repeater input (redstone
@@ -26,9 +27,10 @@ the top block, the input of an earlier version of the specification, moves nothi
 strong power.
 -/
 
-namespace Redstone.Spec.SemiSeamless3x3.Test.Door56
+namespace Checks.Door56
 
-open Redstone Redstone.Spec.SemiSeamless3x3
+open Redstone hiding Box
+open Redstone.Spec Redstone.Spec.SemiSeamless3x3
 
 def q : Block := quartz
 def st : Block := .plain .stone
@@ -78,7 +80,7 @@ built but not enclosed in the filled exterior: the top-row dust then stays unpow
 door does not close (the same on the server, recorded). -/
 def layout : Layout := ⟨⟨2, 2, 0⟩, .south, ⟨above, .lever, .down, .east⟩⟩
 
-def box : Spec.SemiSeamless3x3.Box := ⟨⟨0, 0, 0⟩, ⟨6, 7, 0⟩, by decide⟩
+def box : SemiSeamless3x3.Box := ⟨⟨0, 0, 0⟩, ⟨6, 7, 0⟩, by decide⟩
 example : box.volume = 56 := by decide
 example : box.Contains layout.inputBlock := by decide
 
@@ -105,7 +107,7 @@ def operateToRest (m : InputMode) (s : Option Level) : Option Level × Bool := I
   let mut act := true
   let mut fits := true
   for _ in [0:200] do
-    let t := core.tick layout m act () s
+    let t := core.tick layout.input m act () s
     act := false
     s := t.after
     fits := fits && fitsB none s
@@ -154,7 +156,7 @@ def asDrawn : Layout := ⟨⟨2, 2, 0⟩, .south, ⟨top, .lever, .north, .north
   let mut out := []
   for i in [0:4] do
     for _ in [0:100] do
-      s := (core.tick asDrawn .player (out.length == i && true) () s).after
+      s := (core.tick asDrawn.input .player (out.length == i && true) () s).after
       out := if out.length == i then out ++ [false] else out
     out := out.set i (s.any fun l => hole.all fun p =>
       if i % 2 == 0 then l.blockAt p == quartz else l.blockAt p == .AIR)
@@ -165,4 +167,4 @@ def asDrawn : Layout := ⟨⟨2, 2, 0⟩, .south, ⟨top, .lever, .north, .north
     (l.input (.set above (.plain .redstone_block))).bind (Level.steps 60)).any fun l =>
   hole.all (l.blockAt · == .AIR)
 
-end Redstone.Spec.SemiSeamless3x3.Test.Door56
+end Checks.Door56

@@ -1,10 +1,10 @@
-import RedstoneProps.Spec.SemiSeamless3x3
+import RedstoneProps.PistonDoor.SemiSeamless3x3.Basic
 
 /-!
 # The fastest regular semi-seamless 3×3 piston door
 
 The speed category of the community rules (§4.3, "FASTEST") for the doors of
-`Spec/SemiSeamless3x3.lean`: the same hallway, the same interpretation of the game
+`Basic.lean`: the same hallway, the same interpretation of the game
 (`Game`) and the same doors (`Admissible`).
 
 The rule counts time in game ticks from the input, and times with repeater input. Here the
@@ -29,11 +29,11 @@ first rank on which they differ decides:
   and no door of the category attains a tuple that is smaller in the lexicographic order**
   (`Times.rank`, rank 1 most significant). This is the statement for an arbitrary
   interpretation `g`, as `ExactMinimum` is for the volume.
-* **`fastest_noEntities`: in `core`, the subset of the real game that `formal/Redstone` models
+* **`fastest_noEntities`: in `core`, the subset of the real game that `model` models
   (which has no entities), some door attains deadlines whose
   opening time is below the record's**, and so beats the record on rank 1. It is an open
   statement, with its proof missing, and lives in
-  `formal/RedstoneProps/RedstoneProps/FastestSemiSeamless3x3Door.lean`.
+  `Fastest.lean`.
 
 `Times` is six numbers of game ticks. `Timed` says that they are deadlines of one door, from
 every state of its invariant `ready` (the door at rest, after every history of uses that
@@ -85,9 +85,9 @@ the record value.
   `ExactFastest g t` in an interpretation `g` of the whole game, for the
   tuple `t` of the fastest door; this file does not name that tuple.
 * **A lower bound in the real game.** The interpretation the open problem is about is `core`,
-  a sound but incomplete subset of the game (`Spec/Core.lean`). A door that `core` times is a
+  a sound but incomplete subset of the game (`RedstoneProps/Core.lean`). A door that `core` times is a
   door of the real game with those times, under the trust assumption of the subset
-  (`formal/Redstone/TRUST.md`). `ExactFastest core` is not the record of the real game: its
+  (`model/TRUST.md`). `ExactFastest core` is not the record of the real game: its
   lower bound ranges over the doors of the subset only.
 * **The end of the last movement in rank 1.** `Clear` reads block states. A block that a piston
   starts to move, or the head of a piston that starts to retract, leaves air in its cell at
@@ -142,9 +142,9 @@ observation for as long as no input follows, whatever the environment does. -/
 def SettledBy (g : Game) (d : Layout) (m : InputMode) (P : View → Prop) (l : g.State)
     (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, cs.length = n + 1 →
-    let r := operate g d m l true cs
+    let r := operate g d.input m l true cs
     P (g.view r.last) ∧
-      ∀ rest : List g.Choice, ∀ v ∈ (operate g d m r.last false rest).seen, P v
+      ∀ rest : List g.Choice, ∀ v ∈ (operate g d.input m r.last false rest).seen, P v
 
 /-- After the tick of the activation and `n` more game ticks, a second activation in any later
 game tick brings the door back to `ready back` within `bound back`. Returning to the invariant
@@ -153,7 +153,7 @@ def RearmedBy (g : Game) (d : Layout) (m : InputMode) (ready : Phase → g.State
     (bound : Phase → ℕ) (back : Phase) (l : g.State) (n : ℕ) : Prop :=
   ∀ cs : List g.Choice, n + 1 ≤ cs.length →
     ∀ cs' : List g.Choice, cs'.length = bound back + 1 →
-      ready back (operate g d m (operate g d m l true cs).last true cs').last
+      ready back (operate g d.input m (operate g d.input m l true cs).last true cs').last
 
 /-- Six deadlines in game ticks, each counted from the tick of the activation. -/
 structure Times where

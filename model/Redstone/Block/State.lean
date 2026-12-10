@@ -6,7 +6,7 @@ public import Redstone.Block.Props
 # The blocks of the subset and their states
 
 The model covers a fixed palette of blocks, chosen for entity-free piston doors
-(`formal/Redstone/DESIGN.md`, §2). `BlockId` lists them; `Block` is a block state of one of
+(`model/DESIGN.md`, §2). `BlockId` lists them; `Block` is a block state of one of
 them, with its properties. A state that the palette does not contain cannot be written: a
 waterlogged slab, for instance, is not a `Block`, and `Block.parse?` refuses it.
 
@@ -14,7 +14,7 @@ A block state is written as the game writes it, `minecraft:id[prop=value,...]`, 
 property listed and the properties sorted by name (`Block.toString`, `Block.parse?`).
 
 The state structures and the constructors of `Block` keep the names of the full model this
-one replaced (`git show main:formal/Redstone/Redstone/Block/Generated/State.lean`), so that its
+one replaced (`git show main:model/Redstone/Block/Generated/State.lean`), so that its
 components can be read side by side with these.
 -/
 

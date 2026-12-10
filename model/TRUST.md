@@ -1,7 +1,7 @@
 # What the model is trusted for
 
-Every theorem of this repository is about the Lean model in `formal/Redstone` (and, in
-`formal/RedstoneProps`, about the interpretation `core` built from it), and is checked by Lean's
+Every theorem of this repository is about the Lean model in `model` (and, in
+`props`, about the interpretation `core` built from it), and is checked by Lean's
 kernel. That such a theorem also says something about **Minecraft: Java Edition 26.3** rests on the assumptions below, and on nothing else. None of them is a Lean axiom; each
 is a claim about the game, with the reason we believe it. The design they belong to is in
 [DESIGN.md](DESIGN.md).
@@ -105,7 +105,7 @@ point: `Level.step l = some l`.
 answers, the game agrees. Hence:
 
 * **Existence statements transfer.** "There is a door / a build / a schedule such that ... in
-  `core`" (`Achievable`, `Attains`, the two open problems of `formal/RedstoneProps`) implies the
+  `core`" (`Achievable`, `Attains`, the two open problems of `props`) implies the
   same in the game, under (S), (C), (D), (R), (L) and (T).
 * **Universal statements over the environment transfer** when the universal is over what the
   model represents: `∀ cs : List Choice` is a statement about all environments, by (C).
@@ -122,5 +122,5 @@ answers, the game agrees. Hence:
 
 The following are trusted as for any Lean development, and are not specific to this one: Lean's
 kernel and the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the
-definitions of `formal/RedstoneProps/RedstoneProps/Spec` say what the community rules for piston
+definitions of `props/RedstoneProps/Spec` say what the community rules for piston
 doors say (their docstrings name what they leave out).

@@ -71,7 +71,7 @@ Lean kernel evaluates: the value written out in constructors, and not the expres
 computes it. A block put into the world as an expression over a level keeps that level alive
 in the term, and comparing two such expressions can be very expensive for the kernel. See the
 full model this one replaced for the measurements
-(`git show main:formal/Redstone/Redstone/Mechanics/Update.lean`). -/
+(`git show main:model/Redstone/Mechanics/Update.lean`). -/
 
 namespace Strict
 

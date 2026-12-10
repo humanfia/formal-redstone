@@ -8,7 +8,7 @@ public import Redstone.Block.State
 The attributes of a block state that do not depend on its surroundings: whether it is air or a
 conductor, how a piston reacts to it, which of its faces are sturdy. The table `Block.attrs`
 was read off the full model this one replaced, whose tables were generated from the server
-(`git show main:formal/Redstone/Redstone/Block/Generated/Attrs.lean`), for every one of the
+(`git show main:model/Redstone/Block/Generated/Attrs.lean`), for every one of the
 1563 states of the palette it had then; the 12 states of the dropper, added later, were read off
 `DispenserBlock` and `BlockBehaviour` of the decompiled server. In particular no state of the
 palette is randomly ticking (`BlockState.isRandomlyTicking`), so random ticks do not arise in the

@@ -20,7 +20,7 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   an entity the model does not have. The recorded scenarios run with the game rule
 >   `block_drops` off, so the runner tracks none (`DropMode.ignore`).
 > - The full model and the full conformance suite are deleted (git history keeps them);
->   `formal/Redstone` itself is the subset model. There is therefore no bridge to a full model,
+>   `model` itself is the subset model. There is therefore no bridge to a full model,
 >   and the minimal suite of §7 is the content of `conformance/data/scenarios`.
 > - The region of a level is a predicate `Pos → Bool`, not a box, so that the filled exterior of
 >   a door can leave it (§3.3).
@@ -31,7 +31,7 @@ Status: implemented (waves 0 and 1). Every scenario of the suite agrees with the
 >   other question about the faces of a moving block leaves the subset.
 
 The goal: replace `vanilla := sorry` by a *sound but incomplete* "vanilla redstone subset", so
-that the propositions of `formal/RedstoneProps` become provable mathematical statements; and
+that the propositions of `props` become provable mathematical statements; and
 shrink conformance to what the subset needs.
 
 ---
@@ -40,7 +40,7 @@ shrink conformance to what the subset needs.
 
 | Decision | Content |
 |---|---|
-| D1 Package | `formal/Redstone` is the subset model; it depends on Lean alone |
+| D1 Package | `model` is the subset model; it depends on Lean alone |
 | D2 Semantics | Partial: every reaction runs in `M := ReaderT Env (StateT Level Option)`; `Level.step : Level → Option Level`. `some` = guaranteed to agree with the game; `none` = out of the subset, no guess |
 | D3 Palette | 26 blocks (§2), for entity-free piston doors only; every addition needs a reason |
 | D4 State | Time-invariant: scheduled ticks store their remaining delay, not an absolute time; a door at rest is a fixed point of `Level.step` |
@@ -208,6 +208,10 @@ side by side with the Java sources.
 
 ## 5. The specification (`RedstoneProps`)
 
+Files (since 2026-12-10): `props/RedstoneProps/Game.lean` (`Game`, the input device),
+`props/RedstoneProps/Core.lean` (`core`), `props/RedstoneProps/PistonDoor/SemiSeamless3x3/` (the
+door, its speed, the two open problems); checks in `props/Checks/`, run by `lake test`.
+
 ### 5.1 Generalisation
 
 - `Java26_3` becomes `Game`, with the same fields, documented as "an interpretation".
@@ -231,7 +235,8 @@ side by side with the Java sources.
 | `buildable` | any world written directly (§5.4) |
 | `enclose s ext` | the cells of `ext` leave the region and become background; the region keeps the rest |
 | `view` | the blocks from the world; as circuitry, every cell of the region that is not air |
-| `tick d act () s` | if `act`, first the signal of the input (§5.5), then one `Level.step` |
+| `attach i m s` | the input device `i` written directly, for player or repeater input (§5.5) |
+| `tick i m act () s` | if `act`, first the input device is used (§5.5), then one `Level.step` |
 
 ### 5.3 Why `Choice := Unit` is acceptable
 
@@ -349,7 +354,7 @@ The components are completed in parallel; until a component is done, its blocks 
 | 5 | Pistons (`Redstone.Component.Piston`, `Redstone.Mechanics.PistonMotion`) |
 | 6 | Survival placing and breaking (removed with the players, 2026-12-10) |
 | 7 | Recorder actions `place` and `break` (removed with the players), the `oob/` scenarios |
-| 8 | `core : Game` in `formal/RedstoneProps`, replacing `vanilla` |
+| 8 | `core : Game` in `props`, replacing `vanilla` |
 | 9 | Documentation and CI |
 
 ---
@@ -386,5 +391,5 @@ specification (or the out-of-subset list) is too strict and must be fixed first.
   (then a block of redstone appearing in an input cell) could not operate the corrected door: a
   block of redstone gives no strong power. Decided the same day: the input is whatever the
   community rules allow (§5.5). With it the door works in `core` with player and with repeater
-  input, as built and enclosed (`RedstoneProps/Test/Door56.lean`, by evaluation); what remains
+  input, as built and enclosed (`props/Checks/Door56.lean`, by evaluation); what remains
   of P4 is the proof of `Admissible core` for it (an invariant `ready` and `bound`).

@@ -16,7 +16,7 @@ neighbour updater.
 
 The model is partial. Every reaction runs in a monad that can fail (`Redstone.M`, over
 `Option`), and failing means *out of the subset*: the game would do something here that the
-model does not reproduce exactly, so the model says nothing (`formal/Redstone/DESIGN.md`, §1).
+model does not reproduce exactly, so the model says nothing (`model/DESIGN.md`, §1).
 When the model answers, its answer is the game's. A level therefore carries no flag for
 "something went wrong": a step that leaves the subset has no result at all.
 
@@ -210,7 +210,7 @@ inductive NeighborUpdate
 * `ignore`: nothing is tracked. This is exact when nothing drops (the game rule `block_drops`
   off, as in the recorded tests), and it is the reading of a survival construction, in which a
   dropped item is collected or despawns and no block of the subset reacts to it
-  (`formal/Redstone/TRUST.md`).
+  (`model/TRUST.md`).
 * `forbid`: a drop leaves the subset. This is the reading of a door at work in survival: an item
   in the hallway would be an entity the model does not have. -/
 inductive DropMode

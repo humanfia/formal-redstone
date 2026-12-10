@@ -31,7 +31,7 @@ block entity. In a reaction (which can fail) such a question leaves the subset
 and it depends on whether dust climbs a neighbour, so on the top face of that neighbour. For
 this one question the top face of a moving block is computed exactly from its block entity
 (`movingTopSturdy`), as the full model this one replaced computed it
-(`git show main:formal/Redstone/Redstone/Block/Entity/Piston.lean`, `supportMasks`).
+(`git show main:model/Redstone/Block/Entity/Piston.lean`, `supportMasks`).
 
 ## What is left out (each of these leaves the subset)
 

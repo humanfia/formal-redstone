@@ -1,13 +1,13 @@
-import RedstoneProps.Spec.SemiSeamless3x3Speed
-import RedstoneProps.Spec.Core
+import RedstoneProps.Core
+import RedstoneProps.PistonDoor.SemiSeamless3x3.Speed
 
 /-!
 # Open problem: the fastest regular semi-seamless 3×3 piston door without entities
 
 The speed record (§4.3, "FASTEST") of the community rules for the doors of
-`Spec/SemiSeamless3x3.lean`, timed as `Spec/SemiSeamless3x3Speed.lean` says, without entities,
-stated about `core` (`Spec/Core.lean`): the sound but
-incomplete subset of Java Edition 26.3 that the model of `formal/Redstone` covers. The proof is
+`Basic.lean`, timed as `Speed.lean` says, without entities,
+stated about `core` (`RedstoneProps/Core.lean`): the sound but
+incomplete subset of Java Edition 26.3 that the model of `model` covers. The proof is
 missing.
 
 **The record.** The fastest door known opens in 9 game ticks and closes in 2 game ticks. Its
@@ -20,13 +20,13 @@ in fewer than 2) is not covered, since the record's rank 2 is not known here.
 
 **What a proof would show about the real game.** The statement is about the subset `core`. It
 says that a door exists, and its witness is a door built and timed inside the subset; under the
-trust assumption of the subset (`formal/Redstone/TRUST.md`; `formal/Redstone/DESIGN.md`, §1)
+trust assumption of the subset (`model/TRUST.md`; `model/DESIGN.md`, §1)
 every such run is a run of the real game, so the witness is a door of the real game that opens
 within the deadline. A lower bound proved in `core` (`ExactFastest core`) would not carry over:
 it is about the doors of the subset only.
 
 **The unit.** A deadline `n` is the game tick of the activation and `n` more game ticks
-(`Spec/SemiSeamless3x3Speed.lean`, "The timing convention"). In `core` the activation (the use of the
+(`Speed.lean`, "The timing convention"). In `core` the activation (the use of the
 device that feeds the repeater input; speed is measured with repeater input) comes before the
 game tick in which it is counted
 (`Core.tick`); whether that `n` is the time of the rule or differs from it by
@@ -36,7 +36,7 @@ that unit.
 
 namespace Redstone.Problems.SemiSeamless3x3
 
-open Redstone.Spec.SemiSeamless3x3
+open Redstone.Spec Redstone.Spec.SemiSeamless3x3
 
 /-- The opening time of the fastest regular semi-seamless 3×3 piston door known today, in game
 ticks. -/

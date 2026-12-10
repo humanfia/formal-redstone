@@ -1,4 +1,5 @@
-import RedstoneProps.Spec.Core
+import RedstoneProps.Core
+import RedstoneProps.PistonDoor.SemiSeamless3x3.Basic
 
 /-!
 # Sanity checks of `core`
@@ -8,9 +9,10 @@ short proof: what the view of a state outside the subset shows, what a build wri
 is, what the enclosure keeps and replaces, and how an activation sets the input.
 -/
 
-namespace Redstone.Spec.SemiSeamless3x3.Test
+namespace Checks.CoreFacts
 
-open Redstone.Spec.SemiSeamless3x3
+open Redstone hiding Box
+open Redstone.Spec Redstone.Spec.SemiSeamless3x3
 
 /-! ### Outside the subset nothing holds -/
 
@@ -21,7 +23,7 @@ example (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) :
   -- a cell east of the box and of the cells of the input device, below the passage
   let p : Pos := ⟨|b.hi.x| + |d.input.pos.x| + 3, d.origin.y - 5, 0⟩
   have hp : ¬ b.Contains p := by
-    simp only [p, Box.Contains]
+    simp only [p, SemiSeamless3x3.Box.Contains]
     intro h
     have := abs_nonneg d.input.pos.x
     have := le_abs_self b.hi.x
@@ -58,7 +60,7 @@ example (d : Layout) (b : Box) (s : Phase) : ¬ Appears d b s (core.view none) :
     simp [core, Core.view, Core.outside, Block.AIR] at this
 
 /-- Nothing comes after a state outside the subset. -/
-example (d : Layout) (m : InputMode) (act : Bool) : (core.tick d m act () none).after = none :=
+example (i : InputDevice) (m : InputMode) (act : Bool) : (core.tick i m act () none).after = none :=
   rfl
 
 /-! ### A build written directly -/
@@ -109,22 +111,22 @@ example : (core.view enclosed).blockAt ⟨-1, 1, -1⟩ = .plain .stone := by dec
 /-! ### The input device, with player and with repeater input -/
 
 -- player input: the lever, on the input block
-example : ((core.attach layout .player (some (Core.build world))).map (·.blockAt ⟨5, 1, 1⟩)) =
+example : ((core.attach layout.input .player (some (Core.build world))).map (·.blockAt ⟨5, 1, 1⟩)) =
     some (.lever ⟨.wall, .east, false⟩) := by decide
 
 -- repeater input: a repeater pointing into the input block, a lever behind it on a stone
-example : ((core.attach layout .repeater (some (Core.build world))).map fun l =>
+example : ((core.attach layout.input .repeater (some (Core.build world))).map fun l =>
     (l.blockAt ⟨5, 1, 1⟩, l.blockAt ⟨6, 1, 1⟩, l.blockAt ⟨7, 1, 1⟩)) =
     some (.repeater ⟨0, .east, false, false⟩, .lever ⟨.wall, .west, false⟩, .plain .stone) := by
   decide
 
 -- an activation pulls the lever, a second one pulls it back
-example : (((core.attach layout .player (some (Core.build world))).bind
-    (Core.activate layout .player)).map (·.blockAt ⟨5, 1, 1⟩)) =
+example : (((core.attach layout.input .player (some (Core.build world))).bind
+    (Core.activate layout.input .player)).map (·.blockAt ⟨5, 1, 1⟩)) =
     some (.lever ⟨.wall, .east, true⟩) := by decide
 
-example : ((((core.attach layout .player (some (Core.build world))).bind
-    (Core.activate layout .player)).bind (Core.activate layout .player)).map
+example : ((((core.attach layout.input .player (some (Core.build world))).bind
+    (Core.activate layout.input .player)).bind (Core.activate layout.input .player)).map
     (·.blockAt ⟨5, 1, 1⟩)) = some (.lever ⟨.wall, .east, false⟩) := by decide
 
-end Redstone.Spec.SemiSeamless3x3.Test
+end Checks.CoreFacts

@@ -14,7 +14,7 @@ on batches of scenarios in parallel processes, and prints:
 
 A scenario is expected to pass: the model agrees with every frame of its trace. A scenario that
 says `"expect": "outOfSubset"` checks that the model refuses to answer where the game does
-something the subset does not reproduce (`formal/Redstone/DESIGN.md`, §1.2): it agrees when the
+something the subset does not reproduce (`model/DESIGN.md`, §1.2): it agrees when the
 runner reports `outOfSubset`. A scenario that leaves the subset without saying so fails, and so
 does one that says so and passes.
 

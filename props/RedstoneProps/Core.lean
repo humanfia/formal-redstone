@@ -1,17 +1,17 @@
-import RedstoneProps.Spec.SemiSeamless3x3
+import RedstoneProps.Game
 import Redstone.Mechanics.Input
 
 /-!
 # The subset of the game that the model covers
 
 `core` is the interpretation of the game (`Game`) that the open problems are about. It is
-built from the model of `formal/Redstone`, which covers a part of Java Edition 26.3 exactly and
+built from the model (`model/`), which covers a part of Java Edition 26.3 exactly and
 leaves the rest out: a state is a level of the model, or `none` once something happened that the
-model does not reproduce (`formal/Redstone/DESIGN.md`, §1). `core` is a definition, computable
+model does not reproduce (`model/DESIGN.md`, §1). `core` is a definition, computable
 and without `sorry`.
 
 **What carries over to the real game.** Under the trust assumption of the subset
-(`formal/Redstone/TRUST.md`: when the model answers, its answer is the game's), a run of `core`
+(`model/TRUST.md`: when the model answers, its answer is the game's), a run of `core`
 that stays in the subset is a run of the real game. So statements that some door exists
 (`Achievable`, `Attains`, the two open problems) carry over from `core` to the real game: the
 witness is a door of the real game. Lower bounds (`ExactMinimum`, `ExactFastest`) do not: they
@@ -26,13 +26,13 @@ guessed.
 ## The fields
 
 * `State := Option Level`, `Choice := Unit`: the palette of the model has no block that reacts to
-  entities, so the environment has nothing to choose (`formal/Redstone/DESIGN.md`, §5.3).
+  entities, so the environment has nothing to choose (`model/DESIGN.md`, §5.3).
 * `buildable`: any world written directly, as `/setblock` writes it (`Core.build`): the blocks of
   the world in the build space, air around them, nothing pending. Drops are forbidden from the
   start (`DropMode.forbid`): an item in the hallway would be an entity the model does not have.
 * `enclose s ext`: the cells where `ext` gives a block leave the region and read that block as
   background, which no reaction can change; every other cell is unchanged (`Core.enclose`).
-* `attach d m s`: the input device of `d` written into the level directly, as `/setblock` writes
+* `attach i m s`: the input device `i` written into the level directly, as `/setblock` writes
   it (`Core.attach`). With player input it is the device itself, attached to the input block.
   With repeater input it is a repeater of one redstone tick pointing into the input block (a
   device on its side) or redstone dust on it (a device on top), with the same kind of device
@@ -40,7 +40,8 @@ guessed.
   and leaves the subset.
 * `view`: the blocks of the level, and as circuitry every cell of the region that is not air
   (`Core.viewOf`). The fixed quartz lining and the cells of the input device are cells of the
-  installation too; `Fits` exempts them, since which cells they are depends on the layout.
+  installation too; `SemiSeamless3x3.Fits` exempts them, since which cells they are depends on
+  the layout.
 * `tick`: the observations left from earlier are dropped, the device is used if asked
   (`Core.activate`: with player input the device, with repeater input the device that feeds the
   repeater; `Input.use`, between two game ticks, as the game handles a click), and one game
@@ -50,7 +51,7 @@ guessed.
   (`Core.tick`).
 -/
 
-namespace Redstone.Spec.SemiSeamless3x3
+namespace Redstone.Spec
 
 namespace Core
 
@@ -102,12 +103,11 @@ def device (k : InputKind) (f : Direction) : Block :=
   | .stoneButton => .button .stone_button ⟨face, facing, false⟩
   | .woodenButton => .button .oak_button ⟨face, facing, false⟩
 
-/-- The blocks of the input device of `d` for the input mode `m`, as they are written; `none`
+/-- The blocks of the input device `i` for the input mode `m`, as they are written; `none`
 for repeater input to a device under the input block. -/
-def inputBlocks (d : Layout) : InputMode → Option (List (Pos × Block))
-  | .player => some [(d.input.pos, device d.input.kind d.input.face)]
+def inputBlocks (i : InputDevice) : InputMode → Option (List (Pos × Block))
+  | .player => some [(i.pos, device i.kind i.face)]
   | .repeater =>
-    let i := d.input
     let feed := [(i.feedPos, device i.kind i.feedDir), (i.supportPos, .plain .stone)]
     match i.face, HorizontalDirection.ofDirection? i.feedDir with
     | .up, _ | _, none => none
@@ -120,32 +120,33 @@ def inputBlocks (d : Layout) : InputMode → Option (List (Pos × Block))
       -- a repeater pointing into the input block: its `facing` is towards its input
       some ((i.pos, .repeater ⟨0, h, false, false⟩) :: feed)
 
-/-- The input device of `d` set up on a level for the input mode `m`, written directly. -/
-def attach (d : Layout) (m : InputMode) : Option Level → Option Level
+/-- The input device `i` set up on a level for the input mode `m`, written directly. -/
+def attach (i : InputDevice) (m : InputMode) : Option Level → Option Level
   | none => none
   | some l => do
-    let bs ← inputBlocks d m
+    let bs ← inputBlocks i m
     bs.foldlM (fun l (p, b) => l.setBlockRaw? p b) l
 
 /-- The cell of the device that an activation uses. -/
-def usedCell (d : Layout) : InputMode → Pos
-  | .player => d.input.pos
-  | .repeater => d.input.feedPos
+def usedCell (i : InputDevice) : InputMode → Pos
+  | .player => i.pos
+  | .repeater => i.feedPos
 
 /-- An activation: the device is used (`Input.use`), between two game ticks. Anything but a
 lever or button there leaves the subset. -/
-def activate (d : Layout) (m : InputMode) (l : Level) : Option Level :=
-  let p := usedCell d m
+def activate (i : InputDevice) (m : InputMode) (l : Level) : Option Level :=
+  let p := usedCell i m
   match l.blockAt p with
   | .lever _ | .button _ _ => l.input (.use p .up)
   | _ => none
 
-/-- One game tick of a door at work, with an activation first if `act`. -/
-def tick (d : Layout) (m : InputMode) (act : Bool) : Option Level → Tick (Option Level)
+/-- One game tick of a build at work, with an activation of its input device `i` first if
+`act`. -/
+def tick (i : InputDevice) (m : InputMode) (act : Bool) : Option Level → Tick (Option Level)
   | none => ⟨none, [], []⟩
   | some l =>
     let l := l.takeObservations.1
-    match (if act then activate d m l else some l).bind Level.step with
+    match (if act then activate i m l else some l).bind Level.step with
     | none => ⟨none, [], []⟩
     | some l' =>
       let (rest, obs) := l'.takeObservations
@@ -153,7 +154,7 @@ def tick (d : Layout) (m : InputMode) (act : Bool) : Option Level → Tick (Opti
 
 end Core
 
-/-- The sound but incomplete subset of Java Edition 26.3 that `formal/Redstone` models, as an
+/-- The sound but incomplete subset of Java Edition 26.3 that the model covers, as an
 interpretation of the game. See the module docstring for each field, and for what carries over
 to the real game: statements that a door exists do, lower bounds do not. -/
 def core : Game where
@@ -164,6 +165,6 @@ def core : Game where
   enclose := Core.enclose
   attach := Core.attach
   view := Core.view
-  tick d m act _ s := Core.tick d m act s
+  tick i m act _ s := Core.tick i m act s
 
-end Redstone.Spec.SemiSeamless3x3
+end Redstone.Spec
