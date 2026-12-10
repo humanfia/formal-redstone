@@ -11,7 +11,7 @@ stated for an arbitrary interpretation `g`, and `ExactMinimum g n` is the volume
 interpretation the open problems are about is `core` (`RedstoneCore/Game/Core.lean`), the sound but
 incomplete subset of the real game that the model covers; the statements are in
 `RedstoneTheorems/SemiSeamlessPistonDoor3x3InLessThan56BlocksExists.lean` and
-`RedstoneTheorems/SemiSeamlessPistonDoor3x3OpeningInLessThan9TicksExists.lean`. A theorem about
+`RedstoneTheorems/SemiSeamlessPistonDoor3x3FasterThanRecordExists.lean`. A theorem about
 every `g` would be false, because an interpretation in which nothing can be built has no admissible
 door. The speed category of §4.3 is in `Speed.lean`.
 
@@ -19,8 +19,8 @@ door. The speed category of §4.3 is in `Speed.lean`.
 
 The input device of a door is `Layout.input` (`InputDevice`, `RedstoneCore/Game/Basic.lean`), on an
 input block that lies in the box (`Admissible`); `Built` asks that the door work with player and
-with repeater input. The device and the cells of its repeater input are not circuitry (`Fits`),
-and the filled exterior leaves them open. The views have no entities (`core` has none), so every
+with repeater input. The cells that the device occupies in each input mode are not circuitry
+(`Fits`, `InputDevice.UsedCell`), and the filled exterior leaves all of them open. The views have no entities (`core` has none), so every
 door counts as a door without entities.
 -/
 
@@ -121,15 +121,19 @@ def Exterior (d : Layout) (b : Box) (p : Pos) : Option Block := by
 
 inductive Installation | ordinary | contained deriving DecidableEq
 
-/-- A cell of the box holds every part of the circuitry, except the cells of the input device
-and the quartz of the fixed lining; §4.2 exempts the passage while the door is not settled open. In the
-filled-cavity experiment the exterior must also stay as it was filled. -/
-def Fits (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) (v : View) : Prop :=
-  (mode = .contained →
-    ∀ p block, Exterior d b p = some block →
-      (phase = some .opened ∨ ¬ d.passage p) → v.blockAt p = block) ∧
-  ∀ p, v.wiringCell p → ¬ d.input.Cell p → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
-    (phase = some .opened ∨ ¬ d.passage p) → b.Contains p
+/-- A cell of the box holds every part of the circuitry, except the cells that the input device
+occupies with the input mode `m` (`InputDevice.UsedCell`) and the quartz of the fixed lining. In
+the filled-cavity experiment the exterior must also stay as it was filled.
+
+The passage outside the box is not exempt, in any phase: a door that puts a block or a piston
+head into the hallway outside its box, even while it is closed, does not fit. The community
+rules (§4.2) exempt the hallway for entities outside the stable open state; whether they do so
+for blocks is not settled here, and the stricter reading only removes doors, so the existence
+statements stay sound. -/
+def Fits (d : Layout) (b : Box) (mode : Installation) (m : InputMode) (v : View) : Prop :=
+  (mode = .contained → ∀ p block, Exterior d b p = some block → v.blockAt p = block) ∧
+  ∀ p, v.wiringCell p → ¬ d.input.UsedCell m p → ¬ (d.lining b p ∧ v.blockAt p = quartz) →
+    b.Contains p
 
 def CarriesPanel (d : Layout) (target : Phase) (moves : List Transport) : Prop :=
   ∀ p, d.panel p → ∃ m ∈ moves, m.carried = quartz ∧
@@ -142,13 +146,13 @@ structure Works (g : Game) (d : Layout) (m : InputMode) (b : Box) (mode : Instal
     (bound : Phase → ℕ) (initial : Phase) (w : g.State) (ready : Phase → g.State → Prop) :
     Prop where
   start : ready initial w
-  stable : ∀ s l, ready s l → Appears d b s (g.view l) ∧ Fits d b mode (some s) (g.view l)
+  stable : ∀ s l, ready s l → Appears d b s (g.view l) ∧ Fits d b mode m (g.view l)
   wait : ∀ s l c, ready s l →
     let t := g.tick d.input m false c l
-    ready s t.after ∧ ∀ v ∈ observations g t, Appears d b s v ∧ Fits d b mode (some s) v
+    ready s t.after ∧ ∀ v ∈ observations g t, Appears d b s v ∧ Fits d b mode m v
   toggle : ∀ s l (cs : List g.Choice), ready s l → cs.length = bound s.other + 1 →
     let r := operate g d.input m l true cs
-    ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧ ∀ v ∈ r.seen, Fits d b mode none v
+    ready s.other r.last ∧ CarriesPanel d s.other r.moved ∧ ∀ v ∈ r.seen, Fits d b mode m v
 
 /-- The installation of the build `w` for the experiment `mode`, with its input device set up
 for the input mode `m`: as built, or with the exterior filled. -/
@@ -167,8 +171,8 @@ def Built (g : Game) (d : Layout) (b : Box) (w : g.State) (bound : Phase → ℕ
     Works g d m b mode bound .opened (installed g d b w m mode) ready
 
 /-- A single cavity encloses all moves and waits. The input block is in it, so that the device
-has "constant block support by any block inside the volume" (rules, §3). Fixed frame and exempt
-hallway cells can lie outside it; the complete doorway plane is still checked. -/
+has "constant block support by any block inside the volume" (rules, §3). The fixed frame can
+lie outside it; the complete doorway plane is still checked. -/
 def Admissible (g : Game) (d : Layout) (b : Box) : Prop :=
   (∀ p, b.Contains p → insideWorldBorder p = true ∧ minY ≤ p.y ∧ p.y ≤ maxY) ∧
   b.Contains d.inputBlock ∧

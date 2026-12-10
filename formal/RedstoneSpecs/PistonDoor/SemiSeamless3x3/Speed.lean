@@ -7,13 +7,14 @@ The speed category of the community rules (§4.3, "FASTEST") for the doors of
 `Basic.lean`: the same hallway, the same interpretation of the game
 (`Game`) and the same doors (`Admissible`).
 
-The rule counts time in game ticks from the input, and times with repeater input. Here the
-input is the use of the device that feeds the repeater input (`Game.tick` with `.repeater` and
-`true`). Two doors are compared rank by rank, and the
+The rule counts time in game ticks from the input, and times with repeater input; the delay
+of the repeater itself is not counted. Here the input is the use of the device that feeds the
+repeater input (`Game.tick` with `.repeater` and `true`), and the delay is taken off
+(`InputDevice.lag`). Two doors are compared rank by rank, and the
 first rank on which they differ decides:
 
 1. *opening time*: from the input to the end of the last block movement that leaves the hallway
-   in its opened pattern;
+   in its opened pattern: every door block is out of the hallway, and has arrived;
 2. *opening visible time*: from the input to the last block movement that can be seen from
    inside the hallway;
 3. *closing time*: from the input to the last movement of a door block (a piston head that is
@@ -30,17 +31,17 @@ first rank on which they differ decides:
   (`Times.rank`, rank 1 most significant). This is the statement for an arbitrary
   interpretation `g`, as `ExactMinimum` is for the volume.
 * **`fastest_noEntities`: in `core`, the subset of the real game that the model of
-  `RedstoneCore` covers (which has no entities), some door attains deadlines whose
-  opening time is below the record's**, and so beats the record on rank 1. It is an open
+  `RedstoneCore` covers (which has no entities), some door attains deadlines that are
+  lexicographically below the record's on ranks 1 to 4** (`Times.rank4`), and so beats the record. It is an open
   statement, with its proof missing, and lives in
-  `RedstoneTheorems/SemiSeamlessPistonDoor3x3OpeningInLessThan9TicksExists.lean`.
+  `RedstoneTheorems/SemiSeamlessPistonDoor3x3FasterThanRecordExists.lean`.
 
 `Times` is six numbers of game ticks. `Timed` says that they are deadlines of one door, from
 every state of its invariant `ready` (the door at rest, after every history of uses that
 `Works` describes) and for every list of legal environment choices:
 
 * rank 1, `opening`: from a closed door, `SettledBy` for `Clear`. Every cell of the passage is
-  air, from then on;
+  air, and no block that left it is still moving, from then on;
 * rank 2, `openingVisible`: from a closed door, `SettledBy` for `Appears d b .opened`. The four
   quartz strips of the walls are in place as well;
 * rank 3, `closing`: from an open door, `SettledBy` for `Shut`. The nine cells of the panel hold
@@ -61,9 +62,14 @@ door itself. From there the door works as before.
 admissible (`Built`) is `Timed` by `t` as built. The doors compared here are therefore doors that
 the volume statements count.
 
-**The timing convention** is that of `Works.toggle`: a deadline `n` stands for the game tick of
-the activation and `n` more game ticks, a run of `n + 1` ticks. A pattern that is settled by
-`n` holds at the end of that run. A door that is rearmed by `n` takes its next input in any
+**The timing convention** is that of `Works.toggle`, shifted by the delay of the repeater
+input: a deadline `n` of ranks 1 to 4 stands for the game tick in which the input block is
+powered and `n` more game ticks, a run of `d.input.lag m + n + 1` ticks from the activation
+(`InputDevice.lag`: one game tick more with a repeater on a side, none with dust on top). A
+pattern that is settled by `n` holds at the end of that run. So a door whose blocks are all in
+place at the end of the game tick in which the input block is powered has the time 0, the
+"0gt" of the community. Ranks 5 and 6 count from one activation to the next, and the delay of
+the second input is the same as that of the first, so they are not shifted. A door that is rearmed by `n` takes its next input in any
 game tick after that run. All six times are measured on the build as it stands (`Installation.ordinary`, not the enclosed one), and each is the worst case over the
 states of `ready` and over the environment.
 
@@ -80,8 +86,9 @@ the record value.
 
 ## What is not
 
-* **The whole record tuple.** Only the opening and closing times of the record are known, so
-  `fastest_noEntities` compares rank 1 only. The record itself is
+* **The whole record tuple.** Only ranks 1 to 4 of the record are known, so
+  `fastest_noEntities` compares those four: a door that ties on them and wins on a reset time
+  is not covered. The record itself is
   `ExactFastest g t` in an interpretation `g` of the whole game, for the
   tuple `t` of the fastest door; this file does not name that tuple.
 * **A lower bound in the real game.** The interpretation the open problem is about is `core`,
@@ -89,14 +96,11 @@ the record value.
   times is a door of the real game with those times, under the trust assumption of the subset
   (`formal/TRUST.md`). `ExactFastest core` is not the record of the real game: its
   lower bound ranges over the doors of the subset only.
-* **The end of the last movement in rank 1.** `Clear` reads block states. A block that a piston
-  starts to move, or the head of a piston that starts to retract, leaves air in its cell at
-  once and travels for up to two more game ticks. So what leaves the passage sideways stops
-  counting in the game tick in which it starts, and the rule counts to the end of the movement.
-  The difference is at most two game ticks and is not the same for every door, because a
-  movement can be cut short. Ranks 2 to 4 wait for the end: the cell that a block moves into
-  holds a moving block until it arrives. To close this gap a `View` would have to show where
-  the blocks in motion are.
+* **The head of a retracting piston in rank 1.** A piston head in the passage disappears at once
+  when its piston retracts; the base moves, not the head. `Clear` counts the head as gone from
+  the game tick in which the piston starts to retract. Blocks are followed to the end of their
+  movement (`Departed`): the cell that a block moves into holds a moving block until it arrives,
+  and its block entity says where the block came from.
 * **The rule for a door whose timing varies.** The rule takes, rank by rank, the slowest time
   among the runs that have the times already chosen for the earlier ranks. Here every rank is
   the slowest time over all runs from rest, which is never smaller, and is the same for a door
@@ -120,19 +124,28 @@ the record value.
   what `Appears` tests: the passage and the four wall strips within the measured depth, and
   for the closed door the front only. A movement behind the walls that shows through them (the
   rule counts z-fighting) is not seen by a `View`.
-* **The unit against a stopwatch.** Whether the deadline `n` is `n` game ticks of the rule or
-  differs from it by a constant depends on where `g.tick` puts the activation in its
-  tick. The constant is the same for every door, and cancels in the two reset times.
+* **The unit against a stopwatch.** The deadline `n` is counted from the game tick in which the
+  input block is powered (`InputDevice.lag`), which is the reading of "the delay of the repeater
+  itself is not counted". This has not been compared with a stopwatch on a door whose times the
+  community has published.
 
 This file has the definitions only.
 -/
 
 namespace Redstone.Spec.SemiSeamless3x3
 
-/-- The opened pattern of the hallway: every passage cell within the measured depth is air. The
-walls are not tested (`Appears` tests them). A cell is air as soon as its block starts to move away. -/
+/-- No block that is moving in the view came from a passage cell within the measured depth:
+every door block that left the hallway has arrived (`PistonMovingBlockEntity`, decoded by
+`decodeMove`). The own head or base of a piston is not a door block. -/
+def Departed (d : Layout) (b : Box) (v : View) : Prop :=
+  ∀ p load m, v.moving p = some load → decodeMove p load = some m →
+    ¬ (d.inDepth b m.src ∧ d.passage m.src)
+
+/-- The opened pattern of the hallway: every passage cell within the measured depth is air, and
+every block that left it has ended its movement (`Departed`). The walls are not tested
+(`Appears` tests them, rank 2). -/
 def Clear (d : Layout) (b : Box) (v : View) : Prop :=
-  ∀ p, d.inDepth b p → d.passage p → v.blockAt p = .AIR
+  (∀ p, d.inDepth b p → d.passage p → v.blockAt p = .AIR) ∧ Departed d b v
 
 /-- Every cell of the panel holds its door block. -/
 def Shut (d : Layout) (v : View) : Prop := ∀ p, d.panel p → v.blockAt p = quartz
@@ -183,6 +196,10 @@ def Times.rank (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ �
   toLex (t.opening, toLex (t.openingVisible, toLex (t.closing, toLex (t.closingVisible,
     toLex (t.openingRearm, t.closingRearm)))))
 
+/-- Ranks 1 to 4, the times from the input, in the lexicographic order. -/
+def Times.rank4 (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ :=
+  toLex (t.opening, toLex (t.openingVisible, toLex (t.closing, t.closingVisible)))
+
 /-- The six ranks as the rule lists them: ranks 5 and 6 are the two reset times. -/
 def Times.ruleRank (t : Times) : ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℕ ×ₗ ℤ ×ₗ ℤ :=
   toLex (t.opening, toLex (t.openingVisible, toLex (t.closing, toLex (t.closingVisible,
@@ -193,12 +210,12 @@ invariant `ready`: the three of the opening from a closed door, the three of the
 open door. -/
 structure Timed (g : Game) (d : Layout) (m : InputMode) (b : Box)
     (ready : Phase → g.State → Prop) (bound : Phase → ℕ) (t : Times) : Prop where
-  opening : ∀ l, ready .closed l → SettledBy g d m (Clear d b) l t.opening
+  opening : ∀ l, ready .closed l → SettledBy g d m (Clear d b) l (d.input.lag m + t.opening)
   openingVisible : ∀ l, ready .closed l →
-    SettledBy g d m (Appears d b .opened) l t.openingVisible
-  closing : ∀ l, ready .opened l → SettledBy g d m (Shut d) l t.closing
+    SettledBy g d m (Appears d b .opened) l (d.input.lag m + t.openingVisible)
+  closing : ∀ l, ready .opened l → SettledBy g d m (Shut d) l (d.input.lag m + t.closing)
   closingVisible : ∀ l, ready .opened l →
-    SettledBy g d m (Appears d b .closed) l t.closingVisible
+    SettledBy g d m (Appears d b .closed) l (d.input.lag m + t.closingVisible)
   openingRearm : ∀ l, ready .closed l → RearmedBy g d m ready bound .closed l t.openingRearm
   closingRearm : ∀ l, ready .opened l → RearmedBy g d m ready bound .opened l t.closingRearm
 

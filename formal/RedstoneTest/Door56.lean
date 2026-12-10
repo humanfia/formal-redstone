@@ -90,12 +90,11 @@ def hole : List Pos := (List.range 3).flatMap fun x => (List.range 3).map fun y 
   ⟨2 + (x : Int), 2 + (y : Int), 0⟩
 
 /-- `Fits`, on the cells of the level that are not air (the only wiring cells). -/
-def fitsB (phase : Option Phase) : Option Level → Bool
+def fitsB (m : InputMode) : Option Level → Bool
   | none => false
   | some l => l.world.toList.all fun (p, b) =>
-    b == .AIR || !(l.region p) || decide (layout.input.Cell p) ||
-      (decide (layout.lining box p) && b == quartz) ||
-      !(phase == some .opened || !(decide (layout.passage p))) || decide (box.Contains p)
+    b == .AIR || !(l.region p) || decide (layout.input.UsedCell m p) ||
+      (decide (layout.lining box p) && b == quartz) || decide (box.Contains p)
 
 /-- Nothing is pending: no scheduled tick, block event or moving block. -/
 def atRest (l : Level) : Bool :=
@@ -111,7 +110,7 @@ def operateToRest (m : InputMode) (s : Option Level) : Option Level × Bool := I
     let t := core.tick layout.input m act () s
     act := false
     s := t.after
-    fits := fits && fitsB none s
+    fits := fits && fitsB m s
     match s with
     | none => return (none, false)
     | some l => if atRest l then return (s, fits)
@@ -119,12 +118,12 @@ def operateToRest (m : InputMode) (s : Option Level) : Option Level × Bool := I
 
 /-- After switch `i` (from 0), the doorway is shut (even `i`) or clear (odd `i`), and the box
 holds the circuitry. -/
-def settled (i : Nat) : Option Level → Bool
+def settled (m : InputMode) (i : Nat) : Option Level → Bool
   | none => false
   | some l =>
     let shut := i % 2 == 0
     hole.all (fun p => if shut then l.blockAt p == quartz else l.blockAt p == .AIR) &&
-      fitsB (some (if shut then .closed else .opened)) (some l)
+      fitsB m (some l)
 
 /-- Switch `k` times from the build `w` installed for `m` and `inst`: for each switch, whether
 it settled and fitted throughout. -/
@@ -134,7 +133,7 @@ def run (w : World) (m : InputMode) (inst : Installation) (k : Nat) : List Bool 
   for i in [0:k] do
     let (s', fits) := operateToRest m s
     s := s'
-    out := out ++ [fits && settled i s]
+    out := out ++ [fits && settled m i s]
   return out
 
 set_option linter.hashCommand false

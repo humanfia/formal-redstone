@@ -21,7 +21,7 @@ missing:
 | Module | Statement |
 |---|---|
 | `RedstoneTheorems.SemiSeamlessPistonDoor3x3InLessThan56BlocksExists` | `smallest_noEntities`: in `core` such a door fits in a box of fewer than 56 blocks, the record (§4.2, "SMALLEST") |
-| `RedstoneTheorems.SemiSeamlessPistonDoor3x3OpeningInLessThan9TicksExists` | `fastest_noEntities`: in `core` such a door opens in fewer than 9 game ticks, so it beats the record (9 game ticks opening, 2 closing) on rank 1 (§4.3, "FASTEST") |
+| `RedstoneTheorems.SemiSeamlessPistonDoor3x3FasterThanRecordExists` | `fastest_noEntities`: in `core` such a door is lexicographically faster than the record on ranks 1 to 4 (opening 3, seamless 9, closing 0, seamless 2 game ticks: "3gt + 6gt" and "0gt + 2gt"), so it beats it (§4.3, "FASTEST") |
 
 Each says that a door beats the known record (the record itself is in `<Name>/Record.lean`).
 `core` is the sound but incomplete subset of Java Edition 26.3 that the model covers. Under the

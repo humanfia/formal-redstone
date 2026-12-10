@@ -17,8 +17,8 @@ open Redstone.Spec Redstone.Spec.SemiSeamless3x3
 /-! ### Outside the subset nothing holds -/
 
 /-- No box holds the circuitry of the view of a state outside the subset. -/
-example (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) :
-    ¬ Fits d b mode phase (core.view none) := by
+example (d : Layout) (b : Box) (mode : Installation) (m : InputMode) :
+    ¬ Fits d b mode m (core.view none) := by
   intro ⟨_, hbox⟩
   -- a cell east of the box and of the cells of the input device, below the passage
   let p : Pos := ⟨|b.hi.x| + |d.input.pos.x| + 3, d.origin.y - 5, 0⟩
@@ -39,10 +39,11 @@ example (d : Layout) (b : Box) (mode : Installation) (phase : Option Phase) :
     have := abs_nonneg b.hi.x
     have := le_abs_self d.input.pos.x
     omega)
-  have hpass : ¬ d.passage p := by
-    simp only [Layout.passage, Layout.localPos, span3, p]
-    cases d.front <;> simp <;> omega
-  exact hp (hbox p trivial hne (by simp [core, Core.view, Core.outside, quartz]) (Or.inr hpass))
+  have hused : ¬ d.input.UsedCell m p := by
+    cases m with
+    | player => exact fun h => hne (Or.inl h)
+    | repeater => exact hne
+  exact hp (hbox p trivial hused (by simp [core, Core.view, Core.outside, quartz]))
 
 example (d : Layout) (b : Box) (s : Phase) : ¬ Appears d b s (core.view none) := by
   intro ⟨hpanel, hdepth⟩
